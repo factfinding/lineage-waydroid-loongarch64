@@ -1,0 +1,8 @@
+{
+  "wayland-hwc.cpp": "bf4526bcc0242eb4d51992d953dd5b28efb230be395375789f24c7919d631ff7",
+  "wayland-hwc.h": "24edd93fb303089c168caf684dcf29f71e5ec9ebf3ffe53e80d51a7f38e084ea",
+  "WindowCallback.h": "3ce27001a2e467666c10dd1e5582aa81438d81b84566220b9ea5c5c4b577ff96",
+  "WindowCallbackTest.cpp": "0107bb48fc0729996112b06b03471786ed6680ce27229a8d5b76879d8fc26056",
+  "Android.bp": "a55e6b5d5993dd19c5e077946081cf289910bbb6c8c7ab8ae66ee74a925ade16",
+  "TEST_MAPPING": "ebf1b5519da61986b4b8c96d3aa48fb791ba32530ec03c3b0f16d756fa306f03"
+}

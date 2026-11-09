@@ -1,0 +1,53 @@
+浮点兼容体去重与紧凑 AOT 地址加载 — 2026-10-30
+
+已于20:53:33 CST部署。Android正常启动，安装后8个ARM工作负载通过。20:58原神PID3203已映射新运行库、原Radeon驱动及两个GPU层；POST_COPY日志确认同步补偿继续执行，已显示登录场景。启动检查crash buffer为空，不是长期稳定性或整场游戏画面的证明。186个包/UID、其他覆盖文件、配置/属性和宿主boot ID核验不变；只正常重启Waydroid一次。旧库及停机overlay归档已下载并逐项SHA256核对。部署记录见backup/。
+候选 SHA256：321007815a8b2ceb000eade5c68376f85e3f5f27bb47a1ead05ca64944e6be8b
+原部署 SHA256：cb56a70f26764453d2bf2a4564828c0314a380e5b52156433a0fd127dce8ddd8
+只替换 libberberis_arm64.so；原生调用包装/精确零优化、Mali身份和copy_sync保持原样。未处理用户暂停的GPU fault问题。
+
+修改
+1. indexed FP兼容体去重
+仅在慢路径入口把选中分量按位移到vr10的lane0；复用键规范化element=0。保留indexed=true及所有精度、有效lane、舍入、符号、精确性等其他语义键，原guest寄存器不变；不改变普通快速路径。完整语义函数继续处理NaN、非规格化、FZ与FPSR。
+具体文件：lite_translator/arm64_to_loongarch64/lite_translate_region.cc。
+2. AOT紧凑地址引用
+symbolic_references模式直接发射两条PC-relative绑定加载占位指令；AOT PatchBinding仅修改这8字节并严格验证规范占位及寄存器一致。分支、入口、引用和故障恢复偏移在生成时自然包含最终长度，不做事后删指令/搬移。
+普通JIT和持久化JIT的四指令绝对地址引用保持原有协议，AOT loader引用边界同步改为8字节。新增Pcalau12i汇编编码。运行库Build ID参与既有缓存配置摘要，旧产物按既有机制失配并重建，不清缓存。
+未删除分支远跳预留槽或信号检查，未开启新的不安全寄存器分配规则。
+
+代码体积
+真实libMmoron.so+0x1f9260的64条ARM指令快照，以相同参数编译：
+- 原版48880字节；新普通JIT30784字节（-37.02%）；新AOT占位代码30720字节（-37.15%）。
+- 此例只有8处地址引用，AOT额外减少64字节；大部分缩减来自FP兼容体去重。
+四个实际游戏依赖库，用新旧独立运行库和私有AOT目录重新编译，翻译单元数及guest覆盖字节相同：
+- libTencentGME.so：108280 -> 87072字节（-19.59%），535单元。
+- libcrypto_1_1.so：13960652 -> 11600004（-16.91%），47919单元。
+- libcustom_rules.so：6735276 -> 5552172（-17.57%），22003单元。
+- libtelemetry.so：1661560 -> 1400600（-15.71%），5370单元。
+总计75827单元：22465768 -> 18639848字节（-17.03%）。这是生成代码字节，文件还含索引/源快照/对齐，不声称整个文件缩小同样比例，也不是原神主库全量统计。
+
+正确性验证
+baseline运行库与当前旧部署cb56a70f逐字节相同。
+新增真实ARM64原生oracle：486720次输入执行、2880个哈希组；覆盖indexed FMUL/FMLA/FMLS、2S/4S/2D、所有合法分量、rd独立/与rn或rm重叠、单指令与混合分量序列、16种舍入/FZ/DN组合以及零/非规格化/最小正规数/有限数/Inf/NaN。基线和候选均与oracle一致，并检查FCSR、FPCR、FPSR、flags和PC。原75712次精确零专项也保留并通过。
+新增紧凑地址测试覆盖正/负方向和跨页位移、8字节边界、非法/截断/错寄存器占位，并确认后继指令未被覆盖。
+专项20通过/2条件跳过；完整套件4085项中4074通过、11按条件跳过，0失败，68.08秒。额外跨exec持久缓存和超过64MiB AOT运行通过；完整套件包括映射到不同guest/host地址、跨exec ASLR、APK源切片、失效/损坏拒绝及真实访存故障恢复。
+最终systemimage/vendorimage构建通过（product2），只部署运行库，未安装镜像。runner/AOT工具/worker字节摘要与基线一致。
+
+性能验证
+性能在完整回归/额外AOT测试/产物编译结束后顺序执行；游戏切后台，CPU2绑定。
+- 五轮新旧交替、每轮20遍完整新增FP输入集：CPU时间中位4.610659 -> 4.113586秒，-10.78%。包含翻译、执行、校验以及测试进程开销，不是单条FP指令速度或游戏FPS。
+- 四个原FP微基准，三轮交替×每轮7次，线程CPU计时：-0.64%～+0.28%。
+- 八个ARM工作负载，五轮交替×20000迭代：-0.294%～+0.536%，全部校验正确，无超过3%的退步。
+- 同批包装基准也未退步，但本轮没有改包装实现，不将其计时改善归因于这两项优化。
+未做同场景原神FPS对照。代码体积改善与局部输入集加速不能直接外推到游戏帧率。
+
+开发过程修正
+初版紧凑占位缩为8字节时两个memcpy还保留16，编译期fortify拦截，已改sizeof(words)，该版本未生成/部署。
+新增负方向跨页测试发现旧位移表达式混入uint64_t造成负数无符号右移。已将页面偏移显式转为int64_t，正负/边界测试通过。candidate2测试失败保留记录，最终接受版本为candidate3；product是中间版本镜像构建，最终门槛使用product2。未绕过测试或削弱源/缓存校验。
+
+回滚与记录
+宿主备份目录：/var/lib/waydroid/deploy-backups/20261030-code-density/。
+正常停止noctis Waydroid会话并确认LXC STOPPED后，以root运行该目录rollback.py，仅恢复cb56a70f运行库；正常启动并核对properties-at-deploy.txt的运行属性。保留原GPU身份及copy_sync。不使用上一轮回滚脚本，以免回退过多。
+本地backup/保存原库和部署/验收记录；离线overlay归档另行下载并校验，不是全量应用数据备份。
+源码在既有未提交工作基础上修改；没有提交/推送。implementation.patch和manifest.json记录本轮增量，baseline-source/为本轮开始时快照。
+开发机 /home/noctis/aosp-la64/logs/code-density-20261030/ 保留构建和冻结产物。
+设备 /home/noctis/.local/share/waydroid/data/local/tmp/code-density-20261030/ 保留测试与私有AOT比较产物。

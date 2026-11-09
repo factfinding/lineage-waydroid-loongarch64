@@ -1,0 +1,48 @@
+{
+  "objective": "继续尝试通用安卓 ARM 后端优化；以独立自测和基准决定是否启用，不测试或切换实际应用",
+  "overall_status": "in_progress_not_complete",
+  "production": "native84d remains installed; six experimental options default false",
+  "items": [
+    {
+      "name": "常量与已知位传播、局部/边表达式复用、分支和死值清理",
+      "status": "implemented_experimental",
+      "limits": "跨块表达式复用限定为所有非回边前驱已通过同一架构槽传入的表达式；不是完整循环 GVN/phi 剪枝/LICM"
+    },
+    {
+      "name": "独立 LoongArch MachineIR",
+      "status": "partial_experimental",
+      "limits": "常用整数实际走新选择/发码；复杂浮点、访存、flags 为不可调度 opaque 节点，仍由原发码器负责"
+    },
+    {
+      "name": "有界整数调度",
+      "status": "implemented_experimental",
+      "limits": "仅块内纯整数窗口，分配前执行，默认关闭；模型延迟为保守启发式，需按芯片与负载评估"
+    },
+    {
+      "name": "生命周期切分",
+      "status": "partial_experimental",
+      "limits": "在 FP 兼容调用前后插入 SSA 复制并重新分配，每区域最多 4 个；尚不是跨 CFG 冷边的完整切分分配器"
+    },
+    {
+      "name": "浮点分类分析",
+      "status": "partial_experimental",
+      "limits": "单/双精度各 lane 的零、正常、非规格化、Inf、qNaN、sNaN；传播常量和位搬运，合流保守；没有全面算术分类、FPCR 版本化、FPSR 延迟提交"
+    },
+    {
+      "name": "精确浮点冷路径的进程级共享",
+      "status": "implemented_experimental_verified_native86d",
+      "limits": "JIT/AOT/持久缓存接通，默认关闭；单区域大量重复调用及低复用程序尚无自动成本选择策略；64 MiB 限额未做填满压力测试"
+    },
+    {
+      "name": "跨区域寄存器状态传递",
+      "status": "pending",
+      "next": "增加入口状态签名、适配入口和失效回退；当前恢复/出口协议仍按规范架构内存状态衔接，不能只删除 Materialize"
+    },
+    {
+      "name": "完整跨块/循环优化与通用 MachineIR 分配",
+      "status": "pending",
+      "next": "扩展固定架构参数模型以携带非架构临时值，完成 dominance、通用合流和恢复描述更新，再做安全整数 LICM 与热冷切分"
+    }
+  ],
+  "latest_evidence": "backend-shared-fp-20261103/REPORT.zh-CN.txt"
+}

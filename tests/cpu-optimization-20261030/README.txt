@@ -1,0 +1,1 @@
+增量补丁相对于 source-manifest.json 中 before 摘要，不是干净上游树。先检查基线；不得覆盖既有修改。ARM oracle 生成器需要真实 ARM64 主机和 clang。compare.py/workloads-long.py/resume-validation.py 是设备 root 侧的本次验证助手，依赖已分离的 baseline3/candidate3 测试产物和私有目录；修改路径并使用新证据目录后才可重跑，勿覆盖最终记录。部署/回滚要求见 REPORT.zh-CN.txt；不要运行历史失败夹具。

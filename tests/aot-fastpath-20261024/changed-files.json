@@ -1,0 +1,11 @@
+{
+  "frameworks/libs/binary_translation/guest_os_primitives/guest_map_shadow.cc": "d975fa3795f3a97240a9b7b404801c687978502322134e497c00953da37b35c5",
+  "frameworks/libs/binary_translation/runtime/arm64/persistent_code_cache_test.cc": "bda38fcca2bd96902f2d1f91e71d69796c553fb047f91e22191d86b8652879f7",
+  "frameworks/libs/binary_translation/runtime/arm64/persistent_code_cache.cc": "023d477ab1438e728d1ea315dcda21ca5c2f77b8c088f01aa81169ffca3d0eb4",
+  "frameworks/libs/binary_translation/runtime/arm64/hot_profile_test.cc": "ef0a7855f4f79dd8ba306f127e17ec52c6e563308d0bad10c4afcec3d3de773f",
+  "frameworks/libs/binary_translation/runtime/arm64/hot_profile.cc": "54446fdd2efa5ebdd4f7be9af2938adebf71f950b6d7c4a09391297afb1b5164",
+  "frameworks/libs/binary_translation/runtime/arm64/aot/loader.cc": "3f6f5a8e4665e64c5e2222788dd6648370ee8c014f817bc7703c32b44c096eef",
+  "frameworks/libs/binary_translation/runtime/arm64/aot/runtime.cc": "c1faeaf6d9b63bbcd4cb250ed6f7c5439f9e386a426ebe9ecb0f570a558a380b",
+  "frameworks/libs/binary_translation/runtime_primitives/include/berberis/runtime_primitives/persistent_code_cache.h": "00f41cca1fa6b087e4efd87b61a4242df8c544cadae0475e867f30749ea432ef",
+  "frameworks/libs/binary_translation/runtime_primitives/include/berberis/runtime_primitives/hot_profile.h": "b13b0dd3872af6b9b9b33ec461f343fdf1c5abd7ac60ffb7038e5ba34fbb735b"
+}

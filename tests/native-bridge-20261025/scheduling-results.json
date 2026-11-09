@@ -1,0 +1,160 @@
+{
+  "raw": [
+    {
+      "round": 0,
+      "entries": 131072,
+      "threads": 1,
+      "load_ns": 24148308,
+      "lock_wait_ns": 90,
+      "lock_hold_ns": 23882791,
+      "order_ns": 22192560,
+      "repeat_load_ns": 30910
+    },
+    {
+      "round": 1,
+      "entries": 131072,
+      "threads": 8,
+      "load_ns": 24633596,
+      "lock_wait_ns": 144394905,
+      "lock_hold_ns": 24057889,
+      "order_ns": 22293129,
+      "repeat_load_ns": 27080
+    },
+    {
+      "round": 2,
+      "entries": 131072,
+      "threads": 1,
+      "load_ns": 24165089,
+      "lock_wait_ns": 110,
+      "lock_hold_ns": 23891100,
+      "order_ns": 22186450,
+      "repeat_load_ns": 37289
+    },
+    {
+      "round": 3,
+      "entries": 131072,
+      "threads": 8,
+      "load_ns": 25240624,
+      "lock_wait_ns": 148498407,
+      "lock_hold_ns": 24700357,
+      "order_ns": 22499608,
+      "repeat_load_ns": 26440
+    },
+    {
+      "round": 4,
+      "entries": 131072,
+      "threads": 1,
+      "load_ns": 24624287,
+      "lock_wait_ns": 120,
+      "lock_hold_ns": 24339418,
+      "order_ns": 22423528,
+      "repeat_load_ns": 29730
+    },
+    {
+      "round": 5,
+      "entries": 131072,
+      "threads": 8,
+      "load_ns": 25102184,
+      "lock_wait_ns": 121935960,
+      "lock_hold_ns": 24395078,
+      "order_ns": 22315819,
+      "repeat_load_ns": 20249
+    },
+    {
+      "round": 6,
+      "entries": 131072,
+      "threads": 1,
+      "load_ns": 24189169,
+      "lock_wait_ns": 90,
+      "lock_hold_ns": 23919042,
+      "order_ns": 22073122,
+      "repeat_load_ns": 28840
+    },
+    {
+      "round": 7,
+      "entries": 131072,
+      "threads": 8,
+      "load_ns": 24633907,
+      "lock_wait_ns": 144917921,
+      "lock_hold_ns": 24125359,
+      "order_ns": 22201391,
+      "repeat_load_ns": 19310
+    },
+    {
+      "round": 8,
+      "entries": 131072,
+      "threads": 1,
+      "load_ns": 24296160,
+      "lock_wait_ns": 110,
+      "lock_hold_ns": 24028931,
+      "order_ns": 22134921,
+      "repeat_load_ns": 31060
+    },
+    {
+      "round": 9,
+      "entries": 131072,
+      "threads": 8,
+      "load_ns": 24860547,
+      "lock_wait_ns": 120033205,
+      "lock_hold_ns": 24137451,
+      "order_ns": 22215861,
+      "repeat_load_ns": 27660
+    },
+    {
+      "round": 10,
+      "entries": 131072,
+      "threads": 1,
+      "load_ns": 24906497,
+      "lock_wait_ns": 170,
+      "lock_hold_ns": 24630498,
+      "order_ns": 22734488,
+      "repeat_load_ns": 36300
+    },
+    {
+      "round": 11,
+      "entries": 131072,
+      "threads": 8,
+      "load_ns": 25204875,
+      "lock_wait_ns": 97236088,
+      "lock_hold_ns": 24369410,
+      "order_ns": 22283141,
+      "repeat_load_ns": 21590
+    },
+    {
+      "round": 12,
+      "entries": 131072,
+      "threads": 1,
+      "load_ns": 24196721,
+      "lock_wait_ns": 90,
+      "lock_hold_ns": 23925552,
+      "order_ns": 22179071,
+      "repeat_load_ns": 34880
+    },
+    {
+      "round": 13,
+      "entries": 131072,
+      "threads": 8,
+      "load_ns": 24628559,
+      "lock_wait_ns": 120847336,
+      "lock_hold_ns": 24114702,
+      "order_ns": 22252411,
+      "repeat_load_ns": 18660
+    }
+  ],
+  "median_ms": {
+    "1": {
+      "load_ns": 24.196721,
+      "lock_wait_ns": 0.00011,
+      "lock_hold_ns": 23.925552,
+      "order_ns": 22.18645,
+      "repeat_load_ns": 0.03106
+    },
+    "8": {
+      "load_ns": 24.860547,
+      "lock_wait_ns": 121.93596,
+      "lock_hold_ns": 24.137451,
+      "order_ns": 22.283141,
+      "repeat_load_ns": 0.02159
+    }
+  }
+}

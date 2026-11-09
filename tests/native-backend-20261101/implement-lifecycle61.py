@@ -1,0 +1,7 @@
+from pathlib import Path
+b=Path(__file__).resolve().parent/'source'
+p=b/'guest_os_primitives/arm64/guest_context_arch.h';s=p.read_text().replace('ctx_.uc_mcontext.pstate = cpu->flags;', 'ctx_.uc_mcontext.pstate = (static_cast<uint64_t>(cpu->flags) & 15) << 28;').replace('static_cast<uint16_t>(ctx_.uc_mcontext.pstate)', 'static_cast<uint16_t>((ctx_.uc_mcontext.pstate >> 28) & 15)').replace('if (fpsimd->head.magic == FPSIMD_MAGIC)', 'if (fpsimd->head.magic == FPSIMD_MAGIC &&\n        fpsimd->head.size == sizeof(Guest_fpsimd_context))')
+a=s.index('    // FPSR bit layout');e=s.index('    fpsimd->fpsr =',a);s=s[:a]+'    // Preserve all emulated cumulative FP exceptions and SIMD saturation state.\n'+s[e:];p.write_text(s)
+p=b/'guest_os_primitives/arm64/ucontext_layout_test.cc';s=p.read_text().replace('cpu->flags = 0xABCDU;', 'cpu->flags = 0xDU;').replace('// pstate is uint64; CPUState::flags is uint16, zero-extended at the boundary.', '// ARM signal PSTATE carries NZCV in bits 31:28, not the internal low nibble.').replace('kPstateOff), 0xABCDULL', 'kPstateOff), 0xD0000000ULL');p.write_text(s)
+p=b/'runtime/arm64/Android.bp';s=p.read_text().replace('        "unified_native_test.cc",', '        "unified_native_test.cc",\n        "unified_lifecycle_test.cc",\n        "../../guest_os_primitives/arm64/ucontext_layout_test.cc",');p.write_text(s)
+p=Path(__file__).resolve().parent/'control.py';s=p.read_text().replace("pattern={'exclusive':", "pattern={'lifecycle':'UnifiedLifecycleTest.*:UContextLayout.*','exclusive':");p.write_text(s)

@@ -1,0 +1,48 @@
+2026-11-01T15:57:13+08:00 native17：条件降级、信号轮询与热路径布局；阶段验证完成，整体未完成、未部署
+
+实现与边界
+1. native15只在内部非前向边轮询待处理信号。每个循环必经这种边，严格前向路径最多64条guest指令就到轮询或外部出口，因此异步延迟仍有界。同步访存故障继续使用精确的指令前快照。后续增加辅助函数或扩大region预算时必须重新验证这个界限。
+2. native16将条件保留为kCondition语义节点，IR语义版本升为5。在块内按精确SSA标志值和加减法进位约定复用LBT条件结果；块入口清空匹配，CCMP选择结果、逻辑/软件标志不会误用旧硬件状态。其他情况从canonical NZCV求值。标志生成和条件分支直接使用已分配输入，减少中转。
+3. native17让相邻后继顺序执行，其他边复制放到独立控制代码；待处理信号的状态发布/退出移到正常路径之外。复制前捕获源位置，不依赖发码顺序。遵守现有enable_lbt_conditions/enable_lbt_flag_spans开关，HWCAP仍控制真实可用指令。没有改变guest可见的算术、访存和同步故障语义。
+这些改动没有增加已支持的guest指令类别；现有分配器仍是局部线性扫描加受限区域参数保留，并非完整的全局区间分配/合并。
+
+受控成本拆解
+固定验证机CPU2，缓存关闭，同一进程配置，100000次测量加预热；各阶段3轮交替。计数包含进程启动、1100次预热、测量段和lxc包装，耗时是负载自行报告的测量段；两者范围不同。不是纯热点静态膨胀、每帧成本或真实应用覆盖率。
+相邻阶段分支计数实验的百分比均相对native16关闭新后端的对照，不能与早先不同批次耗时逐项当作同一基线：
+  decimal_parse native14:1: instructions +15.859%, cycles +29.255%, elapsed +33.140%
+  decimal_parse native15:1: instructions +1.487%, cycles +31.369%, elapsed +35.593%
+  decimal_parse native16:1: instructions -8.628%, cycles +4.999%, elapsed +5.639%
+  rle_expand native14:1: instructions +26.263%, cycles +7.801%, elapsed +8.360%
+  rle_expand native15:1: instructions +20.760%, cycles +6.384%, elapsed +6.824%
+  rle_expand native16:1: instructions +15.831%, cycles +2.392%, elapsed +2.513%
+仅移除前向轮询将解析额外指令由15.859%降至1.487%，但耗时由+33.140%变成+35.593%，不能称为提速；语义条件与直接输入降级后，指令变成-8.628%、耗时+5.639%。这组干预说明条件处理是主要可消除成本之一，不能把全部延迟归咎于轮询。
+最终native17独立PMU开关对照（五负载×3轮，所有计数运行率100%）：
+  decimal_parse: instructions -8.7472%, task-clock +4.467%, elapsed +5.840%
+  hash_bytes: instructions -0.0005%, task-clock -0.747%, elapsed +0.107%
+  rle_expand: instructions +14.1646%, task-clock +1.776%, elapsed +2.025%
+  pointer_chase: instructions +0.0007%, task-clock -0.101%, elapsed +0.018%
+  indirect_calls: instructions +0.0006%, task-clock +0.216%, elapsed +0.060%
+8负载×5轮的第二批时间对照：
+  decimal_parse: elapsed +5.605%；所有校验正确
+  hash_bytes: elapsed +0.084%；所有校验正确
+  rle_expand: elapsed +1.654%；所有校验正确
+  pointer_chase: elapsed +0.046%；所有校验正确
+  vector_mix: elapsed -0.021%；所有校验正确
+  float_dot: elapsed -0.003%；所有校验正确
+  indirect_calls: elapsed +0.036%；所有校验正确
+  atomic_update: elapsed +0.017%；所有校验正确
+另外两负载×3轮的cycles/branches/branch-misses计数再次得到解析+5.810%、RLE+1.685%耗时。布局调整后branches:u相对旧后端分别-16.065%/-1.197%，分支失败次数仅+0.385%/+1.103%；目前数据不支持把剩余退化简单归因于分支预测失败。源码证明控制转移布局改变，PMU证明事件数下降；这不等于完整的流水线瓶颈归因。
+在验证机另做1000万次固定循环校准，条件分支始终跳转与从不跳转均约2002万branches:u、3010万instructions:u，三轮一致，未将“仅已跳转分支”误当全部分支。原始汇编和事件日志保存在pmu-branch-calibration.json。Linux v6.18上游LoongArch perf映射将instructions/branches/branch-misses映射到0x01/0x02/0x03；这只作上游参考，不冒充验证机内核源码核验。来源：https://raw.githubusercontent.com/torvalds/linux/v6.18/arch/loongarch/kernel/perf_event.c 。
+性能门槛仍未通过。解析已省指令而仍多耗时约5.8%；RLE仍有约14.2%额外指令和约2.0%额外耗时。hash/pointer/indirect近乎不变，不能视为新后端已覆盖或优化这些整个负载。
+
+正确性与交付验证
+候选库SHA256：6761b96bb1961a0a6c1ec8881af5bfa810d80a6627e4229bef30d3c740420ba8。专项42通过；完整回归4126通过/12条件跳过。全套多数仍是旧后端测试，不能据此宣称新后端全覆盖。
+新增最大64指令前向链待处理退出、真实异步信号中断前向链、标志硬件/软件写者交替、合流条件、复用开关和跨保留标志指令的差分对照。专项继续覆盖真实页故障、脏寄存器/标志、栈溢出槽、循环、映射AOT恢复。
+跨exec缓存和超过64MiB映射AOT压力测试独立通过；product6 systemimage/vendorimage通过但未安装。IR/分配/恢复ASan+UBSan 20000变异样本和100000原始ARM编码（14030接受）通过；该sanitize记录来自native16，已逐字节确认最终IR与分配文件相同，native17发码由目标机专项和完整回归验证。
+18文件补丁回放匹配；开发机源码、产品库、设备五个私有测试文件摘要核对一致。installed-state确认boot_completed=1，实际运行库仍83d22a0a。保留历史native14/15/16证据，没有以最终结果覆盖失败/退化过程。
+
+下一阶段与启用门槛
+优先把剩余延迟分解为NZCV导出/条件消费依赖、访存地址和寄存器复制依赖、区域出口成本；需要生成代码和执行频率对应后再决定融合或延迟物化，不能仅凭IPC推断。若延迟物化NZCV，故障/异步退出必须有可恢复配方，不能让硬件标志跨不受控边界。
+继续补齐统一IR的其余整数与访存、间接调用/返回和辅助函数边界，然后FP/SIMD/原子及完整guest信号/sigreturn/重入、JIT/AOT生命周期、真实多应用验收；不因本轮性能改善提前启用。
+COVERAGE仍是156个旧分派方法工作清单：{'implemented': 15, 'pending': 139, 'partial': 2}；不是ISA或动态覆盖百分比。
+enable_unified_native默认OFF，仅私有测试进程设置BERBERIS_UNIFIED_NATIVE=1。用户要求完整实现并通过验证后才切换任何应用；旧后端回退不算新后端实现。GPU伪装/copy同步补偿、应用数据和缓存未改；未安装候选或镜像，未提交/推送。

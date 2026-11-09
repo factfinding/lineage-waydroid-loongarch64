@@ -1,0 +1,40 @@
+原神 Mali-G710 Vulkan 身份试验：已启用，保留供用户观察
+时间：2026-10-29 20:34 CST；Android PID 17926。
+
+范围：只为 com.miHoYo.ys.bilibili 启用 VK_LAYER_LOCAL_genshin_identity，层内再次检查进程包名（含冒号子进程）。
+GL property 恢复 custom:ARM|Mali-G710。
+Vulkan identity: name Mali-G710; vendorID 0x13b5; deviceID 0xa8620004;
+deviceType INTEGRATED_GPU; driverVersion VK_MAKE_VERSION(54,1,0)=226496512;
+driverID ARM_PROPRIETARY (9); driverName Mali-G710; driverInfo v1.r54p1。
+这是实验用合成 r54p1 身份，不是完整复制某台 Pixel 的驱动报告。
+GPU ID参考实际 Pixel 7/7a 报告：https://github.com/zenithblue-oss/panvk-kbase-android
+54.1.0 / Mali-G710 字符串参考公开报告索引：https://vkdb.niconiconi.us/submitter/nico
+后者详情无法访问；不能把合成 driverInfo 声称为该设备实际报告。
+
+覆写 vkGetPhysicalDeviceProperties / vkGetPhysicalDeviceProperties2 / KHR别名，
+pNext VkPhysicalDeviceDriverProperties / VkPhysicalDeviceVulkan12Properties 驱动身份一致。
+保留真实 apiVersion、features、extensions、limits、memory、队列、conformanceVersion、
+设备/驱动UUID和 pipelineCacheUUID，避免冒报无法实现的能力及破坏兼容性标识。
+未拦截任何渲染/计算/屏障调用；实际执行仍由原 RADV POLARIS10。
+
+验证：native LA64 与 ARM64→Berberis 各 baseline / 非目标加层 / 目标加层3组全通过。
+新旧/core/KHR/aggregate 查询一致；设备创建、队列查询和空闲等待通过；
+各组实际字段的能力、内存/队列及UUID摘要一致。probe-results.json 保存6组原始结果。
+测试先前返回4是测试对结构体填充字节做memcmp，不是能力差异；已改为字段比较。
+ARM探针必须经 berberis_program_runner_arm64，直接执行会误走宿主QEMU binfmt。
+
+真实游戏：20:34:19 instance spoof=1，properties输出Mali，device创建成功，
+20:34:19.903 Vulkan AdjustPrimarySwapChain，日志game-startup.log。
+maps只加载identity层，未加载GFXReconstruct；该PID crash buffer为空。
+本次没有清shader/JIT缓存，日志 no PSO cache loaded 不能解释为全部着色器已重编。
+头发是否改善等待用户观察；没有声称修复同步缺陷或GPU fault。
+
+layer SHA256: 999489d1f533a938a7fe30e7b8f0c549171389577508833aab81eb9450ded769
+真实RADV SHA256仍89d9d8863fc08e31bb85ae5acb9cbdf874de6ee5238ac752d910b4b52fd3a01a。
+Berberis SHA256仍7f683fc487ca3a3579c43c4d5d4166568bca6c9e1a1c4c658bf2bc9e0ab6ac00。
+运行属性memory=64/install_ahead=1/fallback_monitor=0保留。
+
+恢复：python3 hair-gpu-check-20261027/vulkan-identity-20261029/control.py restore
+精确恢复 backup.json 的原GL Adreno830与四项debug设置并重启原神。
+层文件会保留但不启用。无需重启Waydroid或改系统驱动。
+源代码、构建命令与二进制同时在本目录和开发机logs/vulkan-identity-20261029。

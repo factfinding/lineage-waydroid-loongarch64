@@ -1,0 +1,96 @@
+{
+  "passed": true,
+  "criterion": "All ten scheduling workloads faster in seven-round medians; correctness checked for every timed result",
+  "order_summary": [
+    {
+      "entries": 32,
+      "history": false,
+      "old_us": 1.1098368,
+      "new_us": 0.3544944,
+      "reduction_pct": 68.05887135838351,
+      "old_rank_lookups": 62,
+      "new_rank_lookups": 0
+    },
+    {
+      "entries": 32,
+      "history": true,
+      "old_us": 23.9212032,
+      "new_us": 2.5269535999999997,
+      "reduction_pct": 89.43634407152229,
+      "old_rank_lookups": 440,
+      "new_rank_lookups": 32
+    },
+    {
+      "entries": 1024,
+      "history": false,
+      "old_us": 79.55205128205128,
+      "new_us": 0.35723076923076924,
+      "reduction_pct": 99.55094713024532,
+      "old_rank_lookups": 6112,
+      "new_rank_lookups": 0
+    },
+    {
+      "entries": 1024,
+      "history": true,
+      "old_us": 1721.4373846153844,
+      "new_us": 84.95441025641026,
+      "reduction_pct": 95.06491429687458,
+      "old_rank_lookups": 31664,
+      "new_rank_lookups": 1024
+    },
+    {
+      "entries": 16384,
+      "history": false,
+      "old_us": 2583.415,
+      "new_us": 0.755,
+      "reduction_pct": 99.97077511743177,
+      "old_rank_lookups": 163328,
+      "new_rank_lookups": 0
+    },
+    {
+      "entries": 16384,
+      "history": true,
+      "old_us": 37880.43833333334,
+      "new_us": 2678.47,
+      "reduction_pct": 92.92914729119423,
+      "old_rank_lookups": 612514,
+      "new_rank_lookups": 16384
+    },
+    {
+      "entries": 65536,
+      "history": false,
+      "old_us": 12928.186666666666,
+      "new_us": 0.77,
+      "reduction_pct": 99.9940440216416,
+      "old_rank_lookups": 784384,
+      "new_rank_lookups": 0
+    },
+    {
+      "entries": 65536,
+      "history": true,
+      "old_us": 111132.78,
+      "new_us": 8537.186666666666,
+      "reduction_pct": 92.31803013776253,
+      "old_rank_lookups": 1840868,
+      "new_rank_lookups": 65536
+    },
+    {
+      "entries": 131072,
+      "history": false,
+      "old_us": 32799.81,
+      "new_us": 0.78,
+      "reduction_pct": 99.99762193744415,
+      "old_rank_lookups": 1570816,
+      "new_rank_lookups": 0
+    },
+    {
+      "entries": 131072,
+      "history": true,
+      "old_us": 218762.275,
+      "new_us": 16620.3,
+      "reduction_pct": 92.40257489551158,
+      "old_rank_lookups": 3693250,
+      "new_rank_lookups": 131072
+    }
+  ]
+}

@@ -1,0 +1,221 @@
+{
+  "runs": 24,
+  "results": [
+    {
+      "arch": "la64",
+      "variant": "reference",
+      "case": 2,
+      "rounds": 256,
+      "rc": 0,
+      "stdout": "CASE case=2 barrier=1 alternating=1 rounds=256 vertices=22089 bones=144 pose_delta=0.0173662522\nDEVICE name=AMD Radeon Graphics (RADV POLARIS10) api=4211042 driver=109056006 queue=0 robustBufferAccess=disabled\nRESULT case=2 barrier=1 alternating=1 rounds=256 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.26507798e-07 hash=d0d0c528485d6a70\n",
+      "stderr": "/vendor/etc/hwdata/amdgpu.ids: No such file or directory\n"
+    },
+    {
+      "arch": "la64",
+      "variant": "missing",
+      "case": 2,
+      "rounds": 256,
+      "rc": 1,
+      "stdout": "CASE case=2 barrier=0 alternating=1 rounds=256 vertices=22089 bones=144 pose_delta=0.0173662522\nDEVICE name=AMD Radeon Graphics (RADV POLARIS10) api=4211042 driver=109056006 queue=0 robustBufferAccess=disabled\nMISMATCH round=9 pose=1 bad_vertices=4501 prev_pose_matches=2389 nonfinite=0 guard=0 max_error=0.0158506629\nMISMATCH round=51 pose=1 bad_vertices=25 prev_pose_matches=0 nonfinite=0 guard=0 max_error=0.00181847245\nMISMATCH round=74 pose=0 bad_vertices=1582 prev_pose_matches=395 nonfinite=0 guard=0 max_error=0.0106129478\nMISMATCH round=76 pose=0 bad_vertices=299 prev_pose_matches=32 nonfinite=0 guard=0 max_error=0.000900289145\nMISMATCH round=87 pose=1 bad_vertices=215 prev_pose_matches=26 nonfinite=0 guard=0 max_error=0.0106129227\nMISMATCH round=98 pose=0 bad_vertices=5729 prev_pose_matches=1952 nonfinite=0 guard=0 max_error=0.0102157893\nMISMATCH round=106 pose=0 bad_vertices=53 prev_pose_matches=0 nonfinite=0 guard=0 max_error=0.000619190825\nMISMATCH round=111 pose=1 bad_vertices=126 prev_pose_matches=7 nonfinite=0 guard=0 max_error=0.00199420441\nMISMATCH round=123 pose=1 bad_vertices=1956 prev_pose_matches=476 nonfinite=0 guard=0 max_error=0.0101576233\nMISMATCH round=124 pose=0 bad_vertices=3737 prev_pose_matches=985 nonfinite=0 guard=0 max_error=0.00933852791\nMISMATCH round=138 pose=0 bad_vertices=1739 prev_pose_matches=449 nonfinite=0 guard=0 max_error=0.0167430925\nMISMATCH round=140 pose=0 bad_vertices=1090 prev_pose_matches=230 nonfinite=0 guard=0 max_error=0.00855290018\nMISMATCH round=141 pose=1 bad_vertices=832 prev_pose_matches=116 nonfinite=0 guard=0 max_error=0.00496954537\nMISMATCH round=143 pose=1 bad_vertices=2917 prev_pose_matches=1071 nonfinite=0 guard=0 max_error=0.010215792\nMISMATCH round=149 pose=1 bad_vertices=6443 prev_pose_matches=3577 nonfinite=0 guard=0 max_error=0.0173070817\nMISMATCH round=151 pose=1 bad_vertices=300 prev_pose_matches=14 nonfinite=0 guard=0 max_error=0.00095045932\nMISMATCH round=165 pose=1 bad_vertices=97 prev_pose_matches=0 nonfinite=0 guard=0 max_error=0.00151864949\nMISMATCH round=176 pose=0 bad_vertices=3031 prev_pose_matches=1054 nonfinite=0 guard=0 max_error=0.0106129478\nMISMATCH round=183 pose=1 bad_vertices=2923 prev_pose_matches=1922 nonfinite=0 guard=0 max_error=0.0173662518\nMISMATCH round=190 pose=0 bad_vertices=2561 prev_pose_matches=1370 nonfinite=0 guard=0 max_error=0.0173070808\nMISMATCH round=202 pose=0 bad_vertices=6681 prev_pose_matches=3157 nonfinite=0 guard=0 max_error=0.014952923\nMISMATCH round=208 pose=0 bad_vertices=1111 prev_pose_matches=415 nonfinite=0 guard=0 max_error=0.00252163687\nMISMATCH round=224 pose=0 bad_vertices=1124 prev_pose_matches=342 nonfinite=0 guard=0 max_error=0.0106129478\nMISMATCH round=229 pose=1 bad_vertices=2328 prev_pose_matches=1109 nonfinite=0 guard=0 max_error=0.011393295\nMISMATCH round=244 pose=0 bad_vertices=2177 prev_pose_matches=393 nonfinite=0 guard=0 max_error=0.0102157893\nMISMATCH round=246 pose=0 bad_vertices=5783 prev_pose_matches=2641 nonfinite=0 guard=0 max_error=0.0173662533\nRESULT case=2 barrier=0 alternating=1 rounds=256 failed_rounds=26 bad_vertices=59360 prev_pose_matches=24122 nonfinite=0 guard_errors=0 max_error=0.0173662533 hash=d0d0c528485d6a70\n",
+      "stderr": "/vendor/etc/hwdata/amdgpu.ids: No such file or directory\n"
+    },
+    {
+      "arch": "la64",
+      "variant": "post_copy",
+      "case": 2,
+      "rounds": 256,
+      "rc": 0,
+      "stdout": "CASE case=2 barrier=0 alternating=1 rounds=256 vertices=22089 bones=144 pose_delta=0.0173662522\nDEVICE name=AMD Radeon Graphics (RADV POLARIS10) api=4211042 driver=109056006 queue=0 robustBufferAccess=disabled\nRESULT case=2 barrier=0 alternating=1 rounds=256 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.26507798e-07 hash=d0d0c528485d6a70\n",
+      "stderr": "/vendor/etc/hwdata/amdgpu.ids: No such file or directory\n"
+    },
+    {
+      "arch": "la64",
+      "variant": "sync2",
+      "case": 2,
+      "rounds": 256,
+      "rc": 0,
+      "stdout": "CASE case=2 barrier=0 alternating=1 rounds=256 vertices=22089 bones=144 pose_delta=0.0173662522\nDEVICE name=AMD Radeon Graphics (RADV POLARIS10) api=4211042 driver=109056006 queue=0 robustBufferAccess=disabled\nRESULT case=2 barrier=0 alternating=1 rounds=256 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.26507798e-07 hash=d0d0c528485d6a70\n",
+      "stderr": "/vendor/etc/hwdata/amdgpu.ids: No such file or directory\n"
+    },
+    {
+      "arch": "la64",
+      "variant": "copy2",
+      "case": 2,
+      "rounds": 64,
+      "rc": 0,
+      "stdout": "CASE case=2 barrier=0 alternating=1 rounds=64 vertices=22089 bones=144 pose_delta=0.0173662522\nDEVICE name=AMD Radeon Graphics (RADV POLARIS10) api=4211042 driver=109056006 queue=0 robustBufferAccess=disabled\nRESULT case=2 barrier=0 alternating=1 rounds=64 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.26507798e-07 hash=d0d0c528485d6a70\n",
+      "stderr": "/vendor/etc/hwdata/amdgpu.ids: No such file or directory\n"
+    },
+    {
+      "arch": "la64",
+      "variant": "copy2khr",
+      "case": 2,
+      "rounds": 64,
+      "rc": 0,
+      "stdout": "CASE case=2 barrier=0 alternating=1 rounds=64 vertices=22089 bones=144 pose_delta=0.0173662522\nDEVICE name=AMD Radeon Graphics (RADV POLARIS10) api=4211042 driver=109056006 queue=0 robustBufferAccess=disabled\nRESULT case=2 barrier=0 alternating=1 rounds=64 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.26507798e-07 hash=d0d0c528485d6a70\n",
+      "stderr": "/vendor/etc/hwdata/amdgpu.ids: No such file or directory\n"
+    },
+    {
+      "arch": "la64",
+      "variant": "with_identity",
+      "case": 2,
+      "rounds": 64,
+      "rc": 0,
+      "stdout": "CASE case=2 barrier=0 alternating=1 rounds=64 vertices=22089 bones=144 pose_delta=0.0173662522\nDEVICE name=Mali-G710 api=4211042 driver=226496512 queue=0 robustBufferAccess=disabled\nRESULT case=2 barrier=0 alternating=1 rounds=64 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.26507798e-07 hash=d0d0c528485d6a70\n",
+      "stderr": "/vendor/etc/hwdata/amdgpu.ids: No such file or directory\n"
+    },
+    {
+      "arch": "la64",
+      "variant": "case0",
+      "case": 0,
+      "rounds": 32,
+      "rc": 0,
+      "stdout": "CASE case=0 barrier=0 alternating=1 rounds=32 vertices=1124 bones=7 pose_delta=0.0141165959\nDEVICE name=AMD Radeon Graphics (RADV POLARIS10) api=4211042 driver=109056006 queue=0 robustBufferAccess=disabled\nRESULT case=0 barrier=0 alternating=1 rounds=32 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.06228026e-07 hash=11f74079741bd8cd\n",
+      "stderr": "/vendor/etc/hwdata/amdgpu.ids: No such file or directory\n"
+    },
+    {
+      "arch": "la64",
+      "variant": "case1",
+      "case": 1,
+      "rounds": 32,
+      "rc": 0,
+      "stdout": "CASE case=1 barrier=0 alternating=1 rounds=32 vertices=234 bones=2 pose_delta=2.9032725e-05\nDEVICE name=AMD Radeon Graphics (RADV POLARIS10) api=4211042 driver=109056006 queue=0 robustBufferAccess=disabled\nRESULT case=1 barrier=0 alternating=1 rounds=32 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.02739831e-07 hash=7943752d4297b29f\n",
+      "stderr": "/vendor/etc/hwdata/amdgpu.ids: No such file or directory\n"
+    },
+    {
+      "arch": "la64",
+      "variant": "case3",
+      "case": 3,
+      "rounds": 32,
+      "rc": 0,
+      "stdout": "CASE case=3 barrier=0 alternating=1 rounds=32 vertices=2513 bones=18 pose_delta=0.00450034227\nDEVICE name=AMD Radeon Graphics (RADV POLARIS10) api=4211042 driver=109056006 queue=0 robustBufferAccess=disabled\nRESULT case=3 barrier=0 alternating=1 rounds=32 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.12574906e-07 hash=bedd7e0fcc8fcad9\n",
+      "stderr": "/vendor/etc/hwdata/amdgpu.ids: No such file or directory\n"
+    },
+    {
+      "arch": "la64",
+      "variant": "case4",
+      "case": 4,
+      "rounds": 32,
+      "rc": 0,
+      "stdout": "CASE case=4 barrier=0 alternating=1 rounds=32 vertices=1124 bones=7 pose_delta=0.0204108303\nDEVICE name=AMD Radeon Graphics (RADV POLARIS10) api=4211042 driver=109056006 queue=0 robustBufferAccess=disabled\nRESULT case=4 barrier=0 alternating=1 rounds=32 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.11785469e-07 hash=ac51c3738cc4736e\n",
+      "stderr": "/vendor/etc/hwdata/amdgpu.ids: No such file or directory\n"
+    },
+    {
+      "arch": "la64",
+      "variant": "case5",
+      "case": 5,
+      "rounds": 32,
+      "rc": 0,
+      "stdout": "CASE case=5 barrier=0 alternating=1 rounds=32 vertices=138 bones=10 pose_delta=0.0032143088\nDEVICE name=AMD Radeon Graphics (RADV POLARIS10) api=4211042 driver=109056006 queue=0 robustBufferAccess=disabled\nRESULT case=5 barrier=0 alternating=1 rounds=32 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=9.32681939e-08 hash=b4f16e8afec0faa8\n",
+      "stderr": "/vendor/etc/hwdata/amdgpu.ids: No such file or directory\n"
+    },
+    {
+      "arch": "arm64",
+      "variant": "reference",
+      "case": 2,
+      "rounds": 256,
+      "rc": 0,
+      "stdout": "CASE case=2 barrier=1 alternating=1 rounds=256 vertices=22089 bones=144 pose_delta=0.0173662522\nDEVICE name=AMD Radeon Graphics (RADV POLARIS10) api=4211042 driver=109056006 queue=0 robustBufferAccess=disabled\nRESULT case=2 barrier=1 alternating=1 rounds=256 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.26507798e-07 hash=d0d0c528485d6a70\n",
+      "stderr": "/vendor/etc/hwdata/amdgpu.ids: No such file or directory\n"
+    },
+    {
+      "arch": "arm64",
+      "variant": "missing",
+      "case": 2,
+      "rounds": 256,
+      "rc": 1,
+      "stdout": "CASE case=2 barrier=0 alternating=1 rounds=256 vertices=22089 bones=144 pose_delta=0.0173662522\nDEVICE name=AMD Radeon Graphics (RADV POLARIS10) api=4211042 driver=109056006 queue=0 robustBufferAccess=disabled\nMISMATCH round=7 pose=1 bad_vertices=8993 prev_pose_matches=4592 nonfinite=0 guard=0 max_error=0.0173070817\nMISMATCH round=19 pose=1 bad_vertices=3245 prev_pose_matches=2239 nonfinite=0 guard=0 max_error=0.0173662518\nMISMATCH round=20 pose=0 bad_vertices=544 prev_pose_matches=64 nonfinite=0 guard=0 max_error=0.00108624237\nMISMATCH round=23 pose=1 bad_vertices=2533 prev_pose_matches=706 nonfinite=0 guard=0 max_error=0.0167430901\nMISMATCH round=24 pose=0 bad_vertices=1058 prev_pose_matches=384 nonfinite=0 guard=0 max_error=0.00622855342\nMISMATCH round=33 pose=1 bad_vertices=6404 prev_pose_matches=3265 nonfinite=0 guard=0 max_error=0.0156609614\nMISMATCH round=35 pose=1 bad_vertices=10773 prev_pose_matches=7480 nonfinite=0 guard=0 max_error=0.0173662518\nMISMATCH round=44 pose=0 bad_vertices=4163 prev_pose_matches=1769 nonfinite=0 guard=0 max_error=0.0143556717\nMISMATCH round=49 pose=1 bad_vertices=3464 prev_pose_matches=1490 nonfinite=0 guard=0 max_error=0.0173662518\nMISMATCH round=56 pose=0 bad_vertices=5330 prev_pose_matches=2141 nonfinite=0 guard=0 max_error=0.0173662533\nMISMATCH round=63 pose=1 bad_vertices=181 prev_pose_matches=2 nonfinite=0 guard=0 max_error=0.0101175337\nMISMATCH round=81 pose=1 bad_vertices=945 prev_pose_matches=378 nonfinite=0 guard=0 max_error=0.011393295\nMISMATCH round=84 pose=0 bad_vertices=3768 prev_pose_matches=1400 nonfinite=0 guard=0 max_error=0.011887244\nMISMATCH round=87 pose=1 bad_vertices=2311 prev_pose_matches=183 nonfinite=0 guard=0 max_error=0.0102105529\nMISMATCH round=103 pose=1 bad_vertices=4006 prev_pose_matches=1980 nonfinite=0 guard=0 max_error=0.0173662518\nMISMATCH round=112 pose=0 bad_vertices=7101 prev_pose_matches=2498 nonfinite=0 guard=0 max_error=0.0173070808\nMISMATCH round=118 pose=0 bad_vertices=4008 prev_pose_matches=1700 nonfinite=0 guard=0 max_error=0.00843266497\nMISMATCH round=129 pose=1 bad_vertices=8985 prev_pose_matches=4665 nonfinite=0 guard=0 max_error=0.0173070817\nMISMATCH round=149 pose=1 bad_vertices=119 prev_pose_matches=0 nonfinite=0 guard=0 max_error=0.00108624443\nMISMATCH round=172 pose=0 bad_vertices=2296 prev_pose_matches=979 nonfinite=0 guard=0 max_error=0.0173662533\nMISMATCH round=178 pose=0 bad_vertices=4230 prev_pose_matches=1433 nonfinite=0 guard=0 max_error=0.0167430925\nMISMATCH round=187 pose=1 bad_vertices=3226 prev_pose_matches=1370 nonfinite=0 guard=0 max_error=0.00929529819\nMISMATCH round=199 pose=1 bad_vertices=8785 prev_pose_matches=5235 nonfinite=0 guard=0 max_error=0.0158506629\nMISMATCH round=205 pose=1 bad_vertices=4122 prev_pose_matches=1304 nonfinite=0 guard=0 max_error=0.0106129227\nMISMATCH round=219 pose=1 bad_vertices=3297 prev_pose_matches=1674 nonfinite=0 guard=0 max_error=0.0173662518\nMISMATCH round=220 pose=0 bad_vertices=6152 prev_pose_matches=2232 nonfinite=0 guard=0 max_error=0.0106129478\nMISMATCH round=236 pose=0 bad_vertices=9491 prev_pose_matches=6114 nonfinite=0 guard=0 max_error=0.0173662533\nMISMATCH round=242 pose=0 bad_vertices=1615 prev_pose_matches=580 nonfinite=0 guard=0 max_error=0.0173070808\nRESULT case=2 barrier=0 alternating=1 rounds=256 failed_rounds=28 bad_vertices=121145 prev_pose_matches=57857 nonfinite=0 guard_errors=0 max_error=0.0173662533 hash=d0d0c528485d6a70\n",
+      "stderr": "/vendor/etc/hwdata/amdgpu.ids: No such file or directory\n"
+    },
+    {
+      "arch": "arm64",
+      "variant": "post_copy",
+      "case": 2,
+      "rounds": 256,
+      "rc": 0,
+      "stdout": "CASE case=2 barrier=0 alternating=1 rounds=256 vertices=22089 bones=144 pose_delta=0.0173662522\nDEVICE name=AMD Radeon Graphics (RADV POLARIS10) api=4211042 driver=109056006 queue=0 robustBufferAccess=disabled\nRESULT case=2 barrier=0 alternating=1 rounds=256 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.26507798e-07 hash=d0d0c528485d6a70\n",
+      "stderr": "/vendor/etc/hwdata/amdgpu.ids: No such file or directory\n"
+    },
+    {
+      "arch": "arm64",
+      "variant": "sync2",
+      "case": 2,
+      "rounds": 256,
+      "rc": 0,
+      "stdout": "CASE case=2 barrier=0 alternating=1 rounds=256 vertices=22089 bones=144 pose_delta=0.0173662522\nDEVICE name=AMD Radeon Graphics (RADV POLARIS10) api=4211042 driver=109056006 queue=0 robustBufferAccess=disabled\nRESULT case=2 barrier=0 alternating=1 rounds=256 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.26507798e-07 hash=d0d0c528485d6a70\n",
+      "stderr": "/vendor/etc/hwdata/amdgpu.ids: No such file or directory\n"
+    },
+    {
+      "arch": "arm64",
+      "variant": "copy2",
+      "case": 2,
+      "rounds": 64,
+      "rc": 0,
+      "stdout": "CASE case=2 barrier=0 alternating=1 rounds=64 vertices=22089 bones=144 pose_delta=0.0173662522\nDEVICE name=AMD Radeon Graphics (RADV POLARIS10) api=4211042 driver=109056006 queue=0 robustBufferAccess=disabled\nRESULT case=2 barrier=0 alternating=1 rounds=64 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.26507798e-07 hash=d0d0c528485d6a70\n",
+      "stderr": "/vendor/etc/hwdata/amdgpu.ids: No such file or directory\n"
+    },
+    {
+      "arch": "arm64",
+      "variant": "copy2khr",
+      "case": 2,
+      "rounds": 64,
+      "rc": 0,
+      "stdout": "CASE case=2 barrier=0 alternating=1 rounds=64 vertices=22089 bones=144 pose_delta=0.0173662522\nDEVICE name=AMD Radeon Graphics (RADV POLARIS10) api=4211042 driver=109056006 queue=0 robustBufferAccess=disabled\nRESULT case=2 barrier=0 alternating=1 rounds=64 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.26507798e-07 hash=d0d0c528485d6a70\n",
+      "stderr": "/vendor/etc/hwdata/amdgpu.ids: No such file or directory\n"
+    },
+    {
+      "arch": "arm64",
+      "variant": "with_identity",
+      "case": 2,
+      "rounds": 64,
+      "rc": 0,
+      "stdout": "CASE case=2 barrier=0 alternating=1 rounds=64 vertices=22089 bones=144 pose_delta=0.0173662522\nDEVICE name=Mali-G710 api=4211042 driver=226496512 queue=0 robustBufferAccess=disabled\nRESULT case=2 barrier=0 alternating=1 rounds=64 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.26507798e-07 hash=d0d0c528485d6a70\n",
+      "stderr": "/vendor/etc/hwdata/amdgpu.ids: No such file or directory\n"
+    },
+    {
+      "arch": "arm64",
+      "variant": "case0",
+      "case": 0,
+      "rounds": 32,
+      "rc": 0,
+      "stdout": "CASE case=0 barrier=0 alternating=1 rounds=32 vertices=1124 bones=7 pose_delta=0.0141165959\nDEVICE name=AMD Radeon Graphics (RADV POLARIS10) api=4211042 driver=109056006 queue=0 robustBufferAccess=disabled\nRESULT case=0 barrier=0 alternating=1 rounds=32 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.06228026e-07 hash=11f74079741bd8cd\n",
+      "stderr": "/vendor/etc/hwdata/amdgpu.ids: No such file or directory\n"
+    },
+    {
+      "arch": "arm64",
+      "variant": "case1",
+      "case": 1,
+      "rounds": 32,
+      "rc": 0,
+      "stdout": "CASE case=1 barrier=0 alternating=1 rounds=32 vertices=234 bones=2 pose_delta=2.9032725e-05\nDEVICE name=AMD Radeon Graphics (RADV POLARIS10) api=4211042 driver=109056006 queue=0 robustBufferAccess=disabled\nRESULT case=1 barrier=0 alternating=1 rounds=32 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.02739831e-07 hash=7943752d4297b29f\n",
+      "stderr": "/vendor/etc/hwdata/amdgpu.ids: No such file or directory\n"
+    },
+    {
+      "arch": "arm64",
+      "variant": "case3",
+      "case": 3,
+      "rounds": 32,
+      "rc": 0,
+      "stdout": "CASE case=3 barrier=0 alternating=1 rounds=32 vertices=2513 bones=18 pose_delta=0.00450034227\nDEVICE name=AMD Radeon Graphics (RADV POLARIS10) api=4211042 driver=109056006 queue=0 robustBufferAccess=disabled\nRESULT case=3 barrier=0 alternating=1 rounds=32 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.12574906e-07 hash=bedd7e0fcc8fcad9\n",
+      "stderr": "/vendor/etc/hwdata/amdgpu.ids: No such file or directory\n"
+    },
+    {
+      "arch": "arm64",
+      "variant": "case4",
+      "case": 4,
+      "rounds": 32,
+      "rc": 0,
+      "stdout": "CASE case=4 barrier=0 alternating=1 rounds=32 vertices=1124 bones=7 pose_delta=0.0204108303\nDEVICE name=AMD Radeon Graphics (RADV POLARIS10) api=4211042 driver=109056006 queue=0 robustBufferAccess=disabled\nRESULT case=4 barrier=0 alternating=1 rounds=32 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.11785469e-07 hash=ac51c3738cc4736e\n",
+      "stderr": "/vendor/etc/hwdata/amdgpu.ids: No such file or directory\n"
+    },
+    {
+      "arch": "arm64",
+      "variant": "case5",
+      "case": 5,
+      "rounds": 32,
+      "rc": 0,
+      "stdout": "CASE case=5 barrier=0 alternating=1 rounds=32 vertices=138 bones=10 pose_delta=0.0032143088\nDEVICE name=AMD Radeon Graphics (RADV POLARIS10) api=4211042 driver=109056006 queue=0 robustBufferAccess=disabled\nRESULT case=5 barrier=0 alternating=1 rounds=32 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=9.32681939e-08 hash=b4f16e8afec0faa8\n",
+      "stderr": "/vendor/etc/hwdata/amdgpu.ids: No such file or directory\n"
+    }
+  ]
+}

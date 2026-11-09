@@ -1,0 +1,62 @@
+[
+  {
+    "path": "system/framework/services.jar",
+    "name": "services.jar",
+    "sha256": "a2c89c7a79115116c859992af5374283c800becc9d54c6524ce644c125392a94",
+    "mode": 420
+  },
+  {
+    "path": "system/bin/surfaceflinger",
+    "name": "surfaceflinger",
+    "mode": 493,
+    "sha256": "555b792646c9eec8da2db10eb980a06ca0d002f9a9fc49c73ce53ced4dbda4c1"
+  },
+  {
+    "path": "system/bin/hw/vendor.waydroid.task@1.0-service",
+    "name": "vendor.waydroid.task@1.0-service",
+    "mode": 493,
+    "sha256": "b37ba9791462f174ab9458f7205ce67636e7e48bb04cd320d29e15c03ee83692"
+  },
+  {
+    "path": "system/framework/org.lineageos.platform.jar",
+    "name": "org.lineageos.platform.jar",
+    "mode": 420,
+    "sha256": "03c3e7e2dc6efda6e8a25cbbb00a8869d8378be56296fb92c2bee0b618753c97"
+  },
+  {
+    "path": "system/system_ext/priv-app/SystemUI/SystemUI.apk",
+    "name": "SystemUI.apk",
+    "sha256": "f0b22de6c65cfbfcb01be7c4b030a7c11071056bf2ffde9096e862dd2a9bfaa4",
+    "mode": 420
+  },
+  {
+    "path": "vendor/lib64/hw/hwcomposer.waydroid.so",
+    "name": "hwcomposer.waydroid.so",
+    "sha256": "067f7942b0b1ede185ca8d04a8f2f1354f878a875a12efb78f8c21e9a82eb312",
+    "mode": 420
+  },
+  {
+    "path": "vendor/lib64/vendor.waydroid.window@1.3.so",
+    "name": "vendor.waydroid.window@1.3.so",
+    "sha256": "bacc3aeed8fff4a542cdf8f105c614b437fe6bbdc821d6a4cbf4d2bf764bb6eb",
+    "mode": 420
+  },
+  {
+    "path": "vendor/etc/vintf/manifest/manifest_waydroid.xml",
+    "name": "manifest_waydroid.xml",
+    "sha256": "3b87da2cc07abf677cbac3d77e5366f093ee656537b3f3df0c39708a55efa2da",
+    "mode": 420
+  },
+  {
+    "path": "system/product/etc/vintf/compatibility_matrix.xml",
+    "name": "compatibility_matrix.xml",
+    "sha256": "f9097cee0a6b0148c7c1f6cbe2382423837fa756bfe2e6b79077fcd8c93a99aa",
+    "mode": 420
+  },
+  {
+    "path": "vendor/lib64/vendor.waydroid.window@1.4.so",
+    "name": "vendor.waydroid.window@1.4.so",
+    "sha256": "ca5bc6f9e571b5bcf5def390d25483e95d83754067d09124a9afb6a241d834da",
+    "mode": 420
+  }
+]

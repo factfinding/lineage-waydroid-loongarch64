@@ -1,0 +1,197 @@
+{
+  "layer_sha256": "581460aaf1107c426de8dff8288a2b43810bbb3d19db04e407514dd8047d6551",
+  "runs": [
+    {
+      "arch": "la64",
+      "variant": "reference",
+      "case": 2,
+      "rounds": 256,
+      "rc": 0,
+      "result": "RESULT case=2 barrier=1 alternating=1 rounds=256 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.26507798e-07 hash=d0d0c528485d6a70"
+    },
+    {
+      "arch": "la64",
+      "variant": "missing",
+      "case": 2,
+      "rounds": 256,
+      "rc": 1,
+      "result": "RESULT case=2 barrier=0 alternating=1 rounds=256 failed_rounds=26 bad_vertices=59360 prev_pose_matches=24122 nonfinite=0 guard_errors=0 max_error=0.0173662533 hash=d0d0c528485d6a70"
+    },
+    {
+      "arch": "la64",
+      "variant": "post_copy",
+      "case": 2,
+      "rounds": 256,
+      "rc": 0,
+      "result": "RESULT case=2 barrier=0 alternating=1 rounds=256 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.26507798e-07 hash=d0d0c528485d6a70"
+    },
+    {
+      "arch": "la64",
+      "variant": "sync2",
+      "case": 2,
+      "rounds": 256,
+      "rc": 0,
+      "result": "RESULT case=2 barrier=0 alternating=1 rounds=256 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.26507798e-07 hash=d0d0c528485d6a70"
+    },
+    {
+      "arch": "la64",
+      "variant": "copy2",
+      "case": 2,
+      "rounds": 64,
+      "rc": 0,
+      "result": "RESULT case=2 barrier=0 alternating=1 rounds=64 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.26507798e-07 hash=d0d0c528485d6a70"
+    },
+    {
+      "arch": "la64",
+      "variant": "copy2khr",
+      "case": 2,
+      "rounds": 64,
+      "rc": 0,
+      "result": "RESULT case=2 barrier=0 alternating=1 rounds=64 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.26507798e-07 hash=d0d0c528485d6a70"
+    },
+    {
+      "arch": "la64",
+      "variant": "with_identity",
+      "case": 2,
+      "rounds": 64,
+      "rc": 0,
+      "result": "RESULT case=2 barrier=0 alternating=1 rounds=64 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.26507798e-07 hash=d0d0c528485d6a70"
+    },
+    {
+      "arch": "la64",
+      "variant": "case0",
+      "case": 0,
+      "rounds": 32,
+      "rc": 0,
+      "result": "RESULT case=0 barrier=0 alternating=1 rounds=32 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.06228026e-07 hash=11f74079741bd8cd"
+    },
+    {
+      "arch": "la64",
+      "variant": "case1",
+      "case": 1,
+      "rounds": 32,
+      "rc": 0,
+      "result": "RESULT case=1 barrier=0 alternating=1 rounds=32 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.02739831e-07 hash=7943752d4297b29f"
+    },
+    {
+      "arch": "la64",
+      "variant": "case3",
+      "case": 3,
+      "rounds": 32,
+      "rc": 0,
+      "result": "RESULT case=3 barrier=0 alternating=1 rounds=32 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.12574906e-07 hash=bedd7e0fcc8fcad9"
+    },
+    {
+      "arch": "la64",
+      "variant": "case4",
+      "case": 4,
+      "rounds": 32,
+      "rc": 0,
+      "result": "RESULT case=4 barrier=0 alternating=1 rounds=32 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.11785469e-07 hash=ac51c3738cc4736e"
+    },
+    {
+      "arch": "la64",
+      "variant": "case5",
+      "case": 5,
+      "rounds": 32,
+      "rc": 0,
+      "result": "RESULT case=5 barrier=0 alternating=1 rounds=32 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=9.32681939e-08 hash=b4f16e8afec0faa8"
+    },
+    {
+      "arch": "arm64",
+      "variant": "reference",
+      "case": 2,
+      "rounds": 256,
+      "rc": 0,
+      "result": "RESULT case=2 barrier=1 alternating=1 rounds=256 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.26507798e-07 hash=d0d0c528485d6a70"
+    },
+    {
+      "arch": "arm64",
+      "variant": "missing",
+      "case": 2,
+      "rounds": 256,
+      "rc": 1,
+      "result": "RESULT case=2 barrier=0 alternating=1 rounds=256 failed_rounds=28 bad_vertices=121145 prev_pose_matches=57857 nonfinite=0 guard_errors=0 max_error=0.0173662533 hash=d0d0c528485d6a70"
+    },
+    {
+      "arch": "arm64",
+      "variant": "post_copy",
+      "case": 2,
+      "rounds": 256,
+      "rc": 0,
+      "result": "RESULT case=2 barrier=0 alternating=1 rounds=256 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.26507798e-07 hash=d0d0c528485d6a70"
+    },
+    {
+      "arch": "arm64",
+      "variant": "sync2",
+      "case": 2,
+      "rounds": 256,
+      "rc": 0,
+      "result": "RESULT case=2 barrier=0 alternating=1 rounds=256 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.26507798e-07 hash=d0d0c528485d6a70"
+    },
+    {
+      "arch": "arm64",
+      "variant": "copy2",
+      "case": 2,
+      "rounds": 64,
+      "rc": 0,
+      "result": "RESULT case=2 barrier=0 alternating=1 rounds=64 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.26507798e-07 hash=d0d0c528485d6a70"
+    },
+    {
+      "arch": "arm64",
+      "variant": "copy2khr",
+      "case": 2,
+      "rounds": 64,
+      "rc": 0,
+      "result": "RESULT case=2 barrier=0 alternating=1 rounds=64 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.26507798e-07 hash=d0d0c528485d6a70"
+    },
+    {
+      "arch": "arm64",
+      "variant": "with_identity",
+      "case": 2,
+      "rounds": 64,
+      "rc": 0,
+      "result": "RESULT case=2 barrier=0 alternating=1 rounds=64 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.26507798e-07 hash=d0d0c528485d6a70"
+    },
+    {
+      "arch": "arm64",
+      "variant": "case0",
+      "case": 0,
+      "rounds": 32,
+      "rc": 0,
+      "result": "RESULT case=0 barrier=0 alternating=1 rounds=32 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.06228026e-07 hash=11f74079741bd8cd"
+    },
+    {
+      "arch": "arm64",
+      "variant": "case1",
+      "case": 1,
+      "rounds": 32,
+      "rc": 0,
+      "result": "RESULT case=1 barrier=0 alternating=1 rounds=32 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.02739831e-07 hash=7943752d4297b29f"
+    },
+    {
+      "arch": "arm64",
+      "variant": "case3",
+      "case": 3,
+      "rounds": 32,
+      "rc": 0,
+      "result": "RESULT case=3 barrier=0 alternating=1 rounds=32 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.12574906e-07 hash=bedd7e0fcc8fcad9"
+    },
+    {
+      "arch": "arm64",
+      "variant": "case4",
+      "case": 4,
+      "rounds": 32,
+      "rc": 0,
+      "result": "RESULT case=4 barrier=0 alternating=1 rounds=32 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=1.11785469e-07 hash=ac51c3738cc4736e"
+    },
+    {
+      "arch": "arm64",
+      "variant": "case5",
+      "case": 5,
+      "rounds": 32,
+      "rc": 0,
+      "result": "RESULT case=5 barrier=0 alternating=1 rounds=32 failed_rounds=0 bad_vertices=0 prev_pose_matches=0 nonfinite=0 guard_errors=0 max_error=9.32681939e-08 hash=b4f16e8afec0faa8"
+    }
+  ]
+}

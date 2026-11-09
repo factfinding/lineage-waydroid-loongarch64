@@ -1,0 +1,14 @@
+{
+  "runtime/arm64/persistent_code_cache.cc": {
+    "before": "7c8b1b37c48f56d0384db453ef88ba28315b9951e44ffbb864848351f63bfed4",
+    "after": "e7f2f8fb53b8d2605cb028af551bf9a86e64641117aba54ba99752bae50e3265"
+  },
+  "runtime/arm64/persistent_code_cache_test.cc": {
+    "before": "8ee073975281715c3f9a28cb9a2e7ed317f04e0731bd261ab2ef9e07f07ea67a",
+    "after": "4be41ffe81f916825e122b8822180e4c85b41b54e7503e8464b82fd8dffa2e06"
+  },
+  "runtime_primitives/include/berberis/runtime_primitives/persistent_code_cache.h": {
+    "before": "1d91147247087257cb2f277d0f395c0f753e22a6d180d5818c55e8e4d9251255",
+    "after": "b22dd2250e308af6518a92f62996564617320da5c9d16aae22cf849b06fcaee3"
+  }
+}

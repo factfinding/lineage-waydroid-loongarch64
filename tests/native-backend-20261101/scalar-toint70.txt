@@ -1,0 +1,36 @@
+  bool ScalarToIntFast(const Node& n, A::Label& done) {
+    const auto& f = n.fp;
+    if (f.operation != FpOperation::kToInt || !f.general || f.lanes != 1 || n.width != 32 ||
+        f.int_width != 32 || f.rounding != 3 || f.fractional)
+      return false;
+    auto* slow = as_.MakeLabel();
+    const V input = VectorInput(n.inputs[0], A::vr0);
+    as_.Movfr2grD(A::t0, input);
+    as_.BstrpickD(A::t0, A::t0, f.uns ? 31 : 30, 0);
+    as_.LiOptimized(A::t1, 0x3f800000);
+    as_.SubD(A::t0, A::t0, A::t1);
+    as_.LiOptimized(A::t1, (f.uns ? 0x4f800000u : 0x4f000000u) - 0x3f800000u);
+    as_.Bgeu(A::t0, A::t1, *slow);
+    EnsureFpEnvironment(n.fpcr_in);
+    // All admitted values fit signed 64 bits. The explicit truncating opcode
+    // is independent of FPCR.RMode; the activation already disables host traps.
+    as_.FtintrzLS(A::vr1, input);
+    if (plan_.locations[n.fpsr_out]) {
+      as_.Movfcsr2gr(A::t0);
+      as_.BitrevW(A::t0, A::t0);
+      as_.BstrpickD(A::t0, A::t0, 7, 3);
+      Read(*plan_.locations[n.fpsr_in], A::t1);
+      as_.Or(A::t0, A::t0, A::t1);
+      Write(*plan_.locations[n.fpsr_out], A::t0);
+    }
+    // Consume FPSR before publishing the integer, which can reuse its dying
+    // input register under the allocator's read-before-write contract.
+    if (plan_.locations[n.output]) {
+      as_.Movfr2grD(A::t0, A::vr1);
+      as_.BstrpickD(A::t0, A::t0, 31, 0);
+      Write(*plan_.locations[n.output], A::t0);
+    }
+    as_.B(done);
+    as_.Bind(slow);
+    return true;
+  }

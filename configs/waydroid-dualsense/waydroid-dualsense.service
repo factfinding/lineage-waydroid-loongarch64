@@ -1,0 +1,10 @@
+[Unit]
+Description=Restore DualSense input access in Waydroid
+After=waydroid-container.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/restore-waydroid-dualsense.py
+TimeoutStartSec=30
+StateDirectory=waydroid-dualsense
+StateDirectoryMode=0700

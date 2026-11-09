@@ -1,0 +1,11 @@
+{
+  "frameworks/libs/binary_translation/lite_translator/arm64_to_loongarch64/lite_translate_region.cc": "0ce795cd69c0dc79b7e85599c3af43043e0df140cd86852cf2015519fa0f8f29",
+  "frameworks/libs/binary_translation/lite_translator/include/berberis/lite_translator/lite_codegen_options.h": "e4e728da09372e561ad04e5fb12f10a264d3fb33c4579bd48ff7109c0a0fdd87",
+  "frameworks/libs/binary_translation/lite_translator/include/berberis/lite_translator/lite_translate_region.h": "b2706f2a7536c0370bf029881d50777aaf2e36d63da55804bd4f9e3223230033",
+  "frameworks/libs/binary_translation/guest_state/arm64/include/berberis/guest_state/guest_state_arch.h": "34705dd2fb6189220ee627f85b4fef1740eb1b3f4d6f68d002edf80d19feceb7",
+  "frameworks/libs/binary_translation/runtime/arm64/persistent_code_cache_test.cc": "0cccbb22e57db6153b55dc66820420bed801e4f763b7d1b227baf7769b394aa9",
+  "frameworks/libs/binary_translation/runtime/arm64/translator_loongarch64.cc": "fd1af15544c3d40b469e905f78e7fcd725b05a3dd51d19deecd07927e4420fcc",
+  "frameworks/libs/binary_translation/runtime/arm64/Android.bp": "e751d1e437efe3559270949b5cd608cf6566eae000f9c4763a2f267bec0cb0ba",
+  "frameworks/libs/binary_translation/runtime/arm64/return_cache_loongarch64_test.cc": "ebef7c7ce59d9a8941d1b1bd43b689e6879c994595e700c3e1d104507cdfce8c",
+  "frameworks/libs/binary_translation/runtime/arm64/aot/source.cc": "5b7fcb6794299c9c17502c0885c07d0846ce6c29a070bd0dc8b774542bf3f885"
+}

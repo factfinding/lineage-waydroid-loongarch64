@@ -1,0 +1,236 @@
+{
+  "date": "2026-11-09",
+  "workspace": "/home/noctis/aosp-la64",
+  "runtime_last_verified": "2026-11-03",
+  "pushed": false,
+  "projects": [
+    {
+      "path": "/home/noctis/aosp-la64/lineage-waydroid-23.2/device/waydroid/waydroid",
+      "base": "6d6a520292cb17156a4744450fd2c4fb8c980ab0",
+      "branch": "loongarch64/lineage-23.2",
+      "head": "96c6001d1fb43f11a708ff03cecd507e70e73ad8",
+      "tree": "5705b37d64d75ed6190daf24919d187f2b84a513"
+    },
+    {
+      "path": "/home/noctis/aosp-la64/lineage-waydroid-23.2/external/mesa3d",
+      "base": "3bbcc85b5fc8a12249d519c1111571a89027e95a",
+      "branch": "loongarch64/lineage-23.2",
+      "head": "8190fdd0289428f3a204e5f27f2bccfea09e9098",
+      "tree": "81f91c4bf4ba9e2b490d074a135263ccbf86ec72"
+    },
+    {
+      "path": "/home/noctis/aosp-la64/lineage-waydroid-23.2/external/perfetto",
+      "base": "df0f96de5f5c811168454194966553c869d56a80",
+      "branch": "handoff/20261109-source-checkpoint",
+      "head": "f6ea2535682411812879324734846350bedd447a",
+      "tree": "8d088a70211876ea4be0bcf52309ecdee7bb57ca"
+    },
+    {
+      "path": "/home/noctis/aosp-la64/lineage-waydroid-23.2/frameworks/base",
+      "base": "f79ce4a21cd8c7376891ce8dda690e41057755dd",
+      "branch": "lineage-23.2-loongarch64",
+      "head": "f936242ba97f93b1b2e1cc5d4e3231482d3164f7",
+      "tree": "924351576b092f8d29b19ddc0a033b25c55bce92"
+    },
+    {
+      "path": "/home/noctis/aosp-la64/lineage-waydroid-23.2/frameworks/libs/binary_translation",
+      "base": "3647dbf15a7350f8a289d9bc262534c4870482af",
+      "branch": "loongarch64/lineage-23.2",
+      "head": "d5382983a7b607ebfdee3c530821181ac0f34d6a",
+      "tree": "6097ad0a988a699b352c03c248869a706df8763a"
+    },
+    {
+      "path": "/home/noctis/aosp-la64/lineage-waydroid-23.2/frameworks/native",
+      "base": "bd8cc0d7391aaa06fad3a48fe4737384d94c11ed",
+      "branch": "handoff/20261109-source-checkpoint",
+      "head": "781daa5c17f69bf9c1045a0e574d4bb45f06f264",
+      "tree": "44a484ed69e416341e7244ee1963e9a513a70f47"
+    },
+    {
+      "path": "/home/noctis/aosp-la64/lineage-waydroid-23.2/frameworks/waydroid",
+      "base": "b18c6f83c0f97d3c77c73086dfd4e86d62825024",
+      "branch": "handoff/20261109-source-checkpoint",
+      "head": "ce16f479665fff3c1afc80d5f93338ff8bc4d0e8",
+      "tree": "6dc146de06a13b80fbc119a39696cf25e2a27d90"
+    },
+    {
+      "path": "/home/noctis/aosp-la64/lineage-waydroid-23.2/hardware/waydroid",
+      "base": "2c141e27cc49d985418e891e59d75993a09a29f1",
+      "branch": "handoff/20261109-source-checkpoint",
+      "head": "3e60f962939da34bde7aa2a523bbc1b8709cffda",
+      "tree": "b4623f493c243883896741ab6456eb69cdd5f31b"
+    },
+    {
+      "path": "/home/noctis/aosp-la64/lineage-waydroid-23.2/lineage-sdk",
+      "base": "f80d644bdda2257f81662eef8095d5969b162bff",
+      "branch": "handoff/20261109-source-checkpoint",
+      "head": "b874da8d02d6c7cb0b3d022f2e08ae110f86fdc1",
+      "tree": "52a28cd5814f5eb7542b1641fe9520afdc2c4598"
+    },
+    {
+      "path": "/home/noctis/aosp-la64/lineage-waydroid-23.2/system/sepolicy",
+      "base": "885cc500f6078a766d1f6def5ce4c06c55841773",
+      "branch": "handoff/20261109-source-checkpoint",
+      "head": "429acce01c5e0e11df8e25a98e1ecb17010ccb25",
+      "tree": "097795a8c8c8688ff6ae152d5cbd27b1ffd71a62"
+    },
+    {
+      "path": "/home/noctis/aosp-la64/lineage-waydroid-23.2/system/unwinding",
+      "base": "0741f899ebceea47dd118c4766c99d316c4311e7",
+      "branch": "handoff/20261109-source-checkpoint",
+      "head": "6c68d5613efb59f400c24ef91f862c8b48902c87",
+      "tree": "dafb9a7ec4a80b557997313ee836c5026a7f05ab"
+    },
+    {
+      "path": "/home/noctis/aosp-la64/waydroid-desktop",
+      "base": "a9aa7cbec1355b7c8613747bda56a8d5459b8b01",
+      "branch": "main",
+      "head": "6e3ceb5ddc500d55fac6e55376004d7726a09a77",
+      "tree": "0a15de08677ee83e69165b9f54c0fa1975bdc6ef"
+    },
+    {
+      "path": "/home/noctis/aosp-la64/waydroid-helper",
+      "base": "8e2c6fcf6dfab43b0769817f48f15170e9dfd248",
+      "branch": "loongarch64/main",
+      "head": "d3fe67b1baf80f3219a8a75fbf3c985746f10bee",
+      "tree": "4c6652ada119a082e397651034976a839fc54dce"
+    },
+    {
+      "path": "/home/noctis/aosp-la64/fcitx5-android-prebuilder/Lua",
+      "base": "504ef66d500fa1fb4f1684b6617b01342eee704a",
+      "branch": "handoff/20261109-source-checkpoint",
+      "head": "38c2f9e4420974c37a09503ed9ca77a464031291",
+      "tree": "661b303fb06ddd7de5e7aa3bb7de590af7515f9c"
+    },
+    {
+      "path": "/home/noctis/aosp-la64/fcitx5-android-prebuilder/OpenCC",
+      "base": "907bfcbbd3aae86ff04bc8eaca67c8af03108ddf",
+      "branch": "handoff/20261109-source-checkpoint",
+      "head": "0cb9fa64913730c82c3289374b8bc267463ca581",
+      "tree": "014d1d8f025383d0ffd8b4802555a986bf329825"
+    },
+    {
+      "path": "/home/noctis/aosp-la64/fcitx5-android-prebuilder/libuv",
+      "base": "b556c0629d0fd250b5feefbc91b84c6f5e3dae48",
+      "branch": "handoff/20261109-source-checkpoint",
+      "head": "790e86462b34b5e09b69d1f6a996a2344ef7a0f1",
+      "tree": "22ec4ad26050ef089da197a3c1681c1a2bc24822"
+    },
+    {
+      "path": "/home/noctis/aosp-la64/fcitx5-android-prebuilder/marisa-trie",
+      "base": "3e87d53b78e15f2f43783d5e376561a8c9722051",
+      "branch": "handoff/20261109-source-checkpoint",
+      "head": "2d88616c31190808c59a598c601310dafb20b98a",
+      "tree": "9c4d4fcb2449ee3279103556231140c195abea43"
+    },
+    {
+      "path": "/home/noctis/aosp-la64/fcitx5-android-prebuilder/zstd",
+      "base": "f8745da6ff1ad1e7bab384bd1f9d742439278e99",
+      "branch": "handoff/20261109-source-checkpoint",
+      "head": "87f010ffb97f7289acd21da19a19557d8f987251",
+      "tree": "e30f0ff79f05fad0d84d4bea418a7a4ee7ab311e"
+    },
+    {
+      "path": "/home/noctis/aosp-la64/fcitx5-android-prebuilder",
+      "base": "3f08b0e5eec5796b768e3adfc4c9b34f5648f6bf",
+      "head": "f0e205e9df63bcf51b0194ff36116d307ae8ad7d",
+      "tree": "ae27969a62e993315a9db582671fd4a8347fbd18",
+      "branch": "loongarch64-port"
+    }
+  ],
+  "patches_directory": "/home/noctis/aosp-la64/logs/developer-handoff-20261109",
+  "validation": {
+    "desktop_python": "63/63 passed",
+    "desktop_node": "4/4 passed",
+    "desktop_build": "passed with lucide-react use-client warnings",
+    "helper": "pytest unavailable",
+    "android_and_dependencies": "not rebuilt for source checkpoint"
+  },
+  "verification": {
+    "patch_replay": [
+      {
+        "project": "lineage-waydroid-23.2/device/waydroid/waydroid",
+        "tree_matches": true
+      },
+      {
+        "project": "lineage-waydroid-23.2/external/mesa3d",
+        "tree_matches": true
+      },
+      {
+        "project": "lineage-waydroid-23.2/external/perfetto",
+        "tree_matches": true
+      },
+      {
+        "project": "lineage-waydroid-23.2/frameworks/base",
+        "tree_matches": true
+      },
+      {
+        "project": "lineage-waydroid-23.2/frameworks/libs/binary_translation",
+        "tree_matches": true
+      },
+      {
+        "project": "lineage-waydroid-23.2/frameworks/native",
+        "tree_matches": true
+      },
+      {
+        "project": "lineage-waydroid-23.2/frameworks/waydroid",
+        "tree_matches": true
+      },
+      {
+        "project": "lineage-waydroid-23.2/hardware/waydroid",
+        "tree_matches": true
+      },
+      {
+        "project": "lineage-waydroid-23.2/lineage-sdk",
+        "tree_matches": true
+      },
+      {
+        "project": "lineage-waydroid-23.2/system/sepolicy",
+        "tree_matches": true
+      },
+      {
+        "project": "lineage-waydroid-23.2/system/unwinding",
+        "tree_matches": true
+      },
+      {
+        "project": "waydroid-desktop",
+        "tree_matches": true
+      },
+      {
+        "project": "waydroid-helper",
+        "tree_matches": true
+      },
+      {
+        "project": "fcitx5-android-prebuilder/Lua",
+        "tree_matches": true
+      },
+      {
+        "project": "fcitx5-android-prebuilder/OpenCC",
+        "tree_matches": true
+      },
+      {
+        "project": "fcitx5-android-prebuilder/libuv",
+        "tree_matches": true
+      },
+      {
+        "project": "fcitx5-android-prebuilder/marisa-trie",
+        "tree_matches": true
+      },
+      {
+        "project": "fcitx5-android-prebuilder/zstd",
+        "tree_matches": true
+      },
+      {
+        "project": "fcitx5-android-prebuilder",
+        "tree_matches": true
+      }
+    ],
+    "backend_hashes": {
+      "exit": 0,
+      "output": "{\n  \"reference\": \"native88d source subset, 2026-11-03\",\n  \"mismatches\": []\n}\n"
+    },
+    "source_commits": 19,
+    "excluded_artifacts": 2496
+  },
+  "excluded_artifacts_inventory": "/home/noctis/aosp-la64/logs/developer-handoff-20261109/integration-excluded.json"
+}

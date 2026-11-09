@@ -1,0 +1,42 @@
+[
+  {
+    "file": "assembler/include/berberis/assembler/loongarch64.h",
+    "before": "5c92ef2bffff808f55dd7831832fff9a5eb15ebddfade15adf25fe2ee2378786",
+    "after": "1f709489250dd1df33018aa41385c0a6bb6aaa1130c04541ccc87ea29c0525f0"
+  },
+  {
+    "file": "lite_translator/arm64_to_loongarch64/lite_translate_region.cc",
+    "before": "bf11b84f25343bf37f51b28011056addee5e0ae8ce80cbe3ac1b6179bdfaee98",
+    "after": "8d353eb488feec48e2db1a85fc869032cbd4ef491c70acba8461fcfadd3bcb14"
+  },
+  {
+    "file": "runtime/arm64/aot/format.cc",
+    "before": "d3ae757d89c721be2febf2a60174e2a389fa79d50c259645c623c5d61931979c",
+    "after": "cf21a7fbdb9b68fba01c6c8b83023515aee5cbbe3387eeca96a0a11971e777cd"
+  },
+  {
+    "file": "runtime/arm64/aot/format.h",
+    "before": "a86fe36b280d23b09d5a104da3e85331594a7a2811de84bafcf0c6fe583bbd50",
+    "after": "2cfc1dc5938cb414d69f023d08ff1fed2e90ebe85ea2b02142a6c33b9cb16ac4"
+  },
+  {
+    "file": "runtime/arm64/aot/loader.cc",
+    "before": "3f6f5a8e4665e64c5e2222788dd6648370ee8c014f817bc7703c32b44c096eef",
+    "after": "416d4ad1154997479ded30ac033c956bd7213f1c8572c0b428b28e655a33c73c"
+  },
+  {
+    "file": "runtime/arm64/aot/mapped_aot_test.cc",
+    "before": "753a46cdb2ade92d873c2e7b6e011a72770bf3a0edf0d526e344eb52be14b9fe",
+    "after": "2b48157a7adc9fb4348363a282e5174db80264bd5f9d577936552ede37d1632b"
+  },
+  {
+    "file": "runtime/arm64/math_coverage_loongarch64_test.cc",
+    "before": "39d834ec5dd15d2b00d5bb51c0dd0915e3ddd287ac8eb164685fd95176a8884d",
+    "after": "c02876dee400061f731c8a1796850843e4618c275f6f882f1acb8a123f1d5ba4"
+  },
+  {
+    "file": "runtime/arm64/fp_density_oracle.inc",
+    "before": null,
+    "after": "46b8e37f962973be06bd6bc89b879cc2abc305d4a3e281d296a7b118e033c379"
+  }
+]

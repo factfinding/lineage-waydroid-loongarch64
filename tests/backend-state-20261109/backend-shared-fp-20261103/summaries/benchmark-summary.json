@@ -1,0 +1,95 @@
+{
+  "method": "5 alternating rounds, 200000 calls per round; one pinned CPU; retired instructions include equal call wrapper",
+  "results": [
+    {
+      "fma_per_call": 1,
+      "exceptional_input": false,
+      "local": {
+        "instructions": 22200135,
+        "cpu_ns": 3950720,
+        "region_bytes": 3976,
+        "compile_ns": 133800
+      },
+      "shared": {
+        "instructions": 22200135,
+        "cpu_ns": 3940600,
+        "region_bytes": 500,
+        "compile_ns": 69820
+      },
+      "percent_change": {
+        "instructions": 0.0,
+        "cpu_ns": -0.2561558399481578,
+        "region_bytes": -87.42454728370221,
+        "compile_ns": -47.81763826606876
+      }
+    },
+    {
+      "fma_per_call": 1,
+      "exceptional_input": true,
+      "local": {
+        "instructions": 55200135,
+        "cpu_ns": 11360360,
+        "region_bytes": 3976,
+        "compile_ns": 94680
+      },
+      "shared": {
+        "instructions": 56600135,
+        "cpu_ns": 11366990,
+        "region_bytes": 500,
+        "compile_ns": 102660
+      },
+      "percent_change": {
+        "instructions": 2.536225681332116,
+        "cpu_ns": 0.0583608265935176,
+        "region_bytes": -87.42454728370221,
+        "compile_ns": 8.428390367553874
+      }
+    },
+    {
+      "fma_per_call": 16,
+      "exceptional_input": false,
+      "local": {
+        "instructions": 82600135,
+        "cpu_ns": 19095820,
+        "region_bytes": 7524,
+        "compile_ns": 324120
+      },
+      "shared": {
+        "instructions": 82600135,
+        "cpu_ns": 19113280,
+        "region_bytes": 4468,
+        "compile_ns": 522560
+      },
+      "percent_change": {
+        "instructions": 0.0,
+        "cpu_ns": 0.09143362264620869,
+        "region_bytes": -40.6166932482722,
+        "compile_ns": 61.22423793656671
+      }
+    },
+    {
+      "fma_per_call": 16,
+      "exceptional_input": true,
+      "local": {
+        "instructions": 613600135,
+        "cpu_ns": 114543320,
+        "region_bytes": 7524,
+        "compile_ns": 257210
+      },
+      "shared": {
+        "instructions": 636000135,
+        "cpu_ns": 114868290,
+        "region_bytes": 4468,
+        "compile_ns": 509830
+      },
+      "percent_change": {
+        "instructions": 3.6505858982576633,
+        "cpu_ns": 0.28370925515341927,
+        "region_bytes": -40.6166932482722,
+        "compile_ns": 98.21546596166557
+      }
+    }
+  ],
+  "installed_shared_bytes": 3504,
+  "first_shared_compile_ns": 222980
+}

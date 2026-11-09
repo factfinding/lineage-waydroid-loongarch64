@@ -1,0 +1,22 @@
+{
+  "lite_translator/arm64_to_loongarch64/lite_translate_region.cc": {
+    "before": "8d353eb488feec48e2db1a85fc869032cbd4ef491c70acba8461fcfadd3bcb14",
+    "after": "c0c3a14209230ae9f9013123460c271922cc05c2a9bd3fb4418de76414c0daf1"
+  },
+  "lite_translator/include/berberis/lite_translator/arm64_extended_value_ir.h": {
+    "before": "41430932e5945f06c5b3cba9dc4f6ac7567172074f0ae8f43ee43cb538742727",
+    "after": "4845f37189f9356a53b27596ff3e2199c3289caedce3e164839c2f3eb437f97a"
+  },
+  "runtime/arm64/fp_ir_writeback_loongarch64_test.cc": {
+    "before": "2593905e2762aeb2dc165a8bbb0223d6bff3bb5816629ea32b386ab596a28fb0",
+    "after": "c9fca607e2a2226e344de1c7afc5bdc2affb03a624245294c87daa7a474c19ba"
+  },
+  "runtime/arm64/value_ir_loongarch64_test.cc": {
+    "before": "0d67a19957bc718d6aa014a4b4141dfc1b7d45748fecb645940fa71458125320",
+    "after": "9e53f254570c37d39e4745363060e1f79456b88c176e582c1ec42d070df1459f"
+  },
+  "runtime/arm64/fp_compare_loongarch64_test.cc": {
+    "before": "e749a7a10e4ca21e195d0a36d0055012b4d78308462378427ce97d1644cacb6c",
+    "after": "afa42c65769ecc046eccbd5d98d355dac614f852e60e2e3773d897fcb67f3ddf"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "mode": "candidate",
+  "time": 1793696584.4788544,
+  "candidate": "native87a",
+  "sha256": "a748e815133eb98be07450cb1c19830669a3c350083682160e5d295f0250f1cd",
+  "previous_sha256": "22d1e58186fd49d6629091fb0e31060190b184a9f5fbc141af42d69c5c59d54c",
+  "enabled": [
+    "fp_class_analysis"
+  ],
+  "other_experiments_enabled": false
+}

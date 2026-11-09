@@ -1,0 +1,7 @@
+{
+  "frameworks/libs/binary_translation/runtime_primitives/host_function_wrapper_impl.cc": "a02bc7a01406426d2b7b72fd8f3772875923040b7923cef9076e3f4813557637",
+  "frameworks/libs/binary_translation/runtime/arm64/persistent_code_cache_test.cc": "8bb63e9754b51df2e6aa4e23a848d6344f918bc7a8a86ae5395da00f480e4878",
+  "frameworks/libs/binary_translation/runtime/arm64/host_bridge_cost_loongarch64_test.cc": "ae7981799757fa8a18726091cc9ed34668d9a722220dedbe980959954a2bef25",
+  "frameworks/libs/binary_translation/runtime/arm64/persistent_code_cache.cc": "eff5f0d1cd14e22abf72c42b3f25853679b59e0b7813269bec33d96851c817ab",
+  "frameworks/libs/binary_translation/runtime_primitives/include/berberis/runtime_primitives/persistent_code_cache.h": "7fed763cc21811adc7af18b738d33e449dd19582c542833aba524b549cb1146e"
+}

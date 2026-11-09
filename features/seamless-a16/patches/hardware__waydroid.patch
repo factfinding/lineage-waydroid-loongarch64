@@ -1,0 +1,1243 @@
+diff --git a/hwcomposer/Android.bp b/hwcomposer/Android.bp
+index f057bda..b254675 100644
+--- a/hwcomposer/Android.bp
++++ b/hwcomposer/Android.bp
+@@ -37,6 +37,8 @@ cc_library_shared {
+         "vendor.waydroid.window@1.0",
+         "vendor.waydroid.window@1.1",
+         "vendor.waydroid.window@1.2",
++        "vendor.waydroid.window@1.3",
++        "vendor.waydroid.window@1.4",
+     ],
+     static_libs: [
+         "libwayland_client_static",
+@@ -65,7 +67,7 @@ cc_library_shared {
+     include_dirs: [
+         "system/core",
+         "system/core/libsync",
+-        "system/core/libsync/include"
++        "system/core/libsync/include",
+     ],
+     cflags: [
+         "-DLOG_TAG=\"hwcomposer\"",
+@@ -84,6 +86,7 @@ genrule {
+     cmd: "$(location wayland_scanner) code < $(in) > $(out)",
+     out: ["wayland-android-client-protocol.c"],
+ }
++
+ // Generate wayland-android protocol header file
+ genrule {
+     name: "wayland_android_client_protocol_headers",
+@@ -92,3 +95,13 @@ genrule {
+     cmd: "$(location wayland_scanner) client-header < $(in) > $(out)",
+     out: ["wayland-android-client-protocol.h"],
+ }
++
++cc_test_host {
++    name: "waydroid_task_window_state_test",
++    srcs: ["TaskWindowStateTest.cpp"],
++    cflags: [
++        "-Wall",
++        "-Wextra",
++        "-Werror",
++    ],
++}
+diff --git a/hwcomposer/WaydroidClipboard.cpp b/hwcomposer/WaydroidClipboard.cpp
+index 672a5c0..823af1a 100644
+--- a/hwcomposer/WaydroidClipboard.cpp
++++ b/hwcomposer/WaydroidClipboard.cpp
+@@ -67,35 +67,25 @@ static const struct wl_data_source_listener data_source_listener = {
+ 
+ static void read_selection(struct display *display, struct wl_data_offer *offer, const std::string &mime_type) {
+     int fds[2];
+-    pipe(fds);
++    if (pipe2(fds, O_CLOEXEC | O_NONBLOCK) != 0) {
++        wl_data_offer_destroy(offer);
++        return;
++    }
++    // Only our reader is nonblocking; clipboard source clients expect a normal pipe.
++    fcntl(fds[1], F_SETFL, fcntl(fds[1], F_GETFL) & ~O_NONBLOCK);
+     wl_data_offer_receive(offer, mime_type.c_str(), fds[1]);
+     close(fds[1]);
+-
+-    /* The wl_display_roundtrip is required here because we perform blocking read calls.
+-     * We need to make sure our request is sent to the compositor, otherwise the source client won’t send any data.
+-     * The blocking read calls stall the Wayland event loop.
+-     */
+-    wl_display_roundtrip(display->display);
+-
+-    // Read the clipboard contents
+-    display->clipboard.clear();
+-    while (true) {
+-        char buf[1024];
+-        ssize_t n = read(fds[0], buf, sizeof(buf));
+-        if (n <= 0)
+-            break;
+-        display->clipboard.append(buf, n);
+-    }
+-
+-    close(fds[0]);
++    display->clipboard.receive(fds[0]);
+     wl_data_offer_destroy(offer);
++    // Never roundtrip or read here: a self-offer needs this dispatch loop to send data.
++    wl_display_flush(display->display);
+ }
+ 
+ static void data_device_handle_selection(void *data, struct wl_data_device *, struct wl_data_offer *offer) {
+     // An application has set the clipboard contents
+     struct display *display = (struct display *)data;
+     if (offer == NULL) {
+-        display->clipboard.clear();
++        display->clipboard.set("");
+         display->clipboard_offer_mime_types.clear();
+         return;
+     }
+@@ -111,12 +101,11 @@ static void data_device_handle_selection(void *data, struct wl_data_device *, st
+ 
+     if (mime_type.empty()) {
+         // No supported mime-type
+-        display->clipboard.clear();
++        display->clipboard.set("");
+         wl_data_offer_destroy(offer);
+         return;
+     }
+ 
+-    // TODO: only read if necessary. needs careful threading
+     read_selection(display, offer, mime_type);
+ }
+ 
+@@ -169,7 +158,7 @@ WaydroidClipboard::WaydroidClipboard(struct display* display)
+ 
+ // Methods from ::vendor::waydroid::clipboard::V1_0::IWaydroidClipboard follow.
+ Return<void> WaydroidClipboard::sendClipboardData(const hidl_string& in) {
+-    mDisplay->clipboard = in;
++    mDisplay->clipboard.set(in.c_str());
+ 
+     if (!mDisplay->data_device)
+         return Void();
+@@ -184,7 +173,7 @@ Return<void> WaydroidClipboard::sendClipboardData(const hidl_string& in) {
+ }
+ 
+ Return<void> WaydroidClipboard::getClipboardData(getClipboardData_cb out_cb) {
+-    out_cb(mDisplay->clipboard);
++    out_cb(mDisplay->clipboard.get());
+     return Void();
+ }
+ 
+diff --git a/hwcomposer/WaydroidWindow.cpp b/hwcomposer/WaydroidWindow.cpp
+index f45bc81..5806438 100644
+--- a/hwcomposer/WaydroidWindow.cpp
++++ b/hwcomposer/WaydroidWindow.cpp
+@@ -16,6 +16,8 @@
+ 
+ #include "WaydroidWindow.h"
+ 
++#include <algorithm>
++#include <cmath>
+ #include <cutils/properties.h>
+ #include <log/log.h>
+ 
+@@ -151,4 +153,102 @@ Return<void> WaydroidWindow::setIdleInhibit(const hidl_string& task, bool enable
+     return Void();
+ }
+ 
++Return<bool> WaydroidWindow::beginMove(uint32_t taskID) {
++    std::scoped_lock lock(mDisplay->windowsMutex);
++    auto it = mDisplay->windows.find(std::to_string(taskID));
++    if (it == mDisplay->windows.end() || !mDisplay->seat ||
++        !mDisplay->pointer_left_down || mDisplay->host_move) return false;
++    auto& window = *it->second;
++    if (!window.task_geometry || !window.xdg_toplevel) return false;
++    bool ownsPointer = mDisplay->pointer_surface == window.surface;
++    for (const auto& layer : window.layers) {
++        ownsPointer |= mDisplay->pointer_surface == layer.surface;
++    }
++    if (!ownsPointer) return false;
++    release_pointer_for_host_move(mDisplay);
++    xdg_toplevel_move(window.xdg_toplevel, mDisplay->seat, mDisplay->pointer_button_serial);
++    wl_display_flush(mDisplay->display);
++    return true;
++}
++
++Return<void> WaydroidWindow::setCallback(const sp<V1_4::IWaydroidWindowCallback>& callback) {
++    std::scoped_lock lock(mDisplay->windowsMutex);
++    mDisplay->window_callback = callback;
++    for (auto& [id, window] : mDisplay->windows) {
++        if (window->task_geometry) window->notify_task_size();
++    }
++    return Void();
++}
++
++Return<bool> WaydroidWindow::beginResize(uint32_t taskID, uint32_t ctrlType) {
++    // Android edge bits and xdg-shell edge enums intentionally differ.
++    uint32_t edge;
++    switch (ctrlType) {
++        case 1: edge = XDG_TOPLEVEL_RESIZE_EDGE_LEFT; break;
++        case 2: edge = XDG_TOPLEVEL_RESIZE_EDGE_RIGHT; break;
++        case 4: edge = XDG_TOPLEVEL_RESIZE_EDGE_TOP; break;
++        case 8: edge = XDG_TOPLEVEL_RESIZE_EDGE_BOTTOM; break;
++        case 5: edge = XDG_TOPLEVEL_RESIZE_EDGE_TOP_LEFT; break;
++        case 6: edge = XDG_TOPLEVEL_RESIZE_EDGE_TOP_RIGHT; break;
++        case 9: edge = XDG_TOPLEVEL_RESIZE_EDGE_BOTTOM_LEFT; break;
++        case 10: edge = XDG_TOPLEVEL_RESIZE_EDGE_BOTTOM_RIGHT; break;
++        default: return false;
++    }
++    std::scoped_lock lock(mDisplay->windowsMutex);
++    auto it = mDisplay->windows.find(std::to_string(taskID));
++    if (it == mDisplay->windows.end() || !mDisplay->window_callback || !mDisplay->seat ||
++        !mDisplay->pointer_left_down || mDisplay->host_move) return false;
++    auto& window = *it->second;
++    if (!window.task_geometry || !window.xdg_toplevel || window.host_states) return false;
++    bool ownsPointer = mDisplay->pointer_surface == window.surface;
++    for (const auto& layer : window.layers) {
++        ownsPointer |= mDisplay->pointer_surface == layer.surface;
++    }
++    if (!ownsPointer) return false;
++    release_pointer_for_host_move(mDisplay);
++    xdg_toplevel_resize(window.xdg_toplevel, mDisplay->seat,
++                        mDisplay->pointer_button_serial, edge);
++    wl_display_flush(mDisplay->display);
++    return true;
++}
++
++Return<bool> WaydroidWindow::setWindowMode(uint32_t taskID, uint32_t mode) {
++    std::scoped_lock lock(mDisplay->windowsMutex);
++    auto it = mDisplay->windows.find(std::to_string(taskID));
++    if (it == mDisplay->windows.end() || !mDisplay->window_callback || mode > 2) return false;
++    auto& window = *it->second;
++    if (!window.task_geometry || !window.xdg_toplevel) return false;
++    uint32_t desired = mode;
++    if (window.requested_states & mode) desired = 0;
++    // Maximize is also an exit path from fullscreen, retaining the caption.
++    if (mode == 1 && (window.requested_states & 2)) desired = 0;
++    if (!window.requested_states && desired) {
++        window.restore_width = window.task_width;
++        window.restore_height = window.task_height;
++    }
++    window.requested_states = desired;
++    if (desired != 2) xdg_toplevel_unset_fullscreen(window.xdg_toplevel);
++    if (desired != 1) xdg_toplevel_unset_maximized(window.xdg_toplevel);
++    if (desired == 1) xdg_toplevel_set_maximized(window.xdg_toplevel);
++    if (desired == 2) xdg_toplevel_set_fullscreen(window.xdg_toplevel, nullptr);
++    wl_surface_commit(window.surface);
++    wl_display_flush(mDisplay->display);
++    return true;
++}
++
++Return<void> WaydroidWindow::setTaskConstraints(uint32_t taskID, uint32_t minWidth,
++                                               uint32_t minHeight) {
++    std::scoped_lock lock(mDisplay->windowsMutex);
++    auto it = mDisplay->windows.find(std::to_string(taskID));
++    if (it != mDisplay->windows.end() && it->second->xdg_toplevel) {
++        auto& window = *it->second;
++        xdg_toplevel_set_min_size(window.xdg_toplevel,
++            std::clamp(static_cast<int>(ceil(minWidth / mDisplay->scale)), 1, mDisplay->width),
++            std::clamp(static_cast<int>(ceil(minHeight / mDisplay->scale)), 1, mDisplay->height));
++        wl_surface_commit(window.surface);
++        wl_display_flush(mDisplay->display);
++    }
++    return Void();
++}
++
+ }  // namespace vendor::waydroid::window::implementation
+diff --git a/hwcomposer/WaydroidWindow.h b/hwcomposer/WaydroidWindow.h
+index 8e7592c..6d34bf0 100644
+--- a/hwcomposer/WaydroidWindow.h
++++ b/hwcomposer/WaydroidWindow.h
+@@ -16,7 +16,7 @@
+ 
+ #pragma once
+ 
+-#include <vendor/waydroid/window/1.2/IWaydroidWindow.h>
++#include <vendor/waydroid/window/1.4/IWaydroidWindow.h>
+ #include <hidl/MQDescriptor.h>
+ #include <hidl/Status.h>
+ 
+@@ -32,7 +32,7 @@ using ::android::hardware::Return;
+ using ::android::hardware::Void;
+ using ::android::sp;
+ 
+-struct WaydroidWindow : public V1_2::IWaydroidWindow {
++struct WaydroidWindow : public V1_4::IWaydroidWindow {
+   public:
+     WaydroidWindow(struct display *display);
+     // Methods from ::vendor::waydroid::window::V1_0::IWaydroidWindow follow.
+@@ -43,6 +43,12 @@ struct WaydroidWindow : public V1_2::IWaydroidWindow {
+ 
+     // Methods from ::vendor::waydroid::window::V1_2::IWaydroidWindow follow.
+     Return<void> setIdleInhibit(const hidl_string& packageName, bool enabled) override;
++    Return<bool> beginMove(uint32_t taskID) override;
++    Return<void> setCallback(const sp<V1_4::IWaydroidWindowCallback>& callback) override;
++    Return<bool> beginResize(uint32_t taskID, uint32_t ctrlType) override;
++    Return<bool> setWindowMode(uint32_t taskID, uint32_t mode) override;
++    Return<void> setTaskConstraints(uint32_t taskID, uint32_t minWidth,
++                                   uint32_t minHeight) override;
+   private:
+     struct display *mDisplay;
+ };
+diff --git a/hwcomposer/hwcomposer.cpp b/hwcomposer/hwcomposer.cpp
+index 9a14221..fc640e6 100644
+--- a/hwcomposer/hwcomposer.cpp
++++ b/hwcomposer/hwcomposer.cpp
+@@ -407,14 +407,14 @@ int apply_hwc_layer_to_window(waydroid_hwc_composer_device_1 *pdev, hwc_layer_1
+     }
+ 
+     window_layer.set_position(
+-        floor(hwc_layer->displayFrame.left / pdev->display->scale),
+-        floor(hwc_layer->displayFrame.top / pdev->display->scale)
++        floor(hwc_layer->displayFrame.left / pdev->display->scale) - window->origin_x,
++        floor(hwc_layer->displayFrame.top / pdev->display->scale) - window->origin_y
+     );
+ 
+     if (window->input_region) {
+         wl_region_add(window->input_region,
+-                      -WINDOW_DECORATION_OUTSET + floor(hwc_layer->displayFrame.left / pdev->display->scale),
+-                      -WINDOW_DECORATION_OUTSET + floor(hwc_layer->displayFrame.top / pdev->display->scale),
++                      -WINDOW_DECORATION_OUTSET + floor(hwc_layer->displayFrame.left / pdev->display->scale) - window->origin_x,
++                      -WINDOW_DECORATION_OUTSET + floor(hwc_layer->displayFrame.top / pdev->display->scale) - window->origin_y,
+                       2*WINDOW_DECORATION_OUTSET + ceil((hwc_layer->displayFrame.right - hwc_layer->displayFrame.left) / pdev->display->scale),
+                       2*WINDOW_DECORATION_OUTSET + ceil((hwc_layer->displayFrame.bottom - hwc_layer->displayFrame.top) / pdev->display->scale));
+     }
+@@ -746,6 +746,8 @@ static int hwc_open(const struct hw_module_t* module, const char* name,
+     pdev->next_sync_point = 1;
+ 
+     pdev->blacklisted_apps["com.android.launcher3"] = {};
++    pdev->blacklisted_apps["com.android.systemui"] = {
++            "com.android.wm.shell.desktopmode.DesktopWallpaperActivity"};
+     pdev->blacklisted_apps["com.android.settings"] = {"com.android.settings.FallbackHome"};
+     pdev->blacklisted_apps["com.android.tv.settings"] = {"com.android.tv.settings.system.FallbackHome"};
+     pdev->blacklisted_apps["com.google.android.tvlauncher"] = {};
+diff --git a/hwcomposer/modes/multi-window.cpp b/hwcomposer/modes/multi-window.cpp
+index bfc251a..e3f57c8 100644
+--- a/hwcomposer/modes/multi-window.cpp
++++ b/hwcomposer/modes/multi-window.cpp
+@@ -70,6 +70,25 @@ int multi_window_mode::prepare(hwc_layer_1* hwc_layer, size_t) {
+ 
+ int multi_window_mode::setup_set(waydroid_hwc_composer_device_1* pdev, hwc_display_contents_1_t* contents) {
+     layer_infos.setup(pdev, contents->hwLayers, contents->numHwLayers);
++    task_bounds.clear();
++    for (size_t i = 0; i < contents->numHwLayers; ++i) {
++        const auto& layer = contents->hwLayers[i];
++        const auto& info = layer_infos[i];
++        if (!can_handle_layer(layer) || info.type != LayerSplitType::TID ||
++            is_blacklisted(pdev, info.aid, info.component)) {
++            continue;
++        }
++        const auto& rect = layer.displayFrame;
++        if (rect.right <= rect.left || rect.bottom <= rect.top) continue;
++        auto [it, inserted] = task_bounds.emplace(info.tid, rect);
++        if (!inserted) {
++            auto& bounds = it->second;
++            bounds.left = std::min(bounds.left, rect.left);
++            bounds.top = std::min(bounds.top, rect.top);
++            bounds.right = std::max(bounds.right, rect.right);
++            bounds.bottom = std::max(bounds.bottom, rect.bottom);
++        }
++    }
+     return 0;
+ }
+ 
+@@ -109,6 +128,8 @@ int multi_window_mode::handle_layer(waydroid_hwc_composer_device_1* pdev, hwc_la
+     window *window = get_window(pdev, layer_infos[i]);
+ 
+     if (window) {
++        auto bounds = task_bounds.find(window->taskID);
++        if (bounds != task_bounds.end()) window->set_task_geometry(bounds->second);
+         return apply_hwc_layer_to_window(pdev, hwc_layer, i, window);
+     } else {
+         if (hwc_layer->acquireFenceFd != -1) {
+@@ -123,4 +144,4 @@ int multi_window_mode::post_processing(waydroid_hwc_composer_device_1 *pdev, hwc
+         neutralize_remaining_subsurfaces(pdev);
+     }
+     return 0;
+-}
+\ No newline at end of file
++}
+diff --git a/hwcomposer/modes/multi-window.h b/hwcomposer/modes/multi-window.h
+index e5afee6..9e53422 100644
+--- a/hwcomposer/modes/multi-window.h
++++ b/hwcomposer/modes/multi-window.h
+@@ -29,6 +29,7 @@
+ 
+ class multi_window_mode : public waydroid_mode {
+     split_layer_names_helper layer_infos;
++    std::map<std::string, hwc_rect_t> task_bounds;
+ 
+     static window *get_window(waydroid_hwc_composer_device_1 *pdev, layer_info &layer_info);
+     static bool can_handle_layer(const hwc_layer_1& layer);
+@@ -41,4 +42,4 @@ class multi_window_mode : public waydroid_mode {
+                               hwc_display_contents_1_t* contents) final;
+     int handle_layer(waydroid_hwc_composer_device_1 *pdev, hwc_layer_1 *hwc_layer, size_t hwc_layer_index) final;
+     int post_processing(waydroid_hwc_composer_device_1 *pdev, hwc_display_contents_1_t *contents) final;
+-};
+\ No newline at end of file
++};
+diff --git a/hwcomposer/wayland-hwc.cpp b/hwcomposer/wayland-hwc.cpp
+index c4263bc..bbc5cd0 100644
+--- a/hwcomposer/wayland-hwc.cpp
++++ b/hwcomposer/wayland-hwc.cpp
+@@ -128,8 +128,17 @@ xdg_surface_handle_configure(void *data, struct xdg_surface *surface,
+ {
+     auto window = static_cast<struct window *>(data);
+ 
++    std::scoped_lock lock(window->display->windowsMutex);
++    if (window->task_geometry && window->display->window_callback &&
++        window->requested_width > 0 && window->requested_height > 0) {
++        window->pending_configure = serial;
++        window->notify_task_size();
++        if (window->task_width != window->requested_width ||
++            window->task_height != window->requested_height) return;
++    }
++    // A client-chosen size also supersedes any older pending resize serial.
++    window->pending_configure = 0;
+     xdg_surface_ack_configure(surface, serial);
+-
+     window->configured = true;
+ }
+ 
+@@ -153,6 +162,12 @@ void choose_width_height(struct display* display, int32_t hint_width, int32_t hi
+         height = atoi(property);
+     }
+ 
++    // Reserve a stable backing canvas for seamless windows. A task configure
++    // never hotplugs this display: changing one app must not resize its siblings.
++    if (property_get_bool("persist.waydroid.multi_windows", false)) {
++        width = std::max(width, static_cast<int>(ceil(display->full_width / display->scale)));
++        height = std::max(height, static_cast<int>(ceil(display->full_height / display->scale)));
++    }
+     display->width = width;
+     display->height = height;
+ }
+@@ -203,11 +218,23 @@ do_hotplug(struct display *display) {
+ static void
+ xdg_toplevel_handle_configure(void *data, struct xdg_toplevel *,
+                               int32_t width, int32_t height,
+-                              struct wl_array *)
++                              struct wl_array *states)
+ {
+     struct window *window = (struct window *)data;
+     struct display *display = window->display;
+ 
++    std::scoped_lock lock(display->windowsMutex);
++    if (window->taskID != "0" && window->taskID != "none") {
++        uint32_t hostStates = 0;
++        const auto values = static_cast<const uint32_t*>(states->data);
++        for (size_t i = 0; i < states->size / sizeof(uint32_t); ++i) {
++            if (values[i] == XDG_TOPLEVEL_STATE_MAXIMIZED) hostStates |= 1;
++            if (values[i] == XDG_TOPLEVEL_STATE_FULLSCREEN) hostStates |= 2;
++        }
++        window->configure(width, height, hostStates, window->task_width, window->task_height);
++        return;
++    }
++
+     if (width <= 1 || height <= 1) {
+ 		/* Compositor is deferring to us */
+         /* or invalid during calibration */
+@@ -382,6 +409,54 @@ void window::reset_per_set_state() {
+     }
+ }
+ 
++void window::notify_task_size() {
++    if (!display->window_callback || !task_geometry) return;
++    // Initial geometry/reconnection requests constraints only. Layer unions
++    // (e.g. an opening animation or popup) must not themselves resize the task.
++    const int width = pending_configure ? requested_width : 0;
++    const int height = pending_configure ? requested_height : 0;
++    auto result = display->window_callback->configure(std::stoul(taskID),
++            std::lround(width * display->scale), std::lround(height * display->scale), host_states);
++    if (!result.isOk()) {
++        ALOGW("Shell window callback lost: %s", result.description().c_str());
++        display->window_callback = nullptr;
++        if (pending_configure) {
++            xdg_surface_ack_configure(xdg_surface, pending_configure);
++            pending_configure = 0;
++        }
++    }
++}
++
++void window::set_task_geometry(hwc_rect_t bounds) {
++    if (!dedicated_background_surface || !viewport) return;
++    origin_x = floor(bounds.left / display->scale);
++    origin_y = floor(bounds.top / display->scale);
++    // Cover the union after independently rounding each layer's position and
++    // extent, including fractional host scales.
++    int width = ceil(bounds.right / display->scale) - origin_x;
++    int height = ceil(bounds.bottom / display->scale) - origin_y;
++    display->layers[surface] = {
++        .x = static_cast<int>(origin_x * display->scale),
++        .y = static_cast<int>(origin_y * display->scale),
++    };
++    if (const auto serial = take_configure(width, height)) {
++        xdg_surface_ack_configure(xdg_surface, serial);
++    }
++    if (task_geometry && task_width == width && task_height == height) return;
++    const bool firstGeometry = !task_geometry;
++    task_geometry = true;
++    task_width = width;
++    task_height = height;
++    wp_viewport_set_destination(viewport, width, height);
++    if (xdg_surface) {
++        xdg_surface_set_window_geometry(xdg_surface, 0, 0, width, height);
++        if (firstGeometry) xdg_toplevel_set_min_size(xdg_toplevel, 100, 80);
++        xdg_toplevel_set_max_size(xdg_toplevel, display->width, display->height);
++    }
++    wl_surface_damage(surface, 0, 0, INT32_MAX, INT32_MAX);
++    if (firstGeometry) notify_task_size();
++}
++
+ void window::set_maximize(bool enabled) {
+     if (xdg_toplevel) {
+         if (enabled) {
+@@ -431,6 +506,12 @@ void window::minimize() {
+ }
+ 
+ window::~window() {
++    for (const auto& layer : layers) {
++        display->layers.erase(layer.surface);
++        if (display->pointer_surface == layer.surface) display->pointer_surface = nullptr;
++    }
++    display->layers.erase(surface);
++    if (display->pointer_surface == surface) display->pointer_surface = nullptr;
+     if (xdg_toplevel)
+         xdg_toplevel_destroy(xdg_toplevel);
+     if (xdg_surface)
+@@ -477,6 +558,7 @@ static const struct wp_fractional_scale_v1_listener fractional_scale_listener =
+ std::unique_ptr<window>
+ window::create(struct display *display, bool use_subsurfaces, std::string appID, std::string taskID, hwc_color_t color)
+ {
++    std::scoped_lock lock(display->windowsMutex);
+     std::unique_ptr<window> window { new struct window() };
+     if (!window)
+         return nullptr;
+@@ -504,9 +586,16 @@ window::create(struct display *display, bool use_subsurfaces, std::string appID,
+     // Is this the first window created?
+     bool calibrating = !display->height || !display->width;
+ 
++    // Creation runs with windowsMutex held. Dispatch the initial configure on
++    // this thread: the normal Wayland thread may already be waiting for that
++    // mutex, so a roundtrip on its queue can deadlock both threads.
++    wl_event_queue *configure_queue = wl_display_create_queue(display->display);
++    assert(configure_queue);
+     if (display->wm_base) {
+-        window->xdg_surface =
+-                xdg_wm_base_get_xdg_surface(display->wm_base, window->surface);
++        auto *base = static_cast<xdg_wm_base *>(wl_proxy_create_wrapper(display->wm_base));
++        wl_proxy_set_queue(reinterpret_cast<wl_proxy *>(base), configure_queue);
++        window->xdg_surface = xdg_wm_base_get_xdg_surface(base, window->surface);
++        wl_proxy_wrapper_destroy(base);
+         assert(window->xdg_surface);
+         xdg_surface_add_listener(window->xdg_surface,
+                                      &xdg_surface_listener, window.get());
+@@ -515,8 +604,10 @@ window::create(struct display *display, bool use_subsurfaces, std::string appID,
+         assert(window->xdg_toplevel);
+         xdg_toplevel_add_listener(window->xdg_toplevel, &xdg_toplevel_listener, window.get());
+     } else if (display->shell) {
+-        window->shell_surface =
+-            wl_shell_get_shell_surface(display->shell, window->surface);
++        auto *shell = static_cast<wl_shell *>(wl_proxy_create_wrapper(display->shell));
++        wl_proxy_set_queue(reinterpret_cast<wl_proxy *>(shell), configure_queue);
++        window->shell_surface = wl_shell_get_shell_surface(shell, window->surface);
++        wl_proxy_wrapper_destroy(shell);
+         assert(window->shell_surface);
+         wl_shell_surface_add_listener(window->shell_surface, &shell_surface_listener, window.get());
+         wl_shell_surface_set_toplevel(window->shell_surface);
+@@ -524,7 +615,7 @@ window::create(struct display *display, bool use_subsurfaces, std::string appID,
+         abort();
+     }
+ 
+-    if (display->isMaximized || calibrating) {
++    if ((display->isMaximized && window->taskID == "0") || calibrating) {
+         window->set_maximize(true);
+     }
+     // Set title
+@@ -542,15 +633,19 @@ window::create(struct display *display, bool use_subsurfaces, std::string appID,
+     wl_surface_commit(window->surface);
+     // Wait for first configure event
+     do {
+-        wl_display_roundtrip(display->display);
++        if (wl_display_roundtrip_queue(display->display, configure_queue) < 0) abort();
+     } while (!window->configured);
+ 
+     if (calibrating) {
+         wp_fractional_scale_v1* fs = nullptr;
+         if (display->fractional_scale_manager) {
+             // We only support one global scale
++            auto *manager = static_cast<wp_fractional_scale_manager_v1 *>(
++                    wl_proxy_create_wrapper(display->fractional_scale_manager));
++            wl_proxy_set_queue(reinterpret_cast<wl_proxy *>(manager), configure_queue);
+             fs = wp_fractional_scale_manager_v1_get_fractional_scale(
+-                    display->fractional_scale_manager, window->surface);
++                    manager, window->surface);
++            wl_proxy_wrapper_destroy(manager);
+             wp_fractional_scale_v1_add_listener(fs, &fractional_scale_listener, display);
+         }
+ 
+@@ -563,7 +658,7 @@ window::create(struct display *display, bool use_subsurfaces, std::string appID,
+         if (window->viewport && display->req_width && display->req_height)
+             wp_viewport_set_destination(window->viewport, display->req_width, display->req_height);
+         wl_surface_commit(window->surface);
+-        wl_display_roundtrip(display->display);
++        if (wl_display_roundtrip_queue(display->display, configure_queue) < 0) abort();
+ 
+         if (fs) {
+             wp_fractional_scale_v1_destroy(fs);
+@@ -582,6 +677,18 @@ window::create(struct display *display, bool use_subsurfaces, std::string appID,
+             window->set_maximize(false);
+     }
+ 
++    // Future events belong to the normal dispatch thread. Drain events already
++    // queued before the switch before destroying the temporary queue. Keeping
++    // windowsMutex held preserves ordering with callbacks on the normal queue.
++    if (window->xdg_toplevel)
++        wl_proxy_set_queue(reinterpret_cast<wl_proxy *>(window->xdg_toplevel), nullptr);
++    if (window->xdg_surface)
++        wl_proxy_set_queue(reinterpret_cast<wl_proxy *>(window->xdg_surface), nullptr);
++    if (window->shell_surface)
++        wl_proxy_set_queue(reinterpret_cast<wl_proxy *>(window->shell_surface), nullptr);
++    if (wl_display_dispatch_queue_pending(display->display, configure_queue) < 0) abort();
++    wl_event_queue_destroy(configure_queue);
++
+     if (display->wm_base)
+         xdg_surface_set_window_geometry(window->xdg_surface, 0, 0, display->width, display->height);
+ 
+@@ -626,7 +733,12 @@ window::create(struct display *display, bool use_subsurfaces, std::string appID,
+     wl_surface_damage(window->surface, 0, 0, INT32_MAX, INT32_MAX);
+     wp_viewport_set_source(window->viewport, wl_fixed_from_int(0), wl_fixed_from_int(0), wl_fixed_from_int(1), wl_fixed_from_int(1));
+     wp_viewport_set_destination(window->viewport, display->width, display->height);
+-    wl_surface_commit(window->surface);
++    // A task's first buffer must use its task geometry, not the entire backing
++    // canvas. hwc_set commits it after set_task_geometry and the child layers.
++    // Mapping the full-size background here makes the compositor feed that
++    // transient size back as a configure and expand an ordinary new window.
++    if (window->taskID == "0" || window->taskID == "none")
++        wl_surface_commit(window->surface);
+ 
+     return window;
+ }
+@@ -802,15 +914,19 @@ keyboard_handle_enter(void *data, struct wl_keyboard *,
+     struct display *display = (struct display *)data;
+     display->keyboard_enter_serial = serial;
+ 
+-    std::scoped_lock lock(display->windowsMutex);
+-    auto window = reinterpret_cast<struct window *>(wl_surface_get_user_data(surface));
+-    if (!window)
+-        return; // Window was destroyed in hwc_set
++    std::string taskID;
++    {
++        std::scoped_lock lock(display->windowsMutex);
++        auto window = reinterpret_cast<struct window *>(wl_surface_get_user_data(surface));
++        if (!window)
++            return; // Window was destroyed in hwc_set
++        taskID = window->taskID;
++    }
+ 
+-    if (display->task != nullptr) {
+-        if (window->taskID != "none" && window->taskID != "0") {
+-            window->display->task->setFocusedTask(stoi(window->taskID));
+-        }
++    // WindowManager can wait for a composition while changing focus. Never hold
++    // windowsMutex across this Binder call: hwc_set needs the same lock to present.
++    if (display->task != nullptr && taskID != "none" && taskID != "0") {
++        display->task->setFocusedTask(stoi(taskID));
+     }
+ }
+ 
+@@ -862,10 +978,13 @@ static void gesture_swipe_begin(struct display* display, uint32_t id);
+ static void gesture_swipe_update(struct display* display, uint32_t axis, int value);
+ static void gesture_swipe_end(struct display* display);
+ 
++static void pointer_handle_motion(void *data, struct wl_pointer *, uint32_t,
++                                  wl_fixed_t sx, wl_fixed_t sy);
++
+ static void
+ pointer_handle_enter(void *data, struct wl_pointer *,
+                      uint32_t serial, struct wl_surface *surface,
+-                     wl_fixed_t, wl_fixed_t)
++                     wl_fixed_t sx, wl_fixed_t sy)
+ {
+     if (!surface) {
+         // The surface this enter event corresponds to was already destroyed
+@@ -873,9 +992,12 @@ pointer_handle_enter(void *data, struct wl_pointer *,
+     }
+ 
+     struct display *display = (struct display *)data;
++    std::scoped_lock lock(display->windowsMutex);
+     display->pointer_surface = surface;
+     display->pointer_enter_serial = serial;
+     display->cursor_handler->on_cursor_enter(display);
++    // A click need not be preceded by motion (e.g. after a host window move).
++    pointer_handle_motion(data, nullptr, 0, sx, sy);
+ }
+ 
+ static void
+@@ -883,6 +1005,7 @@ pointer_handle_leave(void *data, struct wl_pointer *,
+                      uint32_t, struct wl_surface *)
+ {
+     struct display *display = (struct display *)data;
++    std::scoped_lock lock(display->windowsMutex);
+     display->pointer_surface = NULL;
+ }
+ 
+@@ -891,6 +1014,7 @@ pointer_handle_motion(void *data, struct wl_pointer *,
+                       uint32_t, wl_fixed_t sx, wl_fixed_t sy)
+ {
+     struct display* display = (struct display*)data;
++    std::scoped_lock lock(display->windowsMutex);
+     struct input_event event[5];
+     struct timespec rt;
+     int x, y;
+@@ -966,12 +1090,8 @@ handle_relative_motion(void *data, struct zwp_relative_pointer_v1*,
+         ALOGE("Failed to write event for InputFlinger: %s", strerror(errno));
+ }
+ 
+-static void
+-pointer_handle_button(void *data, struct wl_pointer *,
+-                      uint32_t, uint32_t, uint32_t button,
+-                      uint32_t state)
++static void send_pointer_button(struct display* display, uint32_t button, uint32_t state)
+ {
+-    struct display* display = (struct display*)data;
+     struct input_event event[2];
+     struct timespec rt;
+     unsigned int res, n = 0;
+@@ -979,9 +1099,6 @@ pointer_handle_button(void *data, struct wl_pointer *,
+     if (ensure_pipe(display, INPUT_POINTER))
+         return;
+ 
+-    if (!display->pointer_surface)
+-        return;
+-
+     if (clock_gettime(CLOCK_MONOTONIC, &rt) == -1) {
+         ALOGE("%s:%d error in touch clock_gettime: %s",
+               __FILE__, __LINE__, strerror(errno));
+@@ -994,6 +1111,32 @@ pointer_handle_button(void *data, struct wl_pointer *,
+         ALOGE("Failed to write event for InputFlinger: %s", strerror(errno));
+ }
+ 
++void release_pointer_for_host_move(struct display* display) {
++    // xdg_toplevel.move may consume the release or send pointer.leave first.
++    // Finish Android's DOWN now so it cannot leave a stuck button behind.
++    send_pointer_button(display, BTN_LEFT, WL_POINTER_BUTTON_STATE_RELEASED);
++    display->host_move = true;
++}
++
++static void
++pointer_handle_button(void *data, struct wl_pointer *,
++                      uint32_t serial, uint32_t, uint32_t button, uint32_t state)
++{
++    auto* display = static_cast<struct display*>(data);
++    std::scoped_lock lock(display->windowsMutex);
++    if (button == BTN_LEFT) {
++        display->pointer_left_down = state == WL_POINTER_BUTTON_STATE_PRESSED;
++        if (display->pointer_left_down) {
++            display->pointer_button_serial = serial;
++            display->host_move = false;
++        } else if (display->host_move) {
++            display->host_move = false;
++            return;
++        }
++    }
++    if (display->pointer_surface) send_pointer_button(display, button, state);
++}
++
+ static void
+ pointer_handle_axis(void *data, struct wl_pointer *,
+                     uint32_t, uint32_t axis, wl_fixed_t value)
+@@ -1683,18 +1826,17 @@ static const struct zwp_linux_dmabuf_v1_listener dmabuf_listener = {
+ 
+ static void
+ output_handle_mode(void *data, struct wl_output *,
+-                   uint32_t, int32_t width, int32_t height,
++                   uint32_t flags, int32_t width, int32_t height,
+                    int32_t refresh)
+ {
++    if (!(flags & WL_OUTPUT_MODE_CURRENT)) return;
+     struct display *d = (struct display *)data;
+     d->refresh = std::max(d->refresh, refresh);
+ 
+-    // Fallback size
+-    // We can't do anything meaningful if there's more than one display, just pick one at random
+-    // Hopefully these won't need to be used
+-    // NOTICE: Actually, this is wrong when using scaling. We should probably use xdg_output instead.
+-    d->full_width = width;
+-    d->full_height = height;
++    // Reserve enough backing pixels for every output's current mode. Scaling
++    // remains global; independent per-output DPI requires a separate protocol.
++    d->full_width = std::max(d->full_width, width);
++    d->full_height = std::max(d->full_height, height);
+ }
+ 
+ static void
+diff --git a/hwcomposer/wayland-hwc.h b/hwcomposer/wayland-hwc.h
+index 823ca73..94f52a8 100644
+--- a/hwcomposer/wayland-hwc.h
++++ b/hwcomposer/wayland-hwc.h
+@@ -28,6 +28,8 @@
+ 
+ #pragma once
+ 
++#include "ClipboardReader.h"
++
+ #include <cutils/native_handle.h>
+ 
+ #include <stdint.h>
+@@ -50,7 +52,9 @@
+ #include <hardware/hwcomposer.h>
+ #include <cutils/properties.h>
+ #include <vendor/waydroid/task/1.0/IWaydroidTask.h>
++#include <vendor/waydroid/window/1.4/IWaydroidWindowCallback.h>
+ #include <wayland-util.h>
++#include "TaskWindowState.h"
+ #include <wayland-client.h>
+ 
+ #define EGL_EGLEXT_PROTOTYPES
+@@ -168,7 +172,7 @@ struct surface_context {
+     void set_display_frame(hwc_rect_t rect, double scale);
+ };
+ 
+-struct window {
++struct window : TaskWindowState {
+     struct layer : public surface_context {
+         struct wl_subsurface *subsurface;
+         struct zwp_locked_pointer_v1 *locked_pointer {};
+@@ -207,6 +211,16 @@ struct window {
+ 
+     std::atomic<bool> configured;
+ 
++    // Multi-window subsurfaces use task-local Wayland coordinates. Input still
++    // goes to the original Android display coordinates stored in display::layers.
++    bool task_geometry = false;
++    int origin_x = 0;
++    int origin_y = 0;
++    int task_width = 0;
++    int task_height = 0;
++    void notify_task_size();
++    void set_task_geometry(hwc_rect_t bounds);
++
+     // Reset every hwc_set cycle
+     struct wl_region* input_region;
+     int lastLayer;
+@@ -361,9 +375,12 @@ struct display {
+     std::list<struct zwp_tablet_tool_v2 *> tablet_tools;
+     std::map<struct zwp_tablet_tool_v2 *, uint16_t> tablet_tools_evt;
+     uint32_t keyboard_enter_serial;
+-    std::string clipboard;
++    ClipboardReader clipboard;
+     std::list<std::string> clipboard_offer_mime_types;
+     uint32_t pointer_enter_serial;
++    uint32_t pointer_button_serial = 0;
++    bool pointer_left_down = false;
++    bool host_move = false;
+     struct {float x; float y;} cursor_hotspot;
+ 
+     EGLDisplay egl_dpy;
+@@ -394,6 +411,7 @@ struct display {
+ 
+     bool isMaximized;
+     sp<IWaydroidTask> task;
++    sp<::vendor::waydroid::window::V1_4::IWaydroidWindowCallback> window_callback;
+ 
+     const hwc_procs_t *procs;
+     bool needHotplug;
+@@ -403,6 +421,10 @@ void
+ handle_relative_motion(void *data, struct zwp_relative_pointer_v1*,
+         uint32_t, uint32_t, wl_fixed_t dx, wl_fixed_t dy, wl_fixed_t, wl_fixed_t);
+ 
++// Called with windowsMutex held. Completes the Android button gesture before
++// handing the physical pointer grab to the host compositor.
++void release_pointer_for_host_move(struct display *display);
++
+ void
+ snapshot_inactive_app_window(struct display *display, struct window *window);
+ 
+diff --git a/interfaces/task/1.0/default/binder-interfaces/IActivityTaskManager.cpp b/interfaces/task/1.0/default/binder-interfaces/IActivityTaskManager.cpp
+index 8c21235..a6c2c82 100644
+--- a/interfaces/task/1.0/default/binder-interfaces/IActivityTaskManager.cpp
++++ b/interfaces/task/1.0/default/binder-interfaces/IActivityTaskManager.cpp
+@@ -80,7 +80,7 @@ BpActivityTaskManager::BpActivityTaskManager(const ::android::sp<::android::IBin
+   if (((_aidl_ret_status) != (::android::OK))) {
+     goto _aidl_error;
+   }
+-  _aidl_ret_status = remote()->transact(::android::IBinder::FIRST_CALL_TRANSACTION + 21 /* removeTask */, _aidl_data, &_aidl_reply);
++  _aidl_ret_status = remote()->transact(::android::IBinder::FIRST_CALL_TRANSACTION + 22 /* removeTask */, _aidl_data, &_aidl_reply);
+   if (((_aidl_ret_status) != (::android::OK))) {
+     goto _aidl_error;
+   }
+@@ -109,7 +109,7 @@ BpActivityTaskManager::BpActivityTaskManager(const ::android::sp<::android::IBin
+   if (((_aidl_ret_status) != (::android::OK))) {
+     goto _aidl_error;
+   }
+-  _aidl_ret_status = remote()->transact(::android::IBinder::FIRST_CALL_TRANSACTION + 22 /* removeAllVisibleRecentTasks */, _aidl_data, &_aidl_reply);
++  _aidl_ret_status = remote()->transact(::android::IBinder::FIRST_CALL_TRANSACTION + 23 /* removeAllVisibleRecentTasks */, _aidl_data, &_aidl_reply);
+   if (((_aidl_ret_status) != (::android::OK))) {
+     goto _aidl_error;
+   }
+@@ -159,7 +159,7 @@ namespace app {
+     }
+   }
+   break;
+-  case ::android::IBinder::FIRST_CALL_TRANSACTION + 21 /* removeTask */:
++  case ::android::IBinder::FIRST_CALL_TRANSACTION + 22 /* removeTask */:
+   {
+     int32_t in_taskId;
+     bool _aidl_return;
+@@ -185,7 +185,7 @@ namespace app {
+     }
+   }
+   break;
+-  case ::android::IBinder::FIRST_CALL_TRANSACTION + 22 /* removeAllVisibleRecentTasks */:
++  case ::android::IBinder::FIRST_CALL_TRANSACTION + 23 /* removeAllVisibleRecentTasks */:
+   {
+     if (!(_aidl_data.checkInterface(this))) {
+       _aidl_ret_status = ::android::BAD_TYPE;
+diff --git a/hwcomposer/ClipboardReader.h b/hwcomposer/ClipboardReader.h
+new file mode 100644
+index 0000000..aadcc25
+--- /dev/null
++++ b/hwcomposer/ClipboardReader.h
+@@ -0,0 +1,97 @@
++#pragma once
++
++#include <chrono>
++#include <cerrno>
++#include <condition_variable>
++#include <mutex>
++#include <poll.h>
++#include <string>
++#include <thread>
++#include <unistd.h>
++
++// A single bounded reader keeps clipboard transfers off the Wayland dispatch thread.
++// The latest selection wins, including when a previous source never closes its pipe.
++class ClipboardReader {
++public:
++    ClipboardReader() : worker([this] { run(); }) {}
++    ~ClipboardReader() {
++        {
++            std::lock_guard lock(mutex);
++            stopping = true;
++            ++generation;
++            replacePending(-1);
++        }
++        wake.notify_one();
++        worker.join();
++    }
++
++    void receive(int fd) {
++        {
++            std::lock_guard lock(mutex);
++            ++generation;
++            text.clear();
++            replacePending(fd);
++        }
++        wake.notify_one();
++    }
++
++    void set(std::string value) {
++        std::lock_guard lock(mutex);
++        ++generation;
++        replacePending(-1);
++        text = std::move(value);
++    }
++
++    std::string get() {
++        std::lock_guard lock(mutex);
++        return text;
++    }
++
++private:
++    void replacePending(int fd) {
++        if (pending >= 0) close(pending);
++        pending = fd;
++    }
++
++    void run() {
++        std::unique_lock lock(mutex);
++        while (true) {
++            wake.wait(lock, [this] { return stopping || pending >= 0; });
++            if (stopping) return;
++            const int fd = pending;
++            pending = -1;
++            const auto serial = generation;
++            const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
++            std::string value;
++            bool complete = false;
++            while (!stopping && generation == serial &&
++                   std::chrono::steady_clock::now() < deadline) {
++                lock.unlock();
++                pollfd event{fd, POLLIN, 0};
++                const int ready = poll(&event, 1, 50);
++                char buffer[4096];
++                const ssize_t count = ready > 0 ? read(fd, buffer, sizeof(buffer)) : -1;
++                const bool failed = (ready < 0 && errno != EINTR) ||
++                        (ready > 0 && count < 0 && errno != EAGAIN && errno != EINTR);
++                lock.lock();
++                if (failed) break;
++                if (count == 0) {
++                    complete = true;
++                    break;
++                }
++                if (count > 0) value.append(buffer, count);
++                if (value.size() > 1024 * 1024) break;
++            }
++            close(fd);
++            if (complete && !stopping && generation == serial) text = std::move(value);
++        }
++    }
++
++    std::mutex mutex;
++    std::condition_variable wake;
++    bool stopping = false;
++    unsigned long generation = 0;
++    int pending = -1;
++    std::string text;
++    std::thread worker;
++};
+diff --git a/interfaces/window/1.3/Android.bp b/interfaces/window/1.3/Android.bp
+new file mode 100644
+index 0000000..0df4972
+--- /dev/null
++++ b/interfaces/window/1.3/Android.bp
+@@ -0,0 +1,17 @@
++// This file is autogenerated by hidl-gen -Landroidbp.
++
++hidl_interface {
++    name: "vendor.waydroid.window@1.3",
++    root: "vendor.waydroid",
++    system_ext_specific: true,
++    srcs: [
++        "IWaydroidWindow.hal",
++    ],
++    interfaces: [
++        "android.hidl.base@1.0",
++        "vendor.waydroid.window@1.0",
++        "vendor.waydroid.window@1.1",
++        "vendor.waydroid.window@1.2",
++    ],
++    gen_java: true,
++}
+diff --git a/interfaces/window/1.3/IWaydroidWindow.hal b/interfaces/window/1.3/IWaydroidWindow.hal
+new file mode 100644
+index 0000000..9ac782f
+--- /dev/null
++++ b/interfaces/window/1.3/IWaydroidWindow.hal
+@@ -0,0 +1,25 @@
++/*
++ * Copyright (C) 2023 The Waydroid Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package vendor.waydroid.window@1.3;
++
++import vendor.waydroid.window@1.2;
++
++interface IWaydroidWindow extends @1.2::IWaydroidWindow {
++    /** Transfer an active pointer-button grab on this task to the host WM.
++     * Returns false in full UI, for another task, or without a pointer grab.
++     */
++    beginMove(uint32_t taskID) generates (bool handled);
++};
+diff --git a/interfaces/window/1.4/Android.bp b/interfaces/window/1.4/Android.bp
+new file mode 100644
+index 0000000..39db6ab
+--- /dev/null
++++ b/interfaces/window/1.4/Android.bp
+@@ -0,0 +1,17 @@
++hidl_interface {
++    name: "vendor.waydroid.window@1.4",
++    root: "vendor.waydroid",
++    system_ext_specific: true,
++    srcs: [
++        "IWaydroidWindow.hal",
++        "IWaydroidWindowCallback.hal",
++    ],
++    interfaces: [
++        "android.hidl.base@1.0",
++        "vendor.waydroid.window@1.0",
++        "vendor.waydroid.window@1.1",
++        "vendor.waydroid.window@1.2",
++        "vendor.waydroid.window@1.3",
++    ],
++    gen_java: true,
++}
+diff --git a/interfaces/window/1.4/IWaydroidWindow.hal b/interfaces/window/1.4/IWaydroidWindow.hal
+new file mode 100644
+index 0000000..bc77736
+--- /dev/null
++++ b/interfaces/window/1.4/IWaydroidWindow.hal
+@@ -0,0 +1,15 @@
++package vendor.waydroid.window@1.4;
++
++import vendor.waydroid.window@1.3;
++import IWaydroidWindowCallback;
++
++interface IWaydroidWindow extends @1.3::IWaydroidWindow {
++    /** One Shell listener. Re-register after either process restarts. */
++    setCallback(IWaydroidWindowCallback callback);
++    /** ctrlType uses Android LEFT=1, RIGHT=2, TOP=4, BOTTOM=8 bits. */
++    beginResize(uint32_t taskID, uint32_t ctrlType) generates (bool handled);
++    /** mode: 0 restore, 1 toggle maximize, 2 toggle host fullscreen. */
++    setWindowMode(uint32_t taskID, uint32_t mode) generates (bool handled);
++    /** Minimum Android pixel size, including the caption. */
++    setTaskConstraints(uint32_t taskID, uint32_t minWidth, uint32_t minHeight);
++};
+diff --git a/interfaces/window/1.4/IWaydroidWindowCallback.hal b/interfaces/window/1.4/IWaydroidWindowCallback.hal
+new file mode 100644
+index 0000000..3682f2e
+--- /dev/null
++++ b/interfaces/window/1.4/IWaydroidWindowCallback.hal
+@@ -0,0 +1,9 @@
++package vendor.waydroid.window@1.4;
++
++interface IWaydroidWindowCallback {
++    /** Android pixel size including the caption. states: maximized=1, fullscreen=2.
++     * A zero size only requests constraints/state synchronization, without resizing.
++     * Never call WindowManager synchronously from the HWC Wayland thread.
++     */
++    oneway configure(uint32_t taskID, uint32_t width, uint32_t height, uint32_t states);
++};
+diff --git a/hwcomposer/TaskWindowState.h b/hwcomposer/TaskWindowState.h
+new file mode 100644
+index 0000000..f25660c
+--- /dev/null
++++ b/hwcomposer/TaskWindowState.h
+@@ -0,0 +1,44 @@
++/* Copyright (C) 2026 The Waydroid Project
++ * SPDX-License-Identifier: Apache-2.0
++ */
++#pragma once
++
++#include <cstdint>
++
++// Protocol state is independent of Android/Wayland objects so configure ordering
++// and restore behavior can be tested without a compositor or Binder service.
++struct TaskWindowState {
++    int requested_width = 0;
++    int requested_height = 0;
++    int restore_width = 0;
++    int restore_height = 0;
++    uint32_t host_states = 0;
++    uint32_t requested_states = 0;
++    uint32_t pending_configure = 0;
++
++    void configure(int width, int height, uint32_t states, int currentWidth, int currentHeight) {
++        const bool clientChoosesSize = !host_states && !states && !width && !height;
++        if (!host_states && states && currentWidth > 0 && currentHeight > 0) {
++            restore_width = currentWidth;
++            restore_height = currentHeight;
++        }
++        if (host_states && !states) {
++            if (width == 0) width = restore_width;
++            if (height == 0) height = restore_height;
++        }
++        host_states = states;
++        requested_states = states;
++        // Zero means that axis is left to the client, not a zero-sized buffer.
++        // An initial/activation configure with no size must not freeze a
++        // transient splash or opening-animation layer union into task bounds.
++        requested_width = clientChoosesSize ? 0 : (width > 0 ? width : currentWidth);
++        requested_height = clientChoosesSize ? 0 : (height > 0 ? height : currentHeight);
++    }
++
++    uint32_t take_configure(int width, int height) {
++        if (width != requested_width || height != requested_height) return 0;
++        const uint32_t serial = pending_configure;
++        pending_configure = 0;
++        return serial;
++    }
++};
+diff --git a/hwcomposer/TaskWindowStateTest.cpp b/hwcomposer/TaskWindowStateTest.cpp
+new file mode 100644
+index 0000000..326d69b
+--- /dev/null
++++ b/hwcomposer/TaskWindowStateTest.cpp
+@@ -0,0 +1,68 @@
++/* Copyright (C) 2026 The Waydroid Project
++ * SPDX-License-Identifier: Apache-2.0
++ */
++#include "TaskWindowState.h"
++
++#include <gtest/gtest.h>
++
++TEST(TaskWindowStateTest, DoesNotAcknowledgeOldAndroidFrame) {
++    TaskWindowState state;
++    state.configure(800, 600, 0, 440, 550);
++    state.pending_configure = 10;
++    EXPECT_EQ(0u, state.take_configure(440, 550));
++    EXPECT_EQ(10u, state.pending_configure);
++    EXPECT_EQ(10u, state.take_configure(800, 600));
++    EXPECT_EQ(0u, state.take_configure(800, 600));
++}
++
++TEST(TaskWindowStateTest, CoalescesResizesUntilLatestBufferArrives) {
++    TaskWindowState state;
++    state.configure(800, 600, 0, 440, 550);
++    state.pending_configure = 10;
++    state.configure(900, 700, 0, 440, 550);
++    state.pending_configure = 11;
++    EXPECT_EQ(0u, state.take_configure(800, 600));
++    EXPECT_EQ(11u, state.take_configure(900, 700));
++}
++
++TEST(TaskWindowStateTest, RestoresSizeAfterMaximizeAndFullscreen) {
++    for (uint32_t mode : {1u, 2u}) {
++        TaskWindowState state;
++        state.configure(1920, 1080, mode, 440, 550);
++        // Activation and later fullscreen configures must not replace saved geometry.
++        state.configure(1920, 1080, mode, 1920, 1080);
++        state.configure(0, 0, 0, 1920, 1080);
++        EXPECT_EQ(440, state.requested_width);
++        EXPECT_EQ(550, state.requested_height);
++    }
++}
++
++TEST(TaskWindowStateTest, HonorsCompositorRestoreSize) {
++    TaskWindowState state;
++    state.configure(1920, 1080, 1, 440, 550);
++    state.configure(600, 700, 0, 1920, 1080);
++    EXPECT_EQ(600, state.requested_width);
++    EXPECT_EQ(700, state.requested_height);
++}
++
++TEST(TaskWindowStateTest, HandlesClientChosenAxisIndependently) {
++    TaskWindowState state;
++    state.configure(0, 700, 0, 440, 550);
++    EXPECT_EQ(440, state.requested_width);
++    EXPECT_EQ(700, state.requested_height);
++    state.configure(1920, 1080, 2, 440, 700);
++    state.configure(600, 0, 0, 1920, 1080);
++    EXPECT_EQ(600, state.requested_width);
++    EXPECT_EQ(700, state.requested_height);
++}
++
++TEST(TaskWindowStateTest, ActivationDoesNotAdoptTransientLayerSize) {
++    TaskWindowState state;
++    state.configure(0, 0, 0, 1920, 1080);
++    EXPECT_EQ(0, state.requested_width);
++    EXPECT_EQ(0, state.requested_height);
++    state.configure(800, 600, 0, 440, 550);
++    state.configure(0, 0, 0, 780, 590);
++    EXPECT_EQ(0, state.requested_width);
++    EXPECT_EQ(0, state.requested_height);
++}
+diff --git a/hwcomposer/TEST_MAPPING b/hwcomposer/TEST_MAPPING
+new file mode 100644
+index 0000000..06ef4c6
+--- /dev/null
++++ b/hwcomposer/TEST_MAPPING
+@@ -0,0 +1,5 @@
++{
++  "presubmit": [
++    {"name": "waydroid_task_window_state_test", "host": true}
++  ]
++}

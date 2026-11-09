@@ -1,0 +1,10 @@
+{
+  "lite_translator/arm64_to_loongarch64/unified_native.cc": "572aca6b8f571d479ffa9f0d823d907252ac1a9dd63060e051ea291495a5eef6",
+  "lite_translator/include/berberis/lite_translator/shared_fp_helper.h": "5dfd20753855f8094738b59e1dae9cf5685999caaa9e78e4c23f672c39874088",
+  "lite_translator/include/berberis/lite_translator/lite_translate_region.h": "a9b863296e23c6dece150c0dc00d3cedd8352817449d80ccf790b38afcda9044",
+  "lite_translator/include/berberis/lite_translator/lite_codegen_options.h": "b80ec92e141802c79b2dbd722f731a9113804eb51baf749da2ff34f3dff667f1",
+  "runtime/arm64/aot/compiler.cc": "b396f1e470f339d114cd93a24930e48e9f05b3d9642ac52ada086b0f87fe2865",
+  "runtime/arm64/unified_native_test.cc": "7691c09291c613a0968363d16fb7332a06fa209808a3dc86495f39eb68ce3ae7",
+  "runtime/arm64/aot/mapped_aot_test.cc": "52dda16c44aa3be0cb182dbd891c54aa86a52ae96eae5ef612f979db5b2fd151",
+  "runtime/arm64/persistent_code_cache_test.cc": "95b899449744027126c6834f8451760a404a6ddd94188ddb30524665e0e666ff"
+}

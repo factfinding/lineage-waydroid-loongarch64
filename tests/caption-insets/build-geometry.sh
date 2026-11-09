@@ -1,0 +1,15 @@
+#!/bin/bash
+set -euo pipefail
+repo="$(cd "$(dirname "$0")/../.." && pwd)"
+workspace="$(dirname "$repo")"
+out="${1:?Usage: build-geometry.sh OUTPUT_DIRECTORY}"
+mkdir -p "$out/classes" "$out/dex"
+out="$(cd "$out" && pwd)"
+framework="$workspace/lineage-waydroid-23.2/out/soong/.intermediates/frameworks/base/framework-minus-apex-headers/android_common/turbine-combined/framework.jar"
+export JAVA_HOME="$workspace/lineage-waydroid-23.2/prebuilts/jdk/jdk21/linux-x86"
+export PATH="$JAVA_HOME/bin:$PATH"
+android="$workspace/android-sdk/platforms/android-36/android.jar"
+tools="$workspace/android-sdk/build-tools/36.1.0"
+javac --release 17 -cp "$framework" -d "$out/classes" "$repo/tests/caption-insets/TaskGeometry.java"
+"$tools/d8" --lib "$android" --min-api 30 --output "$out/dex" "$out/classes/TaskGeometry.class"
+zip -q -j "$out/geometry.jar" "$out/dex/classes.dex"

@@ -1,0 +1,27 @@
+[
+  {
+    "file": "runtime/arm64/math_coverage_loongarch64_test.cc",
+    "before": "a29cfde6a79ff4f638b350a5f1b667c408d8eadf72509ccbc249404eb82b46dd",
+    "after": "39d834ec5dd15d2b00d5bb51c0dd0915e3ddd287ac8eb164685fd95176a8884d"
+  },
+  {
+    "file": "runtime/arm64/host_bridge_cost_loongarch64_test.cc",
+    "before": "ae7981799757fa8a18726091cc9ed34668d9a722220dedbe980959954a2bef25",
+    "after": "fe1cb7d0ee05477fcbd8acb4183cb57c78e808da401cd28633cc11375d7307b7"
+  },
+  {
+    "file": "runtime_primitives/host_function_wrapper_impl.cc",
+    "before": "a02bc7a01406426d2b7b72fd8f3772875923040b7923cef9076e3f4813557637",
+    "after": "1889f6b5b63c65c7cd1c891c5be4eefb5a32a53f73163b0c99ea0017edb6dda2"
+  },
+  {
+    "file": "lite_translator/arm64_to_loongarch64/lite_translate_region.cc",
+    "before": "0ce795cd69c0dc79b7e85599c3af43043e0df140cd86852cf2015519fa0f8f29",
+    "after": "bf11b84f25343bf37f51b28011056addee5e0ae8ce80cbe3ac1b6179bdfaee98"
+  },
+  {
+    "file": "runtime/arm64/fp_zero_oracle.inc",
+    "before": null,
+    "after": "36aac44a64f6f769d1972fe3a8d84479b17192216ed0b1837d29196cf5cf49f2"
+  }
+]

@@ -1,0 +1,349 @@
+{
+  "user_requirement_date": "2026-11-01",
+  "policy": "Complete parity with the existing supported backend before any all-app switch. Integer-subset deployment is not authorized under the latest instruction.",
+  "production_enabled": true,
+  "installed_runtime_sha256": "ba349e1c127f7fa50492886fc33ad732857a06cf3844557e1c20486ec6281deb",
+  "gates": {
+    "native_integer_cfg_memory_spills": "Native65 read-before-write/load commit coalescing, native67 conservative CFG graph coalescing, native68 dirty snapshot values across edges. Full native69 passed. Independent read/write-phase interference checks and ASan/UBSan passed.",
+    "native_fault_and_async_signal_recovery": "Native64 full passed: exact faults and async loop exits, guest handler dispatch, editable GPR/NZCV/FPSIMD context, alternate stack, real SIGSEGV resume and real pthread_kill interruption. ARM PSTATE encoding fixed; full existing runtime signal support parity validated. Does not add previously unsupported explicit rt_sigreturn syscall or SVE/MTE signal extensions.",
+    "all_existing_integer_and_flag_operations": "Original method inventory implemented and native60 full regression passed; inline TPIDR/HINT also implemented. Exhaustive ISA coverage is not claimed.",
+    "fp_scalar_vector_exact_semantics": "Native82 full passed. Whole-vector Q reads and scalar fallback both tested at all16 cross-page boundaries, successful unaligned loads and mapped-AOT relocation faults; shared cold FP semantics and independent oracle tests passed.",
+    "simd_crypto_partial_writes": "Original baseline method inventory implemented, including SHLL aliases and AES/SHA, with independent differential and precise recovery tests.",
+    "atomic_ordering_exclusives_barriers": "Full native73 passed. Remove only proven redundant full barrier before exclusive store; post-success full ordering retained. Atomic workload -6.3% versus old.",
+    "helper_syscall_indirect_call_and_return_boundaries": "Explicit syscall/counter/IC boundaries and guest/host reentry validated with native64. Ordinary signal handler return uses existing GuestCall mechanism.",
+    "jit_aot_serialization_relocation_and_invalidation": "IR v61/recovery v3; native82 full, cross-exec and large AOT passed; product19 passed. System AOT global profile wired, identity test passed, global persistent policy verified after restart.",
+    "nested_signals_reentry_multithread_fork": "Native63b/64: nested native handler -> host callback -> native guest, four-thread calls, fork child/parent reuse, and pre-existing cache/registry/codepool fork tests passed.",
+    "cross_application_correctness_and_performance": "27 controlled launches,26 matching baseline alive,25 native-positive; Genshin world/camera visual check; four post-switch native-positive apps, no new crash/ANR. All microbenchmark gates passed. Startup tradeoff explicitly recorded in application-acceptance.json; no universal app speedup/FPS claim."
+  },
+  "private_candidate_sha256": "ba349e1c127f7fa50492886fc33ad732857a06cf3844557e1c20486ec6281deb",
+  "regression_tests": {
+    "candidate": "native82",
+    "passed": 4336,
+    "skipped": 16,
+    "full_new_backend_coverage": false
+  },
+  "last_installed_verification": {
+    "boot_completed": "1",
+    "installed_runtime_sha256": "ba349e1c127f7fa50492886fc33ad732857a06cf3844557e1c20486ec6281deb",
+    "native_candidate_installed": true,
+    "global_native_enabled": true,
+    "gpu_layers_and_other_overlays_unchanged": true,
+    "persistent_restart_verified": true,
+    "package_overrides": {}
+  },
+  "work_status": "complete_existing_backend_parity_and_global_switch_2026-11-02",
+  "historical_native54c_validation": {
+    "time": "2026-11-01T23:30:46+08:00",
+    "status": "paused_by_user_after_current_group",
+    "candidate": "native54c",
+    "semantic_version": 37,
+    "candidate_sha256": "f8fe4d58e32bb9e1f9b8da424a7d10a3f5af3b39053d694b010856d8a51d7ff3",
+    "full": {
+      "passed": 4274,
+      "skipped": 12
+    },
+    "foundation_cases_in_full_suite": 190,
+    "native54b_vector_suite_passed": 75,
+    "oracle_test_properties": {
+      "FloatingPointMatchesIndependentQemuOracleAndRestoresHostFcsr": {
+        "math_forms": "295",
+        "ordinary_forms": "297"
+      },
+      "ScalarFusedAndDivideMatchQemuSpecialValueCube": {
+        "forms": "13",
+        "native_executions": "2555904"
+      },
+      "ScalarFusedEveryAddendRegisterAndObservedEncoding": {
+        "encodings_with_aliases": "1863"
+      },
+      "GeneralIntegerToFloatEveryScaleMatchesQemu": {
+        "forms": "392",
+        "native_executions": "2408448"
+      },
+      "PrecisionConversionsMatchQemuIncludingAlternativeHalfAndFz16": {
+        "forms": "14",
+        "native_executions": "344064"
+      },
+      "FpNzcvCompareAndConditionalFormsMatchIndependentQemu": {
+        "forms": "136",
+        "native_executions": "351936"
+      },
+      "FpConditionalSelectAllConditionsCopiesBitsWithoutExceptions": {
+        "native_executions": "53248"
+      },
+      "EveryHalfEncodingWidensExactlyUnderAllControlModes": {
+        "forms": "4",
+        "native_executions": "50331648"
+      },
+      "FloatToFixedIntegerEveryScaleMatchesQemu": {
+        "forms": "832",
+        "native_executions": "5111808"
+      },
+      "FpScalarPairsAndVectorReductionTreeMatchQemu": {
+        "forms": "12",
+        "native_executions": "73728"
+      },
+      "FloatingBitTransfersPreservePayloadAndOtherLanes": {
+        "native_executions": "5184"
+      },
+      "FloatingImmediateEveryBitPatternAndDestination": {
+        "native_executions": "3072"
+      },
+      "StructureAndLaneMemoryAllLegalFormsMatchIndependentInterpreter": {
+        "native_encodings": "6804"
+      },
+      "StructureEveryAccessFaultRetainsDirtySpilledRegistersAndCommittedStores": {
+        "native_faults": "512"
+      },
+      "IntegerVectorArithmeticLogicShiftAndPermuteMatchIndependentInterpreter": {
+        "native_encodings": "11656",
+        "native_executions": "372992"
+      },
+      "IntegerVectorSaturationMatchesIndependentArmOracleAndIr": {
+        "native_encodings": "352",
+        "native_executions": "90112"
+      },
+      "IntegerVectorSaturationExhaustsBytePairsAndStickyQc": {
+        "native_executions": "65536",
+        "active_lane_comparisons": "1048576"
+      },
+      "IntegerVectorHalvingAbsoluteDifferencePairAndReduction": {
+        "native_encodings": "468",
+        "native_executions": "59904"
+      },
+      "IntegerVectorVariableShiftMatchesIndependentArmOracleAndIr": {
+        "native_encodings": "128",
+        "native_executions": "32768"
+      },
+      "IntegerVectorVariableShiftExhaustsAllByteValuesAndCounts": {
+        "native_executions": "32768",
+        "active_lane_comparisons": "524288"
+      },
+      "IntegerVectorWideningNarrowingMatchesIndependentArmOracleAndIr": {
+        "native_encodings": "2248",
+        "native_executions": "575488"
+      },
+      "IntegerVectorSaturatingNarrowingMatchesIndependentArmOracleAndIr": {
+        "native_encodings": "4140",
+        "native_executions": "1059840"
+      },
+      "IntegerVectorSaturatingImmediateShiftMatchesIndependentArmOracleAndIr": {
+        "native_encodings": "3552",
+        "native_executions": "909312"
+      },
+      "IntegerVectorLongPairReductionAndHighNarrowMatchesIndependentArmOracleAndIr": {
+        "native_encodings": "232",
+        "native_executions": "59392"
+      },
+      "IntegerVectorSaturatingVariableShiftMatchesIndependentArmOracleAndIr": {
+        "native_encodings": "176",
+        "native_executions": "45056"
+      },
+      "IntegerVectorSaturatingVariableShiftExhaustsByteValuesAndCounts": {
+        "native_executions": "32768",
+        "active_lane_comparisons": "524288"
+      },
+      "IntegerVectorModifiedImmediatesMatchIndependentArmOracleAndIr": {
+        "native_encodings": "30720",
+        "native_executions": "122880"
+      },
+      "IntegerVectorIndexedMultiplyMatchesIndependentArmOracleAndIr": {
+        "native_encodings": "1728",
+        "native_executions": "442368"
+      },
+      "IntegerVectorSaturatingMultiplyHighMatchesIndependentArmOracleAndIr": {
+        "native_encodings": "672",
+        "native_executions": "172032"
+      },
+      "IntegerVectorTableLookupMatchesIndependentArmOracleAndIr": {
+        "native_encodings": "192",
+        "native_executions": "49152"
+      },
+      "IntegerVectorDotMatchesIndependentArmOracleAndIr": {
+        "native_encodings": "160",
+        "native_executions": "40960"
+      },
+      "IntegerVectorPolynomialMatchesIndependentArmOracleAndIr": {
+        "native_encodings": "48",
+        "native_executions": "12288"
+      },
+      "IntegerVectorPolynomialExhaustsByteProducts": {
+        "native_exhaustive_byte_executions": "131072"
+      },
+      "IntegerVectorAesMatchesIndependentArmOracleAndIr": {
+        "native_encodings": "32",
+        "native_executions": "32768"
+      },
+      "IntegerVectorShaMatchesIndependentArmOracleAndIr": {
+        "native_encodings": "80",
+        "native_executions": "81920"
+      }
+    },
+    "aes_reference_cases": 32768,
+    "sha_reference_cases": 81920,
+    "sanitizer": "20,000 mutated IR/allocation/recovery cases and 100,000 raw ARM encodings (29028 accepted) checked under ASan/UBSan",
+    "cross_exec": "passed",
+    "large_aot": "passed",
+    "aes_aot_fresh_exec": "passed",
+    "product_images": "product15 passed; not installed",
+    "source_files": 67,
+    "coverage_inventory": {
+      "implemented": 144,
+      "pending": 7,
+      "partial": 5
+    },
+    "installed": {
+      "boot_completed": "1",
+      "installed_runtime_sha256": "83d22a0a47deddc26914862f7f8e7106da5b3703a19fc7bcab231b4154188098",
+      "native_candidate_installed": false
+    },
+    "deployed": false,
+    "full_new_backend_coverage": false,
+    "performance_gate_passed": false,
+    "performance_status": "Last measured native37b had hash/decimal/indirect-call regressions. No new app FPS, PMU, dynamic native coverage, or cross-app performance acceptance."
+  },
+  "current_candidate_validation": {
+    "candidate": "native82",
+    "semantic_version": 61,
+    "build": "passed",
+    "product_images": "product19 passed",
+    "full_suite": "4336 passed/16 skipped",
+    "deployed": true,
+    "global_enabled": true,
+    "performance_gate_passed": true,
+    "cross_application": "27 controlled launches,26 matching baseline alive,25 native-positive; Genshin world/camera visual check; four post-switch native-positive apps, no new crash/ANR.",
+    "cross_exec": "passed",
+    "large_aot": "passed"
+  },
+  "latest_performance": {
+    "candidate": "native82",
+    "workloads": {
+      "decimal_parse": {
+        "off": 88607327,
+        "on": 68358612,
+        "percent": -22.85219031604463
+      },
+      "hash_bytes": {
+        "off": 134776863,
+        "on": 119502264,
+        "percent": -11.333250129141225
+      },
+      "rle_expand": {
+        "off": 153699716,
+        "on": 102984941,
+        "percent": -32.99601087096349
+      },
+      "pointer_chase": {
+        "off": 270053796,
+        "on": 230700785,
+        "percent": -14.572285812268305
+      },
+      "vector_mix": {
+        "off": 238951526,
+        "on": 34159384,
+        "percent": -85.70447129096803
+      },
+      "float_dot": {
+        "off": 1579173299,
+        "on": 918054409,
+        "percent": -41.86487261522524
+      },
+      "indirect_calls": {
+        "off": 155746362,
+        "on": 146561574,
+        "percent": -5.89727290066654
+      },
+      "atomic_update": {
+        "off": 255144231,
+        "on": 239208864,
+        "percent": -6.2456309270813914
+      }
+    },
+    "hotpaths": {
+      "0": {
+        "0": {
+          "instructions": 361.0067,
+          "cpu_ns": 46.8565
+        },
+        "1": {
+          "instructions": 304.0067,
+          "cpu_ns": 47.759
+        },
+        "percent": {
+          "instructions": -15.789180644015744,
+          "cpu_ns": 1.9260934982339828
+        }
+      },
+      "1": {
+        "0": {
+          "instructions": 8815.0067,
+          "cpu_ns": 832.643
+        },
+        "1": {
+          "instructions": 7031.0067,
+          "cpu_ns": 831.0955
+        },
+        "percent": {
+          "instructions": -20.238214906858776,
+          "cpu_ns": -0.1858539614216448
+        }
+      },
+      "2": {
+        "0": {
+          "instructions": 687.0067,
+          "cpu_ns": 46.671
+        },
+        "1": {
+          "instructions": 353.0067,
+          "cpu_ns": 31.3375
+        },
+        "percent": {
+          "instructions": -48.616701991407076,
+          "cpu_ns": -32.85444922971439
+        }
+      },
+      "3": {
+        "0": {
+          "instructions": 77.0067,
+          "cpu_ns": 6.245
+        },
+        "1": {
+          "instructions": 77.0067,
+          "cpu_ns": 6.245
+        },
+        "percent": {
+          "instructions": 0.0,
+          "cpu_ns": 0.0
+        }
+      },
+      "4": {
+        "0": {
+          "instructions": 1044.0067,
+          "cpu_ns": 192.851
+        },
+        "1": {
+          "instructions": 755.0067,
+          "cpu_ns": 177.554
+        },
+        "percent": {
+          "instructions": -27.681814685672023,
+          "cpu_ns": -7.932030427635839
+        }
+      }
+    },
+    "regression": {
+      "tests": "4352",
+      "failures": "0",
+      "disabled": "0",
+      "errors": "0",
+      "time": "131.862",
+      "timestamp": "2026-11-02T18:29:26.484",
+      "name": "AllTests"
+    }
+  },
+  "completion_evidence": [
+    "evidence/application-acceptance.json",
+    "evidence/global-final-verification.json",
+    "evidence/deployment-global-postdeploy.json"
+  ]
+}

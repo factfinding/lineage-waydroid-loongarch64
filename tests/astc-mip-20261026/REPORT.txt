@@ -1,0 +1,19 @@
+2026-10-26 ASTC mip 修复与部署
+
+状态：Mesa 26.1.6 同版本定点修复已部署，仅替换 Radeon Vulkan 驱动。
+修复点：src/amd/common/ac_surface.c 的 gfx6_compute_surface 中 compressed 只识别 4x4，遗漏其余 ASTC 格式。扩展到 is_astc_format(bpe_to_format(surf))，使 gfx6_compute_level 向 addrlib 提交非零 mip 的 basePitch 时按块宽换算到像素；同时按压缩格式处理 bpp / DCC 兼容参数。addrlib AdjustSurfaceInfo 随后将像素跨度转换回压缩块。原版会将已是块数的跨度再除以块宽。
+
+独立验证：相同构建配置，仅 ac_surface.c 分类修改不同的 baseline/candidate 分开保存。64 项交替矩阵覆盖两架构、8类纹理与两级采样。候选32项全通过；baseline24项通过、8项大尺寸ASTC6x6/8x8 mip链按预期失败。逐层统计显示level0正确、level1错误；旧版6x6错误字节数会小幅波动，8x8为1104，不应声称每次字节数绝对一致。候选字节与参考像素均正确。
+补充44项全部通过：两架构的普通/4x4/6x6/8x8纹理，深度、骨骼变换、GPU计算与间接绘制，以及新旧驱动同一mip数据放到level0的控制。隔离测试无GPU fault/reset/OOM。
+
+部署：停机备份overlay与配置，下载Mac并逐项核验SHA256后，只替换 /var/lib/waydroid/overlay_rw/vendor/lib64/hw/vulkan.radeon.so。旧84b759d9…，新89d9d886…。正常重启Waydroid，boot=1；安装后8项双架构关键用例全部通过。186包/UID、其他overlay、cfg/base/生成属性文件、选定运行属性、安全状态和宿主boot ID核对一致。应用数据未清理，未部署镜像。原神新进程2659的映射已确认加载该Vulkan驱动。用户将自行查看游戏画面，后续不再操作游戏。
+
+范围：已修复独立ASTC mip复现；尚未确认原神黑块、角色材质、历史GPU零地址写入是否全部同因，不能宣称游戏已修复。未测FPS。原神GPU标识仍ARM/Mali-G710。Mesa版本未升级，其他组件未替换。
+
+构建：私有RADV编译通过。BoardConfig将不适用于当前驱动组合的mesa-clc/system与precomp-compiler/system改auto；Python构建依赖保存在私有tools/root，用用户Python3.12的codex-astc-build-20261026.pth引用。无系统包安装。常规 vulkan.radeon / systemimage / vendorimage 构建通过，product-build.exit=0。未裁剪库SHA d16c0191…与私有候选完全一致，按相同strip参数归一SHA仍为89d9d886…。Soong额外裁剪产物SHA为8da976b4…，未部署该产物或镜像；设备仍用已测候选。嵌套Mesa Ninja不继承外层-j8；已中断超限步骤，并在android/mesa3d_cross.mk增加默认8任务上限（MESA3D_NINJA_JOBS）。常规产品验收日志现为product-build-bounded.log。
+
+回滚：先正常停止noctis Waydroid会话并确认LXC STOPPED，再以设备root运行：
+python3 /var/lib/waydroid/deploy-backups/20261026-astc-isolated/rollback.py
+脚本核验当前仍为本候选、旧库摘要正确后仅恢复旧驱动；保留数据/配置。随后正常启动noctis会话。不要运行旧的20261025-vulkan移除驱动脚本作为本次回滚。
+
+证据：开发机 /home/noctis/aosp-la64/logs/vulkan-render-20261025/resume-20261026/；设备 /var/lib/waydroid/deploy-backups/20261026-astc-isolated/；本地本目录含日志矩阵、补丁、安装核验、备份与摘要。维护仓库 tests/astc-mip-20261026/ 保存本轮可复现助手和增量补丁。源码未提交/推送。

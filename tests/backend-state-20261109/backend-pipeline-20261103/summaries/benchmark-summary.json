@@ -1,0 +1,604 @@
+{
+  "cfg_expression": {
+    "baseline": {
+      "instructions": 15000132,
+      "cpu_ns": 1211340,
+      "bytes": 104,
+      "compile_ns": 180260,
+      "changes_percent": {
+        "instructions": 0.0,
+        "cpu_ns": 0.0,
+        "bytes": 0.0,
+        "compile_ns": 0.0
+      }
+    },
+    "region": {
+      "instructions": 14600132,
+      "cpu_ns": 1263920,
+      "bytes": 96,
+      "compile_ns": 215870,
+      "changes_percent": {
+        "instructions": -2.67,
+        "cpu_ns": 4.34,
+        "bytes": -7.69,
+        "compile_ns": 19.75
+      }
+    },
+    "machine": {
+      "instructions": 15000132,
+      "cpu_ns": 1241330,
+      "bytes": 104,
+      "compile_ns": 109470,
+      "changes_percent": {
+        "instructions": 0.0,
+        "cpu_ns": 2.48,
+        "bytes": 0.0,
+        "compile_ns": -39.27
+      }
+    },
+    "region_machine": {
+      "instructions": 14600132,
+      "cpu_ns": 1289170,
+      "bytes": 96,
+      "compile_ns": 154640,
+      "changes_percent": {
+        "instructions": -2.67,
+        "cpu_ns": 6.43,
+        "bytes": -7.69,
+        "compile_ns": -14.21
+      }
+    },
+    "schedule": {
+      "instructions": 14600132,
+      "cpu_ns": 1204920,
+      "bytes": 96,
+      "compile_ns": 328720,
+      "changes_percent": {
+        "instructions": -2.67,
+        "cpu_ns": -0.53,
+        "bytes": -7.69,
+        "compile_ns": 82.36
+      }
+    },
+    "fp_classes": {
+      "instructions": 14600132,
+      "cpu_ns": 1239420,
+      "bytes": 96,
+      "compile_ns": 163550,
+      "changes_percent": {
+        "instructions": -2.67,
+        "cpu_ns": 2.32,
+        "bytes": -7.69,
+        "compile_ns": -9.27
+      }
+    },
+    "split": {
+      "instructions": 14600132,
+      "cpu_ns": 1253610,
+      "bytes": 96,
+      "compile_ns": 267470,
+      "changes_percent": {
+        "instructions": -2.67,
+        "cpu_ns": 3.49,
+        "bytes": -7.69,
+        "compile_ns": 48.38
+      }
+    }
+  },
+  "constant_propagation": {
+    "baseline": {
+      "instructions": 21800132,
+      "cpu_ns": 1729670,
+      "bytes": 236,
+      "compile_ns": 139800,
+      "changes_percent": {
+        "instructions": 0.0,
+        "cpu_ns": 0.0,
+        "bytes": 0.0,
+        "compile_ns": 0.0
+      }
+    },
+    "region": {
+      "instructions": 15600132,
+      "cpu_ns": 1810900,
+      "bytes": 112,
+      "compile_ns": 128050,
+      "changes_percent": {
+        "instructions": -28.44,
+        "cpu_ns": 4.7,
+        "bytes": -52.54,
+        "compile_ns": -8.4
+      }
+    },
+    "machine": {
+      "instructions": 21800132,
+      "cpu_ns": 1732620,
+      "bytes": 236,
+      "compile_ns": 156030,
+      "changes_percent": {
+        "instructions": 0.0,
+        "cpu_ns": 0.17,
+        "bytes": 0.0,
+        "compile_ns": 11.61
+      }
+    },
+    "region_machine": {
+      "instructions": 15600132,
+      "cpu_ns": 1810960,
+      "bytes": 112,
+      "compile_ns": 145140,
+      "changes_percent": {
+        "instructions": -28.44,
+        "cpu_ns": 4.7,
+        "bytes": -52.54,
+        "compile_ns": 3.82
+      }
+    },
+    "schedule": {
+      "instructions": 15600132,
+      "cpu_ns": 1807660,
+      "bytes": 112,
+      "compile_ns": 175060,
+      "changes_percent": {
+        "instructions": -28.44,
+        "cpu_ns": 4.51,
+        "bytes": -52.54,
+        "compile_ns": 25.22
+      }
+    },
+    "fp_classes": {
+      "instructions": 15600132,
+      "cpu_ns": 1812850,
+      "bytes": 112,
+      "compile_ns": 152860,
+      "changes_percent": {
+        "instructions": -28.44,
+        "cpu_ns": 4.81,
+        "bytes": -52.54,
+        "compile_ns": 9.34
+      }
+    },
+    "split": {
+      "instructions": 15600132,
+      "cpu_ns": 1809700,
+      "bytes": 112,
+      "compile_ns": 151380,
+      "changes_percent": {
+        "instructions": -28.44,
+        "cpu_ns": 4.63,
+        "bytes": -52.54,
+        "compile_ns": 8.28
+      }
+    }
+  },
+  "independent_arithmetic": {
+    "baseline": {
+      "instructions": 20800132,
+      "cpu_ns": 1793090,
+      "bytes": 216,
+      "compile_ns": 210490,
+      "changes_percent": {
+        "instructions": 0.0,
+        "cpu_ns": 0.0,
+        "bytes": 0.0,
+        "compile_ns": 0.0
+      }
+    },
+    "region": {
+      "instructions": 20800132,
+      "cpu_ns": 1802670,
+      "bytes": 216,
+      "compile_ns": 469430,
+      "changes_percent": {
+        "instructions": 0.0,
+        "cpu_ns": 0.53,
+        "bytes": 0.0,
+        "compile_ns": 123.02
+      }
+    },
+    "machine": {
+      "instructions": 20800132,
+      "cpu_ns": 1800490,
+      "bytes": 216,
+      "compile_ns": 308980,
+      "changes_percent": {
+        "instructions": 0.0,
+        "cpu_ns": 0.41,
+        "bytes": 0.0,
+        "compile_ns": 46.79
+      }
+    },
+    "region_machine": {
+      "instructions": 20800132,
+      "cpu_ns": 1792450,
+      "bytes": 216,
+      "compile_ns": 297950,
+      "changes_percent": {
+        "instructions": 0.0,
+        "cpu_ns": -0.04,
+        "bytes": 0.0,
+        "compile_ns": 41.55
+      }
+    },
+    "schedule": {
+      "instructions": 20800132,
+      "cpu_ns": 1719910,
+      "bytes": 216,
+      "compile_ns": 422430,
+      "changes_percent": {
+        "instructions": 0.0,
+        "cpu_ns": -4.08,
+        "bytes": 0.0,
+        "compile_ns": 100.69
+      }
+    },
+    "fp_classes": {
+      "instructions": 20800132,
+      "cpu_ns": 1793430,
+      "bytes": 216,
+      "compile_ns": 284720,
+      "changes_percent": {
+        "instructions": 0.0,
+        "cpu_ns": 0.02,
+        "bytes": 0.0,
+        "compile_ns": 35.27
+      }
+    },
+    "split": {
+      "instructions": 20800132,
+      "cpu_ns": 1793850,
+      "bytes": 216,
+      "compile_ns": 310770,
+      "changes_percent": {
+        "instructions": 0.0,
+        "cpu_ns": 0.04,
+        "bytes": 0.0,
+        "compile_ns": 47.64
+      }
+    }
+  },
+  "known_fp_classes": {
+    "baseline": {
+      "instructions": 86800132,
+      "cpu_ns": 19023720,
+      "bytes": 7484,
+      "compile_ns": 330320,
+      "changes_percent": {
+        "instructions": 0.0,
+        "cpu_ns": 0.0,
+        "bytes": 0.0,
+        "compile_ns": 0.0
+      }
+    },
+    "region": {
+      "instructions": 86800132,
+      "cpu_ns": 19016060,
+      "bytes": 7484,
+      "compile_ns": 325930,
+      "changes_percent": {
+        "instructions": 0.0,
+        "cpu_ns": -0.04,
+        "bytes": 0.0,
+        "compile_ns": -1.33
+      }
+    },
+    "machine": {
+      "instructions": 86800132,
+      "cpu_ns": 19017680,
+      "bytes": 7484,
+      "compile_ns": 297090,
+      "changes_percent": {
+        "instructions": 0.0,
+        "cpu_ns": -0.03,
+        "bytes": 0.0,
+        "compile_ns": -10.06
+      }
+    },
+    "region_machine": {
+      "instructions": 86800132,
+      "cpu_ns": 19003220,
+      "bytes": 7484,
+      "compile_ns": 415810,
+      "changes_percent": {
+        "instructions": 0.0,
+        "cpu_ns": -0.11,
+        "bytes": 0.0,
+        "compile_ns": 25.88
+      }
+    },
+    "schedule": {
+      "instructions": 86800132,
+      "cpu_ns": 19023860,
+      "bytes": 7484,
+      "compile_ns": 341470,
+      "changes_percent": {
+        "instructions": 0.0,
+        "cpu_ns": 0.0,
+        "bytes": 0.0,
+        "compile_ns": 3.38
+      }
+    },
+    "fp_classes": {
+      "instructions": 57400132,
+      "cpu_ns": 17032370,
+      "bytes": 6896,
+      "compile_ns": 428170,
+      "changes_percent": {
+        "instructions": -33.87,
+        "cpu_ns": -10.47,
+        "bytes": -7.86,
+        "compile_ns": 29.62
+      }
+    },
+    "split": {
+      "instructions": 89400132,
+      "cpu_ns": 19263930,
+      "bytes": 7536,
+      "compile_ns": 620340,
+      "changes_percent": {
+        "instructions": 3.0,
+        "cpu_ns": 1.26,
+        "bytes": 0.69,
+        "compile_ns": 87.8
+      }
+    }
+  },
+  "left_immediate": {
+    "baseline": {
+      "instructions": 24800132,
+      "cpu_ns": 3167000,
+      "bytes": 296,
+      "compile_ns": 133300,
+      "changes_percent": {
+        "instructions": 0.0,
+        "cpu_ns": 0.0,
+        "bytes": 0.0,
+        "compile_ns": 0.0
+      }
+    },
+    "region": {
+      "instructions": 24800132,
+      "cpu_ns": 3158090,
+      "bytes": 296,
+      "compile_ns": 184250,
+      "changes_percent": {
+        "instructions": 0.0,
+        "cpu_ns": -0.28,
+        "bytes": 0.0,
+        "compile_ns": 38.22
+      }
+    },
+    "machine": {
+      "instructions": 18400132,
+      "cpu_ns": 3196640,
+      "bytes": 168,
+      "compile_ns": 147920,
+      "changes_percent": {
+        "instructions": -25.81,
+        "cpu_ns": 0.94,
+        "bytes": -43.24,
+        "compile_ns": 10.97
+      }
+    },
+    "region_machine": {
+      "instructions": 18400132,
+      "cpu_ns": 3195140,
+      "bytes": 168,
+      "compile_ns": 210700,
+      "changes_percent": {
+        "instructions": -25.81,
+        "cpu_ns": 0.89,
+        "bytes": -43.24,
+        "compile_ns": 58.06
+      }
+    },
+    "schedule": {
+      "instructions": 18400132,
+      "cpu_ns": 3193590,
+      "bytes": 168,
+      "compile_ns": 222050,
+      "changes_percent": {
+        "instructions": -25.81,
+        "cpu_ns": 0.84,
+        "bytes": -43.24,
+        "compile_ns": 66.58
+      }
+    },
+    "fp_classes": {
+      "instructions": 18400132,
+      "cpu_ns": 3193180,
+      "bytes": 168,
+      "compile_ns": 203650,
+      "changes_percent": {
+        "instructions": -25.81,
+        "cpu_ns": 0.83,
+        "bytes": -43.24,
+        "compile_ns": 52.78
+      }
+    },
+    "split": {
+      "instructions": 18400132,
+      "cpu_ns": 3193310,
+      "bytes": 168,
+      "compile_ns": 286680,
+      "changes_percent": {
+        "instructions": -25.81,
+        "cpu_ns": 0.83,
+        "bytes": -43.24,
+        "compile_ns": 115.06
+      }
+    }
+  },
+  "register_pressure": {
+    "baseline": {
+      "instructions": 24800132,
+      "cpu_ns": 2331080,
+      "bytes": 296,
+      "compile_ns": 246050,
+      "changes_percent": {
+        "instructions": 0.0,
+        "cpu_ns": 0.0,
+        "bytes": 0.0,
+        "compile_ns": 0.0
+      }
+    },
+    "region": {
+      "instructions": 19000132,
+      "cpu_ns": 1944480,
+      "bytes": 180,
+      "compile_ns": 178530,
+      "changes_percent": {
+        "instructions": -23.39,
+        "cpu_ns": -16.58,
+        "bytes": -39.19,
+        "compile_ns": -27.44
+      }
+    },
+    "machine": {
+      "instructions": 24800132,
+      "cpu_ns": 2313220,
+      "bytes": 296,
+      "compile_ns": 283930,
+      "changes_percent": {
+        "instructions": 0.0,
+        "cpu_ns": -0.77,
+        "bytes": 0.0,
+        "compile_ns": 15.4
+      }
+    },
+    "region_machine": {
+      "instructions": 19000132,
+      "cpu_ns": 1974130,
+      "bytes": 180,
+      "compile_ns": 175030,
+      "changes_percent": {
+        "instructions": -23.39,
+        "cpu_ns": -15.31,
+        "bytes": -39.19,
+        "compile_ns": -28.86
+      }
+    },
+    "schedule": {
+      "instructions": 19000132,
+      "cpu_ns": 1907690,
+      "bytes": 180,
+      "compile_ns": 196990,
+      "changes_percent": {
+        "instructions": -23.39,
+        "cpu_ns": -18.16,
+        "bytes": -39.19,
+        "compile_ns": -19.94
+      }
+    },
+    "fp_classes": {
+      "instructions": 19000132,
+      "cpu_ns": 1942440,
+      "bytes": 180,
+      "compile_ns": 183890,
+      "changes_percent": {
+        "instructions": -23.39,
+        "cpu_ns": -16.67,
+        "bytes": -39.19,
+        "compile_ns": -25.26
+      }
+    },
+    "split": {
+      "instructions": 19000132,
+      "cpu_ns": 1917290,
+      "bytes": 180,
+      "compile_ns": 185290,
+      "changes_percent": {
+        "instructions": -23.39,
+        "cpu_ns": -17.75,
+        "bytes": -39.19,
+        "compile_ns": -24.69
+      }
+    }
+  },
+  "shared_integer_expression": {
+    "baseline": {
+      "instructions": 19000132,
+      "cpu_ns": 1688510,
+      "bytes": 180,
+      "compile_ns": 350880,
+      "changes_percent": {
+        "instructions": 0.0,
+        "cpu_ns": 0.0,
+        "bytes": 0.0,
+        "compile_ns": 0.0
+      }
+    },
+    "region": {
+      "instructions": 16000132,
+      "cpu_ns": 1805550,
+      "bytes": 120,
+      "compile_ns": 195170,
+      "changes_percent": {
+        "instructions": -15.79,
+        "cpu_ns": 6.93,
+        "bytes": -33.33,
+        "compile_ns": -44.38
+      }
+    },
+    "machine": {
+      "instructions": 19000132,
+      "cpu_ns": 1707440,
+      "bytes": 180,
+      "compile_ns": 179460,
+      "changes_percent": {
+        "instructions": 0.0,
+        "cpu_ns": 1.12,
+        "bytes": 0.0,
+        "compile_ns": -48.85
+      }
+    },
+    "region_machine": {
+      "instructions": 16000132,
+      "cpu_ns": 1822790,
+      "bytes": 120,
+      "compile_ns": 172240,
+      "changes_percent": {
+        "instructions": -15.79,
+        "cpu_ns": 7.95,
+        "bytes": -33.33,
+        "compile_ns": -50.91
+      }
+    },
+    "schedule": {
+      "instructions": 16000132,
+      "cpu_ns": 1805690,
+      "bytes": 120,
+      "compile_ns": 194780,
+      "changes_percent": {
+        "instructions": -15.79,
+        "cpu_ns": 6.94,
+        "bytes": -33.33,
+        "compile_ns": -44.49
+      }
+    },
+    "fp_classes": {
+      "instructions": 16000132,
+      "cpu_ns": 1822600,
+      "bytes": 120,
+      "compile_ns": 182770,
+      "changes_percent": {
+        "instructions": -15.79,
+        "cpu_ns": 7.94,
+        "bytes": -33.33,
+        "compile_ns": -47.91
+      }
+    },
+    "split": {
+      "instructions": 16000132,
+      "cpu_ns": 1807440,
+      "bytes": 120,
+      "compile_ns": 218370,
+      "changes_percent": {
+        "instructions": -15.79,
+        "cpu_ns": 7.04,
+        "bytes": -33.33,
+        "compile_ns": -37.77
+      }
+    }
+  }
+}

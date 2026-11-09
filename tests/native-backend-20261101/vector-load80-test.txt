@@ -1,0 +1,60 @@
+TEST(UnifiedNativeTest, QLoadsUseWholeVectorOrScalarFallbackAndRecoverEveryByteBoundary) {
+  const unsigned long caps = getauxval(AT_HWCAP);
+  if (!(caps & HWCAP_LOONGARCH_UAL)) GTEST_SKIP() << "Requires native unaligned loads";
+  const auto page = static_cast<size_t>(getpagesize());
+  auto* memory = static_cast<uint8_t*>(mmap(nullptr, page * 2, PROT_READ | PROT_WRITE,
+                                           MAP_PRIVATE | MAP_ANONYMOUS, -1, 0));
+  ASSERT_NE(memory, MAP_FAILED);
+  for (size_t i = 0; i < page; ++i) memory[i] = uint8_t(i * 37);
+  ASSERT_EQ(mprotect(memory + page, page, PROT_NONE), 0);
+  struct sigaction action{}, previous{};
+  action.sa_sigaction = Fault;
+  action.sa_flags = SA_SIGINFO;
+  sigemptyset(&action.sa_mask);
+  ASSERT_EQ(sigaction(SIGSEGV, &action, &previous), 0);
+  for (bool whole : {false, true}) {
+    // Dirty Q0 must survive a fault even when its old allocation can be reused
+    // by the load's destination. Postindex X1 commits only after success.
+    const std::vector<uint32_t> words{0x4e181c00, 0x3cc10420, 0x91000400, 0xd503201f};
+    LiteTranslateParams p;
+    p.allow_dispatch = false;
+    p.enable_integer_ir = p.enable_unified_native = true;
+    p.target_hwcap = whole ? caps : caps & ~HWCAP_LOONGARCH_UAL;
+    p.end_pc = ToGuestAddr(words.data() + words.size());
+    MachineCode code;
+    TranslationMetrics metrics;
+    p.metrics = &metrics;
+    ASSERT_TRUE(std::get<0>(TryUnifiedNative(ToGuestAddr(words.data()), &code, p)));
+    ASSERT_EQ(metrics.unified_native_regions, 1u);
+    auto installed = GetDefaultCodePoolInstance()->Add(&code);
+    for (unsigned available = 0; available < 16; ++available) {
+      ThreadState state{};
+      state.cpu.x[0] = 0x123456789abcdef0ULL;
+      state.cpu.x[1] = ToGuestAddr(memory + page - available) | 0xab00000000000000ULL;
+      state.cpu.v[0] = (__uint128_t{99} << 64) | 77;
+      ThreadState expected{};
+      expected.cpu = state.cpu;
+      expected.cpu.v[0] = (__uint128_t{state.cpu.x[0]} << 64) | 77;
+      expected.cpu.insn_addr = ToGuestAddr(words.data() + 1);
+      active = &state;
+      fault_seen = 0;
+      ExecuteNative(installed, words, state);
+      EXPECT_EQ(fault_seen, 1) << whole << " available=" << available;
+      Compare(state.cpu, expected.cpu);
+    }
+    for (unsigned offset = 0; offset < 16; ++offset) {
+      ThreadState state{};
+      state.cpu.x[0] = 19;
+      state.cpu.x[1] = ToGuestAddr(memory + 64 + offset);
+      ExecuteNative(installed, words, state);
+      __uint128_t expected;
+      std::memcpy(&expected, memory + 64 + offset, 16);
+      EXPECT_TRUE(state.cpu.v[0] == expected);
+      EXPECT_EQ(state.cpu.x[0], 20u);
+      EXPECT_EQ(state.cpu.x[1], ToGuestAddr(memory + 80 + offset));
+    }
+  }
+  active = nullptr;
+  ASSERT_EQ(sigaction(SIGSEGV, &previous, nullptr), 0);
+  ASSERT_EQ(munmap(memory, page * 2), 0);
+}

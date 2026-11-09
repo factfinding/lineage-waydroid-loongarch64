@@ -1,0 +1,975 @@
+{
+  "baseline": "Current Lite source method-dispatch inventory; not an ISA opcode count or dynamic coverage percentage. Inline dispatch and interpreter-only behavior require separate audit. Implemented entries still await full backend integration gates.",
+  "legacy_source_sha256": "84a091763c66216897d0caaabf79bd5ddc65e44f1de4eca5956d44d584d21475",
+  "entries": [
+    {
+      "legacy_entry": "TranslateAdc",
+      "source_line": 4197,
+      "new_backend": "implemented",
+      "scope": "ADC/SBC/ADCS/SBCS, carry and overflow extremes"
+    },
+    {
+      "legacy_entry": "TranslateAddSubExtendedRegister",
+      "source_line": 3744,
+      "new_backend": "implemented",
+      "scope": "ADD/SUB/ADDS/SUBS, all extensions and legal shifts"
+    },
+    {
+      "legacy_entry": "TranslateAddSubImmediate",
+      "source_line": 3503,
+      "new_backend": "implemented",
+      "scope": "ADD/SUB/ADDS/SUBS W/X, SP/ZR"
+    },
+    {
+      "legacy_entry": "TranslateAddSubShiftedRegister",
+      "source_line": 3682,
+      "new_backend": "implemented",
+      "scope": "ADD/SUB/ADDS/SUBS LSL/LSR/ASR"
+    },
+    {
+      "legacy_entry": "TranslateAtomicMemory",
+      "source_line": 5077,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateBicVector",
+      "source_line": 9266,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateBitfieldExtract",
+      "source_line": 3906,
+      "new_backend": "implemented",
+      "scope": "SBFM/BFM/UBFM and aliases, wrapping and nonwrapping"
+    },
+    {
+      "legacy_entry": "TranslateBranchImmediate",
+      "source_line": 11638,
+      "new_backend": "implemented",
+      "scope": "B/BL; relocatable SSA X30=PC+4 for link branches"
+    },
+    {
+      "legacy_entry": "TranslateBranchRegister",
+      "source_line": 11899,
+      "new_backend": "implemented",
+      "scope": "BR/BLR/RET; original target kept live before LR publication; live cache dispatch and pending-signal exit"
+    },
+    {
+      "legacy_entry": "TranslateBsl16B",
+      "source_line": 9241,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateBsl8B",
+      "source_line": 9275,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateCmeq",
+      "source_line": 9773,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateCmgt4S",
+      "source_line": 9827,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateCmhs",
+      "source_line": 9803,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateCmtst32",
+      "source_line": 9562,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateCnt8B16B",
+      "source_line": 10203,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateCompareAndBranch",
+      "source_line": 11653,
+      "new_backend": "implemented",
+      "scope": "CBZ/CBNZ"
+    },
+    {
+      "legacy_entry": "TranslateConditionalBranch",
+      "source_line": 11689,
+      "new_backend": "implemented",
+      "scope": "B.cond, all conditions; BC.cond unsupported"
+    },
+    {
+      "legacy_entry": "TranslateConditionalCompare",
+      "source_line": 11768,
+      "new_backend": "implemented",
+      "scope": "CCMP/CCMN register/immediate, all conditions and fallback NZCV"
+    },
+    {
+      "legacy_entry": "TranslateConditionalSelect",
+      "source_line": 11818,
+      "new_backend": "implemented",
+      "scope": "CSEL/CSINC/CSINV/CSNEG, all 16 conditions"
+    },
+    {
+      "legacy_entry": "TranslateCryptoAes",
+      "source_line": 9037,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateCryptoSha",
+      "source_line": 9092,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateDataProcessingTwoSource",
+      "source_line": 4036,
+      "new_backend": "implemented",
+      "scope": "LSLV/LSRV/ASRV/RORV and W/X UDIV/SDIV, zero divisor and signed overflow defined"
+    },
+    {
+      "legacy_entry": "TranslateDup16B",
+      "source_line": 8740,
+      "new_backend": "implemented",
+      "scope": "Typed V128 SSA and native allocation/recovery; scalar/vector lane copy or S/D/Q literal/pair lowering, including aliases; tested against interpreter. Method inventory counts overlapping legacy aliases separately."
+    },
+    {
+      "legacy_entry": "TranslateDup2D",
+      "source_line": 8875,
+      "new_backend": "implemented",
+      "scope": "Typed V128 SSA and native allocation/recovery; scalar/vector lane copy or S/D/Q literal/pair lowering, including aliases; tested against interpreter. Method inventory counts overlapping legacy aliases separately."
+    },
+    {
+      "legacy_entry": "TranslateDup2S4S",
+      "source_line": 8827,
+      "new_backend": "implemented",
+      "scope": "Typed V128 SSA and native allocation/recovery; scalar/vector lane copy or S/D/Q literal/pair lowering, including aliases; tested against interpreter. Method inventory counts overlapping legacy aliases separately."
+    },
+    {
+      "legacy_entry": "TranslateDup4S",
+      "source_line": 11262,
+      "new_backend": "implemented",
+      "scope": "Typed V128 SSA and native allocation/recovery; scalar/vector lane copy or S/D/Q literal/pair lowering, including aliases; tested against interpreter. Method inventory counts overlapping legacy aliases separately."
+    },
+    {
+      "legacy_entry": "TranslateDup4SFromElement",
+      "source_line": 8756,
+      "new_backend": "implemented",
+      "scope": "Typed V128 SSA and native allocation/recovery; scalar/vector lane copy or S/D/Q literal/pair lowering, including aliases; tested against interpreter. Method inventory counts overlapping legacy aliases separately."
+    },
+    {
+      "legacy_entry": "TranslateDupElement2S4S",
+      "source_line": 8810,
+      "new_backend": "implemented",
+      "scope": "Typed V128 SSA and native allocation/recovery; scalar/vector lane copy or S/D/Q literal/pair lowering, including aliases; tested against interpreter. Method inventory counts overlapping legacy aliases separately."
+    },
+    {
+      "legacy_entry": "TranslateExt",
+      "source_line": 8884,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateExtract",
+      "source_line": 3996,
+      "new_backend": "implemented",
+      "scope": "EXTR W/X and rotate alias"
+    },
+    {
+      "legacy_entry": "TranslateFabdS",
+      "source_line": 9733,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateFabs4S",
+      "source_line": 10114,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateFaddp2S",
+      "source_line": 9647,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateFcmeq4S",
+      "source_line": 9722,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateFcmeq4SZero",
+      "source_line": 9712,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateFcmge4S",
+      "source_line": 9749,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateFcmgt4S",
+      "source_line": 9761,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateFcvtDS",
+      "source_line": 10765,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateFmax4S",
+      "source_line": 9573,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateFminp2S",
+      "source_line": 9666,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateFmla4SByElement",
+      "source_line": 11162,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateFmlaFmls4S",
+      "source_line": 10363,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateFmovD",
+      "source_line": 11218,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateFmovDFromX",
+      "source_line": 11253,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateFmovImmediate",
+      "source_line": 10918,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateFmovS",
+      "source_line": 11208,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateFmovSFromW",
+      "source_line": 11227,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateFmovWFromS",
+      "source_line": 11237,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateFmovXFromD",
+      "source_line": 11245,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateFmul2S4SByElement",
+      "source_line": 11176,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateFmulSByElement",
+      "source_line": 11193,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateFneg2S4S",
+      "source_line": 10125,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateFpCompare",
+      "source_line": 10775,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateFpReduction",
+      "source_line": 7438,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateFullDup",
+      "source_line": 8559,
+      "new_backend": "implemented",
+      "scope": "Typed V128 SSA and native allocation/recovery; scalar/vector lane copy or S/D/Q literal/pair lowering, including aliases; tested against interpreter. Method inventory counts overlapping legacy aliases separately."
+    },
+    {
+      "legacy_entry": "TranslateFullPermute",
+      "source_line": 8592,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateGeekbenchInteger",
+      "source_line": 9315,
+      "new_backend": "partial",
+      "scope": "MRS/MSR NZCV and DSB covered; CRC, other system/SIMD forms in this legacy dispatch family pending; SMOV lane signed extraction now covered; other mixed-dispatch forms still pending"
+    },
+    {
+      "legacy_entry": "TranslateHalfConvert",
+      "source_line": 7266,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateInsElement",
+      "source_line": 8765,
+      "new_backend": "implemented",
+      "scope": "Typed V128 SSA and native allocation/recovery; scalar/vector lane copy or S/D/Q literal/pair lowering, including aliases; tested against interpreter. Method inventory counts overlapping legacy aliases separately."
+    },
+    {
+      "legacy_entry": "TranslateInsGeneral",
+      "source_line": 8152,
+      "new_backend": "implemented",
+      "scope": "Typed V128 SSA and native allocation/recovery; scalar/vector lane copy or S/D/Q literal/pair lowering, including aliases; tested against interpreter. Method inventory counts overlapping legacy aliases separately."
+    },
+    {
+      "legacy_entry": "TranslateInsSFromGeneral",
+      "source_line": 8731,
+      "new_backend": "implemented",
+      "scope": "Typed V128 SSA and native allocation/recovery; scalar/vector lane copy or S/D/Q literal/pair lowering, including aliases; tested against interpreter. Method inventory counts overlapping legacy aliases separately."
+    },
+    {
+      "legacy_entry": "TranslateIntegerMisc",
+      "source_line": 8661,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateIntegerUnary",
+      "source_line": 4278,
+      "new_backend": "implemented",
+      "scope": "W/X RBIT/REV16/REV32/REV/CLZ/CLS where architecturally allocated"
+    },
+    {
+      "legacy_entry": "TranslateIntegerVector",
+      "source_line": 4330,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateLd2Multiple",
+      "source_line": 5421,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateLd4Multiple4S",
+      "source_line": 5470,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateLdSt1D",
+      "source_line": 5516,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateLdSt1Multiple",
+      "source_line": 5337,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateLdSt1S",
+      "source_line": 5609,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateLoadExclusive",
+      "source_line": 4772,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateLoadExclusivePair",
+      "source_line": 4953,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateLoadLane",
+      "source_line": 11460,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateLoadLiteral",
+      "source_line": 4248,
+      "new_backend": "implemented",
+      "scope": "Typed V128 SSA and native allocation/recovery; scalar/vector lane copy or S/D/Q literal/pair lowering, including aliases; tested against interpreter. Method inventory counts overlapping legacy aliases separately."
+    },
+    {
+      "legacy_entry": "TranslateLoadReplicate",
+      "source_line": 5552,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateLoadStoreIndexed",
+      "source_line": 4570,
+      "new_backend": "partial",
+      "scope": "Ordinary integer and SIMD B/H/S/D/Q forms implemented, including writeback/register extension; scalar prefetch and remaining unsupported legacy-dispatch forms not claimed"
+    },
+    {
+      "legacy_entry": "TranslateLoadStorePair",
+      "source_line": 4714,
+      "new_backend": "implemented",
+      "scope": "integer LDP/STP/LDPSW, including supported writeback; additionally LDNP/STNP; reject constrained-unpredictable overlaps/duplicate load targets"
+    },
+    {
+      "legacy_entry": "TranslateLoadStoreRegisterOffset",
+      "source_line": 4652,
+      "new_backend": "partial",
+      "scope": "Ordinary integer and SIMD B/H/S/D/Q forms implemented, including writeback/register extension; scalar prefetch and remaining unsupported legacy-dispatch forms not claimed"
+    },
+    {
+      "legacy_entry": "TranslateLoadStoreUnsignedImmediate",
+      "source_line": 4455,
+      "new_backend": "partial",
+      "scope": "Ordinary integer and SIMD B/H/S/D/Q forms implemented, including writeback/register extension; scalar prefetch and remaining unsupported legacy-dispatch forms not claimed"
+    },
+    {
+      "legacy_entry": "TranslateLogicalImmediate",
+      "source_line": 3861,
+      "new_backend": "implemented",
+      "scope": "AND/ORR/EOR/ANDS"
+    },
+    {
+      "legacy_entry": "TranslateLogicalShiftedRegister",
+      "source_line": 3802,
+      "new_backend": "implemented",
+      "scope": "AND/ORR/EOR/BIC/ORN/EON/ANDS/BICS"
+    },
+    {
+      "legacy_entry": "TranslateMathFp",
+      "source_line": 7470,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateMathInteger",
+      "source_line": null,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateModifiedImmediate",
+      "source_line": 10310,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateMovSFromElement",
+      "source_line": 8719,
+      "new_backend": "implemented",
+      "scope": "Typed V128 SSA and native allocation/recovery; scalar/vector lane copy or S/D/Q literal/pair lowering, including aliases; tested against interpreter. Method inventory counts overlapping legacy aliases separately."
+    },
+    {
+      "legacy_entry": "TranslateMoveWide",
+      "source_line": 3471,
+      "new_backend": "implemented",
+      "scope": "MOVN/Z/K; W/X, ZR, partial insert"
+    },
+    {
+      "legacy_entry": "TranslateMteLoadStore",
+      "source_line": 4505,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateMulIndexed",
+      "source_line": 8388,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateMultiplyAddSub",
+      "source_line": 4122,
+      "new_backend": "implemented",
+      "scope": "MADD/MSUB W/X; long/high multiplication pending in other entries"
+    },
+    {
+      "legacy_entry": "TranslateMultiplyAddSubLong",
+      "source_line": 4147,
+      "new_backend": "implemented",
+      "scope": "SMADDL/SMSUBL/UMADDL/UMSUBL and multiply-long aliases"
+    },
+    {
+      "legacy_entry": "TranslatePcRelativeAddress",
+      "source_line": 4405,
+      "new_backend": "implemented",
+      "scope": "ADR/ADRP, page derived at execution after relocation"
+    },
+    {
+      "legacy_entry": "TranslatePermute4S",
+      "source_line": 10218,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslatePmull",
+      "source_line": 8505,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateRoundingShift",
+      "source_line": 8264,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateSaturatingLeftImmediate",
+      "source_line": 8069,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateSaturatingNarrow",
+      "source_line": 8167,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateScalarFabsFneg",
+      "source_line": 10174,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateScalarFcsel",
+      "source_line": 10571,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateScalarFcvtWS",
+      "source_line": 10925,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateScalarFmadd",
+      "source_line": 10523,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateScalarFpBinary",
+      "source_line": 10395,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateScvtf2S4S",
+      "source_line": 9839,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateScvtfScalarGeneral",
+      "source_line": 9932,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateScvtfScalarVector",
+      "source_line": 9871,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateSignedMinMaxPair2S",
+      "source_line": 9852,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateSimdIntegerExtra",
+      "source_line": 9387,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateSimdLoadStorePair",
+      "source_line": 5250,
+      "new_backend": "implemented",
+      "scope": "Typed V128 SSA and native allocation/recovery; scalar/vector lane copy or S/D/Q literal/pair lowering, including aliases; tested against interpreter. Method inventory counts overlapping legacy aliases separately."
+    },
+    {
+      "legacy_entry": "TranslateSimdTail",
+      "source_line": 9483,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateSmulh",
+      "source_line": 4186,
+      "new_backend": "implemented",
+      "scope": "signed 64x64 high half"
+    },
+    {
+      "legacy_entry": "TranslateSqrdmulh",
+      "source_line": 8406,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateSqrshrn4H",
+      "source_line": 10096,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateSshll4S",
+      "source_line": 10039,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateSshll8H",
+      "source_line": 10055,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateSt2Multiple",
+      "source_line": 8689,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateStLane",
+      "source_line": 8467,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateStoreExclusive",
+      "source_line": 4843,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateStoreExclusivePair",
+      "source_line": 4998,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateStoreRelease",
+      "source_line": 4811,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateStructureMultiple",
+      "source_line": 11352,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateSystemBoundary",
+      "source_line": null,
+      "new_backend": "partial",
+      "scope": "ISB covered as ordered effect; syscall, IC IVAU and other runtime/helper boundaries pending"
+    },
+    {
+      "legacy_entry": "TranslateTbl16B",
+      "source_line": 8989,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateTestAndBranch",
+      "source_line": 11671,
+      "new_backend": "implemented",
+      "scope": "TBZ/TBNZ, all bit positions"
+    },
+    {
+      "legacy_entry": "TranslateUaddlp",
+      "source_line": 8456,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateUaddlv",
+      "source_line": 10142,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateUcvtf4S",
+      "source_line": 8866,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateUcvtfScalarGeneral",
+      "source_line": 9966,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateUcvtfScalarVector",
+      "source_line": 9892,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateUmaxp",
+      "source_line": 8961,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateUmov",
+      "source_line": 8840,
+      "new_backend": "implemented",
+      "scope": "Typed V128 SSA and native allocation/recovery; scalar/vector lane copy or S/D/Q literal/pair lowering, including aliases; tested against interpreter. Method inventory counts overlapping legacy aliases separately."
+    },
+    {
+      "legacy_entry": "TranslateUmulh",
+      "source_line": 4175,
+      "new_backend": "implemented",
+      "scope": "unsigned 64x64 high half"
+    },
+    {
+      "legacy_entry": "TranslateUmull",
+      "source_line": 4265,
+      "new_backend": "implemented",
+      "scope": "UMULL alias via unsigned multiply-long"
+    },
+    {
+      "legacy_entry": "TranslateUnaryFp",
+      "source_line": 10702,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateUnsignedWide",
+      "source_line": 8619,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateUrshl",
+      "source_line": 8106,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateUshl",
+      "source_line": 8503,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateUshll4S",
+      "source_line": 10069,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateUsqadd",
+      "source_line": 8040,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateVectorAdd2D",
+      "source_line": 9636,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateVectorAddSub4S",
+      "source_line": 9621,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateVectorFcvtToInt",
+      "source_line": 10981,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateVectorFmin",
+      "source_line": 9682,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateVectorFmovImmediate",
+      "source_line": 10293,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateVectorFpBinary",
+      "source_line": 11117,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateVectorLogical",
+      "source_line": 9220,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateVectorMulAcc4S",
+      "source_line": 9601,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateVectorNeg32",
+      "source_line": 9587,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateVectorRev32",
+      "source_line": 8949,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateVectorRev64",
+      "source_line": 8918,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateVectorShift32",
+      "source_line": 9299,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateVp9Narrow",
+      "source_line": 8223,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateVp9ThreeSame",
+      "source_line": 8296,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateVp9Wide",
+      "source_line": 8346,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateXtn",
+      "source_line": 10080,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateZip1_2S",
+      "source_line": 10245,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateZip2D",
+      "source_line": 10273,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    },
+    {
+      "legacy_entry": "TranslateZip2_2S",
+      "source_line": 10257,
+      "new_backend": "pending",
+      "scope": "No new-backend lowering claimed"
+    }
+  ],
+  "other_coverage": [
+    {
+      "family": "ordinary integer memory",
+      "status": "implemented subset",
+      "scope": "unsigned/signed 1/2/4/8-byte scalar and pair/literal accesses; scaled/unscaled/index/pre/post forms; excludes SIMD, atomics/exclusives, MTE, most prefetch forms"
+    },
+    {
+      "family": "control",
+      "status": "partial",
+      "scope": "B/BL/BR/BLR/RET, CBZ/CBNZ/B.cond/TBZ/TBNZ; helper/syscall/cache-maintenance and full guest/host reentry pending"
+    },
+    {
+      "family": "signals",
+      "status": "partial",
+      "scope": "private native page-fault/pending tests only; guest delivery, sigreturn, nested/reentry pending"
+    },
+    {
+      "family": "ordered barriers and system flags",
+      "status": "implemented subset",
+      "scope": "DMB/DSB->DBAR0, ISB->IBAR0 with explicit effect tokens; MRS/MSR NZCV SSA; does not claim atomics/exclusive or full memory-model validation"
+    },
+    {
+      "feature": "native V128 allocation and copy effects",
+      "status": "implemented; validation-native27 records target verification",
+      "scope": "Disjoint vector register and aligned spill bank; typed insert/extract/splat; scalar and narrow zeroing; vector edge/recovery copies; target LSX gate. Q uses two scalar accesses; this is not FP arithmetic support."
+    }
+  ],
+  "last_validation": {
+    "candidate": "native27",
+    "semantic_version": 10,
+    "scope_change": "Native V128 allocation, SIMD scalar/pair/literal memory, scalar/vector lane copies, vector exact recovery and AOT relocation. Full backend remains incomplete.",
+    "full_new_backend_coverage": false
+  }
+}

@@ -1,0 +1,567 @@
+{
+  "version": "native88d",
+  "samples": 4000,
+  "method": "One pinned CPU; 20 repeats, 5 alternating rounds, 200000 calls per sample; no actual applications",
+  "results": [
+    {
+      "opcode": "0x1e216800",
+      "length": 1,
+      "exceptional": false,
+      "samples_per_variant": [
+        100,
+        100
+      ],
+      "selected": true,
+      "local": {
+        "cpu_ns": 2997195.0,
+        "instructions": 21400132.0,
+        "compile_ns": 54395.0,
+        "region_bytes": 976.0
+      },
+      "adaptive": {
+        "cpu_ns": 2998480.0,
+        "instructions": 21400132.0,
+        "compile_ns": 63375.0,
+        "region_bytes": 396.0
+      },
+      "change_percent": {
+        "cpu_ns": 0.04287341998101546,
+        "instructions": 0.0,
+        "compile_ns": 16.508870300579105,
+        "region_bytes": -59.42622950819671
+      }
+    },
+    {
+      "opcode": "0x1e216800",
+      "length": 1,
+      "exceptional": true,
+      "samples_per_variant": [
+        100,
+        100
+      ],
+      "selected": true,
+      "local": {
+        "cpu_ns": 8853430.0,
+        "instructions": 32000132.0,
+        "compile_ns": 52350.0,
+        "region_bytes": 976.0
+      },
+      "adaptive": {
+        "cpu_ns": 9012700.0,
+        "instructions": 33400132.0,
+        "compile_ns": 67830.0,
+        "region_bytes": 396.0
+      },
+      "change_percent": {
+        "cpu_ns": 1.7989637914345158,
+        "instructions": 4.374981953199453,
+        "compile_ns": 29.570200573065897,
+        "region_bytes": -59.42622950819671
+      }
+    },
+    {
+      "opcode": "0x1e216800",
+      "length": 16,
+      "exceptional": false,
+      "samples_per_variant": [
+        100,
+        100
+      ],
+      "selected": false,
+      "local": {
+        "cpu_ns": 13736215.0,
+        "instructions": 84400132.0,
+        "compile_ns": 212020.0,
+        "region_bytes": 3256.0
+      },
+      "adaptive": {
+        "cpu_ns": 13732605.0,
+        "instructions": 84400132.0,
+        "compile_ns": 253815.0,
+        "region_bytes": 3256.0
+      },
+      "change_percent": {
+        "cpu_ns": -0.026280893244612358,
+        "instructions": 0.0,
+        "compile_ns": 19.712762946891793,
+        "region_bytes": 0.0
+      }
+    },
+    {
+      "opcode": "0x1e216800",
+      "length": 16,
+      "exceptional": true,
+      "samples_per_variant": [
+        100,
+        100
+      ],
+      "selected": false,
+      "local": {
+        "cpu_ns": 72508180.0,
+        "instructions": 257000132.0,
+        "compile_ns": 196275.0,
+        "region_bytes": 3256.0
+      },
+      "adaptive": {
+        "cpu_ns": 72536325.0,
+        "instructions": 257000132.0,
+        "compile_ns": 224090.0,
+        "region_bytes": 3256.0
+      },
+      "change_percent": {
+        "cpu_ns": 0.038816310104605733,
+        "instructions": 0.0,
+        "compile_ns": 14.171443128263906,
+        "region_bytes": 0.0
+      }
+    },
+    {
+      "opcode": "0x4e22cc20",
+      "length": 1,
+      "exceptional": false,
+      "samples_per_variant": [
+        100,
+        100
+      ],
+      "selected": true,
+      "local": {
+        "cpu_ns": 3934745.0,
+        "instructions": 22200132.0,
+        "compile_ns": 79155.0,
+        "region_bytes": 3976.0
+      },
+      "adaptive": {
+        "cpu_ns": 3934920.0,
+        "instructions": 22200132.0,
+        "compile_ns": 81215.0,
+        "region_bytes": 500.0
+      },
+      "change_percent": {
+        "cpu_ns": 0.004447556321940382,
+        "instructions": 0.0,
+        "compile_ns": 2.6024887878213665,
+        "region_bytes": -87.42454728370221
+      }
+    },
+    {
+      "opcode": "0x4e22cc20",
+      "length": 1,
+      "exceptional": true,
+      "samples_per_variant": [
+        100,
+        100
+      ],
+      "selected": true,
+      "local": {
+        "cpu_ns": 11360930.0,
+        "instructions": 55200132.0,
+        "compile_ns": 71160.0,
+        "region_bytes": 3976.0
+      },
+      "adaptive": {
+        "cpu_ns": 11355115.0,
+        "instructions": 56600132.0,
+        "compile_ns": 70800.0,
+        "region_bytes": 500.0
+      },
+      "change_percent": {
+        "cpu_ns": -0.051184190026698495,
+        "instructions": 2.536225819170146,
+        "compile_ns": -0.5059021922428353,
+        "region_bytes": -87.42454728370221
+      }
+    },
+    {
+      "opcode": "0x4e22cc20",
+      "length": 16,
+      "exceptional": false,
+      "samples_per_variant": [
+        100,
+        100
+      ],
+      "selected": true,
+      "local": {
+        "cpu_ns": 19123105.0,
+        "instructions": 82600132.0,
+        "compile_ns": 225595.0,
+        "region_bytes": 7524.0
+      },
+      "adaptive": {
+        "cpu_ns": 19123030.0,
+        "instructions": 82600132.0,
+        "compile_ns": 225615.0,
+        "region_bytes": 4468.0
+      },
+      "change_percent": {
+        "cpu_ns": -0.0003921957234420681,
+        "instructions": 0.0,
+        "compile_ns": 0.008865444712879977,
+        "region_bytes": -40.6166932482722
+      }
+    },
+    {
+      "opcode": "0x4e22cc20",
+      "length": 16,
+      "exceptional": true,
+      "samples_per_variant": [
+        100,
+        100
+      ],
+      "selected": true,
+      "local": {
+        "cpu_ns": 114817485.0,
+        "instructions": 613600132.0,
+        "compile_ns": 234435.0,
+        "region_bytes": 7524.0
+      },
+      "adaptive": {
+        "cpu_ns": 112812245.0,
+        "instructions": 636000132.0,
+        "compile_ns": 217405.0,
+        "region_bytes": 4468.0
+      },
+      "change_percent": {
+        "cpu_ns": -1.7464587384055652,
+        "instructions": 3.6505859161060306,
+        "compile_ns": -7.264273679271438,
+        "region_bytes": -40.6166932482722
+      }
+    },
+    {
+      "opcode": "0x4e22d420",
+      "length": 1,
+      "exceptional": false,
+      "samples_per_variant": [
+        100,
+        100
+      ],
+      "selected": true,
+      "local": {
+        "cpu_ns": 3894550.0,
+        "instructions": 21800132.0,
+        "compile_ns": 75195.0,
+        "region_bytes": 3040.0
+      },
+      "adaptive": {
+        "cpu_ns": 3902925.0,
+        "instructions": 21800132.0,
+        "compile_ns": 69025.0,
+        "region_bytes": 492.0
+      },
+      "change_percent": {
+        "cpu_ns": 0.21504410008859054,
+        "instructions": 0.0,
+        "compile_ns": -8.205332801383069,
+        "region_bytes": -83.8157894736842
+      }
+    },
+    {
+      "opcode": "0x4e22d420",
+      "length": 1,
+      "exceptional": true,
+      "samples_per_variant": [
+        100,
+        100
+      ],
+      "selected": true,
+      "local": {
+        "cpu_ns": 10544510.0,
+        "instructions": 48400132.0,
+        "compile_ns": 72965.0,
+        "region_bytes": 3040.0
+      },
+      "adaptive": {
+        "cpu_ns": 10458480.0,
+        "instructions": 49800132.0,
+        "compile_ns": 76980.0,
+        "region_bytes": 492.0
+      },
+      "change_percent": {
+        "cpu_ns": -0.8158748011998673,
+        "instructions": 2.892554094687183,
+        "compile_ns": 5.50263825121633,
+        "region_bytes": -83.8157894736842
+      }
+    },
+    {
+      "opcode": "0x4e22d420",
+      "length": 16,
+      "exceptional": false,
+      "samples_per_variant": [
+        100,
+        100
+      ],
+      "selected": true,
+      "local": {
+        "cpu_ns": 19062505.0,
+        "instructions": 79400132.0,
+        "compile_ns": 240805.0,
+        "region_bytes": 6532.0
+      },
+      "adaptive": {
+        "cpu_ns": 19063145.0,
+        "instructions": 79400132.0,
+        "compile_ns": 271190.0,
+        "region_bytes": 4404.0
+      },
+      "change_percent": {
+        "cpu_ns": 0.0033573761685667947,
+        "instructions": 0.0,
+        "compile_ns": 12.61809347812546,
+        "region_bytes": -32.578077158603804
+      }
+    },
+    {
+      "opcode": "0x4e22d420",
+      "length": 16,
+      "exceptional": true,
+      "samples_per_variant": [
+        100,
+        100
+      ],
+      "selected": true,
+      "local": {
+        "cpu_ns": 97078605.0,
+        "instructions": 508000132.0,
+        "compile_ns": 230710.0,
+        "region_bytes": 6532.0
+      },
+      "adaptive": {
+        "cpu_ns": 95297350.0,
+        "instructions": 530400132.0,
+        "compile_ns": 221000.0,
+        "region_bytes": 4404.0
+      },
+      "change_percent": {
+        "cpu_ns": -1.834858463407052,
+        "instructions": 4.409447673135647,
+        "compile_ns": -4.2087469117073395,
+        "region_bytes": -32.578077158603804
+      }
+    },
+    {
+      "opcode": "0x4ea2d420",
+      "length": 1,
+      "exceptional": false,
+      "samples_per_variant": [
+        100,
+        100
+      ],
+      "selected": true,
+      "local": {
+        "cpu_ns": 3898965.0,
+        "instructions": 21800132.0,
+        "compile_ns": 70090.0,
+        "region_bytes": 3040.0
+      },
+      "adaptive": {
+        "cpu_ns": 3898680.0,
+        "instructions": 21800132.0,
+        "compile_ns": 68925.0,
+        "region_bytes": 492.0
+      },
+      "change_percent": {
+        "cpu_ns": -0.007309632171614844,
+        "instructions": 0.0,
+        "compile_ns": -1.662148666000851,
+        "region_bytes": -83.8157894736842
+      }
+    },
+    {
+      "opcode": "0x4ea2d420",
+      "length": 1,
+      "exceptional": true,
+      "samples_per_variant": [
+        100,
+        100
+      ],
+      "selected": true,
+      "local": {
+        "cpu_ns": 10546575.0,
+        "instructions": 48400132.0,
+        "compile_ns": 76350.0,
+        "region_bytes": 3040.0
+      },
+      "adaptive": {
+        "cpu_ns": 10467845.0,
+        "instructions": 49800132.0,
+        "compile_ns": 72065.0,
+        "region_bytes": 492.0
+      },
+      "change_percent": {
+        "cpu_ns": -0.7464982707656276,
+        "instructions": 2.892554094687183,
+        "compile_ns": -5.6123117223313645,
+        "region_bytes": -83.8157894736842
+      }
+    },
+    {
+      "opcode": "0x4ea2d420",
+      "length": 16,
+      "exceptional": false,
+      "samples_per_variant": [
+        100,
+        100
+      ],
+      "selected": true,
+      "local": {
+        "cpu_ns": 19063110.0,
+        "instructions": 79400132.0,
+        "compile_ns": 238310.0,
+        "region_bytes": 6532.0
+      },
+      "adaptive": {
+        "cpu_ns": 19064025.0,
+        "instructions": 79400132.0,
+        "compile_ns": 253750.0,
+        "region_bytes": 4404.0
+      },
+      "change_percent": {
+        "cpu_ns": 0.0047998464049126,
+        "instructions": 0.0,
+        "compile_ns": 6.478955981704493,
+        "region_bytes": -32.578077158603804
+      }
+    },
+    {
+      "opcode": "0x4ea2d420",
+      "length": 16,
+      "exceptional": true,
+      "samples_per_variant": [
+        100,
+        100
+      ],
+      "selected": true,
+      "local": {
+        "cpu_ns": 97044275.0,
+        "instructions": 508000132.0,
+        "compile_ns": 229880.0,
+        "region_bytes": 6532.0
+      },
+      "adaptive": {
+        "cpu_ns": 95246995.0,
+        "instructions": 530400132.0,
+        "compile_ns": 259710.0,
+        "region_bytes": 4404.0
+      },
+      "change_percent": {
+        "cpu_ns": -1.8520206369721404,
+        "instructions": 4.409447673135647,
+        "compile_ns": 12.976335479380552,
+        "region_bytes": -32.578077158603804
+      }
+    },
+    {
+      "opcode": "0x6e22dc20",
+      "length": 1,
+      "exceptional": false,
+      "samples_per_variant": [
+        100,
+        100
+      ],
+      "selected": true,
+      "local": {
+        "cpu_ns": 3897060.0,
+        "instructions": 21800132.0,
+        "compile_ns": 68720.0,
+        "region_bytes": 3040.0
+      },
+      "adaptive": {
+        "cpu_ns": 3906820.0,
+        "instructions": 21800132.0,
+        "compile_ns": 65100.0,
+        "region_bytes": 492.0
+      },
+      "change_percent": {
+        "cpu_ns": 0.250445207412775,
+        "instructions": 0.0,
+        "compile_ns": -5.267753201396975,
+        "region_bytes": -83.8157894736842
+      }
+    },
+    {
+      "opcode": "0x6e22dc20",
+      "length": 1,
+      "exceptional": true,
+      "samples_per_variant": [
+        100,
+        100
+      ],
+      "selected": true,
+      "local": {
+        "cpu_ns": 10542650.0,
+        "instructions": 48400132.0,
+        "compile_ns": 65555.0,
+        "region_bytes": 3040.0
+      },
+      "adaptive": {
+        "cpu_ns": 10460550.0,
+        "instructions": 49800132.0,
+        "compile_ns": 67655.0,
+        "region_bytes": 492.0
+      },
+      "change_percent": {
+        "cpu_ns": -0.7787415877412274,
+        "instructions": 2.892554094687183,
+        "compile_ns": 3.203416978109974,
+        "region_bytes": -83.8157894736842
+      }
+    },
+    {
+      "opcode": "0x6e22dc20",
+      "length": 16,
+      "exceptional": false,
+      "samples_per_variant": [
+        100,
+        100
+      ],
+      "selected": true,
+      "local": {
+        "cpu_ns": 19062630.0,
+        "instructions": 79400132.0,
+        "compile_ns": 207125.0,
+        "region_bytes": 6532.0
+      },
+      "adaptive": {
+        "cpu_ns": 19059210.0,
+        "instructions": 79400132.0,
+        "compile_ns": 222895.0,
+        "region_bytes": 4404.0
+      },
+      "change_percent": {
+        "cpu_ns": -0.017940861255760776,
+        "instructions": 0.0,
+        "compile_ns": 7.613759806879905,
+        "region_bytes": -32.578077158603804
+      }
+    },
+    {
+      "opcode": "0x6e22dc20",
+      "length": 16,
+      "exceptional": true,
+      "samples_per_variant": [
+        100,
+        100
+      ],
+      "selected": true,
+      "local": {
+        "cpu_ns": 97030220.0,
+        "instructions": 508000132.0,
+        "compile_ns": 216400.0,
+        "region_bytes": 6532.0
+      },
+      "adaptive": {
+        "cpu_ns": 95231935.0,
+        "instructions": 530400132.0,
+        "compile_ns": 237750.0,
+        "region_bytes": 4404.0
+      },
+      "change_percent": {
+        "cpu_ns": -1.853324665243472,
+        "instructions": 4.409447673135647,
+        "compile_ns": 9.865988909426981,
+        "region_bytes": -32.578077158603804
+      }
+    }
+  ]
+}

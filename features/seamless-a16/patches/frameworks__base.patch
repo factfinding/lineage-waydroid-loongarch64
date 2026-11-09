@@ -1,0 +1,869 @@
+diff --git a/libs/WindowManager/Shell/Android.bp b/libs/WindowManager/Shell/Android.bp
+index 34d3f4773..88306e5b8 100644
+--- a/libs/WindowManager/Shell/Android.bp
++++ b/libs/WindowManager/Shell/Android.bp
+@@ -154,6 +154,8 @@ android_library {
+         "WindowManager-Shell-lite-proto",
+         "WindowManager-Shell-proto",
+         "WindowManager-Shell-shared",
++        "vendor.waydroid.window-V1.3-java",
++        "vendor.waydroid.window-V1.4-java",
+         "am_flags_lib",
+         "androidx-constraintlayout_constraintlayout",
+         "androidx.appcompat_appcompat",
+diff --git a/libs/WindowManager/Shell/src/com/android/wm/shell/desktopmode/DesktopModeUtils.kt b/libs/WindowManager/Shell/src/com/android/wm/shell/desktopmode/DesktopModeUtils.kt
+index 33c4f616f..6ba762ad4 100644
+--- a/libs/WindowManager/Shell/src/com/android/wm/shell/desktopmode/DesktopModeUtils.kt
++++ b/libs/WindowManager/Shell/src/com/android/wm/shell/desktopmode/DesktopModeUtils.kt
+@@ -47,6 +47,7 @@ import com.android.wm.shell.ShellTaskOrganizer
+ import com.android.wm.shell.common.DisplayController
+ import com.android.wm.shell.common.DisplayLayout
+ import com.android.wm.shell.desktopmode.data.DesktopRepository
++import com.android.wm.shell.windowdecor.WaydroidHostWindow
+ import com.android.wm.shell.desktopmode.data.DesktopRepository.Companion.INVALID_DESK_ID
+ import com.android.wm.shell.desktopmode.multidesks.DesksOrganizer
+ import com.android.wm.shell.recents.RecentTasksController
+@@ -289,6 +290,7 @@ fun calculateAspectRatio(taskInfo: TaskInfo): Float {
+ 
+ /** Returns whether the task is maximized. */
+ fun isTaskMaximized(taskInfo: RunningTaskInfo, displayLayout: DisplayLayout): Boolean {
++    WaydroidHostWindow.getMaximized(taskInfo.taskId)?.let { return it }
+     val stableBounds = Rect()
+     displayLayout.getStableBounds(stableBounds)
+     val currentTaskBounds = taskInfo.configuration.windowConfiguration.bounds
+diff --git a/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/CaptionWindowDecorViewModel.java b/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/CaptionWindowDecorViewModel.java
+index a9651c130..8d28173e6 100644
+--- a/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/CaptionWindowDecorViewModel.java
++++ b/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/CaptionWindowDecorViewModel.java
+@@ -166,6 +166,11 @@ public class CaptionWindowDecorViewModel implements WindowDecorViewModel, FocusT
+     }
+ 
+     private void onInit() {
++        WaydroidHostWindow.init(mTaskOrganizer, mDisplayController, mMainExecutor,
++                mTransitions, taskId -> {
++            final WindowDecorationWrapper decoration = mWindowDecorByTaskId.get(taskId);
++            return decoration == null ? null : decoration.getTaskInfo();
++        });
+         try {
+             mWindowManager.registerSystemGestureExclusionListener(mGestureExclusionListener,
+                     mContext.getDisplayId());
+@@ -361,6 +366,7 @@ public class CaptionWindowDecorViewModel implements WindowDecorViewModel, FocusT
+                         mDesktopConfig)
+                 );
+         mWindowDecorByTaskId.put(taskInfo.taskId, windowDecoration);
++        WaydroidHostWindow.onTaskDecorated(taskInfo.taskId);
+ 
+         final FluidResizeTaskPositioner taskPositioner =
+                 new FluidResizeTaskPositioner(mTaskOrganizer, mTransitions, windowDecoration,
+@@ -388,6 +394,7 @@ public class CaptionWindowDecorViewModel implements WindowDecorViewModel, FocusT
+ 
+         private int mDragPointerId = -1;
+         private boolean mIsDragging;
++        private final WaydroidCaptionMove mWaydroidCaptionMove = new WaydroidCaptionMove();
+ 
+         private CaptionTouchEventListener(
+                 RunningTaskInfo taskInfo,
+@@ -412,6 +419,7 @@ public class CaptionWindowDecorViewModel implements WindowDecorViewModel, FocusT
+                 // doesn't matter.
+                 mTaskOperations.minimizeTask(mTaskToken, mTaskId, /* isLastTask= */ false);
+             } else if (id == R.id.maximize_window) {
++                if (WaydroidHostWindow.setMode(mTaskId, 1)) return;
+                 RunningTaskInfo taskInfo = mTaskOrganizer.getRunningTaskInfo(mTaskId);
+                 final DisplayAreaInfo rootDisplayAreaInfo =
+                         mRootTaskDisplayAreaOrganizer.getDisplayAreaInfo(taskInfo.displayId);
+@@ -489,6 +497,7 @@ public class CaptionWindowDecorViewModel implements WindowDecorViewModel, FocusT
+             if (taskInfo.getWindowingMode() == WINDOWING_MODE_FULLSCREEN) {
+                 return false;
+             }
++            if (mWaydroidCaptionMove.onMotionEvent(mTaskId, e, true)) return true;
+             switch (e.getActionMasked()) {
+                 case MotionEvent.ACTION_DOWN: {
+                     mDragPointerId = e.getPointerId(0);
+diff --git a/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/DesktopModeTouchEventListener.java b/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/DesktopModeTouchEventListener.java
+index e6d3b0505..730bfa3b0 100644
+--- a/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/DesktopModeTouchEventListener.java
++++ b/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/DesktopModeTouchEventListener.java
+@@ -118,6 +118,7 @@ public class DesktopModeTouchEventListener
+     private boolean mIsCustomHeaderGesture;
+     private boolean mIsResizeGesture;
+     private boolean mIsDragging;
++    private final WaydroidCaptionMove mWaydroidCaptionMove = new WaydroidCaptionMove();
+     private boolean mDragInterrupted;
+     private boolean mLongClickDisabled;
+     private int mDragPointerId = -1;
+@@ -508,6 +509,14 @@ public class DesktopModeTouchEventListener
+                 taskInfo.userId);
+         final boolean dragAllowed =
+                 !desktopRepository.isTaskInFullImmersiveState(taskInfo.taskId);
++        if (mWaydroidCaptionMove.onMotionEvent(taskInfo.taskId, e,
++                dragAllowed && !decoration.isHandlingDragResize(), touchingButton,
++                ViewConfiguration.get(mContext).getScaledTouchSlop(), mDragPositioningCallback)) {
++            if (e.getActionMasked() == ACTION_UP || e.getActionMasked() == ACTION_CANCEL) {
++                v.setPressed(false);
++            }
++            return true;
++        }
+         switch (e.getActionMasked()) {
+             case MotionEvent.ACTION_DOWN: {
+                 if (dragAllowed) {
+diff --git a/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/DesktopModeWindowDecorViewModel.java b/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/DesktopModeWindowDecorViewModel.java
+index 52aa957a7..1f9d2d824 100644
+--- a/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/DesktopModeWindowDecorViewModel.java
++++ b/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/DesktopModeWindowDecorViewModel.java
+@@ -539,6 +539,11 @@ public class DesktopModeWindowDecorViewModel implements WindowDecorViewModel,
+ 
+     @OptIn(markerClass = ExperimentalCoroutinesApi.class)
+     private void onInit() {
++        WaydroidHostWindow.init(mTaskOrganizer, mDisplayController, mMainExecutor,
++                mTransitions, taskId -> {
++            final WindowDecorationWrapper decoration = mWindowDecorByTaskId.get(taskId);
++            return decoration == null ? null : decoration.getTaskInfo();
++        });
+         mShellController.addKeyguardChangeListener(mDesktopModeKeyguardChangeListener);
+         mShellCommandHandler.addDumpCallback(this::dump, this);
+         mDisplayInsetsController.addGlobalInsetsChangedListener(
+@@ -785,6 +790,7 @@ public class DesktopModeWindowDecorViewModel implements WindowDecorViewModel,
+     private void onToggleSizeInteraction(
+             int taskId, @NonNull ToggleTaskSizeInteraction.AmbiguousSource source,
+             @Nullable InputMethod inputMethod) {
++        if (WaydroidHostWindow.setMode(taskId, 1)) return;
+         final WindowDecorationWrapper decoration = mWindowDecorByTaskId.get(taskId);
+         if (decoration == null) {
+             return;
+@@ -824,6 +830,7 @@ public class DesktopModeWindowDecorViewModel implements WindowDecorViewModel,
+     }
+ 
+     private void onEnterOrExitImmersive(RunningTaskInfo taskInfo) {
++        if (WaydroidHostWindow.setMode(taskInfo.taskId, 2)) return;
+         final WindowDecorationWrapper decoration = mWindowDecorByTaskId.get(taskInfo.taskId);
+         if (decoration == null) {
+             return;
+@@ -930,6 +937,7 @@ public class DesktopModeWindowDecorViewModel implements WindowDecorViewModel,
+     }
+ 
+     private void moveToFullscreen(int taskId) {
++        if (WaydroidHostWindow.setMode(taskId, 2)) return;
+         final WindowDecorationWrapper decoration = mWindowDecorByTaskId.get(taskId);
+         if (decoration == null) {
+             return;
+@@ -1763,6 +1771,7 @@ public class DesktopModeWindowDecorViewModel implements WindowDecorViewModel,
+                     .fromDesktopDecoration(desktopModeWindowDecoration);
+         }
+         mWindowDecorByTaskId.put(taskInfo.taskId, windowDecoration);
++        WaydroidHostWindow.onTaskDecorated(taskInfo.taskId);
+ 
+         final TaskPositioner taskPositioner = mTaskPositionerFactory.create(
+                 mTaskOrganizer,
+diff --git a/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/DragResizeInputListener.java b/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/DragResizeInputListener.java
+index 1e493f760..86f2ddc72 100644
+--- a/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/DragResizeInputListener.java
++++ b/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/DragResizeInputListener.java
+@@ -504,6 +504,7 @@ class DragResizeInputListener implements AutoCloseable {
+         private DragResizeWindowGeometry mDragResizeWindowGeometry;
+         private Region mTouchRegion;
+         private boolean mShouldHandleEvents;
++        private boolean mHostResizing;
+         private int mLastCursorType = PointerIcon.TYPE_DEFAULT;
+         private Rect mDragStartTaskBounds;
+         // The id of the particular pointer in a MotionEvent that we are listening to for drag
+@@ -620,6 +621,14 @@ class DragResizeInputListener implements AutoCloseable {
+ 
+         @Override
+         public boolean handleMotionEvent(View v, MotionEvent e) {
++            if (e.getActionMasked() == MotionEvent.ACTION_DOWN) mHostResizing = false;
++            if (mHostResizing) {
++                if (e.getActionMasked() == MotionEvent.ACTION_UP
++                        || e.getActionMasked() == MotionEvent.ACTION_CANCEL) {
++                    mHostResizing = false;
++                }
++                return true;
++            }
+             boolean result = false;
+ 
+             // Check if this is a touch event vs mouse event.
+@@ -641,6 +650,12 @@ class DragResizeInputListener implements AutoCloseable {
+                                 y);
+                         ProtoLog.d(WM_SHELL_DESKTOP_MODE,
+                                 "%s: Handling action down, update ctrlType to %d", TAG, ctrlType);
++                        if (WaydroidHostWindow.beginResize(mTaskInfo.taskId, ctrlType, e)) {
++                            mHostResizing = true;
++                            mShouldHandleEvents = false;
++                            mDragPointerId = -1;
++                            return true;
++                        }
+                         mDragStartTaskBounds = mCallback.onDragPositioningStart(ctrlType,
+                                 e.getDisplayId(), rawX, rawY, getInputMethodFromMotionEvent(e));
+                         mLastMotionEventOnDown = MotionEvent.obtain(e);
+diff --git a/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/DragResizeWindowGeometry.java b/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/DragResizeWindowGeometry.java
+index 3f89f7d38..e2c7b3709 100644
+--- a/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/DragResizeWindowGeometry.java
++++ b/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/DragResizeWindowGeometry.java
+@@ -226,18 +226,19 @@ public final class DragResizeWindowGeometry {
+     @DragPositioningCallback.CtrlType
+     private int calculateEdgeResizeCtrlType(float x, float y) {
+         int ctrlType = CTRL_TYPE_UNDEFINED;
+-        // mTaskCornerRadius is only used in comparing with corner regions. Comparisons with
+-        // sides will use the bounds specified in setGeometry and not go into task bounds.
+-        if (x < mTaskCornerRadius) {
++        // Square corners must still permit the inset edge handle. Seamless
++        // surfaces cannot receive pointer events outside their host window.
++        final int edgeInset = Math.max(mTaskCornerRadius, mResizeHandleEdgeInset);
++        if (x < edgeInset) {
+             ctrlType |= CTRL_TYPE_LEFT;
+         }
+-        if (x > mTaskSize.getWidth() - mTaskCornerRadius) {
++        if (x > mTaskSize.getWidth() - edgeInset) {
+             ctrlType |= CTRL_TYPE_RIGHT;
+         }
+-        if (y < mTaskCornerRadius) {
++        if (y < edgeInset) {
+             ctrlType |= CTRL_TYPE_TOP;
+         }
+-        if (y > mTaskSize.getHeight() - mTaskCornerRadius) {
++        if (y > mTaskSize.getHeight() - edgeInset) {
+             ctrlType |= CTRL_TYPE_BOTTOM;
+         }
+         // If the touch is within one of the four corners, check if it is within the bounds of the
+diff --git a/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/WindowDecoration.java b/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/WindowDecoration.java
+index 6f5ae5b5b..859040893 100644
+--- a/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/WindowDecoration.java
++++ b/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/WindowDecoration.java
+@@ -459,8 +459,13 @@ public abstract class WindowDecoration<T extends View & TaskFocusStateConsumer>
+             SurfaceControl.Transaction startT, RelayoutResult<T> outResult) {
+         if (mDecorationContainerSurface == null) {
+             final SurfaceControl.Builder builder = mSurfaceControlBuilderSupplier.get();
++            // Task surfaces may precede their base intent; label Shell-owned decorations
++            // explicitly so their buffers follow the same Waydroid host window as the app.
++            final String packageName = mTaskInfo.baseActivity != null
++                    ? mTaskInfo.baseActivity.getPackageName() : "android";
+             mDecorationContainerSurface = builder
+-                    .setName("Decor container of Task=" + mTaskInfo.taskId)
++                    .setName("TID:" + mTaskInfo.taskId + "#" + packageName
++                            + "/Decor container of Task=" + mTaskInfo.taskId)
+                     .setContainerLayer()
+                     .setParent(mTaskSurface)
+                     .setCallsite("WindowDecoration.updateDecorationContainerSurface")
+diff --git a/libs/WindowManager/Shell/tests/unittest/src/com/android/wm/shell/windowdecor/DragResizeWindowGeometryTests.java b/libs/WindowManager/Shell/tests/unittest/src/com/android/wm/shell/windowdecor/DragResizeWindowGeometryTests.java
+index add2bb21b..e85e0b4db 100644
+--- a/libs/WindowManager/Shell/tests/unittest/src/com/android/wm/shell/windowdecor/DragResizeWindowGeometryTests.java
++++ b/libs/WindowManager/Shell/tests/unittest/src/com/android/wm/shell/windowdecor/DragResizeWindowGeometryTests.java
+@@ -135,6 +135,34 @@ public class DragResizeWindowGeometryTests extends ShellTestCase {
+         assertThat(GEOMETRY.getTaskSize()).isEqualTo(TASK_SIZE);
+     }
+ 
++    @Test
++    @EnableFlags(Flags.FLAG_ENABLE_WINDOWING_EDGE_DRAG_RESIZE)
++    public void testSquareCornersPermitInsetMouseResize() {
++        verifySquareCornerInset();
++    }
++
++    @Test
++    @DisableFlags(Flags.FLAG_ENABLE_WINDOWING_EDGE_DRAG_RESIZE)
++    public void testSquareCornersPermitLegacyInsetMouseResize() {
++        verifySquareCornerInset();
++    }
++
++    private static void verifySquareCornerInset() {
++        final DragResizeWindowGeometry geometry = new DragResizeWindowGeometry(
++                0, TASK_SIZE, EDGE_RESIZE_THICKNESS, EDGE_RESIZE_HANDLE_INSET,
++                FINE_CORNER_SIZE, LARGE_CORNER_SIZE, DragResizeWindowGeometry.DisabledEdge.NONE);
++        final Point[] points = {LEFT_INSET_POINT, RIGHT_INSET_POINT,
++                TOP_INSET_POINT, BOTTOM_INSET_POINT};
++        final int[] edges = {CTRL_TYPE_LEFT, CTRL_TYPE_RIGHT, CTRL_TYPE_TOP, CTRL_TYPE_BOTTOM};
++        for (int i = 0; i < points.length; i++) {
++            assertThat(geometry.calculateCtrlType(false, true, points[i].x, points[i].y))
++                    .isEqualTo(edges[i]);
++        }
++        assertThat(geometry.calculateCtrlType(false, true,
++                TASK_SIZE.getWidth() / 2, TASK_SIZE.getHeight() / 2))
++                .isEqualTo(CTRL_TYPE_UNDEFINED);
++    }
++
+     @Test
+     public void testRegionUnionContainsEdges() {
+         Region region = new Region();
+diff --git a/services/core/java/com/android/server/wm/InputMonitor.java b/services/core/java/com/android/server/wm/InputMonitor.java
+index 2dcdc0209..74ac492be 100644
+--- a/services/core/java/com/android/server/wm/InputMonitor.java
++++ b/services/core/java/com/android/server/wm/InputMonitor.java
+@@ -54,6 +54,7 @@ import android.os.Handler;
+ import android.os.IBinder;
+ import android.os.InputConfig;
+ import android.os.SystemClock;
++import android.os.SystemProperties;
+ import android.os.Trace;
+ import android.os.UserHandle;
+ import android.util.EventLog;
+@@ -265,6 +266,19 @@ final class InputMonitor {
+         // window within the primary task but should not get any touches going to the secondary
+         // task.
+         int flags = w.mAttrs.flags;
++        final boolean hiddenHostSystemBar =
++                (w.mAttrs.type == TYPE_STATUS_BAR || w.mAttrs.type == TYPE_STATUS_BAR_ADDITIONAL
++                        || w.mAttrs.type == TYPE_NAVIGATION_BAR
++                        || w.mAttrs.type == TYPE_NAVIGATION_BAR_PANEL
++                        || w.mAttrs.type == TYPE_NOTIFICATION_SHADE)
++                && SystemProperties.getBoolean("persist.waydroid.multi_windows", false)
++                && !"Waydroid".equals(SystemProperties.get("waydroid.active_apps", "Waydroid"))
++                && !mService.mPolicy.isKeyguardShowing();
++        if (hiddenHostSystemBar) {
++            // These Android surfaces are not exported as host windows. In
++            // particular they must not steal clicks on a fullscreen caption.
++            flags |= FLAG_NOT_TOUCHABLE;
++        }
+         if (w.mAttrs.isModal()) {
+             flags = flags | FLAG_NOT_TOUCH_MODAL;
+         }
+@@ -274,7 +288,7 @@ final class InputMonitor {
+                         w.mAttrs.type, flags, w.mAttrs.inputFeatures),
+                 InputConfigAdapter.getMask());
+ 
+-        final boolean focusable = w.canReceiveKeys()
++        final boolean focusable = !hiddenHostSystemBar && w.canReceiveKeys()
+                 && (mDisplayContent.hasOwnFocus() || mDisplayContent.isOnTop());
+         inputWindowHandle.setFocusable(focusable);
+ 
+diff --git a/services/core/java/com/android/server/wm/Task.java b/services/core/java/com/android/server/wm/Task.java
+index b5698711e..6b0956990 100644
+--- a/services/core/java/com/android/server/wm/Task.java
++++ b/services/core/java/com/android/server/wm/Task.java
+@@ -2337,10 +2337,12 @@ class Task extends TaskFragment {
+         final Rect parentBounds =
+                 new Rect(newParentConfig.windowConfiguration.getBounds());
+         final DisplayContent display = getDisplayContent();
+-        if (display != null) {
++        if (display != null && !isWaydroidSeamlessTask()) {
+             // If a freeform window moves below system bar, there is no way to move it again
+             // by touch. Because its caption is covered by system bar. So we exclude them
+             // from root task bounds. and then caption will be shown inside stable area.
++            // Independent host windows have no Android system bars above them;
++            // reserving these insets would clip a host fullscreen task.
+             final Rect stableBounds = new Rect();
+             display.getStableRect(stableBounds);
+             parentBounds.intersect(stableBounds);
+@@ -3125,10 +3127,24 @@ class Task extends TaskFragment {
+     @Override
+     void setInitialSurfaceControlProperties(SurfaceControl.Builder b) {
+         b.setEffectLayer().setMetadata(METADATA_TASK_ID, mTaskId);
++        b.setName(getWaydroidSurfaceName(getName()));
+         super.setInitialSurfaceControlProperties(b);
+         getPendingTransaction().setSecure(mSurfaceControl, isSecure());
+     }
+ 
++    /** Identifies a task's surfaces to the Waydroid host window compositor. */
++    String getWaydroidSurfaceName(String name) {
++        final Intent intent = getBaseIntent();
++        final ComponentName component = intent != null ? intent.getComponent() : null;
++        if (component == null) {
++            // Organizer-created root tasks have no application identity of their own.
++            return name;
++        }
++        final String packagePrefix = component.getPackageName() + "/";
++        return "TID:" + mTaskId + "#"
++                + (name.startsWith(packagePrefix) ? name : packagePrefix + name);
++    }
++
+     /** Checking if self or its child tasks are animated by recents animation. */
+     boolean isAnimatingByRecents() {
+         return mTransitionController.isTransientHide(this);
+diff --git a/services/core/java/com/android/server/wm/TaskFragment.java b/services/core/java/com/android/server/wm/TaskFragment.java
+index 6ee790889..f3c47c521 100644
+--- a/services/core/java/com/android/server/wm/TaskFragment.java
++++ b/services/core/java/com/android/server/wm/TaskFragment.java
+@@ -90,6 +90,7 @@ import android.graphics.Point;
+ import android.graphics.Rect;
+ import android.os.IBinder;
+ import android.os.UserHandle;
++import android.os.SystemProperties;
+ import android.util.ArraySet;
+ import android.util.DisplayMetrics;
+ import android.util.Slog;
+@@ -1348,6 +1349,12 @@ class TaskFragment extends WindowContainer<WindowContainer> {
+         return abort;
+     }
+ 
++    boolean isWaydroidSeamlessTask() {
++        return asTask() != null && inFreeformWindowingMode()
++                && SystemProperties.getBoolean("persist.waydroid.multi_windows", false)
++                && !"Waydroid".equals(SystemProperties.get("waydroid.active_apps", "Waydroid"));
++    }
++
+     /**
+      * Returns the visibility state of this TaskFragment.
+      *
+@@ -1432,6 +1439,13 @@ class TaskFragment extends WindowContainer<WindowContainer> {
+ 
+             // Must fill the parent to affect visibility.
+             boolean affectsSiblingVisibility = other.fillsParentBounds();
++            final TaskFragment otherFragment = other.asTaskFragment();
++            if (isWaydroidSeamlessTask() && otherFragment != null
++                    && otherFragment.isWaydroidSeamlessTask()) {
++                // These tasks have independent host windows. Filling the backing
++                // canvas (host fullscreen) must not stop sibling applications.
++                affectsSiblingVisibility = false;
++            }
+             if (mEnableSeeThroughTaskFragments) {
+                 // It also must have filling content itself, to prevent empty or only partially
+                 // occluding containers from affecting visibility.
+diff --git a/services/core/java/com/android/server/wm/WindowStateAnimator.java b/services/core/java/com/android/server/wm/WindowStateAnimator.java
+index b3c163b76..88113690f 100644
+--- a/services/core/java/com/android/server/wm/WindowStateAnimator.java
++++ b/services/core/java/com/android/server/wm/WindowStateAnimator.java
+@@ -311,10 +311,12 @@ class WindowStateAnimator {
+             final int format = isHwAccelerated ? PixelFormat.TRANSLUCENT : attrs.format;
+ 
+             mTitle = attrs.getTitle().toString();
++            final Task task = mWin.getTask();
++            final String surfaceName = task != null ? task.getWaydroidSurfaceName(mTitle) : mTitle;
+             Trace.traceBegin(TRACE_TAG_WINDOW_MANAGER, "new SurfaceControl");
+             mSurfaceControl = mWin.makeSurface()
+                     .setParent(mWin.mSurfaceControl)
+-                    .setName(mTitle)
++                    .setName(surfaceName)
+                     .setFormat(format)
+                     .setFlags(flags)
+                     .setMetadata(METADATA_WINDOW_TYPE, attrs.type)
+diff --git a/services/tests/wmtests/src/com/android/server/wm/TaskFragmentTest.java b/services/tests/wmtests/src/com/android/server/wm/TaskFragmentTest.java
+index 67c3970ae..a6e17ed4b 100644
+--- a/services/tests/wmtests/src/com/android/server/wm/TaskFragmentTest.java
++++ b/services/tests/wmtests/src/com/android/server/wm/TaskFragmentTest.java
+@@ -357,6 +357,32 @@ public class TaskFragmentTest extends WindowTestsBase {
+                 bottomTask.getVisibility(topActivity /* starting */));
+     }
+ 
++    @Test
++    public void testVisibility_waydroidHostFullscreenKeepsSiblingVisible() {
++        checkWaydroidFullscreenSiblingVisibility(true, TASK_FRAGMENT_VISIBILITY_VISIBLE);
++    }
++
++    @Test
++    public void testVisibility_waydroidFullUiKeepsAndroidOcclusion() {
++        checkWaydroidFullscreenSiblingVisibility(false, TASK_FRAGMENT_VISIBILITY_INVISIBLE);
++    }
++
++    private void checkWaydroidFullscreenSiblingVisibility(boolean seamless, int expected) {
++        final Task bottomTask = createTask(mDisplayContent.getDefaultTaskDisplayArea(),
++                WINDOWING_MODE_FREEFORM, ACTIVITY_TYPE_STANDARD);
++        createActivityRecord(bottomTask);
++        final Task topTask = createTask(mDisplayContent.getDefaultTaskDisplayArea(),
++                WINDOWING_MODE_FREEFORM, ACTIVITY_TYPE_STANDARD);
++        topTask.setBounds(null);
++        final ActivityRecord topActivity = createActivityRecord(topTask);
++        topActivity.setOccludesParent(true);
++        // Substitute only the mode predicate; exercise real task visibility,
++        // without modifying persistent device properties in instrumentation.
++        doReturn(seamless).when(bottomTask).isWaydroidSeamlessTask();
++        doReturn(seamless).when(topTask).isWaydroidSeamlessTask();
++        assertEquals(expected, bottomTask.getVisibility(topActivity));
++    }
++
+     @Test
+     public void testVisibility_behindTranslucentTaskFillingParentBounds_visibleBehindTranslucent() {
+         // A fullscreen task with an opaque activity.
+diff --git a/services/tests/wmtests/src/com/android/server/wm/TaskTests.java b/services/tests/wmtests/src/com/android/server/wm/TaskTests.java
+index f42ef2cba..c10dfb13d 100644
+--- a/services/tests/wmtests/src/com/android/server/wm/TaskTests.java
++++ b/services/tests/wmtests/src/com/android/server/wm/TaskTests.java
+@@ -70,6 +70,7 @@ import static org.mockito.ArgumentMatchers.eq;
+ import static org.mockito.ArgumentMatchers.same;
+ import static org.mockito.Mockito.atLeast;
+ import static org.mockito.Mockito.clearInvocations;
++import static org.mockito.Mockito.doAnswer;
+ import static org.mockito.Mockito.mock;
+ import static org.mockito.Mockito.never;
+ 
+@@ -1034,6 +1035,37 @@ public class TaskTests extends WindowTestsBase {
+         assertEquals(originalTaskBounds, fullscreenTask.getBounds());
+     }
+ 
++    @Test
++    public void testWaydroidHostFullscreenUsesEntireCanvas() {
++        checkWaydroidFreeformInsets(true);
++    }
++
++    @Test
++    public void testWaydroidFullUiKeepsStableCaptionInsets() {
++        checkWaydroidFreeformInsets(false);
++    }
++
++    private void checkWaydroidFreeformInsets(boolean seamless) {
++        final Task task = createTask(mDisplayContent,
++                WINDOWING_MODE_FREEFORM, ACTIVITY_TYPE_STANDARD);
++        final Rect displayBounds = new Rect(mDisplayContent.getBounds());
++        final Rect stableBounds = new Rect(displayBounds);
++        stableBounds.top += 31;
++        stableBounds.bottom -= 63;
++        doAnswer(invocation -> {
++            ((Rect) invocation.getArgument(0)).set(stableBounds);
++            return null;
++        }).when(mDisplayContent).getStableRect(any(Rect.class));
++        doReturn(seamless).when(task).isWaydroidSeamlessTask();
++        task.setBounds(displayBounds);
++        task.resolveOverrideConfiguration(task.getParent().getConfiguration());
++        final Rect resolved = task.getResolvedOverrideConfiguration()
++                .windowConfiguration.getBounds();
++        assertEquals(seamless ? displayBounds.top : stableBounds.top, resolved.top);
++        assertEquals(displayBounds.width(), resolved.width());
++        assertEquals(displayBounds.height(), resolved.height());
++    }
++
+     @Test
+     public void testInsetDisregardedWhenFreeformOverlapsNavBar() {
+         TaskDisplayArea taskDisplayArea = mAtm.mRootWindowContainer.getDefaultTaskDisplayArea();
+diff --git a/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/WaydroidCaptionMove.java b/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/WaydroidCaptionMove.java
+new file mode 100644
+index 000000000..827bcddd2
+--- /dev/null
++++ b/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/WaydroidCaptionMove.java
+@@ -0,0 +1,89 @@
++/*
++ * Copyright (C) 2026 The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.android.wm.shell.windowdecor;
++
++import android.os.RemoteException;
++import android.os.SystemProperties;
++import android.view.InputDevice;
++import android.view.MotionEvent;
++
++import java.util.NoSuchElementException;
++
++import vendor.waydroid.window.V1_3.IWaydroidWindow;
++
++/** Lets the host compositor move a seamless window without moving the Android task. */
++final class WaydroidCaptionMove {
++    private IWaydroidWindow mWindow;
++    private boolean mMoving;
++    private boolean mPending;
++    private float mDownX;
++    private float mDownY;
++
++    boolean onMotionEvent(int taskId, MotionEvent event, boolean canStart) {
++        return onMotionEvent(taskId, event, canStart, false, 0, null);
++    }
++
++    boolean onMotionEvent(int taskId, MotionEvent event, boolean canStart,
++            boolean deferUntilMove, int touchSlop, DragPositioningCallback positioning) {
++        final int action = event.getActionMasked();
++        if (action == MotionEvent.ACTION_DOWN) {
++            mMoving = false;
++            mPending = false;
++            if (!canStart || !event.isFromSource(InputDevice.SOURCE_MOUSE)
++                    || (event.getButtonState() & MotionEvent.BUTTON_PRIMARY) == 0
++                    || !SystemProperties.getBoolean("persist.waydroid.multi_windows", false)
++                    || "Waydroid".equals(SystemProperties.get("waydroid.active_apps", "Waydroid"))) {
++                return false;
++            }
++            try {
++                if (mWindow == null) mWindow = IWaydroidWindow.getService(false /* retry */);
++                if (mWindow != null && deferUntilMove) {
++                    // A caption button must still receive ordinary clicks. Let
++                    // Android start its gesture, but hold its moves until slop.
++                    mPending = true;
++                    mDownX = event.getRawX();
++                    mDownY = event.getRawY();
++                } else {
++                    mMoving = mWindow != null && mWindow.beginMove(taskId);
++                }
++            } catch (RemoteException | NoSuchElementException e) {
++                mWindow = null;
++            }
++        } else if (action == MotionEvent.ACTION_MOVE && mPending) {
++            if (Math.hypot(event.getRawX() - mDownX, event.getRawY() - mDownY) <= touchSlop) {
++                return true;
++            }
++            mPending = false;
++            try {
++                mMoving = canStart && mWindow.beginMove(taskId);
++            } catch (RemoteException e) {
++                mWindow = null;
++            }
++            if (mMoving) {
++                // No Android MOVE was delivered. End at the original point to
++                // balance positioning state without moving or snapping the task.
++                positioning.onDragPositioningEnd(event.getDisplayId(), mDownX, mDownY);
++            }
++        }
++        final boolean handled = mMoving;
++        if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
++            mMoving = false;
++            mPending = false;
++        }
++        return handled;
++    }
++}
+diff --git a/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/WaydroidHostWindow.java b/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/WaydroidHostWindow.java
+new file mode 100644
+index 000000000..68e23acfe
+--- /dev/null
++++ b/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/WaydroidHostWindow.java
+@@ -0,0 +1,256 @@
++/*
++ * Copyright (C) 2026 The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package com.android.wm.shell.windowdecor;
++
++import static android.app.WindowConfiguration.WINDOWING_MODE_FREEFORM;
++import static android.view.WindowManager.TRANSIT_CHANGE;
++
++import android.app.ActivityManager.RunningTaskInfo;
++import android.graphics.Point;
++import android.graphics.Rect;
++import android.os.IBinder;
++import android.os.RemoteException;
++import android.os.SystemProperties;
++import android.util.Slog;
++import android.view.InputDevice;
++import android.view.MotionEvent;
++import android.view.SurfaceControl;
++import android.window.TransitionInfo;
++import android.window.TransitionRequestInfo;
++import android.window.WindowContainerTransaction;
++
++import com.android.wm.shell.ShellTaskOrganizer;
++import com.android.wm.shell.common.DisplayController;
++import com.android.wm.shell.common.DisplayLayout;
++import com.android.wm.shell.common.ShellExecutor;
++import com.android.wm.shell.transition.Transitions;
++
++import java.util.HashMap;
++import java.util.HashSet;
++import java.util.NoSuchElementException;
++import java.util.concurrent.ConcurrentHashMap;
++import java.util.function.IntFunction;
++
++import vendor.waydroid.window.V1_4.IWaydroidWindow;
++import vendor.waydroid.window.V1_4.IWaydroidWindowCallback;
++
++/** Bridges host configure events to task layout on Shell's main thread. */
++public final class WaydroidHostWindow implements Transitions.TransitionHandler {
++    private static final String TAG = "WaydroidHostWindow";
++    private static volatile WaydroidHostWindow sInstance;
++    private final ShellTaskOrganizer mOrganizer;
++    private final DisplayController mDisplays;
++    private final ShellExecutor mExecutor;
++    private final IntFunction<RunningTaskInfo> mTaskInfoProvider;
++    private final Transitions mTransitions;
++    private final HashMap<IBinder, Integer> mResizeTransitions = new HashMap<>();
++    private final HashSet<Integer> mResizing = new HashSet<>();
++    private final ConcurrentHashMap<Integer, Rect> mPending = new ConcurrentHashMap<>();
++    private final ConcurrentHashMap<Integer, Integer> mStates = new ConcurrentHashMap<>();
++    private volatile IWaydroidWindow mWindow;
++    private final Runnable mConnect = this::connect;
++    private final IWaydroidWindowCallback mCallback = new IWaydroidWindowCallback.Stub() {
++        @Override
++        public void configure(int taskId, int width, int height, int states) {
++            if (width < 0 || height < 0) return;
++            mStates.put(taskId, states);
++            // Only the newest configure per task matters during an interactive resize.
++            if (mPending.put(taskId, new Rect(0, 0, width, height)) == null) {
++                mExecutor.execute(() -> drain(taskId));
++            }
++        }
++    };
++
++    static void init(ShellTaskOrganizer organizer, DisplayController displays,
++            ShellExecutor executor, Transitions transitions,
++            IntFunction<RunningTaskInfo> taskInfoProvider) {
++        // The host may restore multi_windows after Shell initialization. Keep
++        // the connection ready on Waydroid; each operation still checks enabled().
++        if (sInstance == null && ("waydroid".equals(SystemProperties.get("ro.board.platform"))
++                || SystemProperties.getBoolean("persist.waydroid.multi_windows", false))) {
++            sInstance = new WaydroidHostWindow(organizer, displays, executor, transitions,
++                    taskInfoProvider);
++            sInstance.connect();
++        }
++    }
++
++    private WaydroidHostWindow(ShellTaskOrganizer organizer, DisplayController displays,
++            ShellExecutor executor, Transitions transitions,
++            IntFunction<RunningTaskInfo> taskInfoProvider) {
++        mOrganizer = organizer;
++        mDisplays = displays;
++        mExecutor = executor;
++        mTaskInfoProvider = taskInfoProvider;
++        mTransitions = transitions;
++    }
++
++    private static boolean enabled() {
++        return SystemProperties.getBoolean("persist.waydroid.multi_windows", false)
++                && !"Waydroid".equals(SystemProperties.get("waydroid.active_apps", "Waydroid"));
++    }
++
++    private void connect() {
++        try {
++            mWindow = IWaydroidWindow.getService(false /* retry */);
++            if (mWindow != null) {
++                mWindow.linkToDeath(cookie -> mExecutor.execute(this::disconnected), 0);
++                mWindow.setCallback(mCallback);
++                Slog.i(TAG, "Connected to host window service");
++                return;
++            }
++        } catch (RemoteException | NoSuchElementException e) {
++            mWindow = null;
++        }
++        disconnected();
++    }
++
++    private void disconnected() {
++        mWindow = null;
++        mStates.clear();
++        mExecutor.removeCallbacks(mConnect);
++        mExecutor.executeDelayed(mConnect, 1000);
++    }
++
++    static void onTaskDecorated(int taskId) {
++        if (sInstance != null) {
++            sInstance.mExecutor.execute(() -> sInstance.resize(taskId, 0, 0));
++        }
++    }
++
++    private void resize(int taskId, int width, int height) {
++        if (!enabled() || mWindow == null) return;
++        final RunningTaskInfo task = getTaskInfo(taskId);
++        if (task == null || task.getWindowingMode() != WINDOWING_MODE_FREEFORM) return;
++        final DisplayLayout display = mDisplays.getDisplayLayout(task.displayId);
++        if (display == null) return;
++        final float density = task.configuration.densityDpi / 160f;
++        final int defaultMin = Math.max(1, Math.round(task.defaultMinSize * density));
++        try {
++            mWindow.setTaskConstraints(taskId,
++                    task.minWidth > 0 ? task.minWidth : defaultMin,
++                    task.minHeight > 0 ? task.minHeight : defaultMin);
++        } catch (RemoteException e) {
++            disconnected();
++            return;
++        }
++        if (width == 0 || height == 0) return;
++        final Rect old = task.configuration.windowConfiguration.getBounds();
++        if (old.width() == width && old.height() == height) return;
++        // Host position is independent of this backing-canvas position. Keep the
++        // entire task inside the canvas to avoid SF clipping and input clamping.
++        final int x = Math.max(0, Math.min(old.left, display.width() - width));
++        final int y = Math.max(0, Math.min(old.top, display.height() - height));
++        final Rect bounds = new Rect(x, y, x + width, y + height);
++        try {
++            // A transition also relayouts decorations for tasks that are not
++            // organized yet. Present the final size immediately, without a
++            // scaling animation that would commit intermediate host geometry.
++            mResizing.add(taskId);
++            final IBinder transition = mTransitions.startTransition(TRANSIT_CHANGE,
++                    new WindowContainerTransaction().setBounds(task.token, bounds), this);
++            mResizeTransitions.put(transition, taskId);
++        } catch (RuntimeException e) {
++            mResizing.remove(taskId);
++            // A task may disappear between the callback and the WM transaction.
++            Slog.w(TAG, "Unable to resize task " + taskId, e);
++        }
++    }
++
++    private void drain(int taskId) {
++        if (mResizing.contains(taskId)) return;
++        final Rect size = mPending.remove(taskId);
++        if (size != null) resize(taskId, size.width(), size.height());
++    }
++
++    private void finishResize(IBinder transition) {
++        final Integer taskId = mResizeTransitions.remove(transition);
++        if (taskId != null) {
++            mResizing.remove(taskId);
++            mExecutor.execute(() -> drain(taskId));
++        }
++    }
++
++    @Override
++    public boolean startAnimation(IBinder transition, TransitionInfo info,
++            SurfaceControl.Transaction startTransaction,
++            SurfaceControl.Transaction finishTransaction,
++            Transitions.TransitionFinishCallback finishCallback) {
++        for (TransitionInfo.Change change : info.getChanges()) {
++            final SurfaceControl leash = change.getLeash();
++            final Rect bounds = change.getEndAbsBounds();
++            final Point position = change.getEndRelOffset();
++            startTransaction.setWindowCrop(leash, bounds.width(), bounds.height())
++                    .setPosition(leash, position.x, position.y);
++            finishTransaction.setWindowCrop(leash, bounds.width(), bounds.height())
++                    .setPosition(leash, position.x, position.y);
++        }
++        startTransaction.apply();
++        finishCallback.onTransitionFinished(null);
++        finishResize(transition);
++        return true;
++    }
++
++    @Override
++    public WindowContainerTransaction handleRequest(IBinder transition,
++            TransitionRequestInfo request) {
++        return null;
++    }
++
++    @Override
++    public void onTransitionConsumed(IBinder transition, boolean aborted,
++            SurfaceControl.Transaction finishTransaction) {
++        finishResize(transition);
++    }
++
++    private RunningTaskInfo getTaskInfo(int taskId) {
++        // Android 16 can create a decoration through a transition before the
++        // task is reparented into an organized Desk. Such tasks are absent from
++        // ShellTaskOrganizer's map but their decoration has the current token.
++        final RunningTaskInfo task = mTaskInfoProvider.apply(taskId);
++        return task != null ? task : mOrganizer.getRunningTaskInfo(taskId);
++    }
++
++    /** Null means Android owns this task's maximize state. */
++    public static Boolean getMaximized(int taskId) {
++        if (!enabled() || sInstance == null || sInstance.mWindow == null) return null;
++        final Integer states = sInstance.mStates.get(taskId);
++        return states == null ? null : (states & 3) != 0;
++    }
++
++    static boolean setMode(int taskId, int mode) {
++        if (!enabled() || sInstance == null || sInstance.mWindow == null) return false;
++        final RunningTaskInfo task = sInstance.getTaskInfo(taskId);
++        if (task == null || task.getWindowingMode() != WINDOWING_MODE_FREEFORM) return false;
++        try {
++            return sInstance.mWindow.setWindowMode(taskId, mode);
++        } catch (RemoteException e) {
++            sInstance.disconnected();
++            return false;
++        }
++    }
++
++    static boolean beginResize(int taskId, int ctrlType, MotionEvent event) {
++        if (!enabled() || sInstance == null || sInstance.mWindow == null
++                || !event.isFromSource(InputDevice.SOURCE_MOUSE)
++                || (event.getButtonState() & MotionEvent.BUTTON_PRIMARY) == 0) return false;
++        try {
++            return sInstance.mWindow.beginResize(taskId, ctrlType);
++        } catch (RemoteException e) {
++            sInstance.disconnected();
++            return false;
++        }
++    }
++}

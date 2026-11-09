@@ -1,0 +1,42 @@
+    if (!output || output->kind == LocationKind::kGpr) {
+      // The exact-integer range above has already branched away, so these
+      // bounded operands have exponent 0..22. Only discarded fraction bits
+      // can raise IXC. No host FP conversion or FCSR read is required.
+      const bool preserve = output || known_fpcr_ != n.fpcr_in;
+      if (preserve) as_.Movgr2frD(A::vr2, A::t0);
+      EnsureFpEnvironment(n.fpcr_in);
+      if (preserve) as_.Movfr2grD(A::t0, A::vr2);
+      if (plan_.locations[n.fpsr_out]) {
+        as_.SrliD(A::t1, A::t0, 23);
+        as_.AddiD(A::t1, A::t1, 41);
+        as_.SllD(A::t0, A::t0, A::t1);
+        as_.Sltu(A::t0, A::zero, A::t0);
+        as_.SlliD(A::t0, A::t0, 4);
+        const R previous = Input(n.fpsr_in, A::t1);
+        const auto& location = *plan_.locations[n.fpsr_out];
+        const R status = location.kind == LocationKind::kGpr ? Physical(location.index) : A::t1;
+        as_.Or(status, A::t0, previous);
+        Write(location, status);
+      }
+      if (output) {
+        const R result = Physical(output->index);
+        as_.Movfr2grD(A::t0, A::vr2);
+        as_.SrliD(A::t1, A::t0, 23);
+        as_.AddiD(A::t1, A::t1, -23);
+        as_.SubD(A::t1, A::zero, A::t1);
+        as_.BstrpickD(A::t0, A::t0, 22, 0);
+        as_.LiOptimized(result, 0x800000);
+        as_.Or(result, result, A::t0);
+        as_.SrlD(result, result, A::t1);
+        if (!f.uns) {
+          auto* positive = as_.MakeLabel();
+          as_.Movfr2grD(A::t0, input);
+          as_.BstrpickD(A::t0, A::t0, 31, 31);
+          as_.Beqz(A::t0, *positive);
+          as_.SubD(result, A::zero, result);
+          as_.BstrpickD(result, result, 31, 0);
+          as_.Bind(positive);
+        }
+      }
+      as_.B(done);
+    }

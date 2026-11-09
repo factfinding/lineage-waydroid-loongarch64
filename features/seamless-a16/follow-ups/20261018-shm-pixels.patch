@@ -1,0 +1,291 @@
+diff --git a/hwcomposer/gralloc_handler.cpp b/hwcomposer/gralloc_handler.cpp
+index 4f0e303..74e6c30 100644
+--- a/hwcomposer/gralloc_handler.cpp
++++ b/hwcomposer/gralloc_handler.cpp
+@@ -24,6 +24,9 @@
+  */
+ 
+ #include "gralloc_handler.h"
++#include "ShmPixels.h"
++
++#include <climits>
+ 
+ #include <cstdint>
+ #include <memory>
+@@ -46,22 +49,28 @@
+ #include "wayland-hwc.h"
+ 
+ namespace {
+-    uint32_t ConvertHalFormatToShm(uint32_t hal_format) {
+-        uint32_t fmt;
+-
+-        switch (hal_format) {
++    bool GetShmSourceFormat(uint32_t format, waydroid::ShmSourceFormat* source) {
++        using waydroid::ShmSourceFormat;
++        switch (format) {
++            case HAL_PIXEL_FORMAT_RGBA_8888:
++                *source = ShmSourceFormat::Rgba8888;
++                return true;
+             case HAL_PIXEL_FORMAT_RGBX_8888:
+-                fmt = WL_SHM_FORMAT_XRGB8888;
+-                break;
++                *source = ShmSourceFormat::Rgbx8888;
++                return true;
+             case HAL_PIXEL_FORMAT_BGRA_8888:
+-            case HAL_PIXEL_FORMAT_RGBA_8888:
+-                fmt = WL_SHM_FORMAT_ARGB8888;
+-                break;
++                *source = ShmSourceFormat::Bgra8888;
++                return true;
++            case HAL_PIXEL_FORMAT_RGB_888:
++                *source = ShmSourceFormat::Rgb888;
++                return true;
++            case HAL_PIXEL_FORMAT_RGB_565:
++                *source = ShmSourceFormat::Rgb565;
++                return true;
+             default:
+-                ALOGE("Cannot convert hal format to shm format %u", hal_format);
+-                return -EINVAL;
++                ALOGE("Unsupported SHM source format %u", format);
++                return false;
+         }
+-        return fmt;
+     }
+ 
+     const wl_buffer_listener buffer_listener {
+@@ -71,7 +80,15 @@ namespace {
+ std::unique_ptr<buffer> create_shm_wl_buffer(display *display, const buffer_metadata& metadata, buffer_handle_t handle) {
+     std::unique_ptr<buffer> buf { new buffer() };
+ 
+-    // Assume 4bpp formats or none of this is going to work
++    waydroid::ShmSourceFormat source_format;
++    if (!GetShmSourceFormat(metadata.format, &source_format) || !metadata.width ||
++        !metadata.height || metadata.width > INT_MAX / 4 ||
++        metadata.height > INT_MAX / (metadata.width * 4)) {
++        ALOGE("Invalid SHM buffer %ux%u format=%u", metadata.width, metadata.height, metadata.format);
++        return nullptr;
++    }
++    // Both the CPU copy and EGL readback normalize to packed ARGB8888, a
++    // mandatory wl_shm format. Never send a negative errno as a protocol enum.
+     int shm_stride = metadata.width * 4;
+     int size = shm_stride * metadata.height;
+ 
+@@ -81,11 +98,16 @@ std::unique_ptr<buffer> create_shm_wl_buffer(display *display, const buffer_meta
+     buf->isShm = true;
+     buf->size = size;
+ 
+-    auto shm_format = ConvertHalFormatToShm(metadata.format);
+-    assert(shm_format >= 0);
+-
+     int fd = syscall(SYS_memfd_create, "buffer", MFD_ALLOW_SEALING);
+-    ftruncate(fd, size);
++    if (fd < 0) {
++        ALOGE("memfd_create failed");
++        return nullptr;
++    }
++    if (ftruncate(fd, size) < 0) {
++        ALOGE("ftruncate failed");
++        close(fd);
++        return nullptr;
++    }
+     buf->shm_data = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+     if (buf->shm_data == MAP_FAILED) {
+         ALOGE("mmap failed");
+@@ -93,7 +115,7 @@ std::unique_ptr<buffer> create_shm_wl_buffer(display *display, const buffer_meta
+         return nullptr;
+     }
+     struct wl_shm_pool *pool = wl_shm_create_pool(display->shm, fd, size);
+-    buf->wl_buffer = wl_shm_pool_create_buffer(pool, 0, metadata.width, metadata.height, shm_stride, shm_format);
++    buf->wl_buffer = wl_shm_pool_create_buffer(pool, 0, metadata.width, metadata.height, shm_stride, WL_SHM_FORMAT_ARGB8888);
+     wl_buffer_add_listener(buf->wl_buffer, &buffer_listener, nullptr);
+     wl_shm_pool_destroy(pool);
+     close(fd);
+@@ -309,22 +331,16 @@ void update_shm_buffer_generic(display *display, buffer *buffer) {
+ }
+ void update_shm_buffer_default(display *, buffer *buffer) {
+     void *data;
+-    uint32_t shm_stride, src_stride;
++    waydroid::ShmSourceFormat source_format;
++    if (!GetShmSourceFormat(buffer->metadata.format, &source_format)) {
++        return;
++    }
+     android::Rect bounds(buffer->metadata.width, buffer->metadata.height);
+     if (android::GraphicBufferMapper::get().lock(buffer->handle, GRALLOC_USAGE_SW_READ_OFTEN, bounds, &data) == 0) {
+-        src_stride = buffer->metadata.pixel_stride;
+-        shm_stride = buffer->metadata.width;
+-        for (int i = 0; i < buffer->metadata.height; i++) {
+-            uint32_t* source = (uint32_t*)data + (i * src_stride);
+-            uint32_t* dist = (uint32_t*)buffer->shm_data + (i * shm_stride);
+-            uint32_t* end = dist + shm_stride;
+-
+-            while (dist < end) {
+-                uint32_t c = *source;
+-                *dist = (c & 0xFF00FF00) | ((c & 0xFF0000) >> 16) | ((c & 0xFF) << 16);
+-                source++;
+-                dist++;
+-            }
++        if (!waydroid::CopyShmPixels(static_cast<uint32_t*>(buffer->shm_data), data,
++                buffer->metadata.width, buffer->metadata.height,
++                buffer->metadata.pixel_stride, source_format)) {
++            ALOGE("Invalid SHM source stride %u for width %u", buffer->metadata.pixel_stride, buffer->metadata.width);
+         }
+         android::GraphicBufferMapper::get().unlock(buffer->handle);
+     }
+diff --git a/hwcomposer/ShmPixels.h b/hwcomposer/ShmPixels.h
+new file mode 100644
+index 0000000..9f1fbf3
+--- /dev/null
++++ b/hwcomposer/ShmPixels.h
+@@ -0,0 +1,63 @@
++// SPDX-License-Identifier: MIT
++#pragma once
++
++#include <cstddef>
++#include <cstdint>
++#include <limits>
++
++namespace waydroid {
++enum class ShmSourceFormat { Rgba8888, Rgbx8888, Bgra8888, Rgb888, Rgb565 };
++
++// Normalize to Wayland's mandatory ARGB8888 format. Source stride is in pixels;
++// destination rows are packed. Byte loads also permit unaligned RGB565 buffers.
++inline bool CopyShmPixels(uint32_t* destination, const void* source, size_t width, size_t height,
++                          size_t stride, ShmSourceFormat format) {
++    size_t bytes;
++    switch (format) {
++        case ShmSourceFormat::Rgb565:
++            bytes = 2;
++            break;
++        case ShmSourceFormat::Rgb888:
++            bytes = 3;
++            break;
++        case ShmSourceFormat::Rgba8888:
++        case ShmSourceFormat::Rgbx8888:
++        case ShmSourceFormat::Bgra8888:
++            bytes = 4;
++            break;
++        default:
++            return false;
++    }
++    constexpr auto limit = std::numeric_limits<size_t>::max();
++    if (!destination || !source || !width || !height || stride < width ||
++        width > limit / 4 / height || stride > limit / bytes / height) {
++        return false;
++    }
++    const auto* pixels = static_cast<const uint8_t*>(source);
++    for (size_t y = 0; y < height; ++y) {
++        const auto* row = pixels + y * stride * bytes;
++        for (size_t x = 0; x < width; ++x) {
++            const auto* pixel = row + x * bytes;
++            uint32_t r, g, b, a = 255;
++            if (format == ShmSourceFormat::Rgb565) {
++                const uint32_t value = pixel[0] | (uint32_t(pixel[1]) << 8);
++                r = (value >> 11) & 31;
++                g = (value >> 5) & 63;
++                b = value & 31;
++                r = (r << 3) | (r >> 2);
++                g = (g << 2) | (g >> 4);
++                b = (b << 3) | (b >> 2);
++            } else {
++                r = pixel[format == ShmSourceFormat::Bgra8888 ? 2 : 0];
++                g = pixel[1];
++                b = pixel[format == ShmSourceFormat::Bgra8888 ? 0 : 2];
++                if (format == ShmSourceFormat::Rgba8888 || format == ShmSourceFormat::Bgra8888) {
++                    a = pixel[3];
++                }
++            }
++            destination[y * width + x] = (a << 24) | (r << 16) | (g << 8) | b;
++        }
++    }
++    return true;
++}
++}  // namespace waydroid
+diff --git a/hwcomposer/ShmPixelsTest.cpp b/hwcomposer/ShmPixelsTest.cpp
+new file mode 100644
+index 0000000..637580e
+--- /dev/null
++++ b/hwcomposer/ShmPixelsTest.cpp
+@@ -0,0 +1,51 @@
++// SPDX-License-Identifier: MIT
++#include <gtest/gtest.h>
++#include "ShmPixels.h"
++
++using waydroid::CopyShmPixels;
++using waydroid::ShmSourceFormat;
++
++TEST(ShmPixelsTest, Rgb565UsesTwoBytePixelsAndSkipsRowPadding) {
++    const uint8_t source[] = {0, 0xf8, 0xe0, 7, 0xaa, 0xbb, 0x1f, 0, 0xff, 0xff, 0xcc, 0xdd};
++    uint32_t output[5] = {0, 0, 0, 0, 0x12345678};
++    ASSERT_TRUE(CopyShmPixels(output, source, 2, 2, 3, ShmSourceFormat::Rgb565));
++    EXPECT_EQ(output[0], 0xffff0000u);
++    EXPECT_EQ(output[1], 0xff00ff00u);
++    EXPECT_EQ(output[2], 0xff0000ffu);
++    EXPECT_EQ(output[3], 0xffffffffu);
++    EXPECT_EQ(output[4], 0x12345678u);
++}
++
++TEST(ShmPixelsTest, EveryRgb565ValueMatchesBitReplicationReference) {
++    for (uint32_t value = 0; value < 65536; ++value) {
++        const uint8_t source[] = {uint8_t(value), uint8_t(value >> 8)};
++        uint32_t output = 0;
++        ASSERT_TRUE(CopyShmPixels(&output, source, 1, 1, 1, ShmSourceFormat::Rgb565));
++        const auto r = value >> 11, g = (value >> 5) & 63, b = value & 31;
++        EXPECT_EQ(output, 0xff000000u | ((r * 8 + r / 4) << 16) | ((g * 4 + g / 16) << 8) |
++                                  (b * 8 + b / 4));
++    }
++}
++
++TEST(ShmPixelsTest, RgbaBgraRgbxAndPackedRgbHaveCorrectChannelsAndAlpha) {
++    const uint8_t source[] = {0x11, 0x22, 0x33, 0x44, 0x55, 0x66};
++    uint32_t output[2] = {};
++    ASSERT_TRUE(CopyShmPixels(output, source, 1, 1, 1, ShmSourceFormat::Rgba8888));
++    EXPECT_EQ(output[0], 0x44112233u);
++    ASSERT_TRUE(CopyShmPixels(output, source, 1, 1, 1, ShmSourceFormat::Bgra8888));
++    EXPECT_EQ(output[0], 0x44332211u);
++    ASSERT_TRUE(CopyShmPixels(output, source, 1, 1, 1, ShmSourceFormat::Rgbx8888));
++    EXPECT_EQ(output[0], 0xff112233u);
++    ASSERT_TRUE(CopyShmPixels(output, source, 2, 1, 2, ShmSourceFormat::Rgb888));
++    EXPECT_EQ(output[0], 0xff112233u);
++    EXPECT_EQ(output[1], 0xff445566u);
++}
++
++TEST(ShmPixelsTest, InvalidDimensionsAndFormatsDoNotWrite) {
++    uint32_t output = 0x12345678, source = 0;
++    EXPECT_FALSE(CopyShmPixels(&output, &source, 2, 1, 1, ShmSourceFormat::Rgb565));
++    EXPECT_FALSE(CopyShmPixels(&output, &source, 0, 1, 1, ShmSourceFormat::Rgb565));
++    EXPECT_FALSE(CopyShmPixels(&output, &source, 1, SIZE_MAX, 1, ShmSourceFormat::Rgb565));
++    EXPECT_FALSE(CopyShmPixels(&output, &source, 1, 1, 1, static_cast<ShmSourceFormat>(100)));
++    EXPECT_EQ(output, 0x12345678u);
++}
+--- a/hwcomposer/Android.bp
++++ b/hwcomposer/Android.bp
+@@ -105,3 +105,13 @@
+         "-Werror",
+     ],
+ }
++
++cc_test_host {
++    name: "waydroid_shm_pixels_test",
++    srcs: ["ShmPixelsTest.cpp"],
++    cflags: [
++        "-Wall",
++        "-Wextra",
++        "-Werror",
++    ],
++}
+--- a/hwcomposer/TEST_MAPPING
++++ b/hwcomposer/TEST_MAPPING
+@@ -1,5 +1,12 @@
+ {
+   "presubmit": [
+-    {"name": "waydroid_task_window_state_test", "host": true}
++    {
++      "name": "waydroid_task_window_state_test",
++      "host": true
++    },
++    {
++      "name": "waydroid_shm_pixels_test",
++      "host": true
++    }
+   ]
+ }

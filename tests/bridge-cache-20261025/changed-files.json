@@ -1,0 +1,7 @@
+{
+  "frameworks/libs/binary_translation/runtime/arm64/persistent_cache_order.h": "5c037d5300d8f012f6fb4e48a463eb7c54615b3850bb8df6d22a37ca15589298",
+  "frameworks/libs/binary_translation/runtime/arm64/host_bridge_cost_loongarch64_test.cc": "a7eab131548eb56c4c47afd57183b5dba1abc2fdb01d9f7af2ce889900e7aea0",
+  "frameworks/libs/binary_translation/runtime/arm64/persistent_code_cache.cc": "674a331222ae92bf099044b004a5742f1a85d6c2472478294d8ec9432b06f88e",
+  "frameworks/libs/binary_translation/runtime/arm64/Android.bp": "3b897baddc7544c3ced41b5ff6d62ad4f5f11f0b8fae0e21da5487a018e0e81c",
+  "frameworks/libs/binary_translation/runtime/arm64/cache_order_loongarch64_test.cc": "f40e627cbf958475ebc7f8844fb5cdf258630b8f7053fb52d8fff8c280b7ece8"
+}

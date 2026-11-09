@@ -1,0 +1,74 @@
+{
+  "lite_translator/Android.bp": {
+    "before": "026689f9be25fa6d9be21aa1935f01248ddfad7ab8423925c3205b19a2930919",
+    "after": "1efa59e78417abaff7e65fd5862e213012e84a6c6adc20d1ce3051f9f41cbe72"
+  },
+  "lite_translator/arm64_to_loongarch64/lite_translate_region.cc": {
+    "before": "fc55084c55b80b19e36c5f5b7ef9068439947025a266836169de8b021478c554",
+    "after": "84a091763c66216897d0caaabf79bd5ddc65e44f1de4eca5956d44d584d21475"
+  },
+  "lite_translator/arm64_to_loongarch64/unified_native.cc": {
+    "before": null,
+    "after": "9ff27fe6225520674439ee8fca463b9ea88ef98dc65e4aa23049f4f17c5f58e1"
+  },
+  "lite_translator/include/berberis/lite_translator/lite_codegen_options.h": {
+    "before": "e4e728da09372e561ad04e5fb12f10a264d3fb33c4579bd48ff7109c0a0fdd87",
+    "after": "c709c40a4e3302b5296d45cc18d724598ad1c555b726d8d56bab5f7a3c54d9c6"
+  },
+  "lite_translator/include/berberis/lite_translator/lite_translate_region.h": {
+    "before": "746e9edfdeaa25c5ab3a78ac669b5475fdd5164de4f6b4a3b06316e53d5a48cb",
+    "after": "b925c46a06392fc823d35fbea6bcfcb22966221bec65609ba74d1ae45e9cb483"
+  },
+  "lite_translator/include/berberis/lite_translator/translation_metrics.h": {
+    "before": "c6035833c124b25df3919b3a5ed7db5d67c1bbb00d40c6e006998472e45ec1fc",
+    "after": "66e7b71f2d64a18ae53f9c5b755e5ddd87e85e6cb5c7124f07ed6605662da9a2"
+  },
+  "lite_translator/include/berberis/lite_translator/unified_native.h": {
+    "before": null,
+    "after": "1d5d59ac68170235d331bda98ea68f77dda01b5501163a5c42ae27121632a12d"
+  },
+  "optimizing_translator/Android.bp": {
+    "before": "d21571f8955a28409673c7a9f33a59b0ee80b20db0659913a8328a354940b9d2",
+    "after": "4a096a01545fe102283016e86b328a2b73bb23237be05704be423757d570ee82"
+  },
+  "optimizing_translator/README.txt": {
+    "before": "d5caa73a3a6f50c2dc0240033a2b975cdc3a5047682ed3498af36a2078705ea6",
+    "after": "37d8d4f49fe5d9b4ab78d6952d64a45e34c75042c8d2cc667b16a5f9020fd64c"
+  },
+  "optimizing_translator/include/berberis/optimizing_translator/native_allocation.h": {
+    "before": null,
+    "after": "5a4904b9f09572c7492ece36e0e559943178ed2626b03f9a6097f5ca84421e4f"
+  },
+  "optimizing_translator/include/berberis/optimizing_translator/region_ir.h": {
+    "before": "e4cd74b4b463d9c91fc68e90e03b71b3e4e3be00d373501ae263a6c0dce79cc1",
+    "after": "12d7137c0d1219308af0212ae5f576727b5962ebab5fc7e48ff6622bd6670c0d"
+  },
+  "optimizing_translator/native_allocation.cc": {
+    "before": null,
+    "after": "0e2e7bc2bef806464824c1eb0c2c7e4fbadead2aff32aabd6619be988abd032e"
+  },
+  "optimizing_translator/region_ir.cc": {
+    "before": "9a1b1a62b97345dbd8b3382de849ca7f42fe871a44eaa0a0afba1720afa066e0",
+    "after": "19e24aecf3f9e57462f0b6ce77cad1ee62fb6230b3628bcf6e110b2260bd6362"
+  },
+  "runtime/arm64/Android.bp": {
+    "before": "43b09d80cddf837e9d4c6c7acd60682f76b43b70290fd6bd4648ddec3faa79a8",
+    "after": "c60b3cb84834b33ebaa60515affc24c7ca63e181090a453ea8751f29a2cc9487"
+  },
+  "runtime/arm64/aot/mapped_aot_test.cc": {
+    "before": "2b48157a7adc9fb4348363a282e5174db80264bd5f9d577936552ede37d1632b",
+    "after": "a49830ea296e2ec3a3a13be9ed6fcb6b7b3a10222ea2f3aa453b0d7559e9e576"
+  },
+  "runtime/arm64/translator_loongarch64.cc": {
+    "before": "fd1af15544c3d40b469e905f78e7fcd725b05a3dd51d19deecd07927e4420fcc",
+    "after": "4eb1ac0ae04fecf4d058dc0cfbd9a890e20cc114161e3733cc6f7117353aa884"
+  },
+  "runtime/arm64/unified_native_test.cc": {
+    "before": null,
+    "after": "9a7370dfc21265c7e42eea9ce0c7a6cd3a892652cd4de9231fb77f9a8909c6e8"
+  },
+  "runtime/arm64/unified_ir_test.cc": {
+    "before": "113c00c3eb18c8fc21d7a19228bc8d305229ba01aacb47805b335352264244a1",
+    "after": "2602dc0b7205b3d4b9612c1f8d4897801260a79c1c1280f4ed6ae54c7b606c14"
+  }
+}

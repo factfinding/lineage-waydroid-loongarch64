@@ -1,0 +1,530 @@
+{
+  "Add": [
+    true,
+    false
+  ],
+  "Sub": [
+    true,
+    false
+  ],
+  "Mul": [
+    true,
+    false
+  ],
+  "Mla": [
+    true,
+    true
+  ],
+  "Mls": [
+    true,
+    true
+  ],
+  "Eq": [
+    true,
+    false
+  ],
+  "Gt": [
+    true,
+    false
+  ],
+  "Ge": [
+    true,
+    false
+  ],
+  "Hi": [
+    true,
+    false
+  ],
+  "Hs": [
+    true,
+    false
+  ],
+  "Test": [
+    true,
+    false
+  ],
+  "Smax": [
+    true,
+    false
+  ],
+  "Smin": [
+    true,
+    false
+  ],
+  "Umax": [
+    true,
+    false
+  ],
+  "Umin": [
+    true,
+    false
+  ],
+  "Abs": [
+    false,
+    false
+  ],
+  "Neg": [
+    false,
+    false
+  ],
+  "Clz": [
+    false,
+    false
+  ],
+  "Cls": [
+    false,
+    false
+  ],
+  "Eqz": [
+    false,
+    false
+  ],
+  "Gtz": [
+    false,
+    false
+  ],
+  "Gez": [
+    false,
+    false
+  ],
+  "Ltz": [
+    false,
+    false
+  ],
+  "Lez": [
+    false,
+    false
+  ],
+  "Shl": [
+    false,
+    false
+  ],
+  "Lsr": [
+    false,
+    false
+  ],
+  "Asr": [
+    false,
+    false
+  ],
+  "Rlsr": [
+    false,
+    false
+  ],
+  "Rasr": [
+    false,
+    false
+  ],
+  "Lsra": [
+    false,
+    true
+  ],
+  "Asra": [
+    false,
+    true
+  ],
+  "Rlsra": [
+    false,
+    true
+  ],
+  "Rasra": [
+    false,
+    true
+  ],
+  "Sli": [
+    false,
+    true
+  ],
+  "Sri": [
+    false,
+    true
+  ],
+  "Zip1": [
+    true,
+    false
+  ],
+  "Zip2": [
+    true,
+    false
+  ],
+  "Uzp1": [
+    true,
+    false
+  ],
+  "Uzp2": [
+    true,
+    false
+  ],
+  "Trn1": [
+    true,
+    false
+  ],
+  "Trn2": [
+    true,
+    false
+  ],
+  "Reverse": [
+    false,
+    false
+  ],
+  "And": [
+    true,
+    false
+  ],
+  "Or": [
+    true,
+    false
+  ],
+  "Xor": [
+    true,
+    false
+  ],
+  "Bic": [
+    true,
+    false
+  ],
+  "Orn": [
+    true,
+    false
+  ],
+  "Bsl": [
+    true,
+    true
+  ],
+  "Bit": [
+    true,
+    true
+  ],
+  "Bif": [
+    true,
+    true
+  ],
+  "Not": [
+    false,
+    false
+  ],
+  "Rbit": [
+    false,
+    false
+  ],
+  "Cnt": [
+    false,
+    false
+  ],
+  "Ext": [
+    true,
+    false
+  ],
+  "Sqadd": [
+    true,
+    false
+  ],
+  "Uqadd": [
+    true,
+    false
+  ],
+  "Sqsub": [
+    true,
+    false
+  ],
+  "Uqsub": [
+    true,
+    false
+  ],
+  "Sqabs": [
+    false,
+    false
+  ],
+  "Sqneg": [
+    false,
+    false
+  ],
+  "Suqadd": [
+    false,
+    true
+  ],
+  "Usqadd": [
+    false,
+    true
+  ],
+  "Shadd": [
+    true,
+    false
+  ],
+  "Uhadd": [
+    true,
+    false
+  ],
+  "Srhadd": [
+    true,
+    false
+  ],
+  "Urhadd": [
+    true,
+    false
+  ],
+  "Shsub": [
+    true,
+    false
+  ],
+  "Uhsub": [
+    true,
+    false
+  ],
+  "Sabd": [
+    true,
+    false
+  ],
+  "Uabd": [
+    true,
+    false
+  ],
+  "Saba": [
+    true,
+    true
+  ],
+  "Uaba": [
+    true,
+    true
+  ],
+  "Addp": [
+    true,
+    false
+  ],
+  "Smaxp": [
+    true,
+    false
+  ],
+  "Sminp": [
+    true,
+    false
+  ],
+  "Umaxp": [
+    true,
+    false
+  ],
+  "Uminp": [
+    true,
+    false
+  ],
+  "Addv": [
+    false,
+    false
+  ],
+  "Smaxv": [
+    false,
+    false
+  ],
+  "Sminv": [
+    false,
+    false
+  ],
+  "Umaxv": [
+    false,
+    false
+  ],
+  "Uminv": [
+    false,
+    false
+  ],
+  "Sshl": [
+    true,
+    false
+  ],
+  "Ushl": [
+    true,
+    false
+  ],
+  "Srshl": [
+    true,
+    false
+  ],
+  "Urshl": [
+    true,
+    false
+  ],
+  "Sshll": [
+    false,
+    false
+  ],
+  "Saddl": [
+    true,
+    false
+  ],
+  "Ssubl": [
+    true,
+    false
+  ],
+  "Saddw": [
+    true,
+    false
+  ],
+  "Ssubw": [
+    true,
+    false
+  ],
+  "Smull": [
+    true,
+    false
+  ],
+  "Smlal": [
+    true,
+    true
+  ],
+  "Smlsl": [
+    true,
+    true
+  ],
+  "Sabdl": [
+    true,
+    false
+  ],
+  "Sabal": [
+    true,
+    true
+  ],
+  "Ushll": [
+    false,
+    false
+  ],
+  "Uaddl": [
+    true,
+    false
+  ],
+  "Usubl": [
+    true,
+    false
+  ],
+  "Uaddw": [
+    true,
+    false
+  ],
+  "Usubw": [
+    true,
+    false
+  ],
+  "Umull": [
+    true,
+    false
+  ],
+  "Umlal": [
+    true,
+    true
+  ],
+  "Umlsl": [
+    true,
+    true
+  ],
+  "Uabdl": [
+    true,
+    false
+  ],
+  "Uabal": [
+    true,
+    true
+  ],
+  "Xtn": [
+    false,
+    false
+  ],
+  "Shrn": [
+    false,
+    false
+  ],
+  "Rshrn": [
+    false,
+    false
+  ],
+  "Sshll2": [
+    false,
+    false
+  ],
+  "Saddl2": [
+    true,
+    false
+  ],
+  "Ssubl2": [
+    true,
+    false
+  ],
+  "Saddw2": [
+    true,
+    false
+  ],
+  "Ssubw2": [
+    true,
+    false
+  ],
+  "Smull2": [
+    true,
+    false
+  ],
+  "Smlal2": [
+    true,
+    true
+  ],
+  "Smlsl2": [
+    true,
+    true
+  ],
+  "Sabdl2": [
+    true,
+    false
+  ],
+  "Sabal2": [
+    true,
+    true
+  ],
+  "Ushll2": [
+    false,
+    false
+  ],
+  "Uaddl2": [
+    true,
+    false
+  ],
+  "Usubl2": [
+    true,
+    false
+  ],
+  "Uaddw2": [
+    true,
+    false
+  ],
+  "Usubw2": [
+    true,
+    false
+  ],
+  "Umull2": [
+    true,
+    false
+  ],
+  "Umlal2": [
+    true,
+    true
+  ],
+  "Umlsl2": [
+    true,
+    true
+  ],
+  "Uabdl2": [
+    true,
+    false
+  ],
+  "Uabal2": [
+    true,
+    true
+  ],
+  "Xtn2": [
+    false,
+    true
+  ],
+  "Shrn2": [
+    false,
+    true
+  ],
+  "Rshrn2": [
+    false,
+    true
+  ]
+}

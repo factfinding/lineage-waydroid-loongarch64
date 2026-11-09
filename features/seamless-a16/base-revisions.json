@@ -1,0 +1,8 @@
+{
+  "frameworks/base": "f79ce4a21cd8c7376891ce8dda690e41057755dd",
+  "frameworks/native": "bd8cc0d7391aaa06fad3a48fe4737384d94c11ed",
+  "frameworks/waydroid": "b18c6f83c0f97d3c77c73086dfd4e86d62825024",
+  "hardware/waydroid": "2c141e27cc49d985418e891e59d75993a09a29f1",
+  "lineage-sdk": "f80d644bdda2257f81662eef8095d5969b162bff",
+  "device/waydroid/waydroid": "6d6a520292cb17156a4744450fd2c4fb8c980ab0"
+}

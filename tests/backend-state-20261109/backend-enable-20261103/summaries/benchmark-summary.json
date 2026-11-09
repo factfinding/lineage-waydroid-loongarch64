@@ -1,0 +1,153 @@
+{
+  "samples": 1400,
+  "samples_per_variant": 100,
+  "summary": [
+    {
+      "fixture": "integer_only",
+      "off": {
+        "instructions": 12400132.0,
+        "cpu_ns": 1094530.0,
+        "bytes": 48.0,
+        "compile_ns": 103020.0
+      },
+      "on": {
+        "instructions": 12400132.0,
+        "cpu_ns": 1095295.0,
+        "bytes": 48.0,
+        "compile_ns": 111405.0
+      },
+      "percent": {
+        "instructions": 0.0,
+        "cpu_ns": 0.06989301343955923,
+        "bytes": 0.0,
+        "compile_ns": 8.139196272568427
+      }
+    },
+    {
+      "fixture": "known_multipliers",
+      "off": {
+        "instructions": 83600132.0,
+        "cpu_ns": 19114130.0,
+        "bytes": 7540.0,
+        "compile_ns": 362140.0
+      },
+      "on": {
+        "instructions": 79800132.0,
+        "cpu_ns": 19117280.0,
+        "bytes": 7464.0,
+        "compile_ns": 361310.0
+      },
+      "percent": {
+        "instructions": -4.545447368432387,
+        "cpu_ns": 0.01647995488154308,
+        "bytes": -1.0079575596816936,
+        "compile_ns": -0.229193129728833
+      }
+    },
+    {
+      "fixture": "known_normal",
+      "off": {
+        "instructions": 86800132.0,
+        "cpu_ns": 19023680.0,
+        "bytes": 7484.0,
+        "compile_ns": 363480.0
+      },
+      "on": {
+        "instructions": 57400132.0,
+        "cpu_ns": 17035125.0,
+        "bytes": 6896.0,
+        "compile_ns": 357140.0
+      },
+      "percent": {
+        "instructions": -33.870916233168856,
+        "cpu_ns": -10.453051144678627,
+        "bytes": -7.856761090326025,
+        "compile_ns": -1.744250027511829
+      }
+    },
+    {
+      "fixture": "known_snan",
+      "off": {
+        "instructions": 535400132.0,
+        "cpu_ns": 95029055.0,
+        "bytes": 7432.0,
+        "compile_ns": 419680.0
+      },
+      "on": {
+        "instructions": 535400132.0,
+        "cpu_ns": 95014450.0,
+        "bytes": 7432.0,
+        "compile_ns": 458705.0
+      },
+      "percent": {
+        "instructions": 0.0,
+        "cpu_ns": -0.015368983728192287,
+        "bytes": 0.0,
+        "compile_ns": 9.298751429660701
+      }
+    },
+    {
+      "fixture": "movk_normal",
+      "off": {
+        "instructions": 139600132.0,
+        "cpu_ns": 29343015.0,
+        "bytes": 7444.0,
+        "compile_ns": 382220.0
+      },
+      "on": {
+        "instructions": 110200132.0,
+        "cpu_ns": 28269420.0,
+        "bytes": 6856.0,
+        "compile_ns": 411910.0
+      },
+      "percent": {
+        "instructions": -21.060152006159992,
+        "cpu_ns": -3.6587753507947296,
+        "bytes": -7.89897904352499,
+        "compile_ns": 7.767777719637903
+      }
+    },
+    {
+      "fixture": "one_known_input",
+      "off": {
+        "instructions": 83400132.0,
+        "cpu_ns": 19159005.0,
+        "bytes": 7536.0,
+        "compile_ns": 339480.0
+      },
+      "on": {
+        "instructions": 83000132.0,
+        "cpu_ns": 19150935.0,
+        "bytes": 7528.0,
+        "compile_ns": 372515.0
+      },
+      "percent": {
+        "instructions": -0.47961554785068694,
+        "cpu_ns": -0.04212118531207176,
+        "bytes": -0.10615711252653925,
+        "compile_ns": 9.731059267114418
+      }
+    },
+    {
+      "fixture": "unknown_fma",
+      "off": {
+        "instructions": 82800132.0,
+        "cpu_ns": 19106115.0,
+        "bytes": 7524.0,
+        "compile_ns": 330160.0
+      },
+      "on": {
+        "instructions": 82800132.0,
+        "cpu_ns": 19102285.0,
+        "bytes": 7524.0,
+        "compile_ns": 327280.0
+      },
+      "percent": {
+        "instructions": 0.0,
+        "cpu_ns": -0.020045938172152944,
+        "bytes": 0.0,
+        "compile_ns": -0.8723043372910078
+      }
+    }
+  ]
+}

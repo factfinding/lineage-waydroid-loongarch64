@@ -1,0 +1,345 @@
+{
+  "raw": {
+    "baseline": [
+      {
+        "round": 0,
+        "entries": 131072,
+        "threads": 1,
+        "load_ns": 24229816,
+        "lock_wait_ns": 100,
+        "lock_hold_ns": 23870365,
+        "order_ns": 22122827,
+        "repeat_load_ns": 30530
+      },
+      {
+        "round": 1,
+        "entries": 131072,
+        "threads": 8,
+        "load_ns": 31823739,
+        "lock_wait_ns": 214866567,
+        "lock_hold_ns": 30579183,
+        "order_ns": 28041012,
+        "repeat_load_ns": 25300
+      },
+      {
+        "round": 2,
+        "entries": 131072,
+        "threads": 1,
+        "load_ns": 24308656,
+        "lock_wait_ns": 110,
+        "lock_hold_ns": 23948465,
+        "order_ns": 21930495,
+        "repeat_load_ns": 35620
+      },
+      {
+        "round": 3,
+        "entries": 131072,
+        "threads": 8,
+        "load_ns": 24982189,
+        "lock_wait_ns": 121451971,
+        "lock_hold_ns": 24255946,
+        "order_ns": 22490718,
+        "repeat_load_ns": 21570
+      },
+      {
+        "round": 4,
+        "entries": 131072,
+        "threads": 1,
+        "load_ns": 24048784,
+        "lock_wait_ns": 100,
+        "lock_hold_ns": 23695453,
+        "order_ns": 21990756,
+        "repeat_load_ns": 34590
+      },
+      {
+        "round": 5,
+        "entries": 131072,
+        "threads": 8,
+        "load_ns": 25130639,
+        "lock_wait_ns": 96637471,
+        "lock_hold_ns": 24128415,
+        "order_ns": 22150866,
+        "repeat_load_ns": 19570
+      },
+      {
+        "round": 6,
+        "entries": 131072,
+        "threads": 1,
+        "load_ns": 24166535,
+        "lock_wait_ns": 80,
+        "lock_hold_ns": 23797913,
+        "order_ns": 22021865,
+        "repeat_load_ns": 28080
+      },
+      {
+        "round": 7,
+        "entries": 131072,
+        "threads": 8,
+        "load_ns": 24766678,
+        "lock_wait_ns": 120451474,
+        "lock_hold_ns": 24041565,
+        "order_ns": 22163297,
+        "repeat_load_ns": 19550
+      },
+      {
+        "round": 8,
+        "entries": 131072,
+        "threads": 1,
+        "load_ns": 24269905,
+        "lock_wait_ns": 130,
+        "lock_hold_ns": 23915514,
+        "order_ns": 22112736,
+        "repeat_load_ns": 30600
+      },
+      {
+        "round": 9,
+        "entries": 131072,
+        "threads": 8,
+        "load_ns": 25104469,
+        "lock_wait_ns": 144626718,
+        "lock_hold_ns": 24139125,
+        "order_ns": 22291606,
+        "repeat_load_ns": 26930
+      },
+      {
+        "round": 10,
+        "entries": 131072,
+        "threads": 1,
+        "load_ns": 24778267,
+        "lock_wait_ns": 100,
+        "lock_hold_ns": 24429786,
+        "order_ns": 22631488,
+        "repeat_load_ns": 29941
+      },
+      {
+        "round": 11,
+        "entries": 131072,
+        "threads": 8,
+        "load_ns": 24979978,
+        "lock_wait_ns": 72366693,
+        "lock_hold_ns": 24071624,
+        "order_ns": 22102306,
+        "repeat_load_ns": 19390
+      },
+      {
+        "round": 12,
+        "entries": 131072,
+        "threads": 1,
+        "load_ns": 24268875,
+        "lock_wait_ns": 90,
+        "lock_hold_ns": 23925434,
+        "order_ns": 22038615,
+        "repeat_load_ns": 26960
+      },
+      {
+        "round": 13,
+        "entries": 131072,
+        "threads": 8,
+        "load_ns": 24864458,
+        "lock_wait_ns": 96242484,
+        "lock_hold_ns": 24125964,
+        "order_ns": 22254476,
+        "repeat_load_ns": 25441
+      }
+    ],
+    "candidate": [
+      {
+        "round": 0,
+        "entries": 131072,
+        "threads": 1,
+        "load_ns": 252708,
+        "lock_wait_ns": 110,
+        "lock_hold_ns": 6191,
+        "order_ns": 0,
+        "background_order_ns": 22450198,
+        "repeat_load_ns": 31597
+      },
+      {
+        "round": 1,
+        "entries": 131072,
+        "threads": 8,
+        "load_ns": 459376,
+        "lock_wait_ns": 123828,
+        "lock_hold_ns": 10492,
+        "order_ns": 0,
+        "background_order_ns": 22197640,
+        "repeat_load_ns": 20315
+      },
+      {
+        "round": 2,
+        "entries": 131072,
+        "threads": 1,
+        "load_ns": 250407,
+        "lock_wait_ns": 110,
+        "lock_hold_ns": 6262,
+        "order_ns": 0,
+        "background_order_ns": 22128283,
+        "repeat_load_ns": 29847
+      },
+      {
+        "round": 3,
+        "entries": 131072,
+        "threads": 8,
+        "load_ns": 742600,
+        "lock_wait_ns": 100121,
+        "lock_hold_ns": 12623,
+        "order_ns": 0,
+        "background_order_ns": 22534926,
+        "repeat_load_ns": 21735
+      },
+      {
+        "round": 4,
+        "entries": 131072,
+        "threads": 1,
+        "load_ns": 259559,
+        "lock_wait_ns": 120,
+        "lock_hold_ns": 6702,
+        "order_ns": 0,
+        "background_order_ns": 22632898,
+        "repeat_load_ns": 31797
+      },
+      {
+        "round": 5,
+        "entries": 131072,
+        "threads": 8,
+        "load_ns": 1452790,
+        "lock_wait_ns": 1307107,
+        "lock_hold_ns": 10282,
+        "order_ns": 0,
+        "background_order_ns": 22434482,
+        "repeat_load_ns": 34488
+      },
+      {
+        "round": 6,
+        "entries": 131072,
+        "threads": 1,
+        "load_ns": 268781,
+        "lock_wait_ns": 170,
+        "lock_hold_ns": 6732,
+        "order_ns": 0,
+        "background_order_ns": 22561211,
+        "repeat_load_ns": 31487
+      },
+      {
+        "round": 7,
+        "entries": 131072,
+        "threads": 8,
+        "load_ns": 762022,
+        "lock_wait_ns": 106425,
+        "lock_hold_ns": 11802,
+        "order_ns": 0,
+        "background_order_ns": 22842404,
+        "repeat_load_ns": 34278
+      },
+      {
+        "round": 8,
+        "entries": 131072,
+        "threads": 1,
+        "load_ns": 249356,
+        "lock_wait_ns": 211,
+        "lock_hold_ns": 6291,
+        "order_ns": 0,
+        "background_order_ns": 22474572,
+        "repeat_load_ns": 37139
+      },
+      {
+        "round": 9,
+        "entries": 131072,
+        "threads": 8,
+        "load_ns": 735975,
+        "lock_wait_ns": 159725,
+        "lock_hold_ns": 9141,
+        "order_ns": 0,
+        "background_order_ns": 22563741,
+        "repeat_load_ns": 32107
+      },
+      {
+        "round": 10,
+        "entries": 131072,
+        "threads": 1,
+        "load_ns": 259448,
+        "lock_wait_ns": 220,
+        "lock_hold_ns": 6151,
+        "order_ns": 0,
+        "background_order_ns": 22651661,
+        "repeat_load_ns": 40409
+      },
+      {
+        "round": 11,
+        "entries": 131072,
+        "threads": 8,
+        "load_ns": 532329,
+        "lock_wait_ns": 207975,
+        "lock_hold_ns": 12542,
+        "order_ns": 0,
+        "background_order_ns": 22602360,
+        "repeat_load_ns": 43580
+      },
+      {
+        "round": 12,
+        "entries": 131072,
+        "threads": 1,
+        "load_ns": 264938,
+        "lock_wait_ns": 120,
+        "lock_hold_ns": 6221,
+        "order_ns": 0,
+        "background_order_ns": 22467401,
+        "repeat_load_ns": 33058
+      },
+      {
+        "round": 13,
+        "entries": 131072,
+        "threads": 8,
+        "load_ns": 677000,
+        "lock_wait_ns": 285573,
+        "lock_hold_ns": 11022,
+        "order_ns": 0,
+        "background_order_ns": 22439135,
+        "repeat_load_ns": 22165
+      }
+    ]
+  },
+  "passed": true,
+  "median_ms": {
+    "baseline": {
+      "1": {
+        "load_ns": 24.268875,
+        "lock_wait_ns": 0.0001,
+        "lock_hold_ns": 23.915514,
+        "order_ns": 22.038615,
+        "background_order_ns": 0.0,
+        "repeat_load_ns": 0.03053
+      },
+      "8": {
+        "load_ns": 24.982189,
+        "lock_wait_ns": 120.451474,
+        "lock_hold_ns": 24.128415,
+        "order_ns": 22.254476,
+        "background_order_ns": 0.0,
+        "repeat_load_ns": 0.02157
+      }
+    },
+    "candidate": {
+      "1": {
+        "load_ns": 0.259448,
+        "lock_wait_ns": 0.00012,
+        "lock_hold_ns": 0.006262,
+        "order_ns": 0.0,
+        "background_order_ns": 22.474572,
+        "repeat_load_ns": 0.031797
+      },
+      "8": {
+        "load_ns": 0.735975,
+        "lock_wait_ns": 0.159725,
+        "lock_hold_ns": 0.011022,
+        "order_ns": 0.0,
+        "background_order_ns": 22.534926,
+        "repeat_load_ns": 0.032107
+      }
+    }
+  },
+  "load_reduction_percent": {
+    "1": 98.93094344093,
+    "8": 97.05400115258115
+  }
+}

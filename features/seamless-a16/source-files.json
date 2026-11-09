@@ -1,0 +1,62 @@
+{
+  "frameworks/base": [
+    "services/core/java/com/android/server/wm/Task.java",
+    "services/core/java/com/android/server/wm/WindowStateAnimator.java",
+    "libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/WindowDecoration.java",
+    "libs/WindowManager/Shell/Android.bp",
+    "libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/WaydroidCaptionMove.java",
+    "libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/CaptionWindowDecorViewModel.java",
+    "libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/DesktopModeTouchEventListener.java",
+    "libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/WaydroidHostWindow.java",
+    "libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/DesktopModeWindowDecorViewModel.java",
+    "libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/DragResizeInputListener.java",
+    "libs/WindowManager/Shell/src/com/android/wm/shell/desktopmode/DesktopModeUtils.kt",
+    "services/core/java/com/android/server/wm/TaskFragment.java",
+    "services/tests/wmtests/src/com/android/server/wm/TaskFragmentTest.java",
+    "libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/DragResizeWindowGeometry.java",
+    "libs/WindowManager/Shell/tests/unittest/src/com/android/wm/shell/windowdecor/DragResizeWindowGeometryTests.java",
+    "services/tests/wmtests/src/com/android/server/wm/TaskTests.java",
+    "services/core/java/com/android/server/wm/InputMonitor.java"
+  ],
+  "frameworks/native": [
+    "services/surfaceflinger/CompositionEngine/include/compositionengine/LayerFECompositionState.h",
+    "services/surfaceflinger/CompositionEngine/src/OutputLayer.cpp",
+    "services/surfaceflinger/FrontEnd/LayerSnapshotBuilder.cpp",
+    "services/surfaceflinger/FrontEnd/LayerSnapshotBuilder.h",
+    "services/surfaceflinger/SurfaceFlinger.cpp",
+    "services/surfaceflinger/TEST_MAPPING",
+    "services/surfaceflinger/tests/unittests/LayerSnapshotTest.cpp",
+    "services/surfaceflinger/tests/unittests/TestableSurfaceFlinger.h"
+  ],
+  "frameworks/waydroid": [
+    "services/java/id/waydro/server/WayDroidService.java"
+  ],
+  "hardware/waydroid": [
+    "hwcomposer/ClipboardReader.h",
+    "hwcomposer/WaydroidClipboard.cpp",
+    "hwcomposer/wayland-hwc.cpp",
+    "hwcomposer/wayland-hwc.h",
+    "hwcomposer/hwcomposer.cpp",
+    "interfaces/task/1.0/default/binder-interfaces/IActivityTaskManager.cpp",
+    "hwcomposer/Android.bp",
+    "hwcomposer/WaydroidWindow.h",
+    "hwcomposer/WaydroidWindow.cpp",
+    "hwcomposer/modes/multi-window.h",
+    "hwcomposer/modes/multi-window.cpp",
+    "interfaces/window/1.3/Android.bp",
+    "interfaces/window/1.3/IWaydroidWindow.hal",
+    "interfaces/window/1.4/Android.bp",
+    "interfaces/window/1.4/IWaydroidWindow.hal",
+    "interfaces/window/1.4/IWaydroidWindowCallback.hal",
+    "hwcomposer/TaskWindowState.h",
+    "hwcomposer/TaskWindowStateTest.cpp",
+    "hwcomposer/TEST_MAPPING"
+  ],
+  "lineage-sdk": [
+    "lineage/lib/main/java/org/lineageos/platform/internal/WayDroidService.java"
+  ],
+  "device/waydroid/waydroid": [
+    "manifest_waydroid.xml",
+    "manifest_framework.xml"
+  ]
+}

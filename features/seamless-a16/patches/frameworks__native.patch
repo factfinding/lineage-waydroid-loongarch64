@@ -1,0 +1,300 @@
+diff --git a/services/surfaceflinger/CompositionEngine/include/compositionengine/LayerFECompositionState.h b/services/surfaceflinger/CompositionEngine/include/compositionengine/LayerFECompositionState.h
+index 6c6bd53..b410161 100644
+--- a/services/surfaceflinger/CompositionEngine/include/compositionengine/LayerFECompositionState.h
++++ b/services/surfaceflinger/CompositionEngine/include/compositionengine/LayerFECompositionState.h
+@@ -95,6 +95,11 @@ using GenericLayerMetadataMap = std::unordered_map<std::string, GenericLayerMeta
+  * android::compositionengine::impl::planner::LayerState
+  */
+ struct LayerFECompositionState {
++    // Task identity exported to Waydroid HWC. Buffer-bearing descendants (BLAST,
++    // SurfaceView and Shell decorations) inherit it from their window/task surface.
++    // Keep the original debug names intact for tracing and layer identification.
++    std::string waydroidLayerName;
++
+     // If set to true, forces client composition on all output layers until
+     // the next geometry change.
+     bool forceClientComposition{false};
+diff --git a/services/surfaceflinger/CompositionEngine/src/OutputLayer.cpp b/services/surfaceflinger/CompositionEngine/src/OutputLayer.cpp
+index 07e5ad0..88bdbac 100644
+--- a/services/surfaceflinger/CompositionEngine/src/OutputLayer.cpp
++++ b/services/surfaceflinger/CompositionEngine/src/OutputLayer.cpp
+@@ -579,12 +579,6 @@ void OutputLayer::writeOutputDependentGeometryStateToHWC(HWC2::Layer* hwcLayer,
+               to_string(error).c_str(), static_cast<int32_t>(error));
+     }
+ 
+-    if (auto error = hwcLayer->setLayerName(getLayerFE().getDebugName());
+-            error != hal::Error::NONE) {
+-            ALOGE("[%s] Failed to set layer name: %s (%d)", getLayerFE().getDebugName(),
+-                  to_string(error).c_str(), static_cast<int32_t>(error));
+-    }
+-
+     // Solid-color layers and overridden buffers should always use an identity transform.
+     const auto bufferTransform = (requestedCompositionType != Composition::SOLID_COLOR &&
+                                   getState().overrideInfo.buffer == nullptr)
+@@ -601,6 +595,14 @@ void OutputLayer::writeOutputDependentGeometryStateToHWC(HWC2::Layer* hwcLayer,
+ void OutputLayer::writeOutputIndependentGeometryStateToHWC(
+         HWC2::Layer* hwcLayer, const LayerFECompositionState& outputIndependentState,
+         bool skipLayer) {
++    const auto& waydroidName = outputIndependentState.waydroidLayerName;
++    if (auto error = hwcLayer->setLayerName(waydroidName.empty() ? getLayerFE().getDebugName()
++                                                                 : waydroidName);
++        error != hal::Error::NONE) {
++        ALOGE("[%s] Failed to set layer name: %s (%d)", getLayerFE().getDebugName(),
++              to_string(error).c_str(), static_cast<int32_t>(error));
++    }
++
+     // If there is a peekThroughLayer, then this layer has a hole in it. We need to use
+     // PREMULTIPLIED so it will peek through.
+     const auto& overrideInfo = getState().overrideInfo;
+diff --git a/services/surfaceflinger/FrontEnd/LayerSnapshotBuilder.cpp b/services/surfaceflinger/FrontEnd/LayerSnapshotBuilder.cpp
+index 813656a..e3e25ff 100644
+--- a/services/surfaceflinger/FrontEnd/LayerSnapshotBuilder.cpp
++++ b/services/surfaceflinger/FrontEnd/LayerSnapshotBuilder.cpp
+@@ -767,6 +767,30 @@ void LayerSnapshotBuilder::updateSnapshot(LayerSnapshot& snapshot, const Args& a
+             snapshot.changes.any(RequestedLayerState::Changes::Visibility |
+                                  RequestedLayerState::Changes::Created);
+ 
++    if (forceUpdate ||
++        snapshot.changes.any(RequestedLayerState::Changes::Hierarchy |
++                             RequestedLayerState::Changes::Metadata)) {
++        // Names are immutable, but task ownership changes when a subtree is reparented.
++        // Inherit from the structural parent, never from a relative-Z parent. This also
++        // covers BLAST children whose own names no longer begin with the task prefix.
++        if (requested.metadata.getInt32(gui::METADATA_WINDOW_TYPE, 0) >=
++            static_cast<int32_t>(gui::WindowInfo::Type::FIRST_SYSTEM_WINDOW)) {
++            // The IME can be reparented beneath an activity. It must still get its
++            // own host window, rather than being mistaken for that activity's content.
++            const auto windowType = requested.metadata.getInt32(gui::METADATA_WINDOW_TYPE, 0);
++            snapshot.waydroidLayerName =
++                    windowType == static_cast<int32_t>(gui::WindowInfo::Type::INPUT_METHOD) ||
++                            windowType ==
++                                    static_cast<int32_t>(gui::WindowInfo::Type::INPUT_METHOD_DIALOG)
++                    ? "InputMethod"
++                    : "";
++        } else {
++            snapshot.waydroidLayerName = requested.name.starts_with("TID:")
++                    ? requested.name
++                    : parentSnapshot.waydroidLayerName;
++        }
++    }
++
+     if (forceUpdate || snapshot.clientChanges & layer_state_t::eLayerStackChanged) {
+         // If root layer, use the layer stack otherwise get the parent's layer stack.
+         snapshot.outputFilter.layerStack =
+@@ -1013,6 +1037,17 @@ void LayerSnapshotBuilder::updateSnapshot(LayerSnapshot& snapshot, const Args& a
+         }
+     }
+ 
++    // A shared GPU client target cannot be split back into independent Wayland windows.
++    // Keep application buffers eligible for HWC; host composition supplies their edges.
++    if (args.waydroidMultiWindows && !snapshot.waydroidLayerName.empty()) {
++        snapshot.roundedCorner = RoundedCornerState();
++        snapshot.shadowSettings.length = 0;
++        snapshot.backgroundBlurRadius = 0;
++        snapshot.blurRegions.clear();
++        snapshot.borderSettings.strokeWidth = 0;
++        snapshot.boxShadowSettings.boxShadows.clear();
++    }
++
+     // computed snapshot properties
+     snapshot.forceClientComposition = snapshot.shadowSettings.length > 0 ||
+             snapshot.stretchEffect.hasEffect() || snapshot.edgeExtensionEffect.hasEffect() ||
+diff --git a/services/surfaceflinger/FrontEnd/LayerSnapshotBuilder.h b/services/surfaceflinger/FrontEnd/LayerSnapshotBuilder.h
+index 0c2ff53..376d60a 100644
+--- a/services/surfaceflinger/FrontEnd/LayerSnapshotBuilder.h
++++ b/services/surfaceflinger/FrontEnd/LayerSnapshotBuilder.h
+@@ -53,6 +53,7 @@ public:
+         bool displayChanges = false;
+         const ShadowSettings& globalShadowSettings;
+         bool supportsBlur = true;
++        bool waydroidMultiWindows = false;
+         bool forceFullDamage = false;
+         std::optional<FloatRect> parentCrop = std::nullopt;
+         std::unordered_set<uint32_t> excludeLayerIds;
+diff --git a/services/surfaceflinger/SurfaceFlinger.cpp b/services/surfaceflinger/SurfaceFlinger.cpp
+index 0ab1a9b..e9ee000 100644
+--- a/services/surfaceflinger/SurfaceFlinger.cpp
++++ b/services/surfaceflinger/SurfaceFlinger.cpp
+@@ -2732,6 +2732,8 @@ bool SurfaceFlinger::updateLayerSnapshots(VsyncId vsyncId, nsecs_t frameTimeNs,
+                      .displayChanges = mFrontEndDisplayInfosChanged,
+                      .globalShadowSettings = mDrawingState.globalShadowSettings,
+                      .supportsBlur = mSupportsBlur,
++                     .waydroidMultiWindows =
++                             base::GetBoolProperty("persist.waydroid.multi_windows", false),
+                      .forceFullDamage = mForceFullDamage,
+                      .supportedLayerGenericMetadata =
+                              getHwComposer().getSupportedLayerGenericMetadata(),
+@@ -9358,6 +9360,8 @@ SurfaceFlinger::getLayerSnapshotsForScreenshots(const SnapshotRequestArgs& args)
+                             .displayChanges = true,
+                             .globalShadowSettings = mDrawingState.globalShadowSettings,
+                             .supportsBlur = mSupportsBlur,
++                            .waydroidMultiWindows =
++                                    base::GetBoolProperty("persist.waydroid.multi_windows", false),
+                             .forceFullDamage = mForceFullDamage,
+                             .excludeLayerIds = std::move(args.excludeLayerIds),
+                             .supportedLayerGenericMetadata =
+diff --git a/services/surfaceflinger/TEST_MAPPING b/services/surfaceflinger/TEST_MAPPING
+index a283408..c03861e 100644
+--- a/services/surfaceflinger/TEST_MAPPING
++++ b/services/surfaceflinger/TEST_MAPPING
+@@ -1,4 +1,12 @@
+ {
++  "presubmit": [
++    {
++      "name": "libsurfaceflinger_unittest",
++      "options": [
++        { "include-filter": "LayerSnapshotTest.Waydroid*" }
++      ]
++    }
++  ],
+   "imports": [
+     {
+       "path": "frameworks/native/libs/gui"
+diff --git a/services/surfaceflinger/tests/unittests/LayerSnapshotTest.cpp b/services/surfaceflinger/tests/unittests/LayerSnapshotTest.cpp
+index 342090d..f7d28c5 100644
+--- a/services/surfaceflinger/tests/unittests/LayerSnapshotTest.cpp
++++ b/services/surfaceflinger/tests/unittests/LayerSnapshotTest.cpp
+@@ -83,13 +83,14 @@ protected:
+         actualBuilder.update(args);
+     }
+ 
+-    void update(LayerSnapshotBuilder& actualBuilder) {
++    void update(LayerSnapshotBuilder& actualBuilder, bool waydroidMultiWindows = false) {
+         LayerSnapshotBuilder::Args args{.root = mHierarchyBuilder.getHierarchy(),
+                                         .layerLifecycleManager = mLifecycleManager,
+                                         .includeMetadata = false,
+                                         .displays = mFrontEndDisplayInfos,
+                                         .globalShadowSettings = globalShadowSettings,
+                                         .supportsBlur = true,
++                                        .waydroidMultiWindows = waydroidMultiWindows,
+                                         .supportedLayerGenericMetadata = {},
+                                         .genericLayerMetadataKeyMap = {}};
+         update(actualBuilder, args);
+@@ -126,12 +127,113 @@ protected:
+     LayerSnapshot* getSnapshot(const LayerHierarchy::TraversalPath path) {
+         return mSnapshotBuilder.getSnapshot(path);
+     }
++    void createNamedLayer(uint32_t id, uint32_t parent, const char* name) {
++        auto args = createArgs(id, parent == UNASSIGNED_LAYER_ID, parent, UNASSIGNED_LAYER_ID);
++        args.name = name;
++        std::vector<std::unique_ptr<RequestedLayerState>> layers;
++        layers.emplace_back(std::make_unique<RequestedLayerState>(args));
++        mLifecycleManager.addLayers(std::move(layers));
++    }
+     LayerSnapshotBuilder mSnapshotBuilder;
+     static const std::vector<uint32_t> STARTING_ZORDER;
+ };
+ const std::vector<uint32_t> LayerSnapshotTest::STARTING_ZORDER = {1,   11,   111, 12, 121,
+                                                                   122, 1221, 13,  2};
+ 
++TEST_F(LayerSnapshotTest, WaydroidBufferChildrenInheritTaskWithoutMetadataCollection) {
++    createNamedLayer(200, UNASSIGNED_LAYER_ID, "TID:42#org.example/Task=42");
++    createNamedLayer(201, 200, "TID:42#org.example/MainActivity");
++    createNamedLayer(202, 201, "BLAST Consumer");
++    createNamedLayer(203, 202, "SurfaceView[video](BLAST)");
++    createNamedLayer(204, 200, "Caption of Task=42");
++    update(mSnapshotBuilder);
++    EXPECT_EQ(getSnapshot(202)->waydroidLayerName, "TID:42#org.example/MainActivity#201");
++    EXPECT_EQ(getSnapshot(203)->waydroidLayerName, "TID:42#org.example/MainActivity#201");
++    EXPECT_EQ(getSnapshot(204)->waydroidLayerName, "TID:42#org.example/Task=42#200");
++    EXPECT_EQ(getSnapshot(203)->name, "SurfaceView[video](BLAST)#203");
++    EXPECT_TRUE(getSnapshot(1)->waydroidLayerName.empty());
++}
++
++TEST_F(LayerSnapshotTest, WaydroidReparentUpdatesAndClearsSubtreeIdentity) {
++    createNamedLayer(200, UNASSIGNED_LAYER_ID, "TID:42#org.first/Main");
++    createNamedLayer(210, UNASSIGNED_LAYER_ID, "TID:43#org.second/Main");
++    createNamedLayer(201, 200, "SurfaceView");
++    createNamedLayer(202, 201, "BLAST Consumer");
++    update(mSnapshotBuilder);
++    mLifecycleManager.commitChanges();
++    EXPECT_EQ(getSnapshot(202)->waydroidLayerName, "TID:42#org.first/Main#200");
++
++    reparentLayer(201, 210);
++    update(mSnapshotBuilder);
++    mLifecycleManager.commitChanges();
++    EXPECT_EQ(getSnapshot(202)->waydroidLayerName, "TID:43#org.second/Main#210");
++
++    reparentLayer(201, 1);
++    update(mSnapshotBuilder);
++    EXPECT_TRUE(getSnapshot(201)->waydroidLayerName.empty());
++    EXPECT_TRUE(getSnapshot(202)->waydroidLayerName.empty());
++}
++
++TEST_F(LayerSnapshotTest, WaydroidHiddenChildrenUpdateIdentityOnReparent) {
++    createNamedLayer(200, UNASSIGNED_LAYER_ID, "TID:42#org.first/Main");
++    createNamedLayer(210, UNASSIGNED_LAYER_ID, "TID:43#org.second/Main");
++    createNamedLayer(201, 200, "SurfaceView");
++    createNamedLayer(202, 201, "BLAST Consumer");
++    hideLayer(201);
++    update(mSnapshotBuilder);
++    mLifecycleManager.commitChanges();
++    reparentLayer(201, 210);
++    update(mSnapshotBuilder);
++    EXPECT_EQ(getSnapshot(202)->waydroidLayerName, "TID:43#org.second/Main#210");
++    EXPECT_FALSE(getSnapshot(202)->isVisible);
++}
++
++TEST_F(LayerSnapshotTest, WaydroidRelativeZDoesNotChangeTaskIdentity) {
++    createNamedLayer(200, UNASSIGNED_LAYER_ID, "TID:42#org.first/Main");
++    createNamedLayer(210, UNASSIGNED_LAYER_ID, "TID:43#org.second/Main");
++    createNamedLayer(201, 200, "BLAST Consumer");
++    reparentRelativeLayer(201, 210);
++    update(mSnapshotBuilder);
++    EXPECT_EQ(getSnapshot(201)->waydroidLayerName, "TID:42#org.first/Main#200");
++}
++
++TEST_F(LayerSnapshotTest, WaydroidImeDoesNotInheritHostingActivityIdentity) {
++    createNamedLayer(200, UNASSIGNED_LAYER_ID, "TID:42#org.example/Main");
++    auto args = createArgs(201, false, 200, UNASSIGNED_LAYER_ID);
++    args.name = "InputMethod";
++    args.metadata.setInt32(gui::METADATA_WINDOW_TYPE,
++                           static_cast<int32_t>(gui::WindowInfo::Type::INPUT_METHOD));
++    std::vector<std::unique_ptr<RequestedLayerState>> layers;
++    layers.emplace_back(std::make_unique<RequestedLayerState>(args));
++    mLifecycleManager.addLayers(std::move(layers));
++    createNamedLayer(202, 201, "BLAST Consumer");
++    update(mSnapshotBuilder);
++    EXPECT_EQ(getSnapshot(201)->waydroidLayerName, "InputMethod");
++    EXPECT_EQ(getSnapshot(202)->waydroidLayerName, "InputMethod");
++}
++
++TEST_F(LayerSnapshotTest, WaydroidTaskBuffersDoNotRequireRoundedCornerClientTarget) {
++    createNamedLayer(200, UNASSIGNED_LAYER_ID, "TID:42#org.example/Main");
++    setCrop(200, Rect{1000, 1000});
++    setRoundedCorners(200, 30.f);
++    setBackgroundBlurRadius(200, 20);
++    setShadowRadius(200, 10.f);
++    update(mSnapshotBuilder, true);
++    EXPECT_FALSE(getSnapshot(200)->roundedCorner.hasRoundedCorners());
++    EXPECT_FALSE(getSnapshot(200)->forceClientComposition);
++    EXPECT_EQ(getSnapshot(200)->backgroundBlurRadius, 0);
++}
++
++TEST_F(LayerSnapshotTest, WaydroidDisabledPreservesTaskEffects) {
++    createNamedLayer(200, UNASSIGNED_LAYER_ID, "TID:42#org.example/Main");
++    setCrop(200, Rect{1000, 1000});
++    setRoundedCorners(200, 30.f);
++    setShadowRadius(200, 10.f);
++    update(mSnapshotBuilder);
++    EXPECT_TRUE(getSnapshot(200)->roundedCorner.hasRoundedCorners());
++    EXPECT_TRUE(getSnapshot(200)->forceClientComposition);
++}
++
+ TEST_F(LayerSnapshotTest, buildSnapshot) {
+     LayerSnapshotBuilder::Args args{.root = mHierarchyBuilder.getHierarchy(),
+                                     .layerLifecycleManager = mLifecycleManager,
+diff --git a/services/surfaceflinger/tests/unittests/TestableSurfaceFlinger.h b/services/surfaceflinger/tests/unittests/TestableSurfaceFlinger.h
+index 181d135..45f41eb 100644
+--- a/services/surfaceflinger/tests/unittests/TestableSurfaceFlinger.h
++++ b/services/surfaceflinger/tests/unittests/TestableSurfaceFlinger.h
+@@ -381,7 +381,8 @@ public:
+                                const std::string& uniqueId,
+                                compositionengine::DisplayCreationArgsBuilder& builder) {
+         ftl::FakeGuard guard(mFlinger->mStateLock);
+-        return mFlinger->acquireVirtualDisplay(resolution, format, uniqueId, builder);
++        return mFlinger->acquireVirtualDisplay(resolution, format, uniqueId, builder,
++                                               /*canAllocateHwcDisplayIdForVDS=*/true);
+     }
+ 
+     auto destroyVirtualDisplay(const sp<IBinder>& displayToken) {

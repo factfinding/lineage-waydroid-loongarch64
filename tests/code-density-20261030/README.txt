@@ -1,0 +1,1 @@
+增量补丁相对manifest.json中的before摘要，不能直接套用干净上游树。add-tests.py需要真实ARM64和clang，且应仅在本轮初始baseline-source快照上运行一次；它向测试文件添加内容，勿重复追加。源码补丁含生成oracle。设备验证助手依赖私有baseline/candidate3产物和当前Waydroid路径，重跑请使用新证据目录，不覆盖最终记录。安装与回滚要求见REPORT.zh-CN.txt。

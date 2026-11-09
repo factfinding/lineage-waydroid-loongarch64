@@ -127,9 +127,12 @@ ssh "${root_host}" \
 ssh "${root_host}" \
     "lxc-attach -P /var/lib/waydroid/lxc -n waydroid -- /system/bin/sh -c 'cat > /data/local/tmp/berberis-la64-microbench && chmod 0755 /data/local/tmp/berberis-la64-microbench' < ${remote_bench}"
 
+# Keep global runtime cache activity independent of the device's persisted
+# app settings. PersistentCodeCacheTest owns explicit private cache instances;
+# fresh-exec reuse is covered by run-berberis-persistent-cache.py.
 echo "Running correctness suite..."
 ssh "${root_host}" \
-    "lxc-attach -P /var/lib/waydroid/lxc -n waydroid -- /data/local/tmp/berberis-la64-tests" \
+    "lxc-attach -P /var/lib/waydroid/lxc -n waydroid -- /system/bin/env BERBERIS_CODE_CACHE=0 BERBERIS_PROFILING=0 /data/local/tmp/berberis-la64-tests" \
     2>&1 | tee "${output_dir}/correctness.log"
 
 echo "Running microbenchmarks..."

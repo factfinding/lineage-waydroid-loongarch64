@@ -1,0 +1,289 @@
+{
+  "source": "Genshin snapshot 2026-09-25 23:40, build 16721ce2940696c03368cc66ee6599f9",
+  "instructions": [
+    {
+      "opcode": "0x1f0f74e8",
+      "assembly": "fmadd\ts8, s7, s15, s29"
+    },
+    {
+      "opcode": "0x1f19746f",
+      "assembly": "fmadd\ts15, s3, s25, s29"
+    },
+    {
+      "opcode": "0x1f1a746f",
+      "assembly": "fmadd\ts15, s3, s26, s29"
+    },
+    {
+      "opcode": "0x1f1f746f",
+      "assembly": "fmadd\ts15, s3, s31, s29"
+    },
+    {
+      "opcode": "0x1f15777b",
+      "assembly": "fmadd\ts27, s27, s21, s29"
+    },
+    {
+      "opcode": "0x1f12771d",
+      "assembly": "fmadd\ts29, s24, s18, s29"
+    },
+    {
+      "opcode": "0x1f1e77cb",
+      "assembly": "fmadd\ts11, s30, s30, s29"
+    },
+    {
+      "opcode": "0x1f1474fd",
+      "assembly": "fmadd\ts29, s7, s20, s29"
+    },
+    {
+      "opcode": "0x1f09753d",
+      "assembly": "fmadd\ts29, s9, s9, s29"
+    },
+    {
+      "opcode": "0x1f087517",
+      "assembly": "fmadd\ts23, s8, s8, s29"
+    },
+    {
+      "opcode": "0x1f0874e7",
+      "assembly": "fmadd\ts7, s7, s8, s29"
+    },
+    {
+      "opcode": "0x1f097673",
+      "assembly": "fmadd\ts19, s19, s9, s29"
+    },
+    {
+      "opcode": "0x1f11745d",
+      "assembly": "fmadd\ts29, s2, s17, s29"
+    },
+    {
+      "opcode": "0x1f147734",
+      "assembly": "fmadd\ts20, s25, s20, s29"
+    },
+    {
+      "opcode": "0x1f1b763b",
+      "assembly": "fmadd\ts27, s17, s27, s29"
+    },
+    {
+      "opcode": "0x1f097515",
+      "assembly": "fmadd\ts21, s8, s9, s29"
+    },
+    {
+      "opcode": "0x1f16743d",
+      "assembly": "fmadd\ts29, s1, s22, s29"
+    },
+    {
+      "opcode": "0x1f087468",
+      "assembly": "fmadd\ts8, s3, s8, s29"
+    },
+    {
+      "opcode": "0x1f1e7442",
+      "assembly": "fmadd\ts2, s2, s30, s29"
+    },
+    {
+      "opcode": "0x1f08753d",
+      "assembly": "fmadd\ts29, s9, s8, s29"
+    },
+    {
+      "opcode": "0x1f177421",
+      "assembly": "fmadd\ts1, s1, s23, s29"
+    },
+    {
+      "opcode": "0x1f0b7598",
+      "assembly": "fmadd\ts24, s12, s11, s29"
+    },
+    {
+      "opcode": "0x1f16749d",
+      "assembly": "fmadd\ts29, s4, s22, s29"
+    },
+    {
+      "opcode": "0x1f117631",
+      "assembly": "fmadd\ts17, s17, s17, s29"
+    },
+    {
+      "opcode": "0x1f1e7484",
+      "assembly": "fmadd\ts4, s4, s30, s29"
+    },
+    {
+      "opcode": "0x1f1c749c",
+      "assembly": "fmadd\ts28, s4, s28, s29"
+    },
+    {
+      "opcode": "0x1f18749d",
+      "assembly": "fmadd\ts29, s4, s24, s29"
+    },
+    {
+      "opcode": "0x1f0e7455",
+      "assembly": "fmadd\ts21, s2, s14, s29"
+    },
+    {
+      "opcode": "0x1f11740b",
+      "assembly": "fmadd\ts11, s0, s17, s29"
+    },
+    {
+      "opcode": "0x1f15769a",
+      "assembly": "fmadd\ts26, s20, s21, s29"
+    },
+    {
+      "opcode": "0x1f147625",
+      "assembly": "fmadd\ts5, s17, s20, s29"
+    },
+    {
+      "opcode": "0x1f147400",
+      "assembly": "fmadd\ts0, s0, s20, s29"
+    },
+    {
+      "opcode": "0x1f1c761d",
+      "assembly": "fmadd\ts29, s16, s28, s29"
+    },
+    {
+      "opcode": "0x1f19779d",
+      "assembly": "fmadd\ts29, s28, s25, s29"
+    },
+    {
+      "opcode": "0x1f0b7402",
+      "assembly": "fmadd\ts2, s0, s11, s29"
+    },
+    {
+      "opcode": "0x1f187499",
+      "assembly": "fmadd\ts25, s4, s24, s29"
+    },
+    {
+      "opcode": "0x1f0f749d",
+      "assembly": "fmadd\ts29, s4, s15, s29"
+    },
+    {
+      "opcode": "0x1f17769e",
+      "assembly": "fmadd\ts30, s20, s23, s29"
+    },
+    {
+      "opcode": "0x1f1e741c",
+      "assembly": "fmadd\ts28, s0, s30, s29"
+    },
+    {
+      "opcode": "0x1f1e757e",
+      "assembly": "fmadd\ts30, s11, s30, s29"
+    },
+    {
+      "opcode": "0x1f0d7580",
+      "assembly": "fmadd\ts0, s12, s13, s29"
+    },
+    {
+      "opcode": "0x1f15760c",
+      "assembly": "fmadd\ts12, s16, s21, s29"
+    },
+    {
+      "opcode": "0x1f0d755d",
+      "assembly": "fmadd\ts29, s10, s13, s29"
+    },
+    {
+      "opcode": "0x1f17775a",
+      "assembly": "fmadd\ts26, s26, s23, s29"
+    },
+    {
+      "opcode": "0x1f0c74e7",
+      "assembly": "fmadd\ts7, s7, s12, s29"
+    },
+    {
+      "opcode": "0x1f0f761d",
+      "assembly": "fmadd\ts29, s16, s15, s29"
+    },
+    {
+      "opcode": "0x1f1075fd",
+      "assembly": "fmadd\ts29, s15, s16, s29"
+    },
+    {
+      "opcode": "0x1f0d76dd",
+      "assembly": "fmadd\ts29, s22, s13, s29"
+    },
+    {
+      "opcode": "0x1f1b749d",
+      "assembly": "fmadd\ts29, s4, s27, s29"
+    },
+    {
+      "opcode": "0x1f1e7610",
+      "assembly": "fmadd\ts16, s16, s30, s29"
+    },
+    {
+      "opcode": "0x1f1874c6",
+      "assembly": "fmadd\ts6, s6, s24, s29"
+    },
+    {
+      "opcode": "0x1f1b7463",
+      "assembly": "fmadd\ts3, s3, s27, s29"
+    },
+    {
+      "opcode": "0x1f0f77d1",
+      "assembly": "fmadd\ts17, s30, s15, s29"
+    },
+    {
+      "opcode": "0x1f107470",
+      "assembly": "fmadd\ts16, s3, s16, s29"
+    },
+    {
+      "opcode": "0x1f1b751b",
+      "assembly": "fmadd\ts27, s8, s27, s29"
+    },
+    {
+      "opcode": "0x1f0b778b",
+      "assembly": "fmadd\ts11, s28, s11, s29"
+    },
+    {
+      "opcode": "0x1f1f77dd",
+      "assembly": "fmadd\ts29, s30, s31, s29"
+    },
+    {
+      "opcode": "0x1f1e777b",
+      "assembly": "fmadd\ts27, s27, s30, s29"
+    },
+    {
+      "opcode": "0x1f0f779c",
+      "assembly": "fmadd\ts28, s28, s15, s29"
+    },
+    {
+      "opcode": "0x1f1f757d",
+      "assembly": "fmadd\ts29, s11, s31, s29"
+    },
+    {
+      "opcode": "0x1f127432",
+      "assembly": "fmadd\ts18, s1, s18, s29"
+    },
+    {
+      "opcode": "0x1f087448",
+      "assembly": "fmadd\ts8, s2, s8, s29"
+    },
+    {
+      "opcode": "0x1f1a741d",
+      "assembly": "fmadd\ts29, s0, s26, s29"
+    },
+    {
+      "opcode": "0x1f1b747e",
+      "assembly": "fmadd\ts30, s3, s27, s29"
+    },
+    {
+      "opcode": "0x1f19745d",
+      "assembly": "fmadd\ts29, s2, s25, s29"
+    },
+    {
+      "opcode": "0x1f19773d",
+      "assembly": "fmadd\ts29, s25, s25, s29"
+    },
+    {
+      "opcode": "0x1f177694",
+      "assembly": "fmadd\ts20, s20, s23, s29"
+    },
+    {
+      "opcode": "0x1f13775a",
+      "assembly": "fmadd\ts26, s26, s19, s29"
+    },
+    {
+      "opcode": "0x1f1377d3",
+      "assembly": "fmadd\ts19, s30, s19, s29"
+    },
+    {
+      "opcode": "0x1f1b76b7",
+      "assembly": "fmadd\ts23, s21, s27, s29"
+    },
+    {
+      "opcode": "0x1f157698",
+      "assembly": "fmadd\ts24, s20, s21, s29"
+    }
+  ]
+}

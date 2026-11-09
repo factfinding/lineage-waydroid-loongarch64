@@ -1,0 +1,1 @@
+先阅读 ../../docs/WAYDROID_WINDOW_CLOSE_20261025.zh-CN.md 和根 DEVICE.md。脚本针对专用 Waydroid 主机与 noctis 会话，会关闭并重新打开主窗口；不要无条件重放。ui-test.py 假定备份目录内已放置 windows.py。freeze-test.py 显式冻结再通过桌面入口恢复，不能当作自然冻结复现。增量补丁相对本轮 HWC 项目开始快照，不是上游 HEAD；保留此前未提交修改。rollback.py 仅在会话 STOPPED 时恢复旧 HWC，旧版仍有关闭缺陷。原始证据/构建产物/备份留在 logs/window-close-20261025。

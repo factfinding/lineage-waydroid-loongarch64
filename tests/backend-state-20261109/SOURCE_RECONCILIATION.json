@@ -1,0 +1,15 @@
+{
+  "date": "2026-11-09",
+  "dirty_backend_files": 240,
+  "identical": 239,
+  "different": [
+    {
+      "file": "optimizing_translator/include/berberis/optimizing_translator/recovery_map.h",
+      "development_value": 1,
+      "historical_mirror_value": 3,
+      "development_sha256": "7f56f0aabe8455d95a7fbcdba3e7922b56427ad9c4620ac13878e2700c97a503",
+      "mirror_sha256": "9da9b13f97f6a02b30b9159f6a7295213cb14156e249efd217d89085dc8b72d2",
+      "decision": "Keep development source unchanged. Do not equate per-record format with other recovery/cache version fields; no runtime protocol change during handoff."
+    }
+  ]
+}

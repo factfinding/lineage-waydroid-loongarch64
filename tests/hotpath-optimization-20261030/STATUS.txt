@@ -1,0 +1,1 @@
+COMPLETED: deployed runtime1206d54d at2026-10-30 22:30:21 CST. Final candidate5:4078 full tests passed/12 conditional skips; cross-exec and >64MiB AOT passed; 8 installed ARM workloads passed. Target hotpath retired instructions -9.96%/-27.45%/-53.80%. Hash workload extended retest +1.74%. Original Mali-G710/copy_sync preserved. Read REPORT.zh-CN.txt and backup/ for limits.

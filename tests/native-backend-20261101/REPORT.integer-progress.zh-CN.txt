@@ -1,0 +1,12 @@
+## 2026-11-01 native48 整数 SIMD 进展；继续实现，整体未完成、禁止切换
+
+用户“全部补齐、全部验证通过后再切换”继续有效。本轮仍在持续实现，不以单批测试通过结束。验证到 native48/IR v31，49 个范围内源文件；开发源码 native49/IR v32 正在补饱和高位乘法，尚未验证。仅私有进程测试，enable_unified_native 默认 false；安装库仍要求 83d22a0a47deddc26914862f7f8e7106da5b3703a19fc7bcab231b4154188098，不改 GPU 身份和 copy 同步补偿、应用数据缓存，不提交推送。
+
+native38–48 已补整数 SIMD 算术/逻辑/移位/排列、饱和与有序 FPSR.QC、成对与归约、扩宽/窄化/饱和窄化、立即数/可变饱和移位、长成对归约、高位窄化、全部整数修改立即数及索引乘法/累加/扩宽。新增 typed VectorBroadcast 直接 LSX 发码，同时用于 DUP；不经过通用寄存器中转，不把解释器或旧后端回退计为 native 覆盖。
+
+native48 基础套件 157 项通过（含溢出寄存器、循环、真实页故障与重定位 AOT）。native47 的 30,720 立即数编码 ×4、native48 的 1,728 索引乘法编码 ×256，均逐条比对独立 GNU/LLVM 编码和 QEMU ARM 执行参考、纯 IR、龙芯 native。native48 ASan/UBSan：20,000 变异 IR/分配/恢复 +100,000 原始 ARM 编码（28,906 接受）通过。较新的完整套件是 native46：4,233 通过/12 条件跳过，完整套件包含旧后端，不能当全新后端覆盖。最新产品镜像构建仍是 native37b/product14，不代表当前源码。
+
+失败未隐藏：native39 旧解释器标量饱和遗漏 QC/部分指令不支持，改用独立 ARM/QEMU 数值与状态参考；native40 汇编接口缺少有符号平均，改为直接 LSX 组合；native43 sanitizer 抓到生成器函数名前缀误匹配，改为精确函数匹配后 43b 通过。失败源码及日志、各批次成功证据保留。
+
+COVERAGE.native48：156 个重叠旧分发入口中 138 implemented/12 pending/6 partial，不是 ISA 覆盖率。仍需饱和乘法、dot/table/polynomial/crypto/CRC、原子独占/内存模型、其余访存与系统边界、helper/syscall 重入和完整 guest 信号/sigreturn/嵌套/多线程/fork、全局分配与跨应用正确性/性能/生命周期/回滚验收。native37b 跨负载性能门槛曾失败，未被本轮正确性通过解除。工作目录 tests/native-backend-20261101，最新进度 STATUS.txt/COVERAGE.native48.json；以下历史记录保持原样。
+

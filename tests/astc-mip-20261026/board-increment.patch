@@ -1,0 +1,12 @@
+--- a/BoardConfig.mk
++++ b/BoardConfig.mk
+@@ -37,7 +37,8 @@
+ TARGET_USES_HWC2 := true
+ ifneq ($(TARGET_USE_MESA),false)
+ BOARD_MESA3D_USES_MESON_BUILD := true
+-BOARD_MESA3D_MESON_ARGS := -Dallow-kcmp=enabled -Dmesa-clc=system -Dprecomp-compiler=system
++# The selected drivers do not require the external OpenCL/precompile tools.
++BOARD_MESA3D_MESON_ARGS := -Dallow-kcmp=enabled -Dmesa-clc=auto -Dprecomp-compiler=auto
+ BOARD_MESA3D_BUILD_LIBGBM := true
+ BOARD_MESA3D_GALLIUM_DRIVERS := llvmpipe svga virgl radeonsi zink
+ BOARD_MESA3D_VULKAN_DRIVERS := swrast virtio amd

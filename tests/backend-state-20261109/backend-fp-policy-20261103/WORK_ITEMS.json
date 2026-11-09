@@ -1,0 +1,61 @@
+{
+  "objective": "继续通用安卓 ARM 后端优化；每项独立验证有效即可启用，无需等待整体完成；只做独立测试，不实际应用测试",
+  "overall_status": "in_progress_not_complete",
+  "production": "native88d installed and postdeploy probe passed; fp_class_analysis and adaptive shared_fp_helpers default true; four experimental switches remain false",
+  "items": [
+    {
+      "name": "常量与已知位传播、局部/边表达式复用、分支和死值清理",
+      "status": "implemented_experimental",
+      "limits": "跨块表达式复用限定为所有非回边前驱已通过同一架构槽传入的表达式；不是完整循环 GVN/phi 剪枝/LICM"
+    },
+    {
+      "name": "独立 LoongArch MachineIR",
+      "status": "partial_experimental",
+      "limits": "常用整数实际走新选择/发码；复杂浮点、访存、flags 为不可调度 opaque 节点，仍由原发码器负责"
+    },
+    {
+      "name": "有界整数调度",
+      "status": "implemented_experimental",
+      "limits": "仅块内纯整数窗口，分配前执行，默认关闭；模型延迟为保守启发式，需按芯片与负载评估"
+    },
+    {
+      "name": "生命周期切分",
+      "status": "partial_experimental",
+      "limits": "在 FP 兼容调用前后插入 SSA 复制并重新分配，每区域最多 4 个；尚不是跨 CFG 冷边的完整切分分配器"
+    },
+    {
+      "name": "浮点分类分析",
+      "status": "enabled_validated_subset_native87a",
+      "limits": "已启用位事实/常量构造与逐输入分类检查消除；精确特殊值、FPCR和结果检查保留。尚无全面浮点算术类别证明、FPCR版本化或FPSR延迟提交。"
+    },
+    {
+      "name": "精确浮点冷路径的进程级共享",
+      "status": "enabled_validated_adaptive_subset_native88d",
+      "limits": "已按体积、密度、跨区域复用、快速路径和已知输入选择；JIT/AOT/缓存和信号验证通过。第二次使用可能尚未摊薄，未知特殊值循环仍有调用开销，编译时间部分回退；公共代码缓存填满/可执行分配失败故障注入未完成。",
+      "next": "缓存函数体测量和拒绝原因以降低规划开销，考虑基于真实冷热的选择；不改变精确 FP 语义。"
+    },
+    {
+      "name": "跨区域寄存器状态传递",
+      "status": "pending",
+      "next": "增加入口状态签名、适配入口和失效回退；当前恢复/出口协议仍按规范架构内存状态衔接，不能只删除 Materialize"
+    },
+    {
+      "name": "完整跨块/循环优化与通用 MachineIR 分配",
+      "status": "pending",
+      "next": "扩展固定架构参数模型以携带非架构临时值，完成 dominance、通用合流和恢复描述更新，再做安全整数 LICM 与热冷切分"
+    }
+  ],
+  "latest_evidence": "backend-fp-policy-20261103/REPORT.zh-CN.txt",
+  "rollout_policy": "Validate each optimization independently; enable accepted subsets incrementally, retain ineffective/regressing changes disabled.",
+  "known_existing_issue": "首次冷解释的 SIMD FMA NaN 异常标志与 ARM/QEMU 不一致；native84d 与 native87a 均复现，直接 JIT 均通过。独立记录，不更改全局解释/JIT阈值。",
+  "latest_validation": {
+    "tests": 4381,
+    "passed": 4358,
+    "skipped": 23,
+    "failed": 0,
+    "combined_passed": 60,
+    "benchmark_samples": 4000,
+    "standalone_probe_exit": 0,
+    "actual_app_test": false
+  }
+}

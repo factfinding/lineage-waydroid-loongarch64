@@ -1,0 +1,26 @@
+{
+  "lite_translator/arm64_to_loongarch64/lite_translate_region.cc": {
+    "before": "c0c3a14209230ae9f9013123460c271922cc05c2a9bd3fb4418de76414c0daf1",
+    "after": "3b070bc4e26547ac67c9330e6cf0abe60035efeefc0c7def42eda2736ce8d90c"
+  },
+  "runtime/arm64/fp_ir_writeback_loongarch64_test.cc": {
+    "before": "c9fca607e2a2226e344de1c7afc5bdc2affb03a624245294c87daa7a474c19ba",
+    "after": "43bced51c029598b2dee6776510fab92c70f8d569d907c70180e56fb852100ec"
+  },
+  "runtime/arm64/fp_compare_loongarch64_test.cc": {
+    "before": "afa42c65769ecc046eccbd5d98d355dac614f852e60e2e3773d897fcb67f3ddf",
+    "after": "911ad0e39184591d553692c2a2ef30cd8389467248aa4e0daf9831e919dcef9a"
+  },
+  "runtime/arm64/general_simd_loongarch64_test.cc": {
+    "before": "9a0e983afcad28e3f381c7f105f2b8df546a0b6fae4b80d5c6abc865ca8c27b3",
+    "after": "cc80152faa2dcc380820a67b0d3e51dcad61acba9d494b337d0af83996dab94f"
+  },
+  "runtime/arm64/geekbench2_coverage_loongarch64_test.cc": {
+    "before": "4adac18befd32e069e481a6063df6373ce9c9d2015ea202cae938fb8f0fc8818",
+    "after": "06b707b7acb8c3bd0692c8b2bf8f3d043af1e68a90651b91555155f68b7f9459"
+  },
+  "runtime/arm64/runtime_library_loongarch64_test.cc": {
+    "before": "1d62c706fcb9af95fb57783c31f7e9493466a23cf86aadecb640943e5caafd9e",
+    "after": "fed9504a70aa30ecbbf4d4b71d113f62097a335d99de315d4cb163460aa900ee"
+  }
+}

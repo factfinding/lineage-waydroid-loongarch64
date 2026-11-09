@@ -1,0 +1,65 @@
+  // Coalesce copy-connected values before coloring. A color preference alone
+  // cannot reconcile already-colored cliques on opposite sides of a CFG edge.
+  // The conservative high-degree-neighbor test avoids introducing spills into
+  // an otherwise colorable graph. Recovery interference is never removed.
+  std::vector<ValueId> representative(count);
+  std::iota(representative.begin(), representative.end(), 0);
+  const auto original_candidate = candidate;
+  auto root_of = [&](ValueId v) {
+    while (representative[v] != v) {
+      representative[v] = representative[representative[v]];
+      v = representative[v];
+    }
+    return v;
+  };
+  std::vector<std::set<ValueId>> graph(count);
+  for (ValueId v = 0; v < count; ++v)
+    graph[v].insert(conflict[v].begin(), conflict[v].end());
+  std::map<std::pair<ValueId, ValueId>, unsigned> copy_weights;
+  auto prefer = [&](ValueId a, ValueId z, unsigned score) {
+    if (a != z && candidate[a] && candidate[z])
+      copy_weights[std::minmax(a, z)] += score;
+  };
+  for (ValueId v = 0; v < count; ++v)
+    for (auto z : affinity[v])
+      if (v < z) prefer(v, z, 1);
+  for (unsigned bi = 1; bi < r.blocks.size(); ++bi)
+    for (const auto& e : r.blocks[bi].successors)
+      if (e.target != kInvalid)
+        for (unsigned s = 0; s < kStateSlots; ++s)
+          prefer(e.arguments[s], r.blocks[e.target].parameters[s], e.target <= bi ? 128 : 64);
+  std::vector<std::pair<unsigned, std::pair<ValueId, ValueId>>> copies;
+  for (auto [pair, score] : copy_weights) copies.push_back({score, pair});
+  std::sort(copies.rbegin(), copies.rend());
+  for (const auto& [score, pair] : copies) {
+    auto a = root_of(pair.first), z = root_of(pair.second);
+    if (a == z || graph[a].count(z)) continue;
+    const unsigned k = r.values[a].type == Type::kV128 ? vector_regs.size() : regs.size();
+    std::set<ValueId> neighbors = graph[a];
+    neighbors.insert(graph[z].begin(), graph[z].end());
+    unsigned high = 0;
+    for (auto v : neighbors)
+      if (graph[v].size() >= k) ++high;
+    if (high >= k) continue;
+    representative[z] = a;
+    candidate[z] = false;
+    weight[a] += weight[z];
+    clobbers[a] += clobbers[z];
+    for (auto v : graph[z]) {
+      graph[v].erase(z);
+      graph[v].insert(a);
+    }
+    graph[a] = std::move(neighbors);
+    graph[z].clear();
+  }
+  for (ValueId v = 0; v < count; ++v) {
+    conflict[v].assign(graph[v].begin(), graph[v].end());
+    affinity[v].clear();
+  }
+  for (auto [pair, score] : copy_weights) {
+    auto a = root_of(pair.first), z = root_of(pair.second);
+    if (a != z) {
+      affinity[a].push_back(z);
+      affinity[z].push_back(a);
+    }
+  }

@@ -1,0 +1,5 @@
+{
+  "runtime/arm64/persistent_code_cache.cc": "e7f2f8fb53b8d2605cb028af551bf9a86e64641117aba54ba99752bae50e3265",
+  "runtime/arm64/persistent_code_cache_test.cc": "4be41ffe81f916825e122b8822180e4c85b41b54e7503e8464b82fd8dffa2e06",
+  "runtime_primitives/include/berberis/runtime_primitives/persistent_code_cache.h": "b22dd2250e308af6518a92f62996564617320da5c9d16aae22cf849b06fcaee3"
+}

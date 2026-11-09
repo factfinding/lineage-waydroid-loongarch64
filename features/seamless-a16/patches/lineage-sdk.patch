@@ -1,0 +1,59 @@
+diff --git a/lineage/lib/main/java/org/lineageos/platform/internal/WayDroidService.java b/lineage/lib/main/java/org/lineageos/platform/internal/WayDroidService.java
+index 20acf6f3..f5c2f6e9 100644
+--- a/lineage/lib/main/java/org/lineageos/platform/internal/WayDroidService.java
++++ b/lineage/lib/main/java/org/lineageos/platform/internal/WayDroidService.java
+@@ -16,6 +16,9 @@
+ 
+ package org.lineageos.platform.internal;
+ 
++import static android.app.WindowConfiguration.WINDOWING_MODE_FREEFORM;
++
++import android.app.ActivityOptions;
+ import android.app.Notification;
+ import android.app.NotificationChannel;
+ import android.app.NotificationManager;
+@@ -32,6 +35,7 @@ import android.content.pm.PackageInstaller;
+ import android.content.pm.PackageManager;
+ import android.content.pm.PackageManager.NameNotFoundException;
+ import android.content.pm.ResolveInfo;
++import android.os.Bundle;
+ import android.os.IBinder;
+ import android.os.RemoteException;
+ import android.os.SystemProperties;
+@@ -534,6 +538,18 @@ public class WayDroidService extends LineageSystemService {
+     }
+ 
+     /* Service */
++    private Bundle getHostLaunchOptions() {
++        if (!SystemProperties.getBoolean("persist.waydroid.multi_windows", false)) {
++            return null;
++        }
++        // These entry points launch from the host, including intents whose active_apps
++        // property is updated after this call. Keep desktop apps visible together. Let
++        // Android apply its normal resizeability and freeform bounds policies.
++        ActivityOptions options = ActivityOptions.makeBasic();
++        options.setLaunchWindowingMode(WINDOWING_MODE_FREEFORM);
++        return options.toBundle();
++    }
++
+     private final IBinder mPlatformService = new IPlatform.Stub() {
+         @Override
+         public String getprop(String prop, String default_value) {
+@@ -704,7 +720,7 @@ public class WayDroidService extends LineageSystemService {
+                 return;
+             }
+ 
+-            mContext.startActivity(launchIntent);
++            mContext.startActivity(launchIntent, getHostLaunchOptions());
+         }
+ 
+         @Override
+@@ -721,7 +737,7 @@ public class WayDroidService extends LineageSystemService {
+ 
+             ResolveInfo ri = mPm.resolveActivity(i, 0);
+             try {
+-                mContext.startActivity(i);
++                mContext.startActivity(i, getHostLaunchOptions());
+             } catch (ActivityNotFoundException ignored) {}
+ 
+             if (ri != null) {

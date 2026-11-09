@@ -1,0 +1,1 @@
+预安装后台排序：先阅读 ../../docs/BERBERIS_ASYNC_PREINSTALL_20261025.zh-CN.md 和根目录 DEVICE.md。脚本依赖专用 Waydroid 目录、SSH 和测试 UID，不要盲目重放。run-baseline.py 使用冻结旧版；run-benchmark.py 用 131072 条真实记录比较前台与后台耗时，生成夹具需数分钟。新增五项 C++ 并发/失效测试位于 runtime/arm64/persistent_code_cache_test.cc。原始证据、二进制和归档保留在 logs/async-preinstall-20261025；补丁相对本轮开始快照。rollback.py 要求会话已停止，仅恢复旧运行库。

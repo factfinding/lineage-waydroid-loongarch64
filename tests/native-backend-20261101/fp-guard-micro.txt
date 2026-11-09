@@ -1,0 +1,68 @@
+TEST(UnifiedNativeTest, FloatingGuardPipelineCost) {
+  if (!getenv("BERBERIS_NATIVE_GUARD_BENCH")) GTEST_SKIP() << "Opt-in guard latency benchmark";
+  using A = loongarch64::Assembler;
+  for (unsigned variant = 0; variant < 5; ++variant) {
+    MachineCode code;
+    A as(&code);
+    auto* loop = as.MakeLabel();
+    auto* fail = as.MakeLabel();
+    as.Movfcsr2gr(A::t8);
+    as.Movgr2fcsr(A::zero);
+    as.VxorV(A::vr0, A::vr0, A::vr0);
+    as.LiOptimized(A::t0, 0x3f000000);
+    as.Vreplgr2vrW(A::vr1, A::t0);
+    as.LiOptimized(A::t0, variant <= 2 ? 0x157 : 0x01000000);
+    as.Vreplgr2vrW(A::vr5, A::t0);
+    as.LiOptimized(A::t0, 0xfe000000);
+    as.Vreplgr2vrW(A::vr6, A::t0);
+    as.VxorV(A::vr7, A::vr7, A::vr7);
+    as.Bind(loop);
+    if (variant) {
+      if (variant <= 2) {
+        as.VfclassS(A::vr3, A::vr0);
+        as.VandV(A::vr3, A::vr3, A::vr5);
+      } else {
+        as.VslliW(A::vr3, A::vr0, 1);
+        as.VseqW(A::vr4, A::vr3, A::vr7);
+        as.VsubW(A::vr3, A::vr3, A::vr5);
+        as.VsleWu(A::vr3, A::vr6, A::vr3);
+        as.VxorV(A::vr3, A::vr3, A::vr4);
+      }
+      if (variant % 2) {
+        as.VsetnezV(0, A::vr3);
+        as.Movcf2gr(A::t0, 0);
+      } else {
+        as.Movfr2grD(A::t0, A::vr3);
+        as.VbsrlV(A::vr4, A::vr3, 8);
+        as.Movfr2grD(A::t1, A::vr4);
+        as.Or(A::t0, A::t0, A::t1);
+      }
+      as.Bnez(A::t0, *fail);
+    }
+    as.VfmaddS(A::vr0, A::vr1, A::vr1, A::vr0);
+    as.Movfcsr2gr(A::t2);
+    as.AddiD(A::a0, A::a0, -1);
+    as.Bnez(A::a0, *loop);
+    as.Movgr2fcsr(A::t8);
+    as.Ret();
+    as.Bind(fail);
+    as.LiOptimized(A::a0, 1);
+    as.Movgr2fcsr(A::t8);
+    as.Ret();
+    as.Finalize();
+    ScopedExecRegion exec(&code);
+    auto fn = reinterpret_cast<uint64_t (*)(uint64_t)>(exec.GetHostCodeAddr());
+    constexpr uint64_t count = 500000;
+    ASSERT_EQ(fn(1000), 0u);
+    for (unsigned round = 0; round < 7; ++round) {
+      timespec before{}, after{};
+      clock_gettime(CLOCK_THREAD_CPUTIME_ID, &before);
+      const auto result = fn(count);
+      clock_gettime(CLOCK_THREAD_CPUTIME_ID, &after);
+      ASSERT_EQ(result, 0u);
+      const auto ns = (after.tv_sec - before.tv_sec) * 1000000000LL + after.tv_nsec - before.tv_nsec;
+      printf("GUARD_PIPELINE {\"variant\":%u,\"round\":%u,\"iterations\":%llu,\"cpu_ns\":%llu}\n",
+             variant, round, (unsigned long long)count, (unsigned long long)ns);
+    }
+  }
+}

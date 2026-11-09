@@ -1,0 +1,14 @@
+#version 450
+layout(local_size_x=4) in;
+struct Vertex { vec4 position; vec4 uv; uvec4 joints; vec4 weights; };
+layout(set=0,binding=1,std140) uniform Bones { mat4 bone[2]; } bones;
+layout(set=0,binding=2,std430) readonly buffer Src { Vertex v[]; } src;
+layout(set=0,binding=3,std430) writeonly buffer Dst { Vertex v[]; } dst;
+layout(set=0,binding=4,std430) buffer Indirect { uint indexCount; uint instanceCount; uint firstIndex; int vertexOffset; uint firstInstance; } cmd;
+void main() {
+    uint i=gl_GlobalInvocationID.x;
+    Vertex v=src.v[i];
+    v.position=(bones.bone[v.joints.x]*v.position)*v.weights.x+(bones.bone[v.joints.y]*v.position)*v.weights.y;
+    dst.v[i]=v;
+    if(i==0) { cmd.indexCount=6; cmd.instanceCount=1; cmd.firstIndex=0; cmd.vertexOffset=0; cmd.firstInstance=0; }
+}

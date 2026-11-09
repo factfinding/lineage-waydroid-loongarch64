@@ -1,0 +1,25 @@
+TEST(UnifiedLifecycleTest, HostSignalInterruptsNativeLoopAndResumesEditedState) {
+  Isolated([] {
+    NativeGuest handler({Ldr(3,2,184),Str(3,19,0),Str(31,2,192),
+                         Ldr(3,2,448),Str(3,19,8),Ret});
+    ASSERT_TRUE(handler.valid);
+    // Loop indefinitely until the signal handler clears saved x1. No shared
+    // polling variable substitutes for actual host-to-guest signal delivery.
+    NativeGuest loop({Add(0,0,1),0xd503201f,0xb5ffffc1,Ret});
+    ASSERT_TRUE(loop.valid);
+    auto* thread=GetCurrentGuestThread();std::array<uint64_t,2> seen{};
+    thread->state()->cpu.x[19]=ToGuestAddr(seen.data());thread->state()->cpu.flags=10;
+    auto sa=Action(handler.pc);Guest_sigaction old{};int error=0;
+    ASSERT_TRUE(SetGuestSignalHandler(SIGUSR1,&sa,&old,&error));
+    const pthread_t main=pthread_self();
+    std::thread sender([&] {
+      std::this_thread::sleep_for(std::chrono::milliseconds(10));
+      EXPECT_EQ(pthread_kill(main,SIGUSR1),0);
+    });
+    GuestCall call;call.AddArgInt64(0);call.AddArgInt64(1);
+    const uint64_t result=call.RunResInt64(loop.pc);
+    sender.join();
+    EXPECT_GT(seen[0],0u);EXPECT_EQ(result,seen[0]+1);EXPECT_EQ(seen[1],0xa0000000u);
+    EXPECT_TRUE(SetGuestSignalHandler(SIGUSR1,&old,nullptr,&error));
+  });
+}

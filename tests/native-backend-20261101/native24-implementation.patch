@@ -1,0 +1,4055 @@
+--- a/lite_translator/Android.bp
++++ b/lite_translator/Android.bp
+@@ -90,8 +90,10 @@
+         "libberberis_lite_translator_headers",
+         "libberberis_runtime_primitives_headers",
+     ],
++    whole_static_libs: ["libberberis_optimizing_translator_foundation"],
+     srcs: [
+         "arm64_to_loongarch64/lite_translate_region.cc",
++        "arm64_to_loongarch64/unified_native.cc",
+         "arm64_to_loongarch64/lite_translate_bundle.cc",
+     ],
+ }
+--- a/lite_translator/arm64_to_loongarch64/lite_translate_region.cc
++++ b/lite_translator/arm64_to_loongarch64/lite_translate_region.cc
+@@ -19,6 +19,7 @@
+ #include "berberis/lite_translator/arm64_extended_value_ir.h"
+ #include "berberis/lite_translator/arm64_integer_ir.h"
+ #include "berberis/lite_translator/arm64_value_ir.h"
++#include "berberis/lite_translator/unified_native.h"
+ 
+ #include <asm/hwcap.h>
+ #include <sys/auxv.h>
+@@ -11981,6 +11982,10 @@
+       (!params.source || !params.target_hwcap || params.enable_self_profiling ||
+        !machine_code->recording_code_references()))
+     return {false, start_pc};
++  if (params.enable_unified_native) {
++    auto result = TryUnifiedNative(start_pc, machine_code, params);
++    if (std::get<0>(result)) return result;
++  }
+   using arm64::IntegerIROp;
+   std::vector<arm64::IntegerIRInsn> integer_ir;
+   std::vector<arm64::IntegerIRInsn> extended_integer_ir;
+--- /dev/null
++++ b/lite_translator/arm64_to_loongarch64/unified_native.cc
+@@ -0,0 +1,818 @@
++// Copyright (C) 2026 The Android Open Source Project
++// SPDX-License-Identifier: Apache-2.0
++#include "berberis/lite_translator/unified_native.h"
++#include <asm/hwcap.h>
++#include <sys/auxv.h>
++#include <algorithm>
++#include <array>
++#include <vector>
++#include "berberis/assembler/loongarch64.h"
++#include "berberis/guest_state/guest_state.h"
++#include "berberis/lite_translator/translation_diagnostics.h"
++#include "berberis/optimizing_translator/native_allocation.h"
++#include "berberis/runtime_primitives/translation_cache.h"
++
++namespace berberis {
++namespace {
++using namespace opt;
++using A = loongarch64::Assembler;
++using R = loongarch64::Register;
++// No Lite fixed-cache, ABI-preserved, thread, or guest-PC register is stolen.
++constexpr std::array<R, 15> kRegisters = {A::a0,
++                                          A::a1,
++                                          A::a2,
++                                          A::a3,
++                                          A::a4,
++                                          A::a5,
++                                          A::a6,
++                                          A::a7,
++                                          A::t2,
++                                          A::t3,
++                                          A::t4,
++                                          A::t5,
++                                          A::t6,
++                                          A::t7,
++                                          A::t8};
++R Physical(unsigned index) {
++  for (auto r : kRegisters)
++    if (r.GetPhysicalIndex() == index) return r;
++  UNREACHABLE();
++}
++constexpr auto kNativeSlots = [] {
++  std::array<unsigned, 33> slots{};
++  for (unsigned i = 0; i < 32; ++i) slots[i] = i;
++  slots[32] = kNzcvSlot;
++  return slots;
++}();
++static_assert(CPUState::kFlagNegative == 8 && CPUState::kFlagZero == 4 &&
++              CPUState::kFlagCarry == 2 && CPUState::kFlagOverflow == 1);
++int Home(unsigned slot) {
++  if (slot == kNzcvSlot) return offsetof(ThreadState, cpu) + offsetof(CPUState, flags);
++  CHECK_LT(slot, 32u);
++  return offsetof(ThreadState, cpu) +
++         (slot == 31 ? offsetof(CPUState, sp) : offsetof(CPUState, x) + slot * 8);
++}
++class Emitter {
++ public:
++  Emitter(const Region& r,
++          const NativeAllocation& plan,
++          MachineCode* code,
++          const LiteTranslateParams& p)
++      : region_(r),
++        plan_(plan),
++        code_(code),
++        params_(p),
++        as_(code),
++        costs_(p.diagnostics, code, r.source_begin),
++        frame_((plan.spill_bytes + 32 + 15) & ~15u) {
++    const unsigned long hwcap = p.target_hwcap ? *p.target_hwcap : getauxval(AT_HWCAP);
++    lbt_arm_ = p.enable_lbt && (hwcap & HWCAP_LOONGARCH_LBT_ARM);
++    lbt_x86_ = lbt_arm_ && (hwcap & HWCAP_LOONGARCH_LBT_X86);
++  }
++  void Run() {
++    for (unsigned i = 0; i < region_.blocks.size(); ++i) labels_.push_back(as_.MakeLabel());
++    as_.AddiD(A::sp, A::sp, -int(frame_));
++    costs_.Area(CodeArea::kBody);
++    // Only an external entry imports homes. Internal edges pass the block
++    // arguments directly into their assigned locations, including root loops.
++    Transfer(Locations(region_.blocks[0].successors[0].arguments), 1);
++    for (unsigned b = 1; b < region_.blocks.size(); ++b) {
++      const auto& block = region_.blocks[b];
++      as_.Bind(labels_[b]);
++      hardware_flags_ = kInvalid;  // No flag-state assumption at a CFG join.
++      for (const auto& n : block.nodes) Emit(n, block);
++      if (block.dynamic_target != kInvalid) {
++        // Materialization may overwrite homes or use t0/t1. Keep the original
++        // target in an activation-private slot, disjoint from the copy-cycle temporary.
++        Read(*plan_.locations[block.dynamic_target], A::t0);
++        as_.StD(A::t0, A::sp, plan_.spill_bytes + 24);
++        Materialize(Locations(block.successors[0].arguments));
++        as_.LdD(A::s7, A::sp, plan_.spill_bytes + 24);
++        as_.AddiD(A::sp, A::sp, frame_);
++        IndirectDispatch();
++      } else if (block.condition != kInvalid) {
++        R condition = Input(block.condition, A::t0);
++        if (block.condition_width == 32) {
++          as_.BstrpickD(A::t0, condition, 31, 0);
++          condition = A::t0;
++        }
++        const unsigned fallthrough = block.successors[1].target == b + 1 ? 1 : 0;
++        const unsigned side = 1 - fallthrough;
++        auto* label = as_.MakeLabel();
++        if (side)
++          as_.Bne(condition, A::zero, *label);
++        else
++          as_.Beq(condition, A::zero, *label);
++        side_exits_.push_back({label, b, side});
++        EdgeExit(
++            block, block.successors[fallthrough], block.successors[fallthrough].target == b + 1);
++      } else
++        EdgeExit(block, block.successors[0], block.successors[0].target == b + 1);
++    }
++    // Keep normal fallthrough contiguous. Side edges retain their own parallel
++    // copies, while pending-signal materialization is always out of the hot path.
++    costs_.Area(CodeArea::kControl);
++    for (const auto& side : side_exits_) {
++      as_.Bind(side.label);
++      const auto& block = region_.blocks[side.block];
++      EdgeExit(block, block.successors[side.edge]);
++    }
++    for (const auto& pending : pending_exits_) {
++      as_.Bind(pending.label);
++      Materialize(pending.values);
++      Exit(pending.pc, false);
++    }
++    costs_.Area(CodeArea::kRecovery);
++    for (const auto& recovery : recoveries_) {
++      as_.Bind(recovery.label);
++      Materialize(recovery.record.slots);
++      Exit(recovery.record.guest_pc, false);
++    }
++    as_.Finalize();
++    costs_.Finish();
++  }
++
++ private:
++  struct Recovery {
++    A::Label* label;
++    RecoveryRecord record;
++  };
++  void LoadHome(unsigned slot, R dst) {
++    if (slot == kNzcvSlot)
++      as_.LdHU(dst, A::s8, Home(slot));
++    else
++      as_.LdD(dst, A::s8, Home(slot));
++  }
++  void StoreHome(unsigned slot, R src) {
++    if (slot == kNzcvSlot)
++      as_.StH(src, A::s8, Home(slot));
++    else
++      as_.StD(src, A::s8, Home(slot));
++  }
++  void Read(const ValueLocation& loc, R dst) {
++    switch (loc.kind) {
++      case LocationKind::kHome:
++        LoadHome(loc.index, dst);
++        break;
++      case LocationKind::kGpr:
++        if (dst != Physical(loc.index)) as_.Move(dst, Physical(loc.index));
++        break;
++      case LocationKind::kSpill:
++        as_.LdD(dst, A::sp, loc.index);
++        break;
++      case LocationKind::kConstant:
++        as_.LiOptimized(dst, loc.constant.low);
++        break;
++      default:
++        UNREACHABLE();
++    }
++  }
++  R Input(ValueId id, R scratch) {
++    const auto& loc = *plan_.locations[id];
++    if (loc.kind == LocationKind::kGpr) return Physical(loc.index);
++    Read(loc, scratch);
++    return scratch;
++  }
++  void Reference(R reg, uint64_t address, CodeReferenceKind kind, uint64_t value) {
++    code_->AddCodeReference(as_.pc(), kind, value);
++    if (params_.symbolic_references) {
++      as_.Pcalau12i(reg, 0);
++      as_.LdD(reg, reg, 0);
++    } else
++      as_.Li(reg, address);
++  }
++  void Exit(uint64_t pc, bool dispatch) {
++    const int64_t delta = static_cast<int64_t>(pc - region_.source_begin);
++    if (delta >= -2048 && delta <= 2047)
++      as_.AddiD(A::s7, A::s7, delta);
++    else
++      Reference(A::s7, pc, CodeReferenceKind::kGuestPc, pc - region_.source_begin);
++    as_.AddiD(A::sp, A::sp, frame_);
++    if (dispatch && params_.allow_dispatch && config::kLinkJumpsBetweenRegions) {
++      auto* pending = as_.MakeLabel();
++      as_.LdBU(A::t0, A::s8, offsetof(ThreadState, pending_signals_status));
++      as_.AddiD(A::t1, A::zero, kPendingSignalsPresent);
++      as_.Beq(A::t0, A::t1, *pending);
++      uint64_t slot =
++          params_.symbolic_references
++              ? 0
++              : reinterpret_cast<uint64_t>(TranslationCache::GetInstance()->GetHostCodePtr(pc));
++      Reference(A::t0, slot, CodeReferenceKind::kDispatchSlot, pc - region_.source_begin);
++      as_.LdD(A::t0, A::t0, 0);
++      as_.Jirl(A::zero, A::t0, 0);
++      as_.Bind(pending);
++    }
++    Reference(
++        A::t0, kEntryExitGeneratedCode, CodeReferenceKind::kHostAddress, kEntryExitGeneratedCode);
++    as_.Jirl(A::zero, A::t0, 0);
++  }
++  void IndirectDispatch() {
++    if (params_.allow_dispatch && config::kLinkJumpsBetweenRegions) {
++      auto* pending = as_.MakeLabel();
++      as_.LdBU(A::t0, A::s8, offsetof(ThreadState, pending_signals_status));
++      as_.AddiD(A::t1, A::zero, kPendingSignalsPresent);
++      as_.Beq(A::t0, A::t1, *pending);
++      uint64_t table =
++          params_.symbolic_references
++              ? 0
++              : reinterpret_cast<uint64_t>(TranslationCache::GetInstance()->main_table_ptr());
++      Reference(A::t0, table, CodeReferenceKind::kDispatchTable, 0);
++      // Match the authoritative table's low-48-bit key, preserving the full
++      // guest target in s7. Read live slots so invalidation remains effective.
++      as_.BstrpickD(A::t1, A::s7, 47, 24);
++      as_.AlslD(A::t0, A::t1, A::t0, 3);
++      as_.LdD(A::t0, A::t0, 0);
++      as_.BstrpickD(A::t1, A::s7, 23, 0);
++      as_.AlslD(A::t0, A::t1, A::t0, 3);
++      as_.LdD(A::t0, A::t0, 0);
++      as_.Jirl(A::zero, A::t0, 0);
++      as_.Bind(pending);
++    }
++    Reference(
++        A::t0, kEntryExitGeneratedCode, CodeReferenceKind::kHostAddress, kEntryExitGeneratedCode);
++    as_.Jirl(A::zero, A::t0, 0);
++  }
++  static bool SameLocation(const ValueLocation& a, const ValueLocation& b) {
++    return a.kind == b.kind && a.index == b.index;
++  }
++  void Write(const ValueLocation& dst, R src) {
++    if (dst.kind == LocationKind::kHome)
++      StoreHome(dst.index, src);
++    else if (dst.kind == LocationKind::kSpill)
++      as_.StD(src, A::sp, dst.index);
++    else if (dst.kind == LocationKind::kGpr) {
++      if (Physical(dst.index) != src) as_.Move(Physical(dst.index), src);
++    } else
++      UNREACHABLE();
++  }
++  void ParallelCopy(std::array<ValueLocation, kStateSlots> sources,
++                    const std::array<ValueLocation, kStateSlots>& destinations) {
++    std::array<bool, kStateSlots> pending{};
++    unsigned left = 0;
++    for (unsigned s : kNativeSlots)
++      if (!SameLocation(sources[s], destinations[s])) {
++        pending[s] = true;
++        ++left;
++      }
++    while (left) {
++      bool progress = false;
++      for (unsigned s : kNativeSlots)
++        if (pending[s]) {
++          bool needed = false;
++          for (unsigned t : kNativeSlots)
++            if (pending[t] && t != s && SameLocation(sources[t], destinations[s])) needed = true;
++          if (needed) continue;
++          if (destinations[s].kind == LocationKind::kGpr)
++            Read(sources[s], Physical(destinations[s].index));
++          else if (sources[s].kind == LocationKind::kGpr)
++            Write(destinations[s], Physical(sources[s].index));
++          else {
++            Read(sources[s], A::t0);
++            Write(destinations[s], A::t0);
++          }
++          pending[s] = false;
++          --left;
++          progress = true;
++        }
++      if (progress) continue;
++      unsigned s = 0;
++      while (!pending[s]) ++s;
++      Read(destinations[s], A::t0);
++      as_.StD(A::t0, A::sp, plan_.spill_bytes);
++      for (unsigned t : kNativeSlots)
++        if (pending[t] && SameLocation(sources[t], destinations[s]))
++          sources[t] = {LocationKind::kSpill, Type::kI64, plan_.spill_bytes, {}};
++    }
++  }
++  void Materialize(const std::array<ValueLocation, kStateSlots>& slots) {
++    std::array<ValueLocation, kStateSlots> homes;
++    for (unsigned s : kNativeSlots) homes[s] = {LocationKind::kHome, SlotType(s), s, {}};
++    ParallelCopy(slots, homes);
++  }
++  std::array<ValueLocation, kStateSlots> Locations(const StateValues& values) {
++    std::array<ValueLocation, kStateSlots> result;
++    for (unsigned s = 0; s < kStateSlots; ++s) result[s] = *plan_.locations[values[s]];
++    return result;
++  }
++  void Transfer(const std::array<ValueLocation, kStateSlots>& sources, BlockId target) {
++    ParallelCopy(sources, Locations(region_.blocks[target].parameters));
++  }
++  void EdgeExit(const Block& block, const Edge& edge, bool fallthrough = false) {
++    const auto values = Locations(edge.arguments);
++    if (edge.target == kInvalid) {
++      Materialize(values);
++      Exit(edge.exit_pc, true);
++      return;
++    }
++    // Every cycle contains a non-forward edge. Strictly forward edges visit
++    // at most source.size() guest instructions before a poll or external exit;
++    // TryUnifiedNative bounds that source to 64 words and admits no helpers.
++    // Synchronous memory faults still use their exact pre-access snapshots.
++    if (edge.exit_pc <= block.pc) {
++      auto* pending = as_.MakeLabel();
++      as_.LdBU(A::t0, A::s8, offsetof(ThreadState, pending_signals_status));
++      as_.AddiD(A::t1, A::zero, kPendingSignalsPresent);
++      as_.Beq(A::t0, A::t1, *pending);
++      pending_exits_.push_back({pending, edge.exit_pc, values});
++    }
++    Transfer(values, edge.target);
++    if (!fallthrough) as_.B(*labels_[edge.target]);
++  }
++  void Condition(const Node& n, R dst) {
++    unsigned cc = n.immediate;
++    if (cc >= 14) {
++      as_.AddiD(dst, A::zero, 1);
++      return;
++    }
++    // The owner is a specific SSA flag value, not merely the last guest PC.
++    // CCMP selects, software/logical flags and CFG joins cannot reuse stale LBT.
++    if (params_.enable_lbt_conditions && n.inputs[0] == hardware_flags_ &&
++        (params_.enable_lbt_flag_spans || n.pc == hardware_flags_pc_ ||
++         n.pc == hardware_flags_pc_ + 4)) {
++      if (hardware_subtract_ && (cc >> 1) == 4) {
++        as_.SetArmJ(A::t0, 3);  // !hardware borrow
++        as_.SetArmJ(A::t1, 1);  // !Z
++        as_.And(dst, A::t0, A::t1);
++        if (cc & 1) as_.Xori(dst, dst, 1);
++      } else {
++        if (hardware_subtract_ && (cc >> 1) == 1) cc ^= 1;
++        as_.SetArmJ(dst, cc);
++      }
++      return;
++    }
++    Read(*plan_.locations[n.inputs[0]], A::t0);
++    switch (cc >> 1) {
++      case 0:
++        as_.SrliD(dst, A::t0, 2);
++        break;
++      case 1:
++        as_.SrliD(dst, A::t0, 1);
++        break;
++      case 2:
++        as_.SrliD(dst, A::t0, 3);
++        break;
++      case 3:
++        as_.Move(dst, A::t0);
++        break;
++      case 4:
++        as_.SrliD(A::t1, A::t0, 1);
++        as_.SrliD(A::t0, A::t0, 2);
++        as_.Xori(A::t0, A::t0, 1);
++        as_.And(dst, A::t0, A::t1);
++        break;
++      case 5:
++        as_.SrliD(A::t1, A::t0, 3);
++        as_.Xor(dst, A::t1, A::t0);
++        as_.Xori(dst, dst, 1);
++        break;
++      case 6:
++        as_.SrliD(A::t1, A::t0, 3);
++        as_.Xor(A::t1, A::t1, A::t0);
++        as_.Xori(A::t1, A::t1, 1);
++        as_.SrliD(A::t0, A::t0, 2);
++        as_.Xori(A::t0, A::t0, 1);
++        as_.And(dst, A::t0, A::t1);
++        break;
++    }
++    as_.Andi(dst, dst, 1);
++    if (cc & 1) as_.Xori(dst, dst, 1);
++  }
++  void Flags(const Node& n, R dst) {
++    const bool logical = n.op == Op::kLogicalFlags, sub = n.op == Op::kSubFlags;
++    if (logical) {
++      Read(*plan_.locations[n.inputs[0]], A::t0);
++      if (n.width == 32) as_.BstrpickD(A::t0, A::t0, 31, 0);
++      as_.SrliD(A::t1, A::t0, n.width - 1);
++      as_.SlliD(A::t1, A::t1, 3);
++      as_.Sltui(A::t0, A::t0, 1);
++      as_.SlliD(A::t0, A::t0, 2);
++      as_.Or(dst, A::t0, A::t1);
++      return;
++    }
++    if (n.width == 32 ? lbt_arm_ : lbt_x86_) {
++      R lhs = Input(n.inputs[0], A::t0), rhs = Input(n.inputs[1], A::t1);
++      if (n.width == 32) {
++        if (sub)
++          as_.ArmSubW(lhs, rhs, 14);
++        else
++          as_.ArmAddW(lhs, rhs, 14);
++      } else {
++        if (sub)
++          as_.X86SubD(lhs, rhs);
++        else
++          as_.X86AddD(lhs, rhs);
++      }
++      as_.ArmMfFlag(dst, 0x39);
++      as_.BstrpickD(dst, dst, 31, 28);
++      if (sub) as_.Xori(dst, dst, CPUState::kFlagCarry);
++      hardware_flags_ = n.output;
++      hardware_flags_pc_ = n.pc;
++      hardware_subtract_ = sub;
++      return;
++    }
++    Read(*plan_.locations[n.inputs[0]], A::t0);
++    Read(*plan_.locations[n.inputs[1]], A::t1);
++    // Baseline hosts need no LBT state. These private activation temporaries
++    // never overlap allocated spills and are dead before recovery/edge copies.
++    const int base = plan_.spill_bytes;
++    if (n.width == 32) {
++      as_.BstrpickD(A::t0, A::t0, 31, 0);
++      as_.BstrpickD(A::t1, A::t1, 31, 0);
++    }
++    as_.StD(A::t0, A::sp, base);
++    as_.StD(A::t1, A::sp, base + 8);
++    if (sub)
++      as_.SubD(A::t0, A::t0, A::t1);
++    else
++      as_.AddD(A::t0, A::t0, A::t1);
++    if (n.width == 32) as_.BstrpickD(A::t0, A::t0, 31, 0);
++    as_.StD(A::t0, A::sp, base + 16);
++    as_.SrliD(A::t1, A::t0, n.width - 1);
++    as_.SlliD(A::t1, A::t1, 3);
++    as_.Sltui(A::t0, A::t0, 1);
++    as_.SlliD(A::t0, A::t0, 2);
++    as_.Or(A::t1, A::t1, A::t0);
++    as_.StD(A::t1, A::sp, base + 24);
++    as_.LdD(A::t0, A::sp, base + (sub ? 0 : 16));
++    as_.LdD(A::t1, A::sp, base + (sub ? 8 : 0));
++    as_.Sltu(A::t0, A::t0, A::t1);
++    if (sub) as_.Xori(A::t0, A::t0, 1);
++    as_.SlliD(A::t0, A::t0, 1);
++    as_.LdD(A::t1, A::sp, base + 24);
++    as_.Or(A::t1, A::t1, A::t0);
++    as_.StD(A::t1, A::sp, base + 24);
++    as_.LdD(A::t0, A::sp, base);
++    as_.LdD(A::t1, A::sp, base + 16);
++    as_.Xor(A::t0, A::t0, A::t1);
++    as_.StD(A::t0, A::sp, base + 16);
++    as_.LdD(A::t0, A::sp, base);
++    as_.LdD(A::t1, A::sp, base + 8);
++    as_.Xor(A::t1, A::t0, A::t1);
++    as_.LdD(A::t0, A::sp, base + 16);
++    if (sub)
++      as_.And(A::t0, A::t0, A::t1);
++    else
++      as_.Andn(A::t0, A::t0, A::t1);
++    as_.SrliD(A::t0, A::t0, n.width - 1);
++    as_.LdD(A::t1, A::sp, base + 24);
++    as_.Or(dst, A::t0, A::t1);
++  }
++  void Emit(const Node& n, const Block&) {
++    const bool memory = HasMemoryEffect(n.op);
++    if (n.op == Op::kConstant || (!memory && !plan_.locations[n.output])) return;
++    auto output = n.output == kInvalid ? std::optional<ValueLocation>{} : plan_.locations[n.output];
++    R dst = output && output->kind == LocationKind::kGpr ? Physical(output->index) : A::t0;
++    if (n.op == Op::kBarrier) {
++      if (n.shift == 2)
++        as_.Ibar(0);
++      else
++        as_.Dbar(0);
++    } else if (memory) {
++      Read(*plan_.locations[n.inputs[0]], A::t0);
++      as_.BstrpickD(
++          A::t0, A::t0, 55, 0);  // Existing ARM64 TBI policy, after full address addition.
++      if (n.op == Op::kStore) Read(*plan_.locations[n.inputs[1]], A::t1);
++      // Parameters may be dirty after direct internal edge transfer. Their
++      // allocated locations, kept live through the snapshot, are authoritative.
++      const auto& allocation = plan_.locations;
++      auto record = LowerRecovery(
++          region_, n.snapshot, allocation, 1, as_.pc(), as_.pc() + 4, {32, 32, frame_});
++      CHECK(record);
++      auto* label = as_.MakeLabel();
++      recoveries_.push_back({label, *record});
++      as_.SetRecoveryPoint(label);
++      if (n.op == Op::kLoad) {
++        // t1 is disjoint from address t0 and all allocated values.
++        dst = output && output->kind == LocationKind::kGpr ? Physical(output->index) : A::t1;
++        switch (n.access_bytes) {
++          case 1:
++            as_.LdBU(dst, A::t0, 0);
++            if (n.signed_load) {
++              as_.SlliD(dst, dst, 56);
++              as_.SraiD(dst, dst, 56);
++            }
++            break;
++          case 2:
++            as_.LdHU(dst, A::t0, 0);
++            if (n.signed_load) {
++              as_.SlliD(dst, dst, 48);
++              as_.SraiD(dst, dst, 48);
++            }
++            break;
++          case 4:
++            if (n.signed_load)
++              as_.LdW(dst, A::t0, 0);
++            else
++              as_.LdWU(dst, A::t0, 0);
++            break;
++          case 8:
++            as_.LdD(dst, A::t0, 0);
++            break;
++        }
++      } else {
++        switch (n.access_bytes) {
++          case 1:
++            as_.StB(A::t1, A::t0, 0);
++            break;
++          case 2:
++            as_.StH(A::t1, A::t0, 0);
++            break;
++          case 4:
++            as_.StW(A::t1, A::t0, 0);
++            break;
++          case 8:
++            as_.StD(A::t1, A::t0, 0);
++            break;
++        }
++      }
++    } else if (n.op == Op::kPcAddress) {
++      as_.AddiD(dst, A::s7, n.pc - region_.source_begin);
++      if (n.shift) {
++        as_.SrliD(dst, dst, 12);
++        as_.SlliD(dst, dst, 12);
++      }
++      as_.LiOptimized(A::t1, n.immediate);
++      as_.AddD(dst, dst, A::t1);
++    } else if (n.op == Op::kReverseBits || n.op == Op::kReverseBytes ||
++               n.op == Op::kCountLeadingZeros || n.op == Op::kCountLeadingSigns) {
++      R input = Input(n.inputs[0], A::t0);
++      if (n.op == Op::kReverseBits) {
++        if (n.width == 64)
++          as_.BitrevD(dst, input);
++        else
++          as_.BitrevW(dst, input);
++      } else if (n.op == Op::kReverseBytes) {
++        if (n.immediate == 16) as_.Revb4H(dst, input);
++        if (n.immediate == 32) as_.Revb2W(dst, input);
++        if (n.immediate == 64) as_.RevbD(dst, input);
++      } else {
++        if (n.op == Op::kCountLeadingSigns) {
++          if (n.width == 64)
++            as_.SraiD(A::t1, input, 63);
++          else {
++            as_.SlliD(A::t1, input, 32);
++            as_.SraiD(A::t1, A::t1, 63);
++          }
++          as_.Xor(A::t0, input, A::t1);
++          input = A::t0;
++        }
++        if (n.width == 64)
++          as_.ClzD(dst, input);
++        else
++          as_.ClzW(dst, input);
++        if (n.op == Op::kCountLeadingSigns) as_.AddiD(dst, dst, -1);
++      }
++    } else if (n.op == Op::kSignedDivide || n.op == Op::kUnsignedDivide) {
++      Read(*plan_.locations[n.inputs[0]], A::t0);
++      Read(*plan_.locations[n.inputs[1]], A::t1);
++      const bool sign = n.op == Op::kSignedDivide;
++      if (n.width == 32) {
++        if (sign) {
++          as_.SlliD(A::t0, A::t0, 32);
++          as_.SraiD(A::t0, A::t0, 32);
++          as_.SlliD(A::t1, A::t1, 32);
++          as_.SraiD(A::t1, A::t1, 32);
++        } else {
++          as_.BstrpickD(A::t0, A::t0, 31, 0);
++          as_.BstrpickD(A::t1, A::t1, 31, 0);
++        }
++      }
++      auto* zero = as_.MakeLabel();
++      auto* done = as_.MakeLabel();
++      as_.Beq(A::t1, A::zero, *zero);
++      if (sign && n.width == 64) {
++        // Bypass every divisor -1, including INT64_MIN / -1. No third
++        // scratch register or host overflow behavior is required.
++        auto* divide = as_.MakeLabel();
++        as_.AddiD(A::t1, A::t1, 1);
++        as_.Bne(A::t1, A::zero, *divide);
++        as_.SubD(dst, A::zero, A::t0);
++        as_.B(*done);
++        as_.Bind(divide);
++        as_.AddiD(A::t1, A::t1, -1);
++      }
++      if (sign)
++        as_.DivD(dst, A::t0, A::t1);
++      else
++        as_.DivDU(dst, A::t0, A::t1);
++      as_.B(*done);
++      as_.Bind(zero);
++      as_.Move(dst, A::zero);
++      as_.Bind(done);
++    } else if (n.op == Op::kAddFlags || n.op == Op::kSubFlags || n.op == Op::kLogicalFlags) {
++      Flags(n, dst);
++    } else if (n.op == Op::kCondition) {
++      Condition(n, dst);
++    } else if (n.op == Op::kSelect) {
++      // Scratch registers are not allocated, and the output cannot alias a
++      // live input. Load only the selected value, including spill/home cases.
++      Read(*plan_.locations[n.inputs[0]], A::t0);
++      auto* no = as_.MakeLabel();
++      auto* done = as_.MakeLabel();
++      as_.Beq(A::t0, A::zero, *no);
++      Read(*plan_.locations[n.inputs[1]], dst);
++      as_.B(*done);
++      as_.Bind(no);
++      Read(*plan_.locations[n.inputs[2]], dst);
++      as_.Bind(done);
++    } else if (n.op == Op::kInsert16) {
++      Read(*plan_.locations[n.inputs[0]], A::t0);
++      as_.LiOptimized(A::t1, ~(uint64_t{0xffff} << n.shift));
++      as_.And(A::t0, A::t0, A::t1);
++      as_.LiOptimized(A::t1, n.immediate);
++      as_.Or(dst, A::t0, A::t1);
++    } else if (n.op == Op::kNot || n.op == Op::kSignExtend) {
++      R input = Input(n.inputs[0], A::t0);
++      if (n.op == Op::kNot) {
++        as_.LiOptimized(A::t1, UINT64_MAX);
++        as_.Xor(dst, input, A::t1);
++      } else if (n.immediate == 64)
++        as_.Move(dst, input);
++      else {
++        as_.SlliD(dst, input, 64 - n.immediate);
++        as_.SraiD(dst, dst, 64 - n.immediate);
++      }
++    } else {
++      R lhs = Input(n.inputs[0], A::t0);
++      const auto& right = *plan_.locations[n.inputs[1]];
++      const bool immediate = right.kind == LocationKind::kConstant;
++      const int64_t delta = static_cast<int64_t>(n.op == Op::kSub ? uint64_t{0} - right.constant.low
++                                                                  : right.constant.low);
++      if ((n.op == Op::kAdd || n.op == Op::kSub) && immediate && delta >= -2048 && delta <= 2047) {
++        as_.AddiD(dst, lhs, delta);
++      } else if ((n.op == Op::kAnd || n.op == Op::kOr || n.op == Op::kXor) && immediate &&
++                 right.constant.low < 4096) {
++        if (n.op == Op::kAnd) as_.Andi(dst, lhs, right.constant.low);
++        if (n.op == Op::kOr) as_.Ori(dst, lhs, right.constant.low);
++        if (n.op == Op::kXor) as_.Xori(dst, lhs, right.constant.low);
++      } else if (n.op == Op::kShl || n.op == Op::kLsr || n.op == Op::kAsr || n.op == Op::kRor) {
++        if (immediate) {
++          unsigned amount = right.constant.low & (n.width - 1);
++          if (n.width == 64) {
++            if (n.op == Op::kShl) as_.SlliD(dst, lhs, amount);
++            if (n.op == Op::kLsr) as_.SrliD(dst, lhs, amount);
++            if (n.op == Op::kAsr) as_.SraiD(dst, lhs, amount);
++            if (n.op == Op::kRor) {
++              as_.LiOptimized(A::t1, amount);
++              as_.RotrD(dst, lhs, A::t1);
++            }
++          } else {
++            if (n.op == Op::kShl) as_.SlliD(dst, lhs, amount);
++            if (n.op == Op::kLsr) {
++              as_.BstrpickD(dst, lhs, 31, 0);
++              as_.SrliD(dst, dst, amount);
++            }
++            if (n.op == Op::kAsr) {
++              as_.SlliD(dst, lhs, 32);
++              as_.SraiD(dst, dst, 32 + amount);
++            }
++            if (n.op == Op::kRor) as_.RotriW(dst, lhs, amount);
++          }
++        } else {
++          R rhs = Input(n.inputs[1], A::t1);
++          if (n.width == 64) {
++            if (n.op == Op::kShl) as_.SllD(dst, lhs, rhs);
++            if (n.op == Op::kLsr) as_.SrlD(dst, lhs, rhs);
++            if (n.op == Op::kAsr) as_.SraD(dst, lhs, rhs);
++            if (n.op == Op::kRor) as_.RotrD(dst, lhs, rhs);
++          } else {
++            if (n.op == Op::kShl) as_.SllW(dst, lhs, rhs);
++            if (n.op == Op::kLsr) as_.SrlW(dst, lhs, rhs);
++            if (n.op == Op::kAsr) as_.SraW(dst, lhs, rhs);
++            if (n.op == Op::kRor) as_.RotrW(dst, lhs, rhs);
++          }
++        }
++      } else {
++        R rhs = Input(n.inputs[1], A::t1);
++        switch (n.op) {
++          case Op::kAdd:
++            as_.AddD(dst, lhs, rhs);
++            break;
++          case Op::kSub:
++            as_.SubD(dst, lhs, rhs);
++            break;
++          case Op::kAnd:
++            as_.And(dst, lhs, rhs);
++            break;
++          case Op::kOr:
++            as_.Or(dst, lhs, rhs);
++            break;
++          case Op::kXor:
++            as_.Xor(dst, lhs, rhs);
++            break;
++          case Op::kMul:
++            as_.MulD(dst, lhs, rhs);
++            break;
++          case Op::kMulHighSigned:
++            as_.MulhD(dst, lhs, rhs);
++            break;
++          case Op::kMulHighUnsigned:
++            as_.MulhDU(dst, lhs, rhs);
++            break;
++          case Op::kUlt:
++            if (n.width == 32) {
++              Read(*plan_.locations[n.inputs[0]], A::t0);
++              Read(*plan_.locations[n.inputs[1]], A::t1);
++              as_.BstrpickD(A::t0, A::t0, 31, 0);
++              as_.BstrpickD(A::t1, A::t1, 31, 0);
++              lhs = A::t0;
++              rhs = A::t1;
++            }
++            as_.Sltu(dst, lhs, rhs);
++            break;
++          case Op::kEqual:
++            as_.Xor(dst, lhs, rhs);
++            if (n.width == 32) as_.BstrpickD(dst, dst, 31, 0);
++            as_.Sltu(dst, A::zero, dst);
++            as_.Xori(dst, dst, 1);
++            break;
++          default:
++            UNREACHABLE();
++        }
++      }
++    }
++    if (output) {
++      if (n.width == 32) as_.BstrpickD(dst, dst, 31, 0);
++      if (output->kind == LocationKind::kSpill) as_.StD(dst, A::sp, output->index);
++    }
++  }
++  const Region& region_;
++  const NativeAllocation& plan_;
++  MachineCode* code_;
++  const LiteTranslateParams& params_;
++  A as_;
++  EmissionCostTracker costs_;
++  uint32_t frame_;
++  bool lbt_arm_ = false, lbt_x86_ = false;
++  ValueId hardware_flags_ = kInvalid;
++  uint64_t hardware_flags_pc_ = 0;
++  bool hardware_subtract_ = false;
++  std::vector<A::Label*> labels_;
++  std::vector<Recovery> recoveries_;
++  struct SideExit {
++    A::Label* label;
++    unsigned block, edge;
++  };
++  struct PendingExit {
++    A::Label* label;
++    uint64_t pc;
++    std::array<ValueLocation, kStateSlots> values;
++  };
++  std::vector<SideExit> side_exits_;
++  std::vector<PendingExit> pending_exits_;
++};
++}  // namespace
++std::tuple<bool, GuestAddr> TryUnifiedNative(GuestAddr start,
++                                             MachineCode* code,
++                                             const LiteTranslateParams& p) {
++  if (!p.enable_unified_native || !p.enable_reg_mapping || !p.enable_integer_ir ||
++      p.enable_self_profiling || !p.enable_guest_memory || !p.enable_recovery_snapshots ||
++      start % 4 || p.end_pc <= start)
++    return {false, start};
++  TranslationStageTimer decode(p.metrics ? &p.metrics->decode_ns : nullptr);
++  std::vector<uint32_t> words;
++  const auto end = std::min<uint64_t>(p.end_pc, start + 64 * 4);
++  for (auto pc = start; pc + 4 <= end; pc += 4) {
++    uint32_t word;
++    if (p.source) {
++      auto read = p.source->ReadInstruction(pc);
++      if (!read) return {false, start};
++      word = *read;
++    } else
++      word = *ToHostAddr<const uint32_t>(pc);
++    // A supported prefix must not split an otherwise intact Lite region at an
++    // unsupported operation. This is a coverage gate, not legacy execution
++    // counted as native coverage. Reconsider partial regions only with a cost
++    // model that accounts for the added dispatch/state boundaries.
++    if (!opt::SupportsArm64(word, pc)) return {false, start};
++    words.push_back(word);
++    const uint32_t register_branch = word & 0xfffffc1fu;
++    if (register_branch == 0xd61f0000u || register_branch == 0xd63f0000u ||
++        register_branch == 0xd65f0000u)
++      break;
++    if ((word & 0x7c000000u) == 0x14000000u) {
++      const uint64_t imm = word & 0x3ffffffu;
++      const uint64_t target = pc + ((imm ^ 0x2000000u) - 0x2000000u) * 4;
++      if (target <= pc || target >= end) break;
++    }
++  }
++  if (words.size() < 4) return {false, start};
++  auto built = opt::BuildArm64Region(words, start, 64);
++  if (!built.region) return {false, start};
++  decode.End();
++  TranslationStageTimer allocate(p.metrics ? &p.metrics->optimize_ns : nullptr);
++  std::array<unsigned, kRegisters.size()> registers;
++  for (unsigned i = 0; i < registers.size(); ++i) registers[i] = kRegisters[i].GetPhysicalIndex();
++  auto allocation = opt::AllocateNative(*built.region, registers);
++  if (!allocation || allocation->spill_bytes + 48 > 2048) return {false, start};
++  allocate.End();
++  TranslationStageTimer emit(p.metrics ? &p.metrics->emit_ns : nullptr);
++  Emitter(*built.region, *allocation, code, p).Run();
++  if (p.metrics) {
++    ++p.metrics->unified_native_regions;
++    p.metrics->unified_native_instructions += words.size();
++    p.metrics->unified_native_spills += allocation->spilled_values;
++  }
++  return {true, start + words.size() * 4};
++}
++}  // namespace berberis
+--- a/lite_translator/include/berberis/lite_translator/lite_codegen_options.h
++++ b/lite_translator/include/berberis/lite_translator/lite_codegen_options.h
+@@ -41,6 +41,7 @@
+     &LiteTranslateParams::enable_region_bundles,
+     &LiteTranslateParams::use_direct_integer_ir_analysis,
+     &LiteTranslateParams::enable_return_cache,
++    &LiteTranslateParams::enable_unified_native,
+ });
+ static_assert(kLiteCodegenOptions.size() <= 64);
+ }  // namespace berberis
+--- a/lite_translator/include/berberis/lite_translator/lite_translate_region.h
++++ b/lite_translator/include/berberis/lite_translator/lite_translate_region.h
+@@ -58,6 +58,8 @@
+   bool enable_self_profiling = false;
+   // Experimental integer IR spans; the runtime opts in only for hot upgrades.
+   bool enable_integer_ir = false;
++  // Private validation only until full instruction/effect coverage is accepted.
++  bool enable_unified_native = false;
+   // Value-numbered pure integer spans with liveness and bounded allocation.
+   bool enable_value_ir = true;
+   // Mixed integer/memory/FP lifetimes, forward joins and simple backedges,
+--- a/lite_translator/include/berberis/lite_translator/translation_metrics.h
++++ b/lite_translator/include/berberis/lite_translator/translation_metrics.h
+@@ -12,6 +12,9 @@
+ // Wall-clock stage durations, not exclusive CPU time. Caller owns/reset the
+ // counters; prefix retries and multiple regions can accumulate into one sample.
+ struct TranslationMetrics {
++  uint64_t unified_native_regions = 0;
++  uint64_t unified_native_instructions = 0;
++  uint64_t unified_native_spills = 0;
+   uint64_t decode_ns = 0;
+   uint64_t optimize_ns = 0;
+   uint64_t analysis_ns = 0;
+--- /dev/null
++++ b/lite_translator/include/berberis/lite_translator/unified_native.h
+@@ -0,0 +1,12 @@
++// Copyright (C) 2026 The Android Open Source Project
++// SPDX-License-Identifier: Apache-2.0
++#ifndef BERBERIS_LITE_TRANSLATOR_UNIFIED_NATIVE_H_
++#define BERBERIS_LITE_TRANSLATOR_UNIFIED_NATIVE_H_
++#include "berberis/lite_translator/lite_translate_region.h"
++namespace berberis {
++// Transactional rejection: failure emits no bytes/references/recovery entries.
++std::tuple<bool, GuestAddr> TryUnifiedNative(GuestAddr start,
++                                             MachineCode* code,
++                                             const LiteTranslateParams& params);
++}  // namespace berberis
++#endif
+--- a/optimizing_translator/Android.bp
++++ b/optimizing_translator/Android.bp
+@@ -4,7 +4,7 @@
+     default_applicable_licenses: ["Android-Apache-2.0"],
+ }
+ 
+-// Foundation only: linked by tests, not selected by the runtime dispatcher.
++// Shared IR/allocation; native emission remains a private opt-in validation path.
+ cc_library_static {
+     name: "libberberis_optimizing_translator_foundation",
+     defaults: ["berberis_all_hosts_defaults_64"],
+@@ -12,6 +12,7 @@
+     cpp_std: "c++20",
+     srcs: [
+         "region_ir.cc",
++        "native_allocation.cc",
+         "recovery_map.cc",
+     ],
+     export_include_dirs: ["include"],
+--- a/optimizing_translator/README.txt
++++ b/optimizing_translator/README.txt
+@@ -1,21 +1,50 @@
+ Unified region IR and recovery foundation (2026-10-31)
+ 
+-Status
+-This module is linked into the LoongArch runtime test suite only. It is NOT
+-selected by runtime dispatch, Lite, persistent JIT loading, or mapped AOT.
+-It produces no native code and makes no performance claim. Keep the existing
+-backend and its recovery behavior until native lowering passes the same gates.
++Status (2026-11-01)
++The initial integer native emitter passed isolated validation; full backend
++coverage and application validation remain incomplete. The IR/allocation
++library is linked into Lite, but enable_unified_native defaults OFF. Runtime
++activation requires the private per-process BERBERIS_UNIFIED_NATIVE=1 test
++setting. There is no global property enabling this incomplete implementation.
++The user requires full parity with the current ARM64 backend BEFORE switching
++any applications. Integer-only success is not authorization to deploy.
+ 
++The first emitter has per-block linear scan, activation spills, rematerialized
++constants and explicit scratch constraints. A bounded region-wide choice of
++parameters stays in assigned registers/spills through internal parallel-copy
++edges, even through forwarding-only blocks. Only external entry imports homes;
++exits, pending signals and faults publish them. Unchanged dirty parameters must
++remain live through snapshots/exits. Internal copies handle register, spill and
++home cycles using a private activation temporary. This is not full global
++interval allocation/coalescing. Native fault stubs
++are generated from the virtual snapshots and LowerRecovery locations, then
++registered through MachineCode's existing recovery points. The production
++FindRecoveryCode/signal redirection and JIT/AOT code ownership protocol are
++reused; no C++ verifier or allocating reconstruction runs in a signal handler.
++
++The temporary code_version in compile-time recipes is never published as a
++runtime ownership identity. Installed recovery belongs to its MachineCode/code
++pool or mapped AOT object under the existing cache/recovery protocol. The
++reference Restore API remains useful for testing but is not the native signal
++adapter. Unsupported operations remain outside this native emitter.
++
+ Data flow
+ Owned ARM words -> shared decoder -> typed block-argument SSA Region
+     -> Verify -> reference Execute
+     -> virtual pre-access Snapshot -> allocation locations -> LowerRecovery
+     -> validated immutable RecoveryRecord table -> Restore
+ 
+-The initial frontend accepts MOVN/Z/K, non-flag ADD/SUB immediate, unshifted
+-ADD/SUB register, non-indexed ordinary integer loads/stores (8/16/32/64 bits),
+-B, CBZ and CBNZ. Unsupported instructions reject the entire candidate. Callers
+-must retain Lite fallback. No opaque operation is implicitly treated as pure.
++The frontend accepts MOVN/Z/K; ADD/SUB immediate, shifted and extended register
++with or without flags; ADC/SBC/ADCS/SBCS; conditional select and compare;
++AND/ORR/EOR/BIC/ORN/EON/ANDS/BICS forms where applicable; immediate
++and variable LSL/LSR/ASR/ROR; SBFM/BFM/UBFM and EXTR; W/X MADD/MSUB; ordinary
++integer memory with signed/unsigned loads and UXTW/SXTW/X-register index
++extension/scaling; B, CBZ/CBNZ, B.cond and TBZ/TBNZ.
++Unsupported instructions reject the candidate without emitting any code. In
++particular, a supported prefix no longer splits an existing Lite region at
++an unsupported tail: that created an observed RLE workload regression.
++Callers retain legacy fallback, which is never counted as new-backend coverage.
++No opaque operation is implicitly treated as pure.
+ 
+ Every block has parameters for X0..30, SP, V0..31, NZCV, FPCR, FPSR and a memory
+ effect token. These are deliberately unpruned in this foundation. Values are
+@@ -23,7 +52,17 @@
+ that bypass edge arguments. Synthetic entry block 0 is separate from the
+ first real block, so backedges to the region root cannot reset input values.
+ Edge arguments are transferred in parallel. W results explicitly zero extend.
+-Vectors and flag/FP state are carried unchanged until their operations exist.
++NZCV is canonical four-bit N:3/Z:2/C:1/V:0 SSA state. The LoongArch adapter
++loads/stores its CPUState home as 16 bits, preserving neighboring FP fields.
++Arithmetic/logical flags remain typed semantic nodes until native lowering.
++On capable targets, LBT produces NZCV directly; enable_lbt and explicit target
++HWCAP are honored, including the ARM export capability required by x86-D flags.
++Baseline targets use software lowering with private activation temporaries.
++ADC/SBC retain explicit SSA carry expressions. Flag nodes and scalar nodes
++are pruned backwards from exit
++values, branch conditions and every pre-access snapshot. Loads are retained
++even when their destination is dead, because the fault remains observable.
++Vectors and FP state are carried unchanged until their operations exist.
+ 
+ Each memory node consumes the preceding memory token and produces another.
+ Its snapshot records the state BEFORE that guest instruction, including prior
+@@ -55,25 +94,82 @@
+ restoration, or cache serialization. A code_version is an ownership identity,
+ not a substitute for a lifetime protocol. Spill storage is per activation.
+ 
+-Next integration gates
+-1. Add liveness/parameter pruning and explicit machine constraints, then a
+-   spill-capable allocator. Test edge-copy cycles and register pressure before
+-   connecting an integer native emitter. Prove snapshot-live values survive
+-   clobbers. Do not reuse r21, tp, s8 or the existing Lite reserved registers.
+-2. Connect native recovery through a pinned code object and architecture
+-   adapter, including nested signals, helper reentry and page-fault injection.
+-   Never call the allocating Verify/Execute path from a signal handler.
+-3. Add FP/SIMD semantics and effects, vector partial writes and real memory
+-   ordering before combining the current fragmented mixed vector windows.
+-   Keep exact NaN, rounding, subnormal, FPCR/FPSR and slow-path behavior.
+-4. Share the accepted frontend/optimization/lowering pipeline across JIT and
+-   AOT. Only at integration, include semantic/constraint/recovery versions in
+-   compatibility keys and persist relocatable recipes without raw pointers.
++Remaining gates before any application switch
++1. Complete the current backend's supported integer and flag semantics. Extend
++   the per-block allocator with parameter pruning and cross-block live values,
++   broader machine constraints, and pressure/copy-cycle tests. Snapshot-live
++   values must survive clobbers. Do not reuse r21, tp, s8 or Lite reserved regs.
++2. Extend the connected native recovery path to real guest signal delivery,
++   guest sigreturn, nested signals, helper reentry, multithread and fork tests.
++   Existing isolated tests cover real page faults with production recovery
++   lookup, activation spills, and pending-signal exits, not this full matrix.
++3. Add FP/SIMD semantics and effects, vector partial writes, atomics/exclusives
++   and memory ordering. Keep exact NaN, rounding, subnormal, FPCR/FPSR and
++   slow-path behavior; connect helper, syscall and indirect-call boundaries.
++4. Validate the complete pipeline with JIT and mapped AOT, serialization,
++   relocation, invalidation and code lifetime. Initial integer mapped-AOT
++   relocation/recovery and flag-incompatibility tests already pass. Broader
++   semantics and recovery changes must enter artifact compatibility keys.
++5. Run cross-application correctness and performance acceptance with measured
++   new-backend coverage. Legacy fallback is not proof of native coverage.
++   Keep default OFF and installed applications on the old runtime until all
++   gates pass; do not deploy the integer subset.
+ 
+ Validation
+-Runtime tests: UnifiedIRTest.*, RecoveryMapTest.*. Existing TEST_MAPPING runs
++Runtime tests: UnifiedNativeTest.*, UnifiedIRTest.*, RecoveryMapTest.*. Existing TEST_MAPPING runs
+ the entire owning LoongArch test binary. Tests compare supported arithmetic
+ and CFG semantics against the independent existing ARM interpreter, inject
+ memory failures, reject malformed graphs/recipes and exercise concurrent
+ independent activation spill frames. Portable malformed-input checks are in
+ the accompanying dated test/evidence bundle.
++
++Pending-signal polling in the native subset
++Internal non-forward edges poll before transferring arguments. Every cycle
++contains such an edge; a forward-only path spans at most 64 guest words, then
++reaches a poll or an external exit. This bounds asynchronous deferral without
++polling each forward edge. Faulting memory operations retain exact snapshots.
++This is not a claim of complete guest signal delivery/sigreturn validation.
++
++Condition predicates also remain semantic IR operations. Within a block, LBT
++condition reuse is keyed by the exact SSA flag value and carry convention;
++joins reset the key, and selects/software writers cannot alias it. Otherwise
++the predicate is evaluated from its allocated canonical NZCV value. Conditional
++branches use an already allocated boolean directly, without an extra move.
++
++The emitter lays out a CFG successor in fallthrough order when possible.
++Other edge copies are separate control stubs; rare pending-signal publication
++is out of line and polled with a normally-not-taken branch. Recovery locations
++are captured before any edge copies and do not depend on emission order.
++Condition and flag-span reuse switches are honored by the new lowering too.
++
++Integer/control coverage increment (see dated validation artifacts)
++The shared IR now models UDIV/SDIV (zero divisor returns zero, signed minimum
++/-1 wraps), long/high multiply, RBIT/REV/REV16/REV32/CLZ/CLS, ADR/ADRP,
++ordinary pre/post-index writeback, LDP/STP/LDPSW/LDNP/STNP and scalar literals.
++NOP and literal PRFM have no architectural effect. Constrained-unpredictable
++base/destination writeback overlaps and duplicate pair-load destinations are
++explicitly rejected, rather than assigned arbitrary semantics. LDPSW has no
++non-temporal encoding. SIMD literals/pairs and other effects remain pending.
++
++PC-address nodes derive the guest instruction PC from the current region root;
++ADRP masks its page at execution, so relocation need not preserve page offset.
++Pair memory uses two ordered scalar effects. Neither load result nor base
++writeback is published before both succeed; an already completed first store
++is not undone if the second access faults. Both recovery recipes preserve the
++pre-instruction registers, while the effect chain preserves the earlier store.
++
++BL/BLR set SSA X30 to PC+4. BR/BLR/RET have an explicit dynamic exit target,
++kept live through allocation. It is captured before state publication, including
++BLR X30 and spilled targets. The activation is removed before live two-level
++TranslationCache dispatch. Pending signals bypass dispatch. Table references
++are symbolic for AOT and invalidation replaces live slots normally. This does
++not implement guest syscalls, helper-in-region calls, PAC authentication,
++nested guest signal delivery, or return-cache optimization. IR semantic v9;
++the IR is not persisted and existing build-id/parameter artifact keys remain.
++
++DMB/DSB/ISB are explicit ordered memory-token effects with no scalar result or
++fault snapshot. They cannot be removed as dead scalar nodes. Native DMB/DSB
++conservatively use DBAR 0; ISB uses IBAR 0, matching existing runtime policy.
++Guest IC IVAU invalidation and exclusive/atomic semantics remain separate gates.
++MRS/MSR NZCV read/write the canonical SSA flag value; MSR invalidates hardware
++condition reuse by value identity rather than mutating an invisible side state.
+--- /dev/null
++++ b/optimizing_translator/include/berberis/optimizing_translator/native_allocation.h
+@@ -0,0 +1,19 @@
++// Copyright (C) 2026 The Android Open Source Project
++// SPDX-License-Identifier: Apache-2.0
++#ifndef BERBERIS_OPTIMIZING_TRANSLATOR_NATIVE_ALLOCATION_H_
++#define BERBERIS_OPTIMIZING_TRANSLATOR_NATIVE_ALLOCATION_H_
++#include "berberis/optimizing_translator/recovery_map.h"
++namespace berberis::opt {
++struct NativeAllocation {
++  std::vector<std::optional<ValueLocation>> locations;
++  uint32_t spill_bytes = 0;
++  uint32_t spilled_values = 0;
++};
++// Per-block linear scan with activation spills and a bounded region-wide set
++// of cached parameters. Internal edges copy assigned locations in parallel.
++// Snapshot/exit uses keep even unchanged dirty parameters alive. Faulting outputs cannot alias live
++// pre-access values. Constants are rematerialized, not stored in spill slots.
++std::optional<NativeAllocation> AllocateNative(const Region& region,
++                                               std::span<const unsigned> registers);
++}  // namespace berberis::opt
++#endif
+--- a/optimizing_translator/include/berberis/optimizing_translator/region_ir.h
++++ b/optimizing_translator/include/berberis/optimizing_translator/region_ir.h
+@@ -15,6 +15,7 @@
+ using BlockId = uint32_t;
+ constexpr uint32_t kInvalid = UINT32_MAX;
+ constexpr unsigned kStateSlots = 67;  // X0..30, SP, V0..31, NZCV, FPCR, FPSR.
++constexpr unsigned kNzcvSlot = 64;    // Canonical N:3, Z:2, C:1, V:0.
+ constexpr unsigned kMemorySlot = kStateSlots;
+ constexpr unsigned kSlots = kStateSlots + 1;
+ enum class Type : uint8_t { kI64, kV128, kMemory };
+@@ -36,7 +37,47 @@
+   BlockId block;
+   int32_t definition;
+ };  // -1 = block parameter.
+-enum class Op : uint8_t { kConstant, kInsert16, kAdd, kSub, kLoad, kStore };
++enum class Op : uint8_t {
++  kConstant,
++  kInsert16,
++  kAdd,
++  kSub,
++  kAnd,
++  kOr,
++  kXor,
++  kNot,
++  kShl,
++  kLsr,
++  kAsr,
++  kRor,
++  kMul,
++  kMulHighSigned,
++  kMulHighUnsigned,
++  kSignedDivide,
++  kUnsignedDivide,
++  kReverseBits,
++  kReverseBytes,
++  kCountLeadingZeros,
++  kCountLeadingSigns,
++  kPcAddress,
++  kSignExtend,
++  kUlt,
++  kEqual,
++  kSelect,
++  kAddFlags,
++  kSubFlags,
++  kLogicalFlags,
++  kCondition,
++  kBarrier,
++  kLoad,
++  kStore
++};
++constexpr bool HasMemoryEffect(Op op) {
++  return op == Op::kLoad || op == Op::kStore || op == Op::kBarrier;
++}
++constexpr bool HasScalarResult(Op op) {
++  return op != Op::kStore && op != Op::kBarrier;
++}
+ struct Snapshot {
+   uint64_t pc;
+   StateValues values;
+@@ -49,6 +90,7 @@
+   uint32_t snapshot = kInvalid;
+   uint64_t pc = 0, immediate = 0;
+   uint8_t width = 64, access_bytes = 0, shift = 0;
++  bool signed_load = false;
+ };
+ struct Edge {
+   BlockId target = kInvalid;  // kInvalid exits to exit_pc, with values materialized.
+@@ -61,10 +103,11 @@
+   std::vector<Node> nodes;
+   std::vector<Edge> successors;  // zero edge first; one edge for an unconditional branch.
+   ValueId condition = kInvalid;
++  ValueId dynamic_target = kInvalid;  // External indirect branch; read before link-register update.
+   uint8_t condition_width = 64;
+ };
+ struct Region {
+-  static constexpr uint32_t kSemanticVersion = 1;
++  static constexpr uint32_t kSemanticVersion = 9;
+   uint64_t source_begin = 0, source_end = 0;
+   std::vector<uint32_t> source;  // Own immutable dependencies; no caller buffer lifetime.
+   std::vector<Value> values;
+@@ -77,9 +120,13 @@
+   BuildFailure failure = BuildFailure::kNone;
+   uint64_t stopped_pc = 0;
+ };
+-// Initial explicit subset: MOVN/Z/K, non-flag ADD/SUB immediate, unshifted
+-// ADD/SUB register, ordinary non-indexed integer loads/stores, B and CBZ/CBNZ.
++// Explicit integer subset: MOVN/Z/K, ADD/SUB/ADC/SBC and logical operations
++// including flags/extended operands, conditional select/compare, shifts,
++// bitfields/EXTR, multiply/long/high multiply, signed/unsigned division,
++// reverse/count-leading operations, ADR/ADRP, scalar/pair/literal memory,
++// scalar/pair pre/post writeback, and direct/indirect branches/calls/returns.
+ // Unsupported effects reject the region; no opaque operation is assumed pure.
++bool SupportsArm64(uint32_t word, uint64_t pc);
+ BuildResult BuildArm64Region(std::span<const uint32_t> words,
+                              uint64_t pc,
+                              unsigned max_instructions = 256);
+@@ -92,6 +139,9 @@
+   // is for the reference executor, NOT a claim about native vector/pair stores.
+   virtual bool Load(uint64_t address, unsigned bytes, uint64_t& value) = 0;
+   virtual bool Store(uint64_t address, unsigned bytes, uint64_t value) = 0;
++  // Reference executor is sequential; callers may observe the ordered effect.
++  // kind: 0 DSB, 1 DMB, 2 ISB. This callback cannot fault or alter guest state.
++  virtual void Barrier(unsigned, unsigned) {}
+ };
+ enum class ExecuteStatus { kExit, kMemoryFault, kBudget, kInvalidIR };
+ struct ExecuteResult {
+--- /dev/null
++++ b/optimizing_translator/native_allocation.cc
+@@ -0,0 +1,120 @@
++// Copyright (C) 2026 The Android Open Source Project
++// SPDX-License-Identifier: Apache-2.0
++#include "berberis/optimizing_translator/native_allocation.h"
++#include <algorithm>
++#include <set>
++namespace berberis::opt {
++std::optional<NativeAllocation> AllocateNative(const Region& r, std::span<const unsigned> regs) {
++  if (Verify(r) || regs.empty()) return std::nullopt;
++  std::set<unsigned> unique;
++  for (auto reg : regs)
++    if (reg >= 32 || !unique.insert(reg).second) return std::nullopt;
++  NativeAllocation out;
++  out.locations.resize(r.values.size());
++  // Compute scalar liveness backwards from architectural exits, conditions,
++  // and every pre-access snapshot. Memory operations remain observable even
++  // when their loaded value is dead. Dead pure inputs must not inflate uses.
++  std::vector<bool> live(r.values.size());
++  auto root = [&](ValueId v) {
++    if (v != kInvalid) live[v] = true;
++  };
++  for (const auto& b : r.blocks) {
++    root(b.condition);
++    root(b.dynamic_target);
++    for (const auto& edge : b.successors)
++      for (unsigned s = 0; s < kStateSlots; ++s) root(edge.arguments[s]);
++    for (const auto& n : b.nodes)
++      if (n.snapshot != kInvalid)
++        for (unsigned s = 0; s < kStateSlots; ++s) root(r.snapshots[n.snapshot].values[s]);
++  }
++  for (const auto& b : r.blocks)
++    for (auto i = b.nodes.rbegin(); i != b.nodes.rend(); ++i)
++      if (HasMemoryEffect(i->op) || (i->output != kInvalid && live[i->output]))
++        for (auto input : i->inputs) root(input);
++  // Keep a small, stable set of incoming architectural parameters across the
++  // whole region, including blocks which merely forward them. A local reuse
++  // heuristic would evict a loop accumulator in an intervening compare block.
++  std::vector<int> parameter_slot(r.values.size(), -1);
++  for (const auto& b : r.blocks)
++    for (unsigned s = 0; s < kStateSlots; ++s) parameter_slot[b.parameters[s]] = s;
++  std::array<unsigned, kStateSlots> scores{};
++  auto score = [&](ValueId v) {
++    if (v != kInvalid && parameter_slot[v] >= 0) ++scores[parameter_slot[v]];
++  };
++  for (const auto& b : r.blocks) {
++    score(b.condition);
++    score(b.dynamic_target);
++    for (const auto& n : b.nodes)
++      if (HasMemoryEffect(n.op) || live[n.output])
++        for (auto v : n.inputs) score(v);
++  }
++  std::vector<unsigned> ranked;
++  for (unsigned s = 0; s < kStateSlots; ++s)
++    if ((s < 32 || s == kNzcvSlot) && scores[s]) ranked.push_back(s);
++  std::stable_sort(
++      ranked.begin(), ranked.end(), [&](unsigned a, unsigned b) { return scores[a] > scores[b]; });
++  std::array<bool, kStateSlots> cache_parameters{};
++  // Reserve half the allocatable registers for local SSA results and flag
++  // expressions. This is a bounded policy, not global interval coalescing.
++  for (unsigned i = 0; i < std::min(ranked.size(), regs.size() / 2); ++i)
++    cache_parameters[ranked[i]] = true;
++  for (const auto& b : r.blocks) {
++    std::vector<int> last(r.values.size(), -1);
++    auto use = [&](ValueId v, int point) {
++      if (v != kInvalid) {
++        last[v] = std::max(last[v], point);
++      }
++    };
++    auto state = [&](const StateValues& values, int point) {
++      for (unsigned slot = 0; slot < kStateSlots; ++slot)
++        // Incoming register/spill parameters can now be dirty across an
++        // internal edge. A snapshot/exit must keep even unchanged ones alive.
++        // Do not count these architectural obligations as profitable cache uses.
++        last[values[slot]] = std::max(last[values[slot]], point);
++    };
++    for (unsigned i = 0; i < b.nodes.size(); ++i) {
++      const auto& n = b.nodes[i];
++      if (!HasMemoryEffect(n.op) && !live[n.output]) continue;
++      for (auto v : n.inputs) use(v, i);
++      if (n.snapshot != kInvalid) state(r.snapshots[n.snapshot].values, i);
++    }
++    use(b.condition, b.nodes.size());
++    use(b.dynamic_target, b.nodes.size());
++    for (const auto& edge : b.successors) state(edge.arguments, b.nodes.size());
++    std::vector<ValueId> occupied(regs.size(), kInvalid);
++    uint32_t spills = 0;
++    auto allocate = [&](ValueId id, int point) {
++      for (unsigned i = 0; i < regs.size(); ++i) {
++        if (occupied[i] != kInvalid && last[occupied[i]] < point) occupied[i] = kInvalid;
++        if (occupied[i] == kInvalid) {
++          occupied[i] = id;
++          out.locations[id] = ValueLocation{LocationKind::kGpr, Type::kI64, regs[i], {}};
++          return;
++        }
++      }
++      out.locations[id] = ValueLocation{LocationKind::kSpill, Type::kI64, spills, {}};
++      spills += 8;
++      ++out.spilled_values;
++    };
++    for (unsigned slot = 0; slot < kStateSlots; ++slot) {
++      ValueId id = b.parameters[slot];
++      out.locations[id] = ValueLocation{LocationKind::kHome, SlotType(slot), slot, {}};
++      if (&b != &r.blocks.front() && cache_parameters[slot] && last[id] >= 0) allocate(id, -1);
++    }
++    for (unsigned i = 0; i < b.nodes.size(); ++i) {
++      const auto& n = b.nodes[i];
++      if (n.output == kInvalid) continue;
++      if (n.op == Op::kConstant) {
++        out.locations[n.output] =
++            ValueLocation{LocationKind::kConstant,
++                          Type::kI64,
++                          0,
++                          {n.immediate & (n.width == 32 ? UINT32_MAX : UINT64_MAX), 0}};
++      } else if (last[n.output] >= 0)
++        allocate(n.output, i);
++    }
++    out.spill_bytes = std::max(out.spill_bytes, spills);
++  }
++  return out;
++}
++}  // namespace berberis::opt
+--- a/optimizing_translator/region_ir.cc
++++ b/optimizing_translator/region_ir.cc
+@@ -3,6 +3,7 @@
+ #include "berberis/optimizing_translator/region_ir.h"
+ 
+ #include <algorithm>
++#include <bit>
+ #include <limits>
+ #include <map>
+ #include <set>
+@@ -13,12 +14,46 @@
+ 
+ namespace berberis::opt {
+ namespace {
+-enum class Kind { kMove, kImmediate, kRegister, kMemory, kBranch, kCompareBranch };
++enum class Kind {
++  kMove,
++  kImmediate,
++  kRegister,
++  kLogicalImmediate,
++  kLogicalRegister,
++  kMultiply,
++  kMultiplyLong,
++  kMultiplyHigh,
++  kDivide,
++  kUnary,
++  kPcAddress,
++  kBitfield,
++  kExtract,
++  kVariableShift,
++  kMemory,
++  kPairMemory,
++  kLiteral,
++  kNop,
++  kBarrier,
++  kNzcv,
++  kBranch,
++  kBranchRegister,
++  kCompareBranch,
++  kConditionalBranch,
++  kTestBranch,
++  kCarry,
++  kExtended,
++  kConditionalSelect,
++  kConditionalCompare
++};
+ struct Decoded {
+   Kind kind;
+   uint64_t immediate = 0, target = 0;
+   unsigned rd = 0, rn = 0, rm = 0, width = 64, shift = 0, bytes = 0;
++  unsigned opcode = 0, shift_type = 0, ra = 31, imms = 0, extend = 3;
+   bool subtract = false, insert = false, store = false, nonzero = false;
++  bool invert = false, indexed = false, signed_load = false;
++  bool set_flags = false, writeback = false, postindex = false, link = false;
++  unsigned condition = 0;
+ };
+ std::optional<Decoded> Decode(uint32_t code, uint64_t pc) {
+   if (auto x = arm64::DecodeMoveWide(code)) {
+@@ -31,15 +66,15 @@
+                    .shift = x->shift,
+                    .insert = x->opcode == 3};
+   }
+-  if (auto x = arm64::DecodeAddSubImmediate(code); x && !x->set_flags)
++  if (auto x = arm64::DecodeAddSubImmediate(code))
+     return Decoded{.kind = Kind::kImmediate,
+                    .immediate = x->imm,
+                    .rd = x->dst,
+                    .rn = x->src,
+                    .width = x->is_64bit ? 64u : 32u,
+-                   .subtract = x->is_sub};
+-  if (auto x = arm64::DecodeShiftedRegister(code, false);
+-      x && !x->set_flags && x->shift_type == 0 && x->shift_amount == 0) {
++                   .subtract = x->is_sub,
++                   .set_flags = x->set_flags};
++  if (auto x = arm64::DecodeShiftedRegister(code, false)) {
+     // Decoder also accepts logical operations; restrict to arithmetic here.
+     if ((code & 0x1f000000u) == 0x0b000000u)
+       return Decoded{.kind = Kind::kRegister,
+@@ -47,19 +82,234 @@
+                      .rn = x->src1,
+                      .rm = x->src2,
+                      .width = (code >> 31) ? 64u : 32u,
+-                     .subtract = bool(code & (1u << 30))};
++                     .shift = x->shift_amount,
++                     .shift_type = x->shift_type,
++                     .subtract = bool(code & (1u << 30)),
++                     .set_flags = x->set_flags};
+   }
+-  if (auto x = arm64::DecodeMemoryAccess(code); x && !x->register_offset && x->opc <= 1)
++  if (auto x = arm64::DecodeShiftedRegister(code, true))
++    return Decoded{.kind = Kind::kLogicalRegister,
++                   .rd = x->dst,
++                   .rn = x->src1,
++                   .rm = x->src2,
++                   .width = x->is_64bit ? 64u : 32u,
++                   .shift = x->shift_amount,
++                   .opcode = x->opcode,
++                   .shift_type = x->shift_type,
++                   .invert = x->invert,
++                   .set_flags = x->set_flags};
++  if ((code & 0x1f800000u) == 0x12000000u) {
++    const unsigned width = code >> 31 ? 64 : 32, n = (code >> 22) & 1;
++    const unsigned imms = (code >> 10) & 63, immr = (code >> 16) & 63;
++    if (width == 32 && n) return std::nullopt;
++    const unsigned pattern = (n << 6) | ((~imms) & 63);
++    unsigned len = 0;
++    for (unsigned v = pattern; v > 1; v >>= 1) ++len;
++    if (len < 1) return std::nullopt;
++    const unsigned bits = 1u << len, ones = imms & (bits - 1), rotation = immr & (bits - 1);
++    if (ones == bits - 1) return std::nullopt;
++    uint64_t element = (uint64_t{1} << (ones + 1)) - 1;
++    const uint64_t mask = bits == 64 ? UINT64_MAX : (uint64_t{1} << bits) - 1;
++    if (rotation) element = ((element >> rotation) | (element << (bits - rotation))) & mask;
++    uint64_t immediate = 0;
++    for (unsigned i = 0; i < width; i += bits) immediate |= element << i;
++    return Decoded{.kind = Kind::kLogicalImmediate,
++                   .immediate = immediate,
++                   .rd = code & 31,
++                   .rn = (code >> 5) & 31,
++                   .width = width,
++                   .opcode = (code >> 29) & 3,
++                   .set_flags = ((code >> 29) & 3) == 3};
++  }
++  if ((code & 0x1fe00000u) == 0x0b200000u) {
++    const unsigned shift = (code >> 10) & 7;
++    if (shift > 4) return std::nullopt;
++    return Decoded{.kind = Kind::kExtended,
++                   .rd = code & 31,
++                   .rn = (code >> 5) & 31,
++                   .rm = (code >> 16) & 31,
++                   .width = code >> 31 ? 64u : 32u,
++                   .shift = shift,
++                   .extend = (code >> 13) & 7,
++                   .subtract = bool(code & (1u << 30)),
++                   .set_flags = bool(code & (1u << 29))};
++  }
++  if ((code & 0x1fe0fc00u) == 0x1a000000u)
++    return Decoded{.kind = Kind::kCarry,
++                   .rd = code & 31,
++                   .rn = (code >> 5) & 31,
++                   .rm = (code >> 16) & 31,
++                   .width = code >> 31 ? 64u : 32u,
++                   .subtract = bool(code & (1u << 30)),
++                   .set_flags = bool(code & (1u << 29))};
++  if ((code & 0x3fe00800u) == 0x1a800000u)
++    return Decoded{.kind = Kind::kConditionalSelect,
++                   .rd = code & 31,
++                   .rn = (code >> 5) & 31,
++                   .rm = (code >> 16) & 31,
++                   .width = code >> 31 ? 64u : 32u,
++                   .opcode = (((code >> 30) & 1) << 1) | ((code >> 10) & 1),
++                   .condition = (code >> 12) & 15};
++  if ((code & 0x3fe00410u) == 0x3a400000u)
++    return Decoded{.kind = Kind::kConditionalCompare,
++                   .immediate = code & 15,
++                   .rn = (code >> 5) & 31,
++                   .rm = (code >> 16) & 31,
++                   .width = code >> 31 ? 64u : 32u,
++                   .subtract = bool(code & (1u << 30)),
++                   .indexed = bool(code & (1u << 11)),
++                   .condition = (code >> 12) & 15};
++  if ((code & 0xff600000u) == 0x9b200000u)
++    return Decoded{.kind = Kind::kMultiplyLong,
++                   .rd = code & 31,
++                   .rn = (code >> 5) & 31,
++                   .rm = (code >> 16) & 31,
++                   .opcode = (code >> 23) & 1,
++                   .ra = (code >> 10) & 31,
++                   .subtract = bool(code & (1u << 15))};
++  if ((code & 0xffe0fc00u) == 0x9b407c00u || (code & 0xffe0fc00u) == 0x9bc07c00u)
++    return Decoded{.kind = Kind::kMultiplyHigh,
++                   .rd = code & 31,
++                   .rn = (code >> 5) & 31,
++                   .rm = (code >> 16) & 31,
++                   .opcode = (code >> 23) & 1};
++  if ((code & 0x7fe0f800u) == 0x1ac00800u)
++    return Decoded{.kind = Kind::kDivide,
++                   .rd = code & 31,
++                   .rn = (code >> 5) & 31,
++                   .rm = (code >> 16) & 31,
++                   .width = code >> 31 ? 64u : 32u,
++                   .opcode = (code >> 10) & 1};
++  if ((code & 0x7fff0000u) == 0x5ac00000u) {
++    const unsigned opcode = (code >> 10) & 63;
++    if (opcode > 5 || (opcode == 3 && !(code >> 31))) return std::nullopt;
++    return Decoded{.kind = Kind::kUnary,
++                   .rd = code & 31,
++                   .rn = (code >> 5) & 31,
++                   .width = code >> 31 ? 64u : 32u,
++                   .opcode = opcode};
++  }
++  if ((code & 0x1f000000u) == 0x10000000u) {
++    const uint64_t imm = (((code >> 5) & 0x7ffffu) << 2) | ((code >> 29) & 3);
++    const unsigned shift = code >> 31 ? 12 : 0;
++    return Decoded{.kind = Kind::kPcAddress,
++                   .immediate = ((imm ^ 0x100000u) - 0x100000u) << shift,
++                   .rd = code & 31,
++                   .shift = shift};
++  }
++  if ((code & 0x7fe00000u) == 0x1b000000u)
++    return Decoded{.kind = Kind::kMultiply,
++                   .rd = code & 31,
++                   .rn = (code >> 5) & 31,
++                   .rm = (code >> 16) & 31,
++                   .width = code >> 31 ? 64u : 32u,
++                   .ra = (code >> 10) & 31,
++                   .subtract = bool(code & (1u << 15))};
++  if (auto x = arm64::DecodeBitfield(code))
++    return Decoded{.kind = Kind::kBitfield,
++                   .rd = x->dst,
++                   .rn = x->src,
++                   .width = x->is_64bit ? 64u : 32u,
++                   .shift = x->immr,
++                   .opcode = x->opcode,
++                   .imms = x->imms};
++  if ((code & 0x7fa00000u) == 0x13800000u) {
++    const unsigned width = code >> 31 ? 64 : 32, shift = (code >> 10) & 63;
++    if (((code >> 22) & 1) != (code >> 31) || shift >= width) return std::nullopt;
++    return Decoded{.kind = Kind::kExtract,
++                   .rd = code & 31,
++                   .rn = (code >> 5) & 31,
++                   .rm = (code >> 16) & 31,
++                   .width = width,
++                   .shift = shift};
++  }
++  if ((code & 0x7fe0f000u) == 0x1ac02000u)
++    return Decoded{.kind = Kind::kVariableShift,
++                   .rd = code & 31,
++                   .rn = (code >> 5) & 31,
++                   .rm = (code >> 16) & 31,
++                   .width = code >> 31 ? 64u : 32u,
++                   .shift_type = (code >> 10) & 3};
++  if ((code & 0x3e000000u) == 0x28000000u) {
++    const unsigned opc = code >> 30, mode = (code >> 23) & 3;
++    const unsigned rn = (code >> 5) & 31, rt = code & 31, rt2 = (code >> 10) & 31;
++    const bool load = code & (1u << 22), writeback = mode == 1 || mode == 3;
++    if (opc == 3 || (opc == 1 && (!load || mode == 0)) || (load && rt == rt2) ||
++        (writeback && rn != 31 && (rn == rt || rn == rt2)))
++      return std::nullopt;
++    const unsigned bytes = opc == 2 ? 8 : 4;
++    return Decoded{.kind = Kind::kPairMemory,
++                   .immediate = (uint64_t{((code >> 15) & 127) ^ 64} - 64) * bytes,
++                   .rd = rt,
++                   .rn = rn,
++                   .bytes = bytes,
++                   .ra = rt2,
++                   .store = !load,
++                   .signed_load = opc == 1,
++                   .writeback = writeback,
++                   .postindex = mode == 1};
++  }
++  if ((code & 0x3f000000u) == 0x18000000u) {
++    const unsigned opc = code >> 30;
++    if (opc == 3) return Decoded{.kind = Kind::kNop};  // PRFM literal: hint only.
++    return Decoded{.kind = Kind::kLiteral,
++                   .immediate = (uint64_t{((code >> 5) & 0x7ffff) ^ 0x40000} - 0x40000) * 4,
++                   .rd = code & 31,
++                   .bytes = opc == 1 ? 8u : 4u,
++                   .signed_load = opc == 2};
++  }
++  const uint32_t barrier = code & 0xfffff0ffu;
++  if (barrier == 0xd503309fu || barrier == 0xd50330bfu || barrier == 0xd50330dfu)
++    return Decoded{.kind = Kind::kBarrier,
++                   .immediate = (code >> 8) & 15,
++                   .opcode = barrier == 0xd503309fu   ? 0u
++                             : barrier == 0xd50330bfu ? 1u
++                                                      : 2u};
++  if ((code & 0xffffffe0u) == 0xd53b4200u || (code & 0xffffffe0u) == 0xd51b4200u)
++    return Decoded{.kind = Kind::kNzcv, .rd = code & 31, .opcode = (code & (1u << 21)) ? 0u : 1u};
++  if (code == 0xd503201f) return Decoded{.kind = Kind::kNop};
++  // Ordinary pre/post-index accesses. Reject constrained-unpredictable base
++  // overlaps; do not silently pick a writeback ordering for those encodings.
++  if ((code & 0x3f200400u) == 0x38000400u) {
++    const unsigned size = code >> 30, opc = (code >> 22) & 3;
++    if ((opc == 2 && size == 3) || (opc == 3 && size >= 2) ||
++        (((code >> 5) & 31) != 31 && ((code >> 5) & 31) == (code & 31)))
++      return std::nullopt;
+     return Decoded{.kind = Kind::kMemory,
++                   .immediate = uint64_t{((code >> 12) & 511) ^ 256} - 256,
++                   .rd = code & 31,
++                   .rn = (code >> 5) & 31,
++                   .width = opc == 3 ? 32u : 64u,
++                   .bytes = 1u << size,
++                   .store = opc == 0,
++                   .signed_load = opc >= 2,
++                   .writeback = true,
++                   .postindex = !(code & (1u << 11))};
++  }
++  if (auto x = arm64::DecodeMemoryAccess(code))
++    return Decoded{.kind = Kind::kMemory,
+                    .immediate = x->offset,
+                    .rd = x->reg,
+                    .rn = x->base,
++                   .rm = x->index,
++                   .width = x->opc == 3 ? 32u : 64u,
++                   .shift = x->shift,
+                    .bytes = 1u << x->size,
+-                   .store = x->opc == 0};
+-  if ((code & 0xfc000000u) == 0x14000000u) {
++                   .extend = x->extend,
++                   .store = x->opc == 0,
++                   .indexed = x->register_offset,
++                   .signed_load = x->opc >= 2};
++  if ((code & 0x7c000000u) == 0x14000000u) {
+     uint64_t imm = code & 0x3ffffffu;
+-    return Decoded{.kind = Kind::kBranch, .target = pc + ((imm ^ 0x2000000u) - 0x2000000u) * 4};
++    return Decoded{.kind = Kind::kBranch,
++                   .target = pc + ((imm ^ 0x2000000u) - 0x2000000u) * 4,
++                   .link = bool(code >> 31)};
+   }
++  if ((code & 0xfffffc1fu) == 0xd61f0000u || (code & 0xfffffc1fu) == 0xd63f0000u ||
++      (code & 0xfffffc1fu) == 0xd65f0000u)
++    return Decoded{.kind = Kind::kBranchRegister,
++                   .rn = (code >> 5) & 31,
++                   .link = (code & 0xfffffc1fu) == 0xd63f0000u};
+   if ((code & 0x7e000000u) == 0x34000000u) {
+     uint64_t imm = (code >> 5) & 0x7ffffu;
+     return Decoded{.kind = Kind::kCompareBranch,
+@@ -68,20 +318,66 @@
+                    .width = (code >> 31) ? 64u : 32u,
+                    .nonzero = bool(code & (1u << 24))};
+   }
++  if ((code & 0xff000010u) == 0x54000000u) {
++    uint64_t imm = (code >> 5) & 0x7ffff;
++    return Decoded{.kind = Kind::kConditionalBranch,
++                   .target = pc + ((imm ^ 0x40000u) - 0x40000u) * 4,
++                   .condition = code & 15};
++  }
++  if ((code & 0x7e000000u) == 0x36000000u) {
++    uint64_t imm = (code >> 5) & 0x3fff;
++    return Decoded{.kind = Kind::kTestBranch,
++                   .target = pc + ((imm ^ 0x2000u) - 0x2000u) * 4,
++                   .rn = code & 31,
++                   .shift = ((code >> 26) & 32) | ((code >> 19) & 31),
++                   .nonzero = bool(code & (1u << 24))};
++  }
+   return std::nullopt;
+ }
++bool IsBranch(Kind kind) {
++  return kind == Kind::kBranch || kind == Kind::kBranchRegister || kind == Kind::kCompareBranch ||
++         kind == Kind::kConditionalBranch || kind == Kind::kTestBranch;
++}
+ bool IsMemory(Op op) {
+   return op == Op::kLoad || op == Op::kStore;
+ }
+ unsigned InputCount(Op op) {
+   switch (op) {
++    case Op::kSelect:
++      return 3;
+     case Op::kConstant:
++    case Op::kPcAddress:
++    case Op::kBarrier:
+       return 0;
++    case Op::kReverseBits:
++    case Op::kReverseBytes:
++    case Op::kCountLeadingZeros:
++    case Op::kCountLeadingSigns:
++    case Op::kCondition:
++    case Op::kLogicalFlags:
++    case Op::kNot:
++    case Op::kSignExtend:
+     case Op::kInsert16:
+     case Op::kLoad:
+       return 1;
+     case Op::kAdd:
+     case Op::kSub:
++    case Op::kAnd:
++    case Op::kOr:
++    case Op::kXor:
++    case Op::kShl:
++    case Op::kLsr:
++    case Op::kAsr:
++    case Op::kRor:
++    case Op::kMul:
++    case Op::kMulHighSigned:
++    case Op::kMulHighUnsigned:
++    case Op::kSignedDivide:
++    case Op::kUnsignedDivide:
++    case Op::kUlt:
++    case Op::kEqual:
++    case Op::kAddFlags:
++    case Op::kSubFlags:
+     case Op::kStore:
+       return 2;
+   }
+@@ -89,6 +385,10 @@
+ }
+ }  // namespace
+ 
++bool SupportsArm64(uint32_t word, uint64_t pc) {
++  return Decode(word, pc).has_value();
++}
++
+ BuildResult BuildArm64Region(std::span<const uint32_t> words, uint64_t pc, unsigned budget) {
+   if (words.empty() || pc % 4 || words.size() > (UINT64_MAX - pc) / 4)
+     return {std::nullopt, BuildFailure::kInvalidRange, pc};
+@@ -101,8 +401,9 @@
+     auto d = Decode(words[i], at);
+     if (!d) return {std::nullopt, BuildFailure::kUnsupportedInstruction, at};
+     decoded.push_back(*d);
+-    if (d->kind == Kind::kBranch || d->kind == Kind::kCompareBranch) {
+-      if (d->target >= pc && d->target < end) leaders.insert(d->target);
++    if (IsBranch(d->kind)) {
++      if (d->kind != Kind::kBranchRegister && d->target >= pc && d->target < end)
++        leaders.insert(d->target);
+       leaders.insert(at + 4);
+     }
+   }
+@@ -138,11 +439,13 @@
+     const uint64_t stop = *leaders.upper_bound(block.pc);
+     auto emit = [&](Node node, bool result = true) {
+       if (result) node.output = value(Type::kI64, b, block.nodes.size());
+-      if (IsMemory(node.op)) {
++      if (HasMemoryEffect(node.op)) {
+         node.memory_in = state[kMemorySlot];
+         node.memory_out = value(Type::kMemory, b, block.nodes.size());
+-        node.snapshot = r.snapshots.size();
+-        r.snapshots.push_back({node.pc, state});
++        if (IsMemory(node.op)) {
++          node.snapshot = r.snapshots.size();
++          r.snapshots.push_back({node.pc, state});
++        }
+         state[kMemorySlot] = node.memory_out;
+       }
+       block.nodes.push_back(node);
+@@ -156,8 +459,76 @@
+     };
+     for (uint64_t at = block.pc; at < stop; at += 4) {
+       const auto& d = decoded[(at - pc) / 4];
++      // Pure flag expressions are SSA values too. Keeping their bits explicit
++      // lets allocation discard overwritten flags and unrelated bit computations.
++      auto raw = [&](Op op, ValueId lhs, ValueId rhs) {
++        return emit(Node{.op = op, .inputs = {lhs, rhs, kInvalid}, .pc = at});
++      };
++      auto imm = [&](Op op, ValueId lhs, uint64_t rhs) { return raw(op, lhs, constant(rhs, at)); };
++      auto bit = [&](ValueId v, unsigned index) {
++        return imm(Op::kAnd, imm(Op::kLsr, v, index), 1);
++      };
++      auto invert = [&](ValueId v) { return imm(Op::kXor, v, 1); };
++      auto select = [&](ValueId condition, ValueId yes, ValueId no, unsigned width = 64) {
++        return emit(Node{
++            .op = Op::kSelect, .inputs = {condition, yes, no}, .pc = at, .width = uint8_t(width)});
++      };
++      auto condition = [&](unsigned cc) {
++        return emit(Node{.op = Op::kCondition,
++                         .inputs = {state[kNzcvSlot], kInvalid, kInvalid},
++                         .pc = at,
++                         .immediate = cc});
++      };
++      auto normalize = [&](ValueId v) { return d.width == 64 ? v : imm(Op::kAnd, v, UINT32_MAX); };
++      auto flags = [&](ValueId lhs, ValueId rhs, ValueId result, ValueId carry, bool logical) {
++        // Preserve arithmetic flag semantics until target lowering. Expanding
++        // NZCV to scalar bit arithmetic here hides hardware flag instructions.
++        if (logical)
++          return emit(Node{.op = Op::kLogicalFlags,
++                           .inputs = {result, kInvalid, kInvalid},
++                           .pc = at,
++                           .width = uint8_t(d.width)});
++        if (carry == kInvalid)
++          return emit(Node{.op = d.subtract ? Op::kSubFlags : Op::kAddFlags,
++                           .inputs = {lhs, rhs, kInvalid},
++                           .pc = at,
++                           .width = uint8_t(d.width)});
++        ValueId n = bit(result, d.width - 1), z = raw(Op::kEqual, result, constant(0, at));
++        ValueId c = constant(0, at), v = c;
++        if (!logical) {
++          lhs = normalize(lhs);
++          rhs = normalize(rhs);
++          if (carry != kInvalid) {
++            // ADC/SBC saturated limbs need the equal-and-carry term: adding
++            // carry to RHS first would lose its carry when RHS is all ones.
++            ValueId other = d.subtract ? rhs : result;
++            ValueId order = d.subtract ? raw(Op::kUlt, rhs, lhs) : raw(Op::kUlt, result, lhs);
++            c = raw(Op::kOr, order, raw(Op::kAnd, raw(Op::kEqual, other, lhs), carry));
++          } else
++            c = d.subtract ? invert(raw(Op::kUlt, lhs, rhs)) : raw(Op::kUlt, result, lhs);
++          ValueId signs = raw(Op::kXor, lhs, rhs);
++          if (!d.subtract) signs = imm(Op::kXor, signs, UINT64_MAX);
++          v = bit(raw(Op::kAnd, signs, raw(Op::kXor, lhs, result)), d.width - 1);
++        }
++        return raw(Op::kOr,
++                   raw(Op::kOr, imm(Op::kShl, n, 3), imm(Op::kShl, z, 2)),
++                   raw(Op::kOr, imm(Op::kShl, c, 1), v));
++      };
+       ValueId result = kInvalid;
+-      if (d.kind == Kind::kMove) {
++      if (d.kind == Kind::kNop) {
++        // Architectural NOP and non-faulting prefetch hints have no state effects.
++      } else if (d.kind == Kind::kBarrier) {
++        emit(
++            Node{
++                .op = Op::kBarrier, .pc = at, .immediate = d.immediate, .shift = uint8_t(d.opcode)},
++            false);
++      } else if (d.kind == Kind::kNzcv) {
++        if (d.opcode) {
++          ValueId bits = raw(Op::kLsr, read(d.rd, false, at), constant(28, at));
++          state[kNzcvSlot] = raw(Op::kAnd, bits, constant(15, at));
++        } else
++          result = raw(Op::kShl, state[kNzcvSlot], constant(28, at));
++      } else if (d.kind == Kind::kMove) {
+         if (d.insert)
+           result = emit(Node{.op = Op::kInsert16,
+                              .inputs = {read(d.rd, false, at), kInvalid, kInvalid},
+@@ -167,34 +538,180 @@
+                              .shift = uint8_t(d.shift)});
+         else
+           result = constant(d.immediate, at, d.width);
+-      } else if (d.kind == Kind::kImmediate || d.kind == Kind::kRegister) {
+-        ValueId lhs = read(d.rn, d.kind == Kind::kImmediate, at);
+-        ValueId rhs =
+-            d.kind == Kind::kImmediate ? constant(d.immediate, at) : read(d.rm, false, at);
+-        result = emit(Node{.op = d.subtract ? Op::kSub : Op::kAdd,
+-                           .inputs = {lhs, rhs, kInvalid},
+-                           .pc = at,
+-                           .width = uint8_t(d.width)});
+-      } else if (d.kind == Kind::kMemory) {
+-        ValueId base = read(d.rn, true, at), offset = constant(d.immediate, at);
++      } else if (d.kind == Kind::kPcAddress) {
++        result = emit(Node{
++            .op = Op::kPcAddress, .pc = at, .immediate = d.immediate, .shift = uint8_t(d.shift)});
++      } else if (d.kind == Kind::kMemory || d.kind == Kind::kPairMemory ||
++                 d.kind == Kind::kLiteral) {
++        ValueId base = d.kind == Kind::kLiteral ? emit(Node{.op = Op::kPcAddress, .pc = at})
++                                                : read(d.rn, true, at),
++                offset;
++        if (d.indexed) {
++          offset = read(d.rm, false, at);
++          if (d.extend == 2)
++            offset = emit(Node{
++                .op = Op::kAnd, .inputs = {offset, constant(UINT32_MAX, at), kInvalid}, .pc = at});
++          else if (d.extend == 6)
++            offset = emit(Node{.op = Op::kSignExtend,
++                               .inputs = {offset, kInvalid, kInvalid},
++                               .pc = at,
++                               .immediate = 32});
++          if (d.shift)
++            offset = emit(Node{
++                .op = Op::kShl, .inputs = {offset, constant(d.shift, at), kInvalid}, .pc = at});
++        } else
++          offset = constant(d.immediate, at);
+         ValueId address = emit(Node{.op = Op::kAdd, .inputs = {base, offset, kInvalid}, .pc = at});
++        ValueId updated_base = address;
++        if (d.postindex) address = base;
+         ValueId stored = d.store ? read(d.rd, false, at) : kInvalid;
+         result = emit(Node{.op = d.store ? Op::kStore : Op::kLoad,
+                            .inputs = {address, stored, kInvalid},
+                            .pc = at,
+-                           .access_bytes = uint8_t(d.bytes)},
++                           .width = uint8_t(d.width),
++                           .access_bytes = uint8_t(d.bytes),
++                           .signed_load = d.signed_load},
+                       !d.store);
++        if (d.kind == Kind::kPairMemory) {
++          ValueId second_address = emit(
++              Node{.op = Op::kAdd, .inputs = {address, constant(d.bytes, at), kInvalid}, .pc = at});
++          ValueId second = emit(
++              Node{.op = d.store ? Op::kStore : Op::kLoad,
++                   .inputs = {second_address, d.store ? read(d.ra, false, at) : kInvalid, kInvalid},
++                   .pc = at,
++                   .width = uint8_t(d.width),
++                   .access_bytes = uint8_t(d.bytes),
++                   .signed_load = d.signed_load},
++              !d.store);
++          // Both access snapshots retain the original architectural registers.
++          // A failed second load publishes neither result. A first store may
++          // already have committed, and is deliberately not rolled back.
++          if (!d.store && d.ra != 31) state[d.ra] = second;
++        }
++        if (d.writeback) state[d.rn] = updated_base;
++      } else if (!IsBranch(d.kind)) {
++        auto binary = [&](Op op, ValueId lhs, ValueId rhs) {
++          return emit(
++              Node{.op = op, .inputs = {lhs, rhs, kInvalid}, .pc = at, .width = uint8_t(d.width)});
++        };
++        auto shift = [&](ValueId input, unsigned kind, unsigned amount) {
++          constexpr Op ops[] = {Op::kShl, Op::kLsr, Op::kAsr, Op::kRor};
++          return binary(ops[kind], input, constant(amount, at));
++        };
++        auto extend = [&](ValueId input, unsigned bits) {
++          return emit(Node{.op = Op::kSignExtend,
++                           .inputs = {input, kInvalid, kInvalid},
++                           .pc = at,
++                           .immediate = bits,
++                           .width = uint8_t(d.width)});
++        };
++        ValueId lhs = read(d.rn, d.kind == Kind::kImmediate || d.kind == Kind::kExtended, at);
++        if (d.kind == Kind::kDivide || d.kind == Kind::kMultiplyHigh) {
++          Op op = d.kind == Kind::kDivide ? (d.opcode ? Op::kSignedDivide : Op::kUnsignedDivide)
++                                          : (d.opcode ? Op::kMulHighUnsigned : Op::kMulHighSigned);
++          result = binary(op, lhs, read(d.rm, false, at));
++        } else if (d.kind == Kind::kUnary) {
++          constexpr Op ops[] = {Op::kReverseBits,
++                                Op::kReverseBytes,
++                                Op::kReverseBytes,
++                                Op::kReverseBytes,
++                                Op::kCountLeadingZeros,
++                                Op::kCountLeadingSigns};
++          result = emit(Node{.op = ops[d.opcode],
++                             .inputs = {lhs, kInvalid, kInvalid},
++                             .pc = at,
++                             .immediate = d.opcode >= 1 && d.opcode <= 3 ? 8u << d.opcode : 0,
++                             .width = uint8_t(d.width)});
++        } else if (d.kind == Kind::kMultiplyLong) {
++          ValueId rhs = read(d.rm, false, at);
++          lhs = d.opcode ? binary(Op::kAnd, lhs, constant(UINT32_MAX, at)) : extend(lhs, 32);
++          rhs = d.opcode ? binary(Op::kAnd, rhs, constant(UINT32_MAX, at)) : extend(rhs, 32);
++          result = binary(
++              d.subtract ? Op::kSub : Op::kAdd, read(d.ra, false, at), binary(Op::kMul, lhs, rhs));
++        } else if (d.kind == Kind::kConditionalSelect) {
++          ValueId rhs = read(d.rm, false, at);
++          if (d.opcode & 2) rhs = binary(Op::kXor, rhs, constant(UINT64_MAX, at));
++          if (d.opcode & 1) rhs = binary(Op::kAdd, rhs, constant(1, at));
++          result = select(condition(d.condition), lhs, rhs, d.width);
++        } else if (d.kind == Kind::kConditionalCompare) {
++          ValueId test = condition(d.condition);
++          ValueId rhs = d.indexed ? constant(d.rm, at) : read(d.rm, false, at);
++          ValueId arithmetic = binary(d.subtract ? Op::kSub : Op::kAdd, lhs, rhs);
++          state[kNzcvSlot] =
++              select(test, flags(lhs, rhs, arithmetic, kInvalid, false), constant(d.immediate, at));
++        } else if (d.kind == Kind::kBitfield) {
++          const unsigned bits = d.shift > d.imms ? d.imms + 1 : d.imms - d.shift + 1;
++          const unsigned dest = d.shift > d.imms ? d.width - d.shift : 0;
++          const uint64_t mask = bits == 64 ? UINT64_MAX : (uint64_t{1} << bits) - 1;
++          ValueId field = d.shift > d.imms ? lhs : shift(lhs, 1, d.shift);
++          field = d.opcode == 0 ? extend(field, bits) : binary(Op::kAnd, field, constant(mask, at));
++          result = dest ? shift(field, 0, dest) : field;
++          if (d.opcode == 1)
++            result = binary(Op::kOr,
++                            result,
++                            binary(Op::kAnd, read(d.rd, false, at), constant(~(mask << dest), at)));
++        } else if (d.kind == Kind::kExtract) {
++          ValueId low = shift(read(d.rm, false, at), 1, d.shift);
++          result = d.shift ? binary(Op::kOr, low, shift(lhs, 0, d.width - d.shift)) : low;
++        } else if (d.kind == Kind::kVariableShift) {
++          constexpr Op ops[] = {Op::kShl, Op::kLsr, Op::kAsr, Op::kRor};
++          result = binary(ops[d.shift_type], lhs, read(d.rm, false, at));
++        } else {
++          const bool immediate = d.kind == Kind::kImmediate || d.kind == Kind::kLogicalImmediate;
++          ValueId rhs = immediate ? constant(d.immediate, at) : read(d.rm, false, at);
++          if (d.kind == Kind::kExtended) {
++            const unsigned bits = std::min(d.width, 8u << (d.extend & 3));
++            if (d.extend & 4)
++              rhs = extend(rhs, bits);
++            else if (bits < 64)
++              rhs = binary(Op::kAnd, rhs, constant((uint64_t{1} << bits) - 1, at));
++          }
++          if (d.shift) rhs = shift(rhs, d.shift_type, d.shift);
++          if (d.invert)
++            rhs = emit(Node{.op = Op::kNot,
++                            .inputs = {rhs, kInvalid, kInvalid},
++                            .pc = at,
++                            .width = uint8_t(d.width)});
++          if (d.kind == Kind::kMultiply) {
++            ValueId product = binary(Op::kMul, lhs, rhs);
++            result = binary(d.subtract ? Op::kSub : Op::kAdd, read(d.ra, false, at), product);
++          } else if (d.kind == Kind::kLogicalImmediate || d.kind == Kind::kLogicalRegister) {
++            constexpr Op ops[] = {Op::kAnd, Op::kOr, Op::kXor};
++            result = binary(ops[d.opcode == 3 ? 0 : d.opcode], lhs, rhs);
++            if (d.set_flags) state[kNzcvSlot] = flags(lhs, rhs, result, kInvalid, true);
++          } else {
++            ValueId carry = d.kind == Kind::kCarry ? bit(state[kNzcvSlot], 1) : kInvalid;
++            result = binary(d.subtract ? Op::kSub : Op::kAdd, lhs, rhs);
++            if (carry != kInvalid)
++              result = binary(
++                  d.subtract ? Op::kSub : Op::kAdd, result, d.subtract ? invert(carry) : carry);
++            if (d.set_flags) state[kNzcvSlot] = flags(lhs, rhs, result, carry, false);
++          }
++        }
+       } else {
+-        if (d.kind == Kind::kCompareBranch) {
++        if (d.kind == Kind::kBranchRegister) block.dynamic_target = read(d.rn, false, at);
++        if (d.link) state[30] = emit(Node{.op = Op::kPcAddress, .pc = at, .immediate = 4});
++        if (d.kind == Kind::kConditionalBranch) {
++          block.condition = condition(d.condition);
++          block.successors.push_back(edge(at + 4, state));
++          block.successors.push_back(edge(d.target, state));
++        } else if (d.kind == Kind::kCompareBranch || d.kind == Kind::kTestBranch) {
+           block.condition = read(d.rn, false, at);
++          if (d.kind == Kind::kTestBranch) block.condition = bit(block.condition, d.shift);
+           block.condition_width = d.width;
+           block.successors.push_back(edge(d.nonzero ? at + 4 : d.target, state));
+           block.successors.push_back(edge(d.nonzero ? d.target : at + 4, state));
+-        } else
++        } else if (d.kind == Kind::kBranchRegister)
++          block.successors.push_back(Edge{kInvalid, 0, state});
++        else
+           block.successors.push_back(edge(d.target, state));
+         break;
+       }
+-      if (result != kInvalid && (d.rd != 31 || d.kind == Kind::kImmediate)) state[d.rd] = result;
++      if (result != kInvalid &&
++          (d.rd != 31 ||
++           (!d.set_flags && (d.kind == Kind::kImmediate || d.kind == Kind::kExtended ||
++                             d.kind == Kind::kLogicalImmediate))))
++        state[d.rd] = result;
+     }
+     if (block.successors.empty()) block.successors.push_back(edge(stop, state));
+   }
+@@ -234,33 +751,56 @@
+       if (n.pc < r.source_begin || n.pc >= r.source_end || n.pc % 4)
+         return "invalid guest location";
+       if (n.width != 32 && n.width != 64) return "invalid width";
++      if (n.op == Op::kBarrier && (n.immediate > 15 || n.shift > 2 || n.width != 64 ||
++                                   n.access_bytes || n.snapshot != kInvalid))
++        return "invalid barrier";
++      if (n.op == Op::kPcAddress && (n.width != 64 || (n.shift != 0 && n.shift != 12)))
++        return "invalid PC address";
++      if ((n.op == Op::kMulHighSigned || n.op == Op::kMulHighUnsigned) && n.width != 64)
++        return "invalid high multiply width";
++      if (n.op == Op::kReverseBytes &&
++          ((n.immediate != 16 && n.immediate != 32 && n.immediate != 64) || n.immediate > n.width))
++        return "invalid reverse group";
++      if (n.op == Op::kCondition && (n.immediate >= 16 || n.width != 64))
++        return "invalid condition code";
+       if (n.op == Op::kInsert16 && (n.shift % 16 || n.shift >= n.width)) return "invalid insert";
++      if (n.op == Op::kSignExtend && (n.immediate == 0 || n.immediate > n.width))
++        return "invalid extension width";
++      if (n.signed_load && (n.op != Op::kLoad || n.access_bytes * 8 >= n.width))
++        return "invalid signed access";
+       for (unsigned j = 0; j < InputCount(n.op); ++j)
+         if (!use(n.inputs[j], Type::kI64)) return "use before definition/type mismatch";
+       for (unsigned j = InputCount(n.op); j < n.inputs.size(); ++j)
+         if (n.inputs[j] != kInvalid) return "unexpected operand";
+-      if (IsMemory(n.op)) {
+-        if (n.access_bytes != 1 && n.access_bytes != 2 && n.access_bytes != 4 &&
+-            n.access_bytes != 8)
++      if (HasMemoryEffect(n.op)) {
++        if (IsMemory(n.op) && (n.access_bytes != 1 && n.access_bytes != 2 && n.access_bytes != 4 &&
++                               n.access_bytes != 8))
+           return "invalid memory width";
+         if (n.memory_in != effect || !use(n.memory_in, Type::kMemory) ||
+-            n.snapshot >= r.snapshots.size())
++            (IsMemory(n.op) && n.snapshot >= r.snapshots.size()))
+           return "broken memory order/snapshot";
+-        const auto& snap = r.snapshots[n.snapshot];
+-        if (snap.pc != n.pc || snap.values[kMemorySlot] != effect) return "wrong pre-access state";
+-        for (unsigned slot = 0; slot < kSlots; ++slot)
+-          if (!use(snap.values[slot], SlotType(slot))) return "unavailable recovery value";
++        if (IsMemory(n.op)) {
++          const auto& snap = r.snapshots[n.snapshot];
++          if (snap.pc != n.pc || snap.values[kMemorySlot] != effect)
++            return "wrong pre-access state";
++          for (unsigned slot = 0; slot < kSlots; ++slot)
++            if (!use(snap.values[slot], SlotType(slot))) return "unavailable recovery value";
++        }
+         if (!define(n.memory_out, Type::kMemory, b, i)) return "invalid effect definition";
+         available[n.memory_out] = true;
+         effect = n.memory_out;
+       } else if (n.memory_in != kInvalid || n.memory_out != kInvalid || n.snapshot != kInvalid)
+         return "effect on pure operation";
+-      if (n.op != Op::kStore) {
++      if (HasScalarResult(n.op)) {
+         if (!define(n.output, Type::kI64, b, i)) return "invalid result definition";
+         available[n.output] = true;
+       } else if (n.output != kInvalid)
+-        return "store has scalar result";
++        return "effect-only operation has scalar result";
+     }
++    if (block.dynamic_target != kInvalid &&
++        (!use(block.dynamic_target, Type::kI64) || block.condition != kInvalid ||
++         block.successors.size() != 1 || block.successors[0].target != kInvalid))
++      return "invalid indirect terminator";
+     if (block.successors.size() != (block.condition == kInvalid ? 1u : 2u))
+       return "invalid terminator";
+     if (block.condition != kInvalid &&
+@@ -310,6 +850,148 @@
+         case Op::kSub:
+           result = input(0) - input(1);
+           break;
++        case Op::kCondition: {
++          const uint64_t f = input(0);
++          const bool nbit = f & 8, z = f & 4, c = f & 2, v = f & 1;
++          switch (n.immediate >> 1) {
++            case 0:
++              result = z;
++              break;
++            case 1:
++              result = c;
++              break;
++            case 2:
++              result = nbit;
++              break;
++            case 3:
++              result = v;
++              break;
++            case 4:
++              result = c && !z;
++              break;
++            case 5:
++              result = nbit == v;
++              break;
++            case 6:
++              result = nbit == v && !z;
++              break;
++            default:
++              result = 1;
++              break;
++          }
++          if ((n.immediate & 1) && n.immediate != 15) result ^= 1;
++          break;
++        }
++        case Op::kAddFlags:
++        case Op::kSubFlags:
++        case Op::kLogicalFlags: {
++          const uint64_t mask = n.width == 32 ? UINT32_MAX : UINT64_MAX;
++          const uint64_t lhs = input(0) & mask;
++          const bool logical = n.op == Op::kLogicalFlags, sub = n.op == Op::kSubFlags;
++          const uint64_t rhs = logical ? 0 : input(1) & mask;
++          const uint64_t value = logical ? lhs : (sub ? lhs - rhs : lhs + rhs) & mask;
++          const uint64_t carry = !logical && (sub ? lhs >= rhs : value < lhs);
++          const uint64_t overflow =
++              logical ? 0
++                      : (((lhs ^ value) & (sub ? lhs ^ rhs : ~(lhs ^ rhs))) >> (n.width - 1)) & 1;
++          result = ((value >> (n.width - 1)) << 3) | ((value == 0) << 2) | (carry << 1) | overflow;
++          break;
++        }
++        case Op::kUlt:
++        case Op::kEqual: {
++          const uint64_t mask = n.width == 32 ? UINT32_MAX : UINT64_MAX;
++          result = n.op == Op::kUlt ? (input(0) & mask) < (input(1) & mask)
++                                    : (input(0) & mask) == (input(1) & mask);
++          break;
++        }
++        case Op::kSelect:
++          result = input(0) ? input(1) : input(2);
++          break;
++        case Op::kAnd:
++          result = input(0) & input(1);
++          break;
++        case Op::kOr:
++          result = input(0) | input(1);
++          break;
++        case Op::kXor:
++          result = input(0) ^ input(1);
++          break;
++        case Op::kNot:
++          result = ~input(0);
++          break;
++        case Op::kMul:
++          result = input(0) * input(1);
++          break;
++        case Op::kMulHighUnsigned:
++          result = (__uint128_t{input(0)} * input(1)) >> 64;
++          break;
++        case Op::kMulHighSigned:
++          result = static_cast<__uint128_t>(__int128_t{std::bit_cast<int64_t>(input(0))} *
++                                            std::bit_cast<int64_t>(input(1))) >>
++                   64;
++          break;
++        case Op::kSignedDivide:
++        case Op::kUnsignedDivide: {
++          const uint64_t mask = n.width == 32 ? UINT32_MAX : UINT64_MAX;
++          const uint64_t a = input(0) & mask, b = input(1) & mask;
++          const bool neg_a = n.op == Op::kSignedDivide && (a >> (n.width - 1));
++          const bool neg_b = n.op == Op::kSignedDivide && (b >> (n.width - 1));
++          const uint64_t mag_a = neg_a ? (-a & mask) : a, mag_b = neg_b ? (-b & mask) : b;
++          result = mag_b ? mag_a / mag_b : 0;
++          if (neg_a != neg_b) result = -result;
++          break;
++        }
++        case Op::kReverseBits:
++          for (unsigned i = 0; i < n.width; ++i)
++            result |= ((input(0) >> i) & 1) << (n.width - 1 - i);
++          break;
++        case Op::kReverseBytes:
++          for (unsigned i = 0; i < n.width; i += 8) {
++            unsigned target = (i / n.immediate) * n.immediate + n.immediate - 8 - i % n.immediate;
++            result |= ((input(0) >> i) & 255) << target;
++          }
++          break;
++        case Op::kCountLeadingZeros:
++        case Op::kCountLeadingSigns: {
++          const uint64_t mask = n.width == 32 ? UINT32_MAX : UINT64_MAX;
++          uint64_t v = input(0) & mask;
++          if (n.op == Op::kCountLeadingSigns && (v >> (n.width - 1))) v ^= mask;
++          result = std::countl_zero(v) - (64 - n.width);
++          if (n.op == Op::kCountLeadingSigns) --result;
++          break;
++        }
++        case Op::kPcAddress:
++          result = (n.shift ? n.pc & ~uint64_t{4095} : n.pc) + n.immediate;
++          break;
++        case Op::kSignExtend: {
++          const uint64_t sign = uint64_t{1} << (n.immediate - 1);
++          result = ((input(0) & (sign | (sign - 1))) ^ sign) - sign;
++          break;
++        }
++        case Op::kShl:
++        case Op::kLsr:
++        case Op::kAsr:
++        case Op::kRor: {
++          const unsigned amount = input(1) & (n.width - 1);
++          const uint64_t mask = n.width == 64 ? UINT64_MAX : UINT32_MAX;
++          const uint64_t v = input(0) & mask;
++          if (n.op == Op::kShl)
++            result = v << amount;
++          else if (n.op == Op::kLsr)
++            result = v >> amount;
++          else if (n.op == Op::kRor)
++            result = amount ? (v >> amount) | (v << (n.width - amount)) : v;
++          else {
++            result = v >> amount;
++            if (amount && (v & (uint64_t{1} << (n.width - 1))))
++              result |= mask << (n.width - amount);
++          }
++          break;
++        }
++        case Op::kBarrier:
++          memory.Barrier(n.shift, n.immediate);
++          values[n.memory_out] = {values[n.memory_in].low + 1, 0};
++          break;
+         case Op::kLoad:
+         case Op::kStore: {
+           bool ok = n.op == Op::kLoad ? memory.Load(input(0), n.access_bytes, result)
+@@ -320,6 +1002,10 @@
+           }
+           if (n.op == Op::kLoad && n.access_bytes < 8)
+             result &= (uint64_t{1} << (8 * n.access_bytes)) - 1;
++          if (n.op == Op::kLoad && n.signed_load) {
++            const uint64_t sign = uint64_t{1} << (8 * n.access_bytes - 1);
++            result = (result ^ sign) - sign;
++          }
+           values[n.memory_out] = {values[n.memory_in].low + 1, 0};
+           break;
+         }
+@@ -333,7 +1019,9 @@
+                 (block.condition_width == 32 ? UINT32_MAX : UINT64_MAX)) != 0;
+     const auto& edge = block.successors[chosen];
+     if (edge.target == kInvalid) {
+-      materialize(edge.arguments, edge.exit_pc);
++      materialize(
++          edge.arguments,
++          block.dynamic_target == kInvalid ? edge.exit_pc : values[block.dynamic_target].low);
+       return {ExecuteStatus::kExit};
+     }
+     std::array<Bits, kSlots> parallel;
+--- a/runtime/arm64/Android.bp
++++ b/runtime/arm64/Android.bp
+@@ -158,6 +158,7 @@
+         "value_optimizer_test.cc",
+         "backend_diagnostics_test.cc",
+         "unified_ir_test.cc",
++        "unified_native_test.cc",
+         "recovery_map_test.cc",
+         "fp_ir_writeback_loongarch64_test.cc",
+         "memory_ir_loongarch64_test.cc",
+--- a/runtime/arm64/aot/mapped_aot_test.cc
++++ b/runtime/arm64/aot/mapped_aot_test.cc
+@@ -15,6 +15,7 @@
+ #include <thread>
+ #include "berberis/guest_os_primitives/guest_map_shadow.h"
+ #include "berberis/guest_state/guest_state.h"
++#include "berberis/lite_translator/unified_native.h"
+ #include "berberis/runtime_primitives/code_pool.h"
+ #include "berberis/runtime_primitives/translation_cache.h"
+ #include "format.h"
+@@ -80,6 +81,24 @@
+     options.params = params_;
+     ASSERT_TRUE(BuildMappedAot(source_, output_, options, &stats_, &error_)) << error_;
+   }
++  void BuildUnified(std::span<const uint32_t> words) {
++    // Prove this exact symbolic unit is accepted by the new emitter, and cap
++    // artifact units to the same boundary. A legacy-success fallback must not
++    // make a test named UnifiedNative appear to establish native coverage.
++    auto probe_params = params_;
++    probe_params.source = GuestCodeView{
++        0x11000, std::span(reinterpret_cast<const uint8_t*>(words.data()), words.size_bytes())};
++    probe_params.end_pc = 0x11000 + words.size_bytes();
++    probe_params.target_hwcap = getauxval(AT_HWCAP);
++    probe_params.symbolic_references = true;
++    MachineCode probe;
++    probe.RecordCodeReferences(true);
++    ASSERT_TRUE(std::get<0>(TryUnifiedNative(0x11000, &probe, probe_params)));
++    AotBuildOptions options;
++    options.params = params_;
++    options.region_bytes = words.size_bytes();
++    ASSERT_TRUE(BuildMappedAot(source_, output_, options, &stats_, &error_)) << error_;
++  }
+   GuestAddr Pc(unsigned i = 0) { return ToGuestAddr(maps_[i]) + 4096; }
+   void Run(HostCodePiece piece, GuestAddr pc, ThreadState& state) {
+     state.cpu.insn_addr = pc;
+@@ -319,7 +338,287 @@
+   EXPECT_TRUE(state.cpu.v[0] == 17u);
+   EXPECT_EQ(state.cpu.insn_addr, Pc(1) + 16);
+   EXPECT_EQ(mprotect(maps_[0], 8192, PROT_READ | PROT_EXEC), 0);
++}
++TEST_F(MappedAotTest, UnifiedNativeRelocatesAndRecoversWithoutAnonymousCodeCopy) {
++  const uint32_t words[]{0x91000400, 0x91000821, 0xf9400142, 0x91000400};
++  ASSERT_TRUE(aot::WriteAt(source_, words, sizeof(words), 4096));
++  params_.enable_unified_native = true;
++  BuildUnified(words);
++  auto image = MappedAotImage::Open(output_, source_, params_, &error_);
++  ASSERT_NE(image, nullptr) << error_;
++  auto wrong = params_;
++  wrong.enable_unified_native = false;
++  EXPECT_EQ(MappedAotImage::Open(output_, source_, wrong, &error_), nullptr);
++  HostCodePiece code{};
++  size_t coverage = 0;
++  ASSERT_TRUE(image->Lookup(4096, Pc(1), &code, &coverage));
++  aot::Header header;
++  aot::Unit unit;
++  aot::Recovery recovery;
++  ASSERT_TRUE(aot::ReadAt(output_, &header, sizeof(header), 0));
++  ASSERT_TRUE(aot::ReadAt(output_, &unit, sizeof(unit), header.index_offset));
++  ASSERT_EQ(unit.guest_size, sizeof(words));
++  ASSERT_EQ(unit.recovery, 1u);
++  ASSERT_TRUE(aot::ReadAt(output_, &recovery, sizeof(recovery), unit.recovery_offset));
++  aot_fault = code.code + recovery.fault;
++  aot_recovery = GetDefaultCodePoolInstance()->FindRecoveryCode(aot_fault);
++  ASSERT_EQ(aot_recovery, code.code + recovery.target);
++  // Existing ownership retains the immutable mapping and recipe after wrapper destruction.
++  image.reset();
++  uint64_t memory = 999;
++  ThreadState normal{};
++  normal.cpu.x[10] = ToGuestAddr(&memory);
++  Run(code, Pc(1), normal);
++  EXPECT_EQ(normal.cpu.x[0], 2u);
++  EXPECT_EQ(normal.cpu.x[1], 2u);
++  EXPECT_EQ(normal.cpu.x[2], 999u);
++  EXPECT_EQ(normal.cpu.insn_addr, Pc(1) + sizeof(words));
++  ASSERT_EQ(mprotect(maps_[0], 8192, PROT_NONE), 0);
++  ThreadState fault{};
++  fault.cpu.x[0] = 100;
++  fault.cpu.x[1] = 200;
++  fault.cpu.x[2] = 77;
++  fault.cpu.x[10] = ToGuestAddr(maps_[0]);
++  struct sigaction action{}, previous{};
++  action.sa_sigaction = AotRecover;
++  action.sa_flags = SA_SIGINFO;
++  sigemptyset(&action.sa_mask);
++  aot_fault_seen = 0;
++  ASSERT_EQ(sigaction(SIGSEGV, &action, &previous), 0);
++  Run(code, Pc(1), fault);
++  ASSERT_EQ(sigaction(SIGSEGV, &previous, nullptr), 0);
++  EXPECT_EQ(aot_fault_seen, 1);
++  EXPECT_EQ(fault.cpu.x[0], 101u);
++  EXPECT_EQ(fault.cpu.x[1], 202u);
++  EXPECT_EQ(fault.cpu.x[2], 77u);
++  EXPECT_EQ(fault.cpu.insn_addr, Pc(1) + 8);
++  ASSERT_EQ(mprotect(maps_[0], 8192, PROT_READ | PROT_EXEC), 0);
+ }
++
++TEST_F(MappedAotTest, UnifiedNativeIntegerExtensionRelocatesAndRecovers) {
++  const uint32_t words[]{0xca010000, 0x93c01c03, 0x38a9c942, 0x91000400};
++  ASSERT_TRUE(aot::WriteAt(source_, words, sizeof(words), 4096));
++  params_.enable_unified_native = true;
++  BuildUnified(words);
++  auto image = MappedAotImage::Open(output_, source_, params_, &error_);
++  ASSERT_NE(image, nullptr) << error_;
++  auto wrong = params_;
++  wrong.enable_unified_native = false;
++  EXPECT_EQ(MappedAotImage::Open(output_, source_, wrong, &error_), nullptr);
++  HostCodePiece code{};
++  size_t coverage = 0;
++  ASSERT_TRUE(image->Lookup(4096, Pc(1), &code, &coverage));
++  aot::Header header;
++  aot::Unit unit;
++  aot::Recovery recovery;
++  ASSERT_TRUE(aot::ReadAt(output_, &header, sizeof(header), 0));
++  ASSERT_TRUE(aot::ReadAt(output_, &unit, sizeof(unit), header.index_offset));
++  ASSERT_EQ(unit.guest_size, sizeof(words));
++  ASSERT_EQ(unit.recovery, 1u);
++  ASSERT_TRUE(aot::ReadAt(output_, &recovery, sizeof(recovery), unit.recovery_offset));
++  aot_fault = code.code + recovery.fault;
++  aot_recovery = GetDefaultCodePoolInstance()->FindRecoveryCode(aot_fault);
++  ASSERT_EQ(aot_recovery, code.code + recovery.target);
++  // Existing ownership retains the immutable mapping and recipe after wrapper destruction.
++  image.reset();
++  uint64_t memory = 0x80;
++  ThreadState normal{};
++  normal.cpu.x[0] = 0x100;
++  normal.cpu.x[1] = 1;
++  normal.cpu.x[10] = ToGuestAddr(&memory);
++  Run(code, Pc(1), normal);
++  EXPECT_EQ(normal.cpu.x[0], 258u);
++  EXPECT_EQ(normal.cpu.x[1], 1u);
++  EXPECT_EQ(normal.cpu.x[3], 0x0200000000000002ULL);
++  EXPECT_EQ(normal.cpu.x[2], uint64_t(-128));
++  EXPECT_EQ(normal.cpu.insn_addr, Pc(1) + sizeof(words));
++  ASSERT_EQ(mprotect(maps_[0], 8192, PROT_NONE), 0);
++  ThreadState fault{};
++  fault.cpu.x[0] = 100;
++  fault.cpu.x[1] = 200;
++  fault.cpu.x[2] = 77;
++  fault.cpu.x[10] = ToGuestAddr(maps_[0]);
++  struct sigaction action{}, previous{};
++  action.sa_sigaction = AotRecover;
++  action.sa_flags = SA_SIGINFO;
++  sigemptyset(&action.sa_mask);
++  aot_fault_seen = 0;
++  ASSERT_EQ(sigaction(SIGSEGV, &action, &previous), 0);
++  Run(code, Pc(1), fault);
++  ASSERT_EQ(sigaction(SIGSEGV, &previous, nullptr), 0);
++  EXPECT_EQ(aot_fault_seen, 1);
++  EXPECT_EQ(fault.cpu.x[0], 172u);
++  EXPECT_EQ(fault.cpu.x[3], (uint64_t{172} >> 7) | (uint64_t{172} << 57));
++  EXPECT_EQ(fault.cpu.x[1], 200u);
++  EXPECT_EQ(fault.cpu.x[2], 77u);
++  EXPECT_EQ(fault.cpu.insn_addr, Pc(1) + 8);
++  ASSERT_EQ(mprotect(maps_[0], 8192, PROT_READ | PROT_EXEC), 0);
++}
++
++TEST_F(MappedAotTest, UnifiedNativePcRelativeMemoryAndCallRelocate) {
++  // ADR x5,.; ADRP x6,.; LDR x7, literal at pc+20; BL outside this unit.
++  const uint32_t words[]{0x10000005, 0x90000006, 0x58000067, 0x94000008};
++  ASSERT_TRUE(aot::WriteAt(source_, words, sizeof(words), 4096));
++  const uint64_t literal = 0x80abcdef12345678ULL;
++  ASSERT_TRUE(aot::WriteAt(source_, &literal, sizeof(literal), 4116));
++  params_.enable_unified_native = true;
++  BuildUnified(words);
++  for (unsigned i = 0; i < 2; ++i) {
++    SCOPED_TRACE(i);
++    auto image = MappedAotImage::Open(output_, source_, params_, &error_);
++    ASSERT_NE(image, nullptr) << error_;
++    HostCodePiece code{};
++    size_t coverage = 0;
++    ASSERT_TRUE(image->Lookup(4096, Pc(i), &code, &coverage));
++    ThreadState state{};
++    Run(code, Pc(i), state);
++    EXPECT_EQ(state.cpu.x[5], Pc(i));
++    EXPECT_EQ(state.cpu.x[6], Pc(i) & ~GuestAddr{4095});
++    EXPECT_EQ(state.cpu.x[7], literal);
++    EXPECT_EQ(state.cpu.x[30], Pc(i) + 16);
++    EXPECT_EQ(state.cpu.insn_addr, Pc(i) + 44);
++  }
++}
++TEST_F(MappedAotTest, UnifiedNativeIndirectDispatchTableRelocates) {
++  const uint32_t words[]{0x91000400, 0x91000400, 0x91000400, 0xd63f00a0};
++  ASSERT_TRUE(aot::WriteAt(source_, words, sizeof(words), 4096));
++  params_.enable_unified_native = true;
++  params_.allow_dispatch = true;
++  BuildUnified(words);
++  auto* cache = TranslationCache::GetInstance();
++  for (unsigned i = 0; i < 2; ++i) {
++    SCOPED_TRACE(i);
++    auto image = MappedAotImage::Open(output_, source_, params_, &error_);
++    ASSERT_NE(image, nullptr) << error_;
++    HostCodePiece code{};
++    size_t coverage = 0;
++    ASSERT_TRUE(image->Lookup(4096, Pc(i), &code, &coverage));
++    auto target = Pc(i) + 128;
++    ASSERT_TRUE(cache->SetStop(target));
++    ThreadState state{};
++    state.cpu.x[0] = 100;
++    state.cpu.x[5] = target;
++    Run(code, Pc(i), state);
++    EXPECT_EQ(state.cpu.x[0], 103u);
++    EXPECT_EQ(state.cpu.x[30], Pc(i) + 16);
++    EXPECT_EQ(state.cpu.insn_addr, target);
++    cache->TestingClearStop(target);
++  }
++}
++TEST_F(MappedAotTest, UnifiedNativePairSecondFaultAfterRelocation) {
++  const uint32_t words[]{0x91000400, 0xa8c10540, 0x91000400, 0xd503201f};  // ldp x0,x1,[x10],#16
++  ASSERT_TRUE(aot::WriteAt(source_, words, sizeof(words), 4096));
++  params_.enable_unified_native = true;
++  BuildUnified(words);
++  auto image = MappedAotImage::Open(output_, source_, params_, &error_);
++  ASSERT_NE(image, nullptr) << error_;
++  HostCodePiece code{};
++  size_t coverage = 0;
++  ASSERT_TRUE(image->Lookup(4096, Pc(1), &code, &coverage));
++  aot::Header header;
++  aot::Unit unit;
++  aot::Recovery recovery;
++  ASSERT_TRUE(aot::ReadAt(output_, &header, sizeof(header), 0));
++  ASSERT_TRUE(aot::ReadAt(output_, &unit, sizeof(unit), header.index_offset));
++  ASSERT_EQ(unit.recovery, 2u);
++  ASSERT_TRUE(
++      aot::ReadAt(output_, &recovery, sizeof(recovery), unit.recovery_offset + sizeof(recovery)));
++  aot_fault = code.code + recovery.fault;
++  aot_recovery = GetDefaultCodePoolInstance()->FindRecoveryCode(aot_fault);
++  ASSERT_EQ(aot_recovery, code.code + recovery.target);
++  auto* memory = static_cast<uint8_t*>(
++      mmap(nullptr, 8192, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0));
++  ASSERT_NE(memory, MAP_FAILED);
++  ASSERT_EQ(mprotect(memory + 4096, 4096, PROT_NONE), 0);
++  ThreadState state{};
++  state.cpu.x[0] = 100;
++  state.cpu.x[1] = 200;
++  state.cpu.x[10] = ToGuestAddr(memory + 4088);
++  struct sigaction action{}, previous{};
++  action.sa_sigaction = AotRecover;
++  action.sa_flags = SA_SIGINFO;
++  sigemptyset(&action.sa_mask);
++  aot_fault_seen = 0;
++  ASSERT_EQ(sigaction(SIGSEGV, &action, &previous), 0);
++  Run(code, Pc(1), state);
++  ASSERT_EQ(sigaction(SIGSEGV, &previous, nullptr), 0);
++  EXPECT_EQ(aot_fault_seen, 1);
++  EXPECT_EQ(state.cpu.x[0], 101u);
++  EXPECT_EQ(state.cpu.x[1], 200u);
++  EXPECT_EQ(state.cpu.x[10], ToGuestAddr(memory + 4088));
++  EXPECT_EQ(state.cpu.insn_addr, Pc(1) + 4);
++  ASSERT_EQ(munmap(memory, 8192), 0);
++}
++TEST_F(MappedAotTest, UnifiedNativeFlagsRelocateAndRecover) {
++  const uint32_t words[]{0xab010002, 0x9a812003, 0xf940015f, 0xeb00001f};
++  ASSERT_TRUE(aot::WriteAt(source_, words, sizeof(words), 4096));
++  params_.enable_unified_native = true;
++  BuildUnified(words);
++  auto image = MappedAotImage::Open(output_, source_, params_, &error_);
++  ASSERT_NE(image, nullptr) << error_;
++  auto wrong = params_;
++  wrong.enable_unified_native = false;
++  EXPECT_EQ(MappedAotImage::Open(output_, source_, wrong, &error_), nullptr);
++  HostCodePiece code{};
++  size_t coverage = 0;
++  ASSERT_TRUE(image->Lookup(4096, Pc(1), &code, &coverage));
++  aot::Header header;
++  aot::Unit unit;
++  aot::Recovery recovery;
++  ASSERT_TRUE(aot::ReadAt(output_, &header, sizeof(header), 0));
++  ASSERT_TRUE(aot::ReadAt(output_, &unit, sizeof(unit), header.index_offset));
++  ASSERT_EQ(unit.guest_size, sizeof(words));
++  ASSERT_EQ(unit.recovery, 1u);
++  ASSERT_TRUE(aot::ReadAt(output_, &recovery, sizeof(recovery), unit.recovery_offset));
++  aot_fault = code.code + recovery.fault;
++  aot_recovery = GetDefaultCodePoolInstance()->FindRecoveryCode(aot_fault);
++  ASSERT_EQ(aot_recovery, code.code + recovery.target);
++  // Existing ownership retains the immutable mapping and recipe after wrapper destruction.
++  image.reset();
++  uint64_t memory = 0x80;
++  ThreadState normal{};
++  normal.cpu.x[0] = UINT64_MAX;
++  normal.cpu.x[1] = 1;
++  normal.cpu.x[10] = ToGuestAddr(&memory);
++  normal.cpu.cached_fpcr = 0x1000000;
++  normal.cpu.emulated_fpsr = 0x8000002;
++  Run(code, Pc(1), normal);
++  EXPECT_EQ(normal.cpu.x[0], UINT64_MAX);
++  EXPECT_EQ(normal.cpu.flags, 6u);
++  EXPECT_EQ(normal.cpu.cached_fpcr, 0x1000000u);
++  EXPECT_EQ(normal.cpu.emulated_fpsr, 0x8000002u);
++  EXPECT_EQ(normal.cpu.x[1], 1u);
++  EXPECT_EQ(normal.cpu.x[3], UINT64_MAX);
++  EXPECT_EQ(normal.cpu.x[2], 0u);
++  EXPECT_EQ(normal.cpu.insn_addr, Pc(1) + sizeof(words));
++  ASSERT_EQ(mprotect(maps_[0], 8192, PROT_NONE), 0);
++  ThreadState fault{};
++  fault.cpu.x[0] = 0x7fffffffffffffffULL;
++  fault.cpu.x[1] = 1;
++  fault.cpu.x[2] = 77;
++  fault.cpu.x[10] = ToGuestAddr(maps_[0]);
++  fault.cpu.cached_fpcr = 0x1000000;
++  fault.cpu.emulated_fpsr = 0x8000002;
++  struct sigaction action{}, previous{};
++  action.sa_sigaction = AotRecover;
++  action.sa_flags = SA_SIGINFO;
++  sigemptyset(&action.sa_mask);
++  aot_fault_seen = 0;
++  ASSERT_EQ(sigaction(SIGSEGV, &action, &previous), 0);
++  Run(code, Pc(1), fault);
++  ASSERT_EQ(sigaction(SIGSEGV, &previous, nullptr), 0);
++  EXPECT_EQ(aot_fault_seen, 1);
++  EXPECT_EQ(fault.cpu.x[0], 0x7fffffffffffffffULL);
++  EXPECT_EQ(fault.cpu.x[1], 1u);
++  EXPECT_EQ(fault.cpu.x[2], 0x8000000000000000ULL);
++  EXPECT_EQ(fault.cpu.x[3], 1u);
++  EXPECT_EQ(fault.cpu.flags, 9u);
++  EXPECT_EQ(fault.cpu.cached_fpcr, 0x1000000u);
++  EXPECT_EQ(fault.cpu.emulated_fpsr, 0x8000002u);
++  EXPECT_EQ(fault.cpu.insn_addr, Pc(1) + 8);
++  ASSERT_EQ(mprotect(maps_[0], 8192, PROT_READ | PROT_EXEC), 0);
++}
++
+ TEST_F(MappedAotTest, ArtifactSurvivesFreshExecAndAslr) {
+   Build();
+   std::string descriptors = std::to_string(source_) + "," + std::to_string(output_);
+--- a/runtime/arm64/translator_loongarch64.cc
++++ b/runtime/arm64/translator_loongarch64.cc
+@@ -71,6 +71,7 @@
+ uint32_t g_max_region_insns = kDefaultMaxRegionInsns;
+ bool g_runtime_diagnostics_enabled;
+ bool g_integer_ir_enabled;
++bool g_unified_native_enabled = false;
+ bool g_memory_ir_enabled = true;
+ bool g_address_folding_enabled = true;
+ bool g_forward_links_enabled = true;
+@@ -265,34 +266,41 @@
+     ADD_STAGE(ir_spans);
+     ADD_STAGE(direct_analysis_instructions);
+     ADD_STAGE(decoded_analysis_instructions);
++    ADD_STAGE(unified_native_regions);
++    ADD_STAGE(unified_native_instructions);
++    ADD_STAGE(unified_native_spills);
+ #undef ADD_STAGE
+     const bool sample_attempts = (sum.attempts & (sum.attempts - 1)) == 0;
+     const bool sample_install = installed && (sum.installs & (sum.installs - 1)) == 0;
+     if (!sample_attempts && !sample_install) return;
+     const auto& m = sum.stages;
+-    TRACE_AND_ALOGD("berberis-la64: compile-stats tier=%u attempts=%" PRIu64 " installs=%" PRIu64
+-                    " total_ns=%" PRIu64 " lookup_ns=%" PRIu64 " decode_ns=%" PRIu64
+-                    " optimize_ns=%" PRIu64 " analysis_ns=%" PRIu64 " emit_ns=%" PRIu64
+-                    " install_ns=%" PRIu64 " profile_ns=%" PRIu64 " ir_regions=%" PRIu64
+-                    " ir_insns=%" PRIu64 " ir_folds=%" PRIu64 " ir_spans=%" PRIu64
+-                    " direct_analysis_insns=%" PRIu64 " decoded_analysis_insns=%" PRIu64,
+-                    gear_up_ ? 2u : 1u,
+-                    sum.attempts,
+-                    sum.installs,
+-                    m.total_ns,
+-                    m.lookup_ns,
+-                    m.decode_ns,
+-                    m.optimize_ns,
+-                    m.analysis_ns,
+-                    m.emit_ns,
+-                    m.install_ns,
+-                    m.profile_ns,
+-                    m.ir_regions,
+-                    m.ir_instructions,
+-                    m.ir_folds,
+-                    m.ir_spans,
+-                    m.direct_analysis_instructions,
+-                    m.decoded_analysis_instructions);
++    TRACE_AND_ALOGD(
++        "berberis-la64: compile-stats tier=%u attempts=%" PRIu64 " installs=%" PRIu64
++        " total_ns=%" PRIu64 " lookup_ns=%" PRIu64 " decode_ns=%" PRIu64 " optimize_ns=%" PRIu64
++        " analysis_ns=%" PRIu64 " emit_ns=%" PRIu64 " install_ns=%" PRIu64 " profile_ns=%" PRIu64
++        " ir_regions=%" PRIu64 " ir_insns=%" PRIu64 " ir_folds=%" PRIu64 " ir_spans=%" PRIu64
++        " direct_analysis_insns=%" PRIu64 " decoded_analysis_insns=%" PRIu64
++        " unified_regions=%" PRIu64 " unified_insns=%" PRIu64 " unified_spills=%" PRIu64,
++        gear_up_ ? 2u : 1u,
++        sum.attempts,
++        sum.installs,
++        m.total_ns,
++        m.lookup_ns,
++        m.decode_ns,
++        m.optimize_ns,
++        m.analysis_ns,
++        m.emit_ns,
++        m.install_ns,
++        m.profile_ns,
++        m.ir_regions,
++        m.ir_instructions,
++        m.ir_folds,
++        m.ir_spans,
++        m.direct_analysis_instructions,
++        m.decoded_analysis_instructions,
++        m.unified_native_regions,
++        m.unified_native_instructions,
++        m.unified_native_spills);
+   }
+   TranslationMetrics metrics;
+   bool installed = false;
+@@ -304,6 +312,8 @@
+ };
+ 
+ void UpdateIntegerIRMode() {
++  const char* unified = getenv("BERBERIS_UNIFIED_NATIVE");
++  g_unified_native_enabled = unified && strcmp(unified, "1") == 0;
+   static ConfigStr config("BERBERIS_INTEGER_IR", "berberis.integer_ir");
+   const char* value = config.get();
+   g_integer_ir_enabled = value && strcmp(value, "1") == 0;
+@@ -451,6 +461,7 @@
+     cache_params.counter_location = nullptr;
+     cache_params.enable_reg_mapping = true;
+     cache_params.enable_integer_ir = g_integer_ir_enabled;
++    cache_params.enable_unified_native = g_unified_native_enabled;
+     cache_params.enable_forward_links = g_forward_links_enabled;
+     cache_params.enable_region_bundles = g_region_bundles_enabled;
+   }
+@@ -536,6 +547,7 @@
+     LiteTranslateParams params;
+     params.enable_reg_mapping = gear_up;
+     params.enable_integer_ir = gear_up && g_integer_ir_enabled;
++    params.enable_unified_native = g_unified_native_enabled;
+     params.enable_memory_ir = g_memory_ir_enabled;
+     params.enable_address_folding = g_address_folding_enabled;
+     params.enable_forward_links = gear_up && g_forward_links_enabled;
+@@ -649,6 +661,7 @@
+     hot.enable_reg_mapping = true;
+     hot.enable_guest_memory = true;
+     hot.enable_integer_ir = g_integer_ir_enabled;
++    hot.enable_unified_native = g_unified_native_enabled;
+     hot.enable_memory_ir = g_memory_ir_enabled;
+     hot.enable_address_folding = g_address_folding_enabled;
+     hot.enable_forward_links = g_forward_links_enabled;
+--- /dev/null
++++ b/runtime/arm64/unified_native_test.cc
+@@ -0,0 +1,1225 @@
++// Copyright (C) 2026 The Android Open Source Project
++// SPDX-License-Identifier: Apache-2.0
++#include "berberis/lite_translator/unified_native.h"
++#include <pthread.h>
++#include <signal.h>
++#include <sys/mman.h>
++#include <ucontext.h>
++#include <unistd.h>
++#include <algorithm>
++#include <array>
++#include <chrono>
++#include <cstring>
++#include <thread>
++#include <vector>
++#include "berberis/guest_state/guest_state.h"
++#include "berberis/interpreter/arm64/interpreter.h"
++#include "berberis/lite_translator/lite_translate_region.h"
++#include "berberis/optimizing_translator/native_allocation.h"
++#include "berberis/runtime_primitives/code_pool.h"
++#include "berberis/runtime_primitives/recovery_code.h"
++#include "berberis/runtime_primitives/runtime_library.h"
++#include "berberis/runtime_primitives/translation_cache.h"
++#include "berberis/test_utils/scoped_exec_region.h"
++#include "gtest/gtest.h"
++
++namespace berberis {
++namespace {
++uint64_t Rand(uint64_t& x) {
++  x ^= x << 13;
++  x ^= x >> 7;
++  return x ^= x << 17;
++}
++uint32_t Cbnz(unsigned r, int delta) {
++  return 0xb5000000u | ((uint32_t(delta) & 0x7ffff) << 5) | r;
++}
++void Compare(const CPUState& a, const CPUState& b) {
++  for (unsigned i = 0; i < 31; ++i) EXPECT_EQ(a.x[i], b.x[i]) << i;
++  EXPECT_EQ(a.sp, b.sp);
++  EXPECT_EQ(a.flags, b.flags);
++  EXPECT_EQ(a.cached_fpcr, b.cached_fpcr);
++  EXPECT_EQ(a.emulated_fpsr, b.emulated_fpsr);
++  EXPECT_EQ(a.insn_addr, b.insn_addr);
++  for (unsigned i = 0; i < 32; ++i) EXPECT_TRUE(a.v[i] == b.v[i]) << i;
++}
++void Compile(const std::vector<uint32_t>& words,
++             MachineCode& code,
++             TranslationMetrics& m,
++             bool lbt = true,
++             bool conditions = true,
++             bool spans = true) {
++  InitHostEntries();
++  LiteTranslateParams p;
++  p.allow_dispatch = false;
++  p.enable_integer_ir = true;
++  p.enable_unified_native = true;
++  p.enable_forward_links = true;
++  p.metrics = &m;
++  p.enable_lbt = lbt;
++  p.enable_lbt_conditions = conditions;
++  p.enable_lbt_flag_spans = spans;
++  p.end_pc = ToGuestAddr(words.data() + words.size());
++  auto [ok, end] = TryLiteTranslateRegion(ToGuestAddr(words.data()), &code, p);
++  ASSERT_TRUE(ok);
++  ASSERT_EQ(end, p.end_pc);
++  ASSERT_EQ(m.unified_native_regions, 1u);
++}
++void ExecuteNative(HostCodeAddr code, const std::vector<uint32_t>& words, ThreadState& state) {
++  state.cpu.insn_addr = ToGuestAddr(words.data());
++  SetResidence(state, kOutsideGeneratedCode);
++  berberis_RunGeneratedCode(&state, AsHostCode(code));
++}
++class NoMemory : public opt::Memory {
++ public:
++  bool Load(uint64_t, unsigned, uint64_t&) override {
++    ADD_FAILURE();
++    return false;
++  }
++  bool Store(uint64_t, unsigned, uint64_t) override {
++    ADD_FAILURE();
++    return false;
++  }
++};
++void Differential(const std::vector<uint32_t>& words,
++                  unsigned trials,
++                  bool lbt = true,
++                  bool conditions = true,
++                  bool spans = true) {
++  MachineCode code;
++  TranslationMetrics m;
++  Compile(words, code, m, lbt, conditions, spans);
++  ASSERT_EQ(m.unified_native_regions, 1u);
++  ScopedExecRegion exec(&code);
++  auto ir = opt::BuildArm64Region(words, ToGuestAddr(words.data()));
++  ASSERT_TRUE(ir.region);
++  NoMemory memory;
++  uint64_t seed = 0xadf2796b123;
++  for (unsigned trial = 0; trial < trials; ++trial) {
++    SCOPED_TRACE(trial);
++    ThreadState actual{}, expected{};
++    for (auto& x : actual.cpu.x) x = Rand(seed);
++    constexpr uint64_t extremes[] = {0,
++                                     1,
++                                     UINT64_MAX,
++                                     0x8000000000000000ULL,
++                                     0x7fffffffffffffffULL,
++                                     0xffffffff,
++                                     0x80000000,
++                                     0x7fffffff};
++    actual.cpu.x[0] = extremes[trial % 8];
++    actual.cpu.x[1] = extremes[(trial / 8) % 8];
++    actual.cpu.x[9] = trial % 7 + 1;
++    actual.cpu.x[8] = trial % 2;
++    actual.cpu.sp = Rand(seed);
++    actual.cpu.flags = (trial / 64 + trial) & 15;
++    actual.cpu.cached_fpcr = 0x1000000;
++    actual.cpu.emulated_fpsr = 0x8000002;
++    for (auto& v : actual.cpu.v) v = (__uint128_t{Rand(seed)} << 64) | Rand(seed);
++    opt::GuestState reference;
++    for (unsigned r = 0; r < 31; ++r) reference.slots[r].low = actual.cpu.x[r];
++    reference.slots[31].low = actual.cpu.sp;
++    reference.slots[opt::kNzcvSlot].low = actual.cpu.flags;
++    ASSERT_EQ(opt::Execute(*ir.region, reference, memory).status, opt::ExecuteStatus::kExit);
++    expected.cpu = actual.cpu;
++    expected.cpu.insn_addr = ToGuestAddr(words.data());
++    for (unsigned steps = 0; expected.cpu.insn_addr >= ToGuestAddr(words.data()) &&
++                             expected.cpu.insn_addr < ToGuestAddr(words.data() + words.size());
++         ++steps) {
++      ASSERT_LT(steps, 10000u);
++      InterpretInsn(&expected);
++    }
++    ExecuteNative(exec.GetHostCodeAddr(), words, actual);
++    Compare(actual.cpu, expected.cpu);
++    for (unsigned r = 0; r < 31; ++r) EXPECT_EQ(reference.slots[r].low, expected.cpu.x[r]) << r;
++    EXPECT_EQ(reference.slots[31].low, expected.cpu.sp);
++    EXPECT_EQ(reference.slots[opt::kNzcvSlot].low, expected.cpu.flags);
++    EXPECT_EQ(reference.pc, expected.cpu.insn_addr);
++  }
++}
++TEST(UnifiedNativeTest, DivideAndWideMultiplyExtremeInputsAndAliases) {
++  for (uint32_t opcode :
++       {0x1ac00800u, 0x1ac00c00u, 0x9ac00800u, 0x9ac00c00u, 0x9b407c00u, 0x9bc07c00u})
++    for (unsigned rd : {0u, 1u, 2u, 31u})
++      for (unsigned rn : {0u, 2u, 31u})
++        for (unsigned rm : {1u, 2u, 31u}) {
++          uint32_t op = opcode | (rm << 16) | (rn << 5) | rd;
++          // A live flag owner must also survive the new integer instructions.
++          Differential({0xeb01001f, op, 0x9a810007, 0x910004e7}, 64);
++        }
++  for (uint32_t opcode : {0x9b200000u, 0x9b208000u, 0x9ba00000u, 0x9ba08000u})
++    for (unsigned ra : {0u, 1u, 2u, 31u})
++      for (unsigned rd : {0u, 1u, 2u, 31u}) {
++        uint32_t op = opcode | (1u << 16) | (ra << 10) | rd;
++        Differential({0x9100054a, op, 0x9100054a, 0x9100054a}, 128);
++      }
++}
++TEST(UnifiedNativeTest, UnaryBitOperationsAndPcAddresses) {
++  for (unsigned width : {32u, 64u})
++    for (unsigned op = 0; op <= 5; ++op) {
++      if (width == 32 && op == 3) continue;
++      for (unsigned rn : {0u, 1u, 2u, 31u})
++        for (unsigned rd : {0u, 1u, 31u}) {
++          uint32_t insn = (width == 64 ? 0xdac00000u : 0x5ac00000u) | (op << 10) | (rn << 5) | rd;
++          Differential({0x9100054a, insn, 0x9100054a, 0x9100054a}, 128);
++        }
++    }
++  for (bool page : {false, true})
++    for (int offset : {0, 1, -1, 1048575, -1048576}) {
++      uint32_t imm = uint32_t(offset) & 0x1fffff;
++      uint32_t op = (page ? 0x90000000u : 0x10000000u) | ((imm & 3) << 29) | ((imm >> 2) << 5);
++      Differential({op, op | 1, op | 31, 0x91000421}, 32);
++      std::vector<uint32_t> words{op, op | 1, op | 31, 0x91000421};
++      MachineCode code;
++      TranslationMetrics m;
++      Compile(words, code, m);
++      ScopedExecRegion exec(&code);
++      // Execute the same generated code with a guest root on a different page
++      // and page offset. ADRP must derive its page from the current guest PC.
++      void* relocated =
++          mmap(nullptr, 8192, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
++      ASSERT_NE(relocated, MAP_FAILED);
++      auto* guest = reinterpret_cast<uint32_t*>(static_cast<char*>(relocated) + 4076);
++      std::copy(words.begin(), words.end(), guest);
++      ThreadState actual{}, expected{};
++      actual.cpu.insn_addr = ToGuestAddr(guest);
++      expected.cpu = actual.cpu;
++      for (unsigned i = 0; i < words.size(); ++i) InterpretInsn(&expected);
++      SetResidence(actual, kOutsideGeneratedCode);
++      berberis_RunGeneratedCode(&actual, AsHostCode(exec.GetHostCodeAddr()));
++      Compare(actual.cpu, expected.cpu);
++      ASSERT_EQ(munmap(relocated, 8192), 0);
++    }
++  for (uint32_t invalid : {0x5ac00c00u, 0xdac01800u, 0x1b407c00u, 0x5ac10800u})
++    EXPECT_FALSE(opt::SupportsArm64(invalid, 0x4000));
++}
++TEST(UnifiedNativeTest, CallsAndIndirectBranchesReadTargetsBeforeLinkUpdate) {
++  for (uint32_t opcode : {0xd61f0000u, 0xd63f0000u, 0xd65f0000u})
++    for (unsigned rn : {0u, 1u, 2u, 30u, 31u}) {
++      uint32_t branch = opcode | (rn << 5);
++      Differential({0x91000442, 0xb10004c6, 0x9100054a, branch}, 128);
++    }
++  Differential({0x91000442, 0xb10004c6, 0x9100054a, 0x94000004}, 128);
++  // An internal BL records a relocatable return PC and carries dirty state.
++  Differential({0x94000002, 0x91000442, 0x910004c6, 0x9100054a}, 128);
++}
++TEST(UnifiedNativeTest, IndirectTargetSurvivesSpillsAndLinkMaterialization) {
++  std::vector<uint32_t> words;
++  for (unsigned r = 0; r < 31; ++r) words.push_back(0x91000000u | ((r + 1) << 10) | (r << 5) | r);
++  words.push_back(0xd63f03c0);  // blr x30, target must be captured before overwriting LR
++  MachineCode code;
++  TranslationMetrics m;
++  Compile(words, code, m);
++  ASSERT_GT(m.unified_native_spills, 0u);
++  Differential(words, 128);
++}
++TEST(UnifiedNativeTest, IndirectDispatchUsesLiveCacheAndHonorsPendingSignals) {
++  static std::vector<uint32_t> target{0x91000400, 0x91000400, 0x91000400, 0x91000400};
++  std::vector<uint32_t> caller{0x91000400, 0x91000400, 0x91000400, 0xd63f00a0};  // blr x5
++  auto* cache = TranslationCache::GetInstance();
++  const auto pc = ToGuestAddr(target.data());
++  cache->InvalidateGuestRange(pc, pc + target.size() * 4);
++  LiteTranslateParams p;
++  p.enable_unified_native = true;
++  p.enable_integer_ir = true;
++  p.allow_dispatch = true;
++  p.end_pc = ToGuestAddr(caller.data() + caller.size());
++  MachineCode code;
++  ASSERT_TRUE(std::get<0>(TryUnifiedNative(ToGuestAddr(caller.data()), &code, p)));
++  ScopedExecRegion exec(&code);
++  for (unsigned increment : {1u, 2u}) {
++    SCOPED_TRACE(increment);
++    // Keep each publication independent of a prior test iteration.
++    cache->InvalidateGuestRange(pc, pc + target.size() * 4);
++    for (auto& word : target) word = 0x91000000u | (increment << 10);
++    MachineCode child;
++    TranslationMetrics m;
++    Compile(target, child, m);
++    ScopedExecRegion child_exec(&child);
++    auto* entry = cache->AddAndLockForTranslation(pc, 0);
++    ASSERT_NE(entry, nullptr);
++    cache->SetTranslatedAndUnlock(
++        pc,
++        entry,
++        target.size() * 4,
++        GuestCodeEntry::Kind::kLiteOptimized,
++        {child_exec.GetHostCodeAddr(), static_cast<uint32_t>(child.install_size())});
++    for (bool pending : {false, true})
++      for (uint64_t tag : {uint64_t{0}, uint64_t{0xab00000000000000ULL}}) {
++        ThreadState state{};
++        state.cpu.x[5] = pc | tag;
++        state.cpu.flags = 13;
++        if (pending) state.pending_signals_status.store(kPendingSignalsPresent);
++        ExecuteNative(exec.GetHostCodeAddr(), caller, state);
++        EXPECT_EQ(state.cpu.x[0], pending ? 3u : 3u + 4 * increment);
++        EXPECT_EQ(state.cpu.x[30], ToGuestAddr(caller.data() + caller.size()));
++        EXPECT_EQ(state.cpu.insn_addr, (pc | tag) + (pending ? 0 : 16));
++        EXPECT_EQ(state.cpu.flags, 13u);
++      }
++    EXPECT_TRUE(cache->InvalidateGuestRange(pc, pc + target.size() * 4));
++    // Replace the invalidated slot with the normal stop sentinel. This proves
++    // the caller reloads the live slot without depending on the process-wide
++    // interpreter mode or executing past this four-word private fixture.
++    ASSERT_TRUE(cache->SetStop(pc));
++    ThreadState invalidated{};
++    invalidated.cpu.x[5] = pc;
++    ExecuteNative(exec.GetHostCodeAddr(), caller, invalidated);
++    EXPECT_EQ(invalidated.cpu.x[0], 3u);
++    EXPECT_EQ(invalidated.cpu.insn_addr, pc);
++    cache->TestingClearStop(pc);
++  }
++}
++TEST(UnifiedNativeTest, BarriersAndNzcvSystemAccessPreserveExactState) {
++  for (unsigned option = 0; option < 16; ++option) {
++    Differential({0x91000400,
++                  0xd503309fu | (option << 8),
++                  0xd50330bfu | (option << 8),
++                  0xd50330dfu | (option << 8)},
++                 64);
++  }
++  for (unsigned source : {0u, 1u, 2u, 31u})
++    for (unsigned cc = 0; cc < 16; ++cc) {
++      // The MSR overwrites prior LBT flags; CSEL must not reuse their owner.
++      Differential({0xeb01001f, 0xd51b4200u | source, 0x9a810004u | (cc << 12), 0xd53b4203}, 128);
++    }
++  Differential({0xd51b421f, 0xd53b421f, 0xd53b4201, 0xd503201f}, 64);
++}
++TEST(UnifiedNativeTest, RandomIntegerProgramsMatchIndependentInterpreter) {
++  uint64_t seed = 0x8734244a12;
++  for (unsigned program = 0; program < 200; ++program) {
++    std::vector<uint32_t> words;
++    for (unsigned i = 0; i < 48; ++i) {
++      auto bits = Rand(seed);
++      unsigned rd = bits & 31, rn = (bits >> 5) & 31, rm = (bits >> 10) & 31;
++      uint32_t wide = (bits & (1u << 15)) ? 0x80000000 : 0,
++               sub = (bits & (1u << 16)) ? 0x40000000 : 0;
++      if (i % 3 == 0)
++        words.push_back(wide | 0x52800000u | (((bits >> 20) & 0xffff) << 5) | rd);
++      else if (i % 3 == 1)
++        words.push_back(wide | sub | 0x0b000000u | (rm << 16) | (rn << 5) | rd);
++      else
++        words.push_back(wide | sub | 0x11000000u | (((bits >> 20) & 4095) << 10) | (rn << 5) | rd);
++    }
++    SCOPED_TRACE(program);
++    Differential(words, 8);
++  }
++}
++TEST(UnifiedNativeTest, FlagArithmeticCarryAndExtendedOperands) {
++  for (unsigned wide = 0; wide < 2; ++wide)
++    for (unsigned sub = 0; sub < 2; ++sub) {
++      uint32_t sf = wide << 31, op = sub << 30;
++      for (unsigned flag = 0; flag < 2; ++flag) {
++        const uint32_t carry = sf | op | (flag << 29) | 0x1a010002u;
++        // Exercise all operand extremes and both input carry states, then consume
++        // generated flags before subsequent writes can hide a wrong result.
++        Differential({carry, 0x9a9f37e3, carry ^ 3, 0x9a9f77e4}, 1024);
++        for (unsigned extend = 0; extend < 8; ++extend)
++          for (unsigned shift : {0u, 1u, 4u}) {
++            uint32_t code = sf | op | (flag << 29) | 0x0b210000u | (extend << 13) | (shift << 10);
++            Differential({code | 2, code | 0, code | (31 << 5) | 31, 0x9a9f37e3}, 64);
++          }
++      }
++      for (unsigned kind = 0; kind < 3; ++kind)
++        for (unsigned shift : {0u, 1u, 31u, wide ? 63u : 7u}) {
++          uint32_t code = sf | op | 0x2b010000u | (kind << 22) | (shift << 10);
++          Differential({code | 2, 0x9a9f37e3, code | 31, 0x9a9f77e4}, 128);
++        }
++      for (unsigned imm : {0u, 1u, 4095u})
++        for (unsigned shift : {0u, 1u}) {
++          uint32_t code = sf | op | 0x31000000u | (shift << 22) | (imm << 10);
++          Differential({code | 2, code | (31 << 5) | 31, 0x9a9f37e3, code | 0}, 128);
++        }
++    }
++}
++TEST(UnifiedNativeTest, SoftwareFlagLoweringWithoutLbt) {
++  for (unsigned wide = 0; wide < 2; ++wide)
++    for (unsigned sub = 0; sub < 2; ++sub) {
++      const uint32_t code = (wide << 31) | (sub << 30) | 0x2b010000u;
++      Differential({code | 2, 0x9a9f37e3, code | 31, 0x9a9f77e4}, 1024, false);
++      const uint32_t compare = (wide << 31) | (sub << 30) | 0x3a41000fu;
++      Differential({compare, 0x9a9f37e3, compare | 0x800, 0x9a9f77e4}, 128, false);
++    }
++}
++TEST(UnifiedNativeTest, LogicalFlagsAndZeroRegister) {
++  for (unsigned wide = 0; wide < 2; ++wide)
++    for (unsigned invert = 0; invert < 2; ++invert)
++      for (unsigned shift = 0; shift < 4; ++shift) {
++        uint32_t code = (wide << 31) | 0x6a010000u | (invert << 21) | (shift << 22) | (7 << 10);
++        Differential({code | 2, 0x9a9f37e3, code | 31, 0x9a9f77e4}, 128);
++      }
++  Differential({0xf2401c02, 0x9a9f37e3, 0x72001c1f, 0x9a9f77e4}, 128);
++}
++TEST(UnifiedNativeTest, ConditionalSelectCompareAndAllConditions) {
++  for (unsigned wide = 0; wide < 2; ++wide)
++    for (unsigned cc = 0; cc < 16; ++cc) {
++      for (unsigned op = 0; op < 4; ++op) {
++        uint32_t code =
++            (wide << 31) | 0x1a810000u | (cc << 12) | ((op >> 1) << 30) | ((op & 1) << 10);
++        Differential({code | 2, code | 0, code | 33, code | 31}, 256);
++      }
++      for (unsigned sub = 0; sub < 2; ++sub)
++        for (unsigned immediate = 0; immediate < 2; ++immediate)
++          for (unsigned nzcv = 0; nzcv < 16; ++nzcv) {
++            uint32_t code =
++                (wide << 31) | (sub << 30) | 0x3a410000u | (cc << 12) | (immediate << 11) | nzcv;
++            Differential({code, 0x9a9f37e3, code | (31 << 5), 0x9a9f77e4}, 32);
++          }
++    }
++}
++TEST(UnifiedNativeTest, ConditionsUseTheirOwnFlagsAcrossHardwareAndSoftwareWriters) {
++  for (bool lbt : {false, true})
++    for (unsigned wide = 0; wide < 2; ++wide)
++      for (unsigned sub = 0; sub < 2; ++sub)
++        for (unsigned cc = 0; cc < 16; ++cc) {
++          uint32_t arithmetic = (wide << 31) | (sub << 30) | 0x2b010002u;
++          uint32_t select = (wide << 31) | 0x1a810000u | (cc << 12);
++          uint32_t logical = (wide << 31) | 0x6a01001fu;
++          uint32_t compare = (wide << 31) | 0x7a410000u | (cc << 12) | (15 - cc);
++          Differential(
++              {arithmetic, select | 3, logical, select | 4, compare, select | 5}, 256, lbt);
++          // The join has two flag producers. Its first instruction cannot
++          // assume the last producer encountered in code-emission order ran.
++          Differential({0xb4000068, arithmetic, 0x14000002, logical, select | 3}, 128, lbt);
++        }
++}
++TEST(UnifiedNativeTest, ConditionReuseControlsAndFlagPreservingSpans) {
++  for (bool reuse : {false, true})
++    for (bool spans : {false, true})
++      for (unsigned cc = 0; cc < 16; ++cc) {
++        uint32_t select = 0x9a810000u | (cc << 12);
++        Differential({0xeb01001f, 0x910004e7, select | 3, select | 4}, 256, true, reuse, spans);
++      }
++}
++TEST(UnifiedNativeTest, FlagAndBitBranchesAcrossJoinsAndLoops) {
++  for (unsigned cc = 0; cc < 16; ++cc)
++    Differential({0x54000060u | cc, 0x91000400, 0x14000002, 0xd1000400, 0x8b000021}, 256);
++  for (unsigned bit = 0; bit < 64; ++bit)
++    for (unsigned nonzero = 0; nonzero < 2; ++nonzero) {
++      uint32_t branch = 0x36000060u | ((bit >> 5) << 31) | ((bit & 31) << 19) | (nonzero << 24);
++      Differential({branch, 0x91000400, 0x14000002, 0xd1000400, 0x8b000021}, 128);
++    }
++  // SUBS x9,x9,#1; B.NE backedge, including the root-block entry edge.
++  Differential({0x91000400, 0x91000421, 0xf1000529, 0x54ffffa1}, 128);
++  // Two predecessors produce different flag values, consumed at the join.
++  Differential({0xb4000068, 0xb1000402, 0x14000002, 0xf1000402, 0x9a9f37e3}, 128);
++}
++TEST(UnifiedNativeTest, OverwrittenPureFlagCalculationsAreNotEmitted) {
++  std::vector<uint32_t> repeated{0xab01001f, 0xab01001f, 0xab01001f, 0xab010002};
++  std::vector<uint32_t> minimal{0xd280001f, 0xd280001f, 0xd280001f, 0xab010002};
++  MachineCode a, b;
++  TranslationMetrics ma, mb;
++  Compile(repeated, a, ma);
++  Compile(minimal, b, mb);
++  EXPECT_EQ(a.install_size(), b.install_size());
++  Differential(repeated, 128);
++}
++TEST(UnifiedNativeTest, MoveWideDiamondsLoopsAndUnchangedState) {
++  Differential({0x910003ff,
++                0x110007ff,
++                0x910007e3,
++                0x8b03007f,
++                0x528001e4,
++                0x92800005,
++                0xf2e12345,
++                0x72824685},
++               64);
++  Differential({0xb4000068, 0x91000400, 0x14000002, 0xd1000400, 0x8b000021}, 64);
++  Differential({0x91000400, 0x91000421, 0xd1000529, Cbnz(9, -3)}, 32);
++  Differential({0xd2800069,
++                0xd280004a,
++                0x8b1f0002,
++                0x8b1f0020,
++                0x8b1f0041,
++                0xd100054a,
++                Cbnz(10, -4),
++                0xd1000529,
++                Cbnz(9, -7)},
++               32);
++}
++std::vector<uint32_t> Pressure(bool fault) {
++  std::vector<uint32_t> words;
++  for (unsigned r = 0; r < 24; ++r) words.push_back(0x91000400u | (r << 5) | r);
++  if (fault) words.push_back(0xf9400380);  // ldr x0,[x28], old x0 must survive fault.
++  for (unsigned r = 0; r < 24; ++r) words.push_back(0x8b000000u | (r << 16) | (25u << 5) | 25);
++  return words;
++}
++TEST(UnifiedNativeTest, ShiftedLogicalArithmeticAndVariableShifts) {
++  for (unsigned wide = 0; wide < 2; ++wide)
++    for (unsigned kind = 0; kind < 4; ++kind)
++      for (unsigned amount : {0u, 1u, 15u, 31u, wide ? 63u : 7u}) {
++        for (unsigned opc = 0; opc < 3; ++opc)
++          for (unsigned invert = 0; invert < 2; ++invert) {
++            uint32_t base = (wide << 31) | 0x0a000000u | (opc << 29) | (kind << 22) |
++                            (invert << 21) | (1u << 16) | (amount << 10);
++            Differential({base | 2, base | 0, base | 33, base | 31}, 16);
++          }
++        if (kind < 3)
++          for (unsigned sub = 0; sub < 2; ++sub) {
++            uint32_t base = (wide << 31) | (sub << 30) | 0x0b000000u | (kind << 22) | (1u << 16) |
++                            (amount << 10);
++            Differential({base | 2, base | 0, base | 33, base | 31}, 16);
++          }
++        uint32_t variable = (wide << 31) | 0x1ac02000u | (kind << 10) | (1u << 16);
++        Differential({variable | 2, variable | 0, variable | 33, variable | 31}, 16);
++      }
++}
++TEST(UnifiedNativeTest, LogicalImmediateEncodingMatrix) {
++  for (unsigned wide = 0; wide < 2; ++wide)
++    for (unsigned n = 0; n <= wide; ++n)
++      for (unsigned imms = 0; imms < 64; ++imms)
++        for (unsigned immr : {0u, 1u, 7u, 15u, 31u, 63u}) {
++          const unsigned pattern = (n << 6) | ((~imms) & 63);
++          unsigned len = 0;
++          for (unsigned p = pattern; p > 1; p >>= 1) ++len;
++          const bool valid = len >= 1 && (imms & ((1u << len) - 1)) != ((1u << len) - 1);
++          for (unsigned opc = 0; opc < 3; ++opc) {
++            uint32_t code =
++                (wide << 31) | (opc << 29) | 0x12000000u | (n << 22) | (immr << 16) | (imms << 10);
++            ASSERT_EQ(opt::SupportsArm64(code, 0x1000), valid);
++            if (valid) Differential({code | 2, code | 0, code | 33, code | 31}, 8);
++          }
++        }
++}
++TEST(UnifiedNativeTest, BitfieldsExtractAndMultiplyAliases) {
++  for (unsigned wide = 0; wide < 2; ++wide) {
++    unsigned width = wide ? 64 : 32;
++    for (unsigned r = 0; r < width; ++r)
++      for (unsigned s = 0; s < width; ++s)
++        for (unsigned opc = 0; opc < 3; ++opc) {
++          uint32_t code =
++              (wide << 31) | (opc << 29) | 0x13000000u | (wide << 22) | (r << 16) | (s << 10);
++          Differential({code | 2, code | 0, code | 33, code | 31}, 4);
++        }
++    for (unsigned amount = 0; amount < width; ++amount) {
++      uint32_t code = (wide << 31) | (wide << 22) | 0x13800000u | (1u << 16) | (amount << 10);
++      Differential({code | 2, code | 0, code | 33, code | 31}, 8);
++    }
++    for (unsigned sub = 0; sub < 2; ++sub)
++      for (unsigned ra : {0u, 1u, 2u, 31u}) {
++        uint32_t code = (wide << 31) | 0x1b000000u | (sub << 15) | (1u << 16) | (ra << 10);
++        Differential({code | 2, code | 0, code | 33, code | 31}, 16);
++      }
++  }
++}
++TEST(UnifiedNativeTest, InvalidEncodingsRemainRejected) {
++  for (uint32_t word : {0x0b008000u,
++                        0x0bc00000u,
++                        0x0a008000u,
++                        0x12400000u,
++                        0x13808000u,
++                        0x13c00000u,
++                        0xf9800000u,
++                        0xb9c00000u,
++                        0x38200800u})
++    EXPECT_FALSE(opt::SupportsArm64(word, 0x1000)) << std::hex << word;
++}
++TEST(UnifiedNativeTest, MixedPureOperationsPreserveSnapshotLiveAndSpilledValues) {
++  uint64_t seed = 0x713984aef;
++  for (unsigned program = 0; program < 200; ++program) {
++    std::vector<uint32_t> words;
++    for (unsigned i = 0; i < 48; ++i) {
++      uint64_t r = Rand(seed);
++      unsigned wide = (r >> 15) & 1, width = wide ? 64 : 32;
++      uint32_t operands = (r & 31) | (((r >> 5) & 31) << 5) | (((r >> 10) & 31) << 16);
++      uint32_t code;
++      switch (i % 5) {
++        case 0:
++          code = 0x0a000000u | (((r >> 20) % 3) << 29) | (((r >> 22) & 3) << 22) |
++                 (((r >> 24) & 1) << 21) | (((r >> 25) & (width - 1)) << 10) | operands;
++          break;
++        case 1:
++          code = 0x0b000000u | (((r >> 20) & 1) << 30) | (((r >> 22) % 3) << 22) |
++                 (((r >> 25) & (width - 1)) << 10) | operands;
++          break;
++        case 2:
++          code = 0x1b000000u | (((r >> 20) & 1) << 15) | (((r >> 25) & 31) << 10) | operands;
++          break;
++        case 3:
++          code = 0x1ac02000u | (((r >> 22) & 3) << 10) | operands;
++          break;
++        default:
++          code = 0x13000000u | (((r >> 20) % 3) << 29) | (wide << 22) |
++                 (((r >> 25) & (width - 1)) << 16) | (((r >> 32) & (width - 1)) << 10) |
++                 (operands & 1023);
++          break;
++      }
++      words.push_back(code | (wide << 31));
++    }
++    Differential(words, 8);
++  }
++}
++TEST(UnifiedNativeTest, RealSpillsPreserveAllLiveValues) {
++  auto words = Pressure(false);
++  MachineCode code;
++  TranslationMetrics m;
++  Compile(words, code, m);
++  ASSERT_GT(m.unified_native_spills, 0u);
++  Differential(words, 64);
++}
++thread_local ThreadState* active;
++volatile sig_atomic_t fault_seen = 0;
++void Fault(int sig, siginfo_t*, void* context) {
++  auto* uc = static_cast<ucontext_t*>(context);
++  auto recovery = FindRecoveryCode(uc->uc_mcontext.sc_pc, active);
++  if (!recovery) _exit(128 + sig);
++  fault_seen = 1;
++  uc->uc_mcontext.sc_pc = recovery;
++}
++TEST(UnifiedNativeTest, RealPageFaultUsesProductionRecoveryLookupAndActivationSpills) {
++  void* bad = mmap(nullptr, 4096, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
++  ASSERT_NE(bad, MAP_FAILED);
++  auto words = Pressure(true);
++  MachineCode code;
++  TranslationMetrics m;
++  Compile(words, code, m);
++  ASSERT_GT(m.unified_native_spills, 0u);
++  auto installed = GetDefaultCodePoolInstance()->Add(&code);
++  ASSERT_NE(installed, kNullHostCodeAddr);
++  struct sigaction action{}, previous{};
++  action.sa_sigaction = Fault;
++  action.sa_flags = SA_SIGINFO;
++  sigemptyset(&action.sa_mask);
++  ASSERT_EQ(sigaction(SIGSEGV, &action, &previous), 0);
++  for (unsigned trial = 0; trial < 32; ++trial) {
++    ThreadState state{}, expected{};
++    for (unsigned r = 0; r < 31; ++r) state.cpu.x[r] = 100 + trial + r;
++    state.cpu.x[28] = ToGuestAddr(bad);
++    state.cpu.flags = 11;
++    state.cpu.v[0] = __uint128_t{17} << 90;
++    expected.cpu = state.cpu;
++    for (unsigned r = 0; r < 24; ++r) ++expected.cpu.x[r];
++    expected.cpu.insn_addr = ToGuestAddr(words.data() + 24);
++    active = &state;
++    fault_seen = 0;
++    ExecuteNative(installed, words, state);
++    EXPECT_EQ(fault_seen, 1);
++    Compare(state.cpu, expected.cpu);
++  }
++  ASSERT_EQ(sigaction(SIGSEGV, &previous, nullptr), 0);
++  active = nullptr;
++  ASSERT_EQ(munmap(bad, 4096), 0);
++}
++TEST(UnifiedNativeTest, MemoryWidthsTagsAliasesAndCommittedStoreBeforeFault) {
++  for (unsigned size = 0; size < 4; ++size) {
++    std::array<uint64_t, 4> memory{};
++    std::vector<uint32_t> words{
++        0x91000400, (size << 30) | 0x39000020u, (size << 30) | 0x39400022u, 0x91000442};
++    MachineCode code;
++    TranslationMetrics m;
++    Compile(words, code, m);
++    ScopedExecRegion exec(&code);
++    ThreadState s{};
++    s.cpu.x[0] = 0xfedcba987654320f;
++    s.cpu.x[1] = ToGuestAddr(memory.data()) | 0xab00000000000000ULL;
++    ExecuteNative(exec.GetHostCodeAddr(), words, s);
++    unsigned bits = (1u << size) * 8;
++    uint64_t mask = bits == 64 ? UINT64_MAX : ((uint64_t{1} << bits) - 1);
++    EXPECT_EQ(s.cpu.x[2], (0xfedcba9876543210ULL & mask) + 1);
++    EXPECT_EQ(memory[0], 0xfedcba9876543210ULL & mask);
++  }
++  uint64_t memory = 0;
++  void* bad = mmap(nullptr, 4096, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
++  ASSERT_NE(bad, MAP_FAILED);
++  const std::vector<uint32_t> words{0x91000400, 0xf9000020, 0xf9400040, 0x91000400};
++  MachineCode code;
++  TranslationMetrics m;
++  Compile(words, code, m);
++  auto installed = GetDefaultCodePoolInstance()->Add(&code);
++  ASSERT_NE(installed, kNullHostCodeAddr);
++  ThreadState s{};
++  s.cpu.x[0] = 100;
++  s.cpu.x[1] = ToGuestAddr(&memory);
++  s.cpu.x[2] = ToGuestAddr(bad);
++  active = &s;
++  struct sigaction action{}, previous{};
++  action.sa_sigaction = Fault;
++  action.sa_flags = SA_SIGINFO;
++  sigemptyset(&action.sa_mask);
++  ASSERT_EQ(sigaction(SIGSEGV, &action, &previous), 0);
++  fault_seen = 0;
++  ExecuteNative(installed, words, s);
++  EXPECT_EQ(fault_seen, 1);
++  EXPECT_EQ(s.cpu.x[0], 101u);
++  EXPECT_EQ(memory, 101u);
++  EXPECT_EQ(s.cpu.insn_addr, ToGuestAddr(words.data() + 2));
++  ASSERT_EQ(sigaction(SIGSEGV, &previous, nullptr), 0);
++  active = nullptr;
++  ASSERT_EQ(munmap(bad, 4096), 0);
++}
++TEST(UnifiedNativeTest, IndexedSignedMemoryMatchesIndependentInterpreter) {
++  alignas(16) std::array<uint8_t, 512> data;
++  for (unsigned i = 0; i < data.size(); ++i) data[i] = (i * 73 + 0x81) & 255;
++  for (unsigned size = 0; size < 4; ++size)
++    for (unsigned opc = 0; opc < 4; ++opc) {
++      if ((opc == 2 && size == 3) || (opc == 3 && size >= 2)) continue;
++      for (unsigned extend : {2u, 3u, 6u, 7u})
++        for (unsigned scaled = 0; scaled < 2; ++scaled)
++          for (unsigned rd : {0u, 1u, 2u, 31u}) {
++            uint32_t load = (size << 30) | 0x38200800u | (opc << 22) | (extend << 13) |
++                            (scaled << 12) | (1u << 16) | (2u << 5) | rd;
++            std::vector<uint32_t> words{0x91000463, load, 0x91000463, 0x91000463};
++            MachineCode code;
++            TranslationMetrics metrics;
++            Compile(words, code, metrics);
++            ScopedExecRegion exec(&code);
++            for (uint64_t index :
++                 {uint64_t{0}, uint64_t{3}, uint64_t{0xffffffff00000003ULL}, UINT64_MAX}) {
++              if ((extend == 3 || extend == 7) && index > 3 && index != UINT64_MAX) continue;
++              if (extend == 2 && index == UINT64_MAX) continue;
++              auto before = data;
++              ThreadState actual{}, expected{};
++              actual.cpu.x[0] = 0x80fedcba98765432ULL;
++              actual.cpu.x[1] = index;
++              actual.cpu.x[2] = ToGuestAddr(data.data() + 128);
++              actual.cpu.x[3] = 9;
++              expected.cpu = actual.cpu;
++              expected.cpu.insn_addr = ToGuestAddr(words.data());
++              for (unsigned i = 0; i < words.size(); ++i) InterpretInsn(&expected);
++              auto expected_data = data;
++              data = before;
++              ExecuteNative(exec.GetHostCodeAddr(), words, actual);
++              EXPECT_EQ(data, expected_data);
++              Compare(actual.cpu, expected.cpu);
++            }
++          }
++    }
++}
++TEST(UnifiedNativeTest, IndexedSignedFaultRestoresDirtyPureResultsAndAliasedDestination) {
++  void* bad = mmap(nullptr, 4096, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
++  ASSERT_NE(bad, MAP_FAILED);
++  // EOR x0,x0,x1; ROR x3,x0,#7; LDRSB x0,[x28,w27,SXTW]; ADD x3,x3,#1.
++  std::vector<uint32_t> words{0xca010000, 0x93c01c03, 0x38bbcb80, 0x91000463};
++  MachineCode code;
++  TranslationMetrics metrics;
++  Compile(words, code, metrics);
++  auto installed = GetDefaultCodePoolInstance()->Add(&code);
++  ASSERT_NE(installed, kNullHostCodeAddr);
++  struct sigaction action{}, previous{};
++  action.sa_sigaction = Fault;
++  action.sa_flags = SA_SIGINFO;
++  sigemptyset(&action.sa_mask);
++  ASSERT_EQ(sigaction(SIGSEGV, &action, &previous), 0);
++  ThreadState state{}, expected{};
++  state.cpu.x[0] = 0x123456789abcdef0ULL;
++  state.cpu.x[1] = UINT64_MAX;
++  state.cpu.x[27] = 0xffffffff;
++  state.cpu.x[28] = ToGuestAddr(bad) + 1;
++  expected.cpu = state.cpu;
++  expected.cpu.insn_addr = ToGuestAddr(words.data());
++  InterpretInsn(&expected);
++  InterpretInsn(&expected);
++  active = &state;
++  fault_seen = 0;
++  ExecuteNative(installed, words, state);
++  EXPECT_EQ(fault_seen, 1);
++  Compare(state.cpu, expected.cpu);
++  ASSERT_EQ(sigaction(SIGSEGV, &previous, nullptr), 0);
++  active = nullptr;
++  ASSERT_EQ(munmap(bad, 4096), 0);
++}
++TEST(UnifiedNativeTest, FaultRetainsEarlierFlagsAndDiscardedLoadStillFaults) {
++  void* bad = mmap(nullptr, 4096, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
++  ASSERT_NE(bad, MAP_FAILED);
++  // ADDS x2,x0,x1; CSEL x3,x0,x1,CS; LDR xzr,[x28]; SUBS xzr,x0,x0.
++  // The last instruction overwrites NZCV only on success. Recovery needs ADDS.
++  std::vector<uint32_t> words{0xab010002, 0x9a812003, 0xf940039f, 0xeb00001f};
++  MachineCode code;
++  TranslationMetrics metrics;
++  Compile(words, code, metrics);
++  auto installed = GetDefaultCodePoolInstance()->Add(&code);
++  ASSERT_NE(installed, kNullHostCodeAddr);
++  struct sigaction action{}, previous{};
++  action.sa_sigaction = Fault;
++  action.sa_flags = SA_SIGINFO;
++  sigemptyset(&action.sa_mask);
++  ASSERT_EQ(sigaction(SIGSEGV, &action, &previous), 0);
++  for (uint64_t value : {uint64_t{0}, UINT64_MAX, uint64_t{0x7fffffffffffffffULL}}) {
++    ThreadState state{}, expected{};
++    state.cpu.x[0] = value;
++    state.cpu.x[1] = 1;
++    state.cpu.x[28] = ToGuestAddr(bad);
++    state.cpu.flags = 15;
++    state.cpu.cached_fpcr = 0x1000000;
++    state.cpu.emulated_fpsr = 0x8000002;
++    expected.cpu = state.cpu;
++    expected.cpu.insn_addr = ToGuestAddr(words.data());
++    InterpretInsn(&expected);
++    InterpretInsn(&expected);
++    active = &state;
++    fault_seen = 0;
++    ExecuteNative(installed, words, state);
++    EXPECT_EQ(fault_seen, 1);
++    Compare(state.cpu, expected.cpu);
++  }
++  ASSERT_EQ(sigaction(SIGSEGV, &previous, nullptr), 0);
++  active = nullptr;
++  ASSERT_EQ(munmap(bad, 4096), 0);
++}
++TEST(UnifiedNativeTest, FaultAfterLoopRestoresUnchangedDirtyBlockParameters) {
++  void* bad = mmap(nullptr, 4096, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
++  ASSERT_NE(bad, MAP_FAILED);
++  // A loop dirties x0 and NZCV. The faulting block caches both incoming values
++  // for uses after the load; its unchanged parameters must not use stale homes.
++  std::vector<uint32_t> words{0xd2800049,
++                              0xb1000400,
++                              0xd1000529,
++                              Cbnz(9, -2),
++                              0xf940039f,
++                              0x8b000003,
++                              0x9a818005,
++                              0x8b000004};
++  MachineCode code;
++  TranslationMetrics metrics;
++  Compile(words, code, metrics);
++  auto installed = GetDefaultCodePoolInstance()->Add(&code);
++  ASSERT_NE(installed, kNullHostCodeAddr);
++  struct sigaction action{}, previous{};
++  action.sa_sigaction = Fault;
++  action.sa_flags = SA_SIGINFO;
++  sigemptyset(&action.sa_mask);
++  ASSERT_EQ(sigaction(SIGSEGV, &action, &previous), 0);
++  for (uint64_t value : {uint64_t{0}, UINT64_MAX, uint64_t{0x7ffffffffffffffeULL}}) {
++    ThreadState state{}, expected{};
++    state.cpu.x[0] = value;
++    state.cpu.x[28] = ToGuestAddr(bad);
++    state.cpu.flags = 15;
++    expected.cpu = state.cpu;
++    expected.cpu.insn_addr = ToGuestAddr(words.data());
++    for (unsigned i = 0; expected.cpu.insn_addr != ToGuestAddr(words.data() + 4); ++i) {
++      ASSERT_LT(i, 16u);
++      InterpretInsn(&expected);
++    }
++    active = &state;
++    fault_seen = 0;
++    ExecuteNative(installed, words, state);
++    EXPECT_EQ(fault_seen, 1);
++    Compare(state.cpu, expected.cpu);
++  }
++  ASSERT_EQ(sigaction(SIGSEGV, &previous, nullptr), 0);
++  active = nullptr;
++  ASSERT_EQ(munmap(bad, 4096), 0);
++}
++TEST(UnifiedNativeTest, UnsupportedTailDoesNotSplitExistingRegion) {
++  std::vector<uint32_t> words{0x8b0e010f, 0x910009d1, 0x394005f0, 0x394001ef, 0x4e22cc20};
++  LiteTranslateParams p;
++  p.enable_unified_native = true;
++  p.enable_integer_ir = true;
++  p.end_pc = ToGuestAddr(words.data() + words.size());
++  MachineCode code;
++  EXPECT_FALSE(std::get<0>(TryUnifiedNative(ToGuestAddr(words.data()), &code, p)));
++  EXPECT_EQ(code.install_size(), 0u);
++  EXPECT_TRUE(code.code_references().empty());
++}
++void Interrupt(int) {
++  active->pending_signals_status.store(kPendingSignalsPresent);
++}
++TEST(UnifiedNativeTest, AsyncSignalLeavesInfiniteRootLoopWithCurrentState) {
++  std::vector<uint32_t> words{0x91000400, 0x91000421, 0xb1000442, 0x17fffffd};
++  MachineCode code;
++  TranslationMetrics m;
++  Compile(words, code, m);
++  ScopedExecRegion exec(&code);
++  ThreadState state{};
++  active = &state;
++  struct sigaction action{}, previous{};
++  action.sa_handler = Interrupt;
++  sigemptyset(&action.sa_mask);
++  ASSERT_EQ(sigaction(SIGUSR1, &action, &previous), 0);
++  pthread_t target = pthread_self();
++  std::thread sender([target] {
++    std::this_thread::sleep_for(std::chrono::milliseconds(2));
++    pthread_kill(target, SIGUSR1);
++  });
++  ExecuteNative(exec.GetHostCodeAddr(), words, state);
++  sender.join();
++  ASSERT_EQ(sigaction(SIGUSR1, &previous, nullptr), 0);
++  active = nullptr;
++  EXPECT_GT(state.cpu.x[0], 0u);
++  EXPECT_EQ(state.cpu.x[0], state.cpu.x[1]);
++  EXPECT_EQ(state.cpu.x[0], state.cpu.x[2]);
++  EXPECT_EQ(state.cpu.flags, 0u);
++  EXPECT_EQ(state.cpu.insn_addr, ToGuestAddr(words.data()));
++}
++TEST(UnifiedNativeTest, PendingSignalIsBoundedAcrossMaximumForwardChain) {
++  for (bool backedge : {false, true}) {
++    std::vector<uint32_t> words;
++    for (unsigned i = 0; i < 32; ++i) {
++      words.push_back(0x91000400);  // add x0,x0,#1
++      words.push_back(0x14000001);  // b next
++    }
++    if (backedge) words.back() = 0x17ffffc1;  // b root, -63 words
++    MachineCode code;
++    TranslationMetrics m;
++    Compile(words, code, m);
++    ScopedExecRegion exec(&code);
++    ThreadState state{};
++    state.cpu.flags = 13;
++    state.pending_signals_status.store(kPendingSignalsPresent);
++    ExecuteNative(exec.GetHostCodeAddr(), words, state);
++    EXPECT_EQ(state.cpu.x[0], 32u);
++    EXPECT_EQ(state.cpu.flags, 13u);
++    EXPECT_EQ(state.cpu.insn_addr, ToGuestAddr(words.data() + (backedge ? 0 : 64)));
++  }
++}
++TEST(UnifiedNativeTest, AsyncSignalAcrossForwardChainExitsAtLoopBoundary) {
++  std::vector<uint32_t> words;
++  for (unsigned i = 0; i < 32; ++i) {
++    words.push_back(0x91000400);
++    words.push_back(0x14000001);
++  }
++  words.back() = 0x17ffffc1;
++  MachineCode code;
++  TranslationMetrics m;
++  Compile(words, code, m);
++  ScopedExecRegion exec(&code);
++  ThreadState state{};
++  active = &state;
++  struct sigaction action{}, previous{};
++  action.sa_handler = Interrupt;
++  sigemptyset(&action.sa_mask);
++  ASSERT_EQ(sigaction(SIGUSR1, &action, &previous), 0);
++  pthread_t target = pthread_self();
++  std::thread sender([target] {
++    std::this_thread::sleep_for(std::chrono::milliseconds(2));
++    pthread_kill(target, SIGUSR1);
++  });
++  ExecuteNative(exec.GetHostCodeAddr(), words, state);
++  sender.join();
++  ASSERT_EQ(sigaction(SIGUSR1, &previous, nullptr), 0);
++  active = nullptr;
++  EXPECT_GT(state.cpu.x[0], 0u);
++  EXPECT_EQ(state.cpu.x[0] % 32, 0u);
++  EXPECT_EQ(state.cpu.insn_addr, ToGuestAddr(words.data()));
++}
++class WindowMemory : public opt::Memory {
++ public:
++  WindowMemory(void* data, size_t size) : begin_(ToGuestAddr(data)), size_(size) {}
++  bool Load(uint64_t address, unsigned bytes, uint64_t& value) override {
++    address &= 0x00ffffffffffffffULL;
++    if (address < begin_ || address - begin_ > size_ || bytes > size_ - (address - begin_))
++      return false;
++    value = 0;
++    std::memcpy(&value, ToHostAddr<void>(address), bytes);
++    return true;
++  }
++  bool Store(uint64_t address, unsigned bytes, uint64_t value) override {
++    address &= 0x00ffffffffffffffULL;
++    if (address < begin_ || address - begin_ > size_ || bytes > size_ - (address - begin_))
++      return false;
++    std::memcpy(ToHostAddr<void>(address), &value, bytes);
++    return true;
++  }
++
++ private:
++  uint64_t begin_, size_;
++};
++void MemoryReference(const std::vector<uint32_t>& words,
++                     const CPUState& initial,
++                     const CPUState& expected,
++                     void* data,
++                     size_t size) {
++  auto ir = opt::BuildArm64Region(words, ToGuestAddr(words.data()));
++  ASSERT_TRUE(ir.region);
++  opt::GuestState state;
++  for (unsigned i = 0; i < 31; ++i) state.slots[i].low = initial.x[i];
++  state.slots[31].low = initial.sp;
++  state.slots[opt::kNzcvSlot].low = initial.flags;
++  WindowMemory memory(data, size);
++  ASSERT_EQ(opt::Execute(*ir.region, state, memory).status, opt::ExecuteStatus::kExit);
++  for (unsigned i = 0; i < 31; ++i) EXPECT_EQ(state.slots[i].low, expected.x[i]) << i;
++  EXPECT_EQ(state.slots[31].low, expected.sp);
++  EXPECT_EQ(state.slots[opt::kNzcvSlot].low, expected.flags);
++  EXPECT_EQ(state.pc, expected.insn_addr);
++}
++TEST(UnifiedNativeTest, PairMemoryAndLiteralLoadsMatchIndependentInterpreter) {
++  alignas(16) std::array<uint8_t, 512> data;
++  for (unsigned i = 0; i < data.size(); ++i) data[i] = (i * 73 + 0x81) & 255;
++  for (unsigned opc : {0u, 1u, 2u})
++    for (bool load : {false, true})
++      for (unsigned mode = 0; mode < 4; ++mode) {
++        if (opc == 1 && (!load || !mode)) continue;
++        for (int offset : {-4, 0, 3})
++          for (unsigned rn : {2u, 31u})
++            for (unsigned rt : {0u, 31u}) {
++              uint32_t op = 0x28000000u | (opc << 30) | (mode << 23) | (unsigned(load) << 22) |
++                            ((uint32_t(offset) & 127) << 15) | (1u << 10) | (rn << 5) | rt;
++              std::vector<uint32_t> words{0x91000463, op, 0x91000463, 0x91000463};
++              MachineCode code;
++              TranslationMetrics m;
++              Compile(words, code, m);
++              ScopedExecRegion exec(&code);
++              auto before = data;
++              ThreadState actual{}, expected{};
++              actual.cpu.x[0] = 0x80fedcba98765432ULL;
++              actual.cpu.x[1] = 0x71abcdef98765432ULL;
++              actual.cpu.x[2] = actual.cpu.sp = ToGuestAddr(data.data() + 128);
++              actual.cpu.flags = 13;
++              actual.cpu.x[3] = 9;
++              expected.cpu = actual.cpu;
++              expected.cpu.insn_addr = ToGuestAddr(words.data());
++              for (unsigned i = 0; i < words.size(); ++i) InterpretInsn(&expected);
++              auto expected_data = data;
++              data = before;
++              MemoryReference(words, actual.cpu, expected.cpu, data.data(), data.size());
++              EXPECT_EQ(data, expected_data);
++              data = before;
++              ExecuteNative(exec.GetHostCodeAddr(), words, actual);
++              Compare(actual.cpu, expected.cpu);
++              EXPECT_EQ(data, expected_data);
++              data = before;
++            }
++      }
++  for (unsigned opc = 0; opc < 4; ++opc)
++    for (unsigned rt : {0u, 31u}) {
++      uint32_t op = 0x18000000u | (opc << 30) | (0x7fffeu << 5) | rt;
++      std::vector<uint32_t> words{0x91000463, 0xd503201f, op, 0xd503201f};
++      MachineCode code;
++      TranslationMetrics m;
++      Compile(words, code, m);
++      ScopedExecRegion exec(&code);
++      ThreadState actual{}, expected{};
++      actual.cpu.x[0] = 123;
++      expected.cpu = actual.cpu;
++      expected.cpu.insn_addr = ToGuestAddr(words.data());
++      for (unsigned i = 0; i < words.size(); ++i) InterpretInsn(&expected);
++      MemoryReference(words, actual.cpu, expected.cpu, words.data(), words.size() * 4);
++      ExecuteNative(exec.GetHostCodeAddr(), words, actual);
++      Compare(actual.cpu, expected.cpu);
++    }
++  for (uint32_t invalid : {0x68400440u, 0x69400040u, 0xa9c00840u, 0xe9400440u})
++    EXPECT_FALSE(opt::SupportsArm64(invalid, 0x4000));
++}
++TEST(UnifiedNativeTest, PairSecondAccessFaultRetainsRegisterStateAndEarlierStore) {
++  auto* area = static_cast<uint8_t*>(
++      mmap(nullptr, 8192, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0));
++  ASSERT_NE(area, MAP_FAILED);
++  ASSERT_EQ(mprotect(area + 4096, 4096, PROT_NONE), 0);
++  struct sigaction action{}, previous{};
++  action.sa_sigaction = Fault;
++  action.sa_flags = SA_SIGINFO;
++  sigemptyset(&action.sa_mask);
++  ASSERT_EQ(sigaction(SIGSEGV, &action, &previous), 0);
++  for (unsigned opc : {0u, 1u, 2u})
++    for (bool load : {false, true}) {
++      if (opc == 1 && !load) continue;
++      for (unsigned mode : {1u, 2u, 3u})
++        for (bool first_fault : {false, true})
++          for (unsigned rn : {2u, 31u}) {
++            unsigned bytes = opc == 2 ? 8 : 4;
++            uint64_t address = ToGuestAddr(area + 4096 - (first_fault ? 0 : bytes));
++            uint64_t base = address - (mode == 1 ? 0 : bytes);
++            uint32_t op = 0x28000000u | (opc << 30) | (mode << 23) | (unsigned(load) << 22) |
++                          (1u << 15) | (1u << 10) | (rn << 5);
++            std::vector<uint32_t> words{0x91000400, op, 0x91000400, 0x91000400};
++            MachineCode code;
++            TranslationMetrics m;
++            Compile(words, code, m);
++            auto installed = GetDefaultCodePoolInstance()->Add(&code);
++            ASSERT_NE(installed, kNullHostCodeAddr);
++            uint64_t sentinel = 0x80abcdef12345678ULL;
++            std::memcpy(area + 4096 - bytes, &sentinel, bytes);
++            ThreadState state{};
++            state.cpu.x[0] = 100;
++            state.cpu.x[1] = 200;
++            state.cpu.flags = 13;
++            state.cpu.x[2] = state.cpu.sp = base;
++            active = &state;
++            fault_seen = 0;
++            ExecuteNative(installed, words, state);
++            EXPECT_EQ(fault_seen, 1);
++            EXPECT_EQ(state.cpu.x[0], 101u);
++            EXPECT_EQ(state.cpu.x[1], 200u);
++            EXPECT_EQ(state.cpu.x[2], base);
++            EXPECT_EQ(state.cpu.sp, base);
++            EXPECT_EQ(state.cpu.flags, 13u);
++            EXPECT_EQ(state.cpu.insn_addr, ToGuestAddr(words.data() + 1));
++            uint64_t observed = 0;
++            std::memcpy(&observed, area + 4096 - bytes, bytes);
++            uint64_t mask = bytes == 8 ? UINT64_MAX : UINT32_MAX;
++            EXPECT_EQ(observed, !load && !first_fault ? 101u : sentinel & mask);
++          }
++    }
++  active = nullptr;
++  ASSERT_EQ(sigaction(SIGSEGV, &previous, nullptr), 0);
++  ASSERT_EQ(munmap(area, 8192), 0);
++}
++TEST(UnifiedNativeTest, LiteralFaultUsesRelocatedGuestPcAndPreservesDiscardedLoad) {
++  auto* area = static_cast<uint8_t*>(
++      mmap(nullptr, 8192, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0));
++  ASSERT_NE(area, MAP_FAILED);
++  ASSERT_EQ(mprotect(area + 4096, 4096, PROT_NONE), 0);
++  struct sigaction action{}, previous{};
++  action.sa_sigaction = Fault;
++  action.sa_flags = SA_SIGINFO;
++  sigemptyset(&action.sa_mask);
++  ASSERT_EQ(sigaction(SIGSEGV, &action, &previous), 0);
++  for (unsigned rt : {0u, 31u}) {
++    std::vector<uint32_t> words{
++        0x91000400, 0x58000000u | (1024u << 5) | rt, 0x91000400, 0xd503201f};
++    MachineCode code;
++    TranslationMetrics m;
++    Compile(words, code, m);
++    auto installed = GetDefaultCodePoolInstance()->Add(&code);
++    ASSERT_NE(installed, kNullHostCodeAddr);
++    std::memcpy(area, words.data(), words.size() * 4);
++    ThreadState state{};
++    state.cpu.x[0] = 100;
++    state.cpu.insn_addr = ToGuestAddr(area);
++    active = &state;
++    fault_seen = 0;
++    SetResidence(state, kOutsideGeneratedCode);
++    berberis_RunGeneratedCode(&state, AsHostCode(installed));
++    EXPECT_EQ(fault_seen, 1);
++    EXPECT_EQ(state.cpu.x[0], 101u);
++    EXPECT_EQ(state.cpu.insn_addr, ToGuestAddr(area + 4));
++  }
++  active = nullptr;
++  ASSERT_EQ(sigaction(SIGSEGV, &previous, nullptr), 0);
++  ASSERT_EQ(munmap(area, 8192), 0);
++}
++TEST(UnifiedNativeTest, IndexedWritebackMatchesIndependentInterpreter) {
++  alignas(16) std::array<uint8_t, 512> data;
++  for (unsigned i = 0; i < data.size(); ++i) data[i] = (i * 73 + 0x81) & 255;
++  for (unsigned size = 0; size < 4; ++size)
++    for (unsigned opc = 0; opc < 4; ++opc) {
++      if ((opc == 2 && size == 3) || (opc == 3 && size >= 2)) continue;
++      for (unsigned mode : {1u, 3u})
++        for (int offset : {-16, 0, 24})
++          for (unsigned rn : {2u, 31u})
++            for (unsigned rt : {0u, 31u}) {
++              uint32_t op = (size << 30) | 0x38000000u | (opc << 22) |
++                            ((uint32_t(offset) & 511) << 12) | (mode << 10) | (rn << 5) | rt;
++              std::vector<uint32_t> words{0x91000463, op, 0x91000463, 0x91000463};
++              MachineCode code;
++              TranslationMetrics m;
++              Compile(words, code, m);
++              ScopedExecRegion exec(&code);
++              auto before = data;
++              ThreadState actual{}, expected{};
++              actual.cpu.x[0] = 0x80fedcba98765432ULL;
++              actual.cpu.x[2] = actual.cpu.sp = ToGuestAddr(data.data() + 128);
++              actual.cpu.flags = 13;
++              actual.cpu.x[3] = 7;
++              expected.cpu = actual.cpu;
++              expected.cpu.insn_addr = ToGuestAddr(words.data());
++              for (unsigned i = 0; i < words.size(); ++i) InterpretInsn(&expected);
++              auto expected_data = data;
++              data = before;
++              MemoryReference(words, actual.cpu, expected.cpu, data.data(), data.size());
++              EXPECT_EQ(data, expected_data);
++              data = before;
++              ExecuteNative(exec.GetHostCodeAddr(), words, actual);
++              Compare(actual.cpu, expected.cpu);
++              EXPECT_EQ(data, expected_data);
++              data = before;
++            }
++    }
++  // Architecturally constrained-unpredictable writeback/base overlaps remain
++  // rejected, including store overlaps, rather than being assigned a policy.
++  EXPECT_FALSE(opt::SupportsArm64(0xf8408421, 0x4000));
++  EXPECT_FALSE(opt::SupportsArm64(0xf8008421, 0x4000));
++}
++TEST(UnifiedNativeTest, FailedIndexedAccessDoesNotCommitBaseOrDestination) {
++  void* bad = mmap(nullptr, 4096, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
++  ASSERT_NE(bad, MAP_FAILED);
++  struct sigaction action{}, previous{};
++  action.sa_sigaction = Fault;
++  action.sa_flags = SA_SIGINFO;
++  sigemptyset(&action.sa_mask);
++  ASSERT_EQ(sigaction(SIGSEGV, &action, &previous), 0);
++  for (bool store : {false, true})
++    for (unsigned mode : {1u, 3u})
++      for (unsigned rn : {2u, 31u}) {
++        uint32_t op = (store ? 0xf8000000u : 0xf8400000u) | (8u << 12) | (mode << 10) | (rn << 5);
++        std::vector<uint32_t> words{0x91000400, op, 0x91000400, 0x91000400};
++        MachineCode code;
++        TranslationMetrics m;
++        Compile(words, code, m);
++        auto installed = GetDefaultCodePoolInstance()->Add(&code);
++        ASSERT_NE(installed, kNullHostCodeAddr);
++        ThreadState state{};
++        state.cpu.x[0] = 100;
++        state.cpu.flags = 11;
++        state.cpu.x[2] = state.cpu.sp = ToGuestAddr(bad);
++        active = &state;
++        fault_seen = 0;
++        ExecuteNative(installed, words, state);
++        EXPECT_EQ(fault_seen, 1);
++        EXPECT_EQ(state.cpu.x[0], 101u);
++        EXPECT_EQ(state.cpu.x[2], ToGuestAddr(bad));
++        EXPECT_EQ(state.cpu.sp, ToGuestAddr(bad));
++        EXPECT_EQ(state.cpu.flags, 11u);
++        EXPECT_EQ(state.cpu.insn_addr, ToGuestAddr(words.data() + 1));
++      }
++  active = nullptr;
++  ASSERT_EQ(sigaction(SIGSEGV, &previous, nullptr), 0);
++  ASSERT_EQ(munmap(bad, 4096), 0);
++}
++TEST(UnifiedNativeTest, FaultAfterIndirectNativeChainUsesCalleeActivationAndPc) {
++  std::vector<uint32_t> caller{0x91000400, 0x91000400, 0x91000400, 0xd63f00a0};
++  std::vector<uint32_t> callee{0x91000400, 0xf9400146, 0x91000400, 0xd503201f};
++  auto* bad = mmap(nullptr, 4096, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
++  ASSERT_NE(bad, MAP_FAILED);
++  MachineCode child;
++  TranslationMetrics m;
++  Compile(callee, child, m);
++  auto child_code = GetDefaultCodePoolInstance()->Add(&child);
++  ASSERT_NE(child_code, kNullHostCodeAddr);
++  auto pc = ToGuestAddr(callee.data());
++  auto* cache = TranslationCache::GetInstance();
++  cache->InvalidateGuestRange(pc, pc + callee.size() * 4);
++  auto* entry = cache->AddAndLockForTranslation(pc, 0);
++  ASSERT_NE(entry, nullptr);
++  cache->SetTranslatedAndUnlock(pc,
++                                entry,
++                                callee.size() * 4,
++                                GuestCodeEntry::Kind::kLiteOptimized,
++                                {child_code, static_cast<uint32_t>(child.install_size())});
++  LiteTranslateParams p;
++  p.enable_unified_native = true;
++  p.enable_integer_ir = true;
++  p.allow_dispatch = true;
++  p.end_pc = ToGuestAddr(caller.data() + caller.size());
++  MachineCode code;
++  ASSERT_TRUE(std::get<0>(TryUnifiedNative(ToGuestAddr(caller.data()), &code, p)));
++  ScopedExecRegion exec(&code);
++  ThreadState state{};
++  state.cpu.x[0] = 100;
++  state.cpu.x[5] = pc;
++  state.cpu.x[6] = 77;
++  state.cpu.x[10] = ToGuestAddr(bad);
++  state.cpu.flags = 11;
++  active = &state;
++  fault_seen = 0;
++  struct sigaction action{}, previous{};
++  action.sa_sigaction = Fault;
++  action.sa_flags = SA_SIGINFO;
++  sigemptyset(&action.sa_mask);
++  ASSERT_EQ(sigaction(SIGSEGV, &action, &previous), 0);
++  ExecuteNative(exec.GetHostCodeAddr(), caller, state);
++  ASSERT_EQ(sigaction(SIGSEGV, &previous, nullptr), 0);
++  active = nullptr;
++  EXPECT_EQ(fault_seen, 1);
++  EXPECT_EQ(state.cpu.x[0], 104u);
++  EXPECT_EQ(state.cpu.x[6], 77u);
++  EXPECT_EQ(state.cpu.x[30], ToGuestAddr(caller.data() + caller.size()));
++  EXPECT_EQ(state.cpu.insn_addr, pc + 4);
++  EXPECT_EQ(state.cpu.flags, 11u);
++  EXPECT_TRUE(cache->InvalidateGuestRange(pc, pc + callee.size() * 4));
++  ASSERT_EQ(munmap(bad, 4096), 0);
++}
++TEST(UnifiedNativeTest, UnsupportedPrefixRejectsWithoutEmissionAndDefaultStaysOff) {
++  std::vector<uint32_t> words{0x4e22cc20, 0x91000400, 0x91000400, 0x91000400};
++  LiteTranslateParams p;
++  EXPECT_FALSE(p.enable_unified_native);
++  p.enable_unified_native = true;
++  p.enable_integer_ir = true;
++  p.end_pc = ToGuestAddr(words.data() + words.size());
++  p.allow_dispatch = false;
++  MachineCode code;
++  auto result = TryUnifiedNative(ToGuestAddr(words.data()), &code, p);
++  EXPECT_FALSE(std::get<0>(result));
++  EXPECT_EQ(code.install_size(), 0u);
++  EXPECT_EQ(code.code_references().size(), 0u);
++}
++}  // namespace
++}  // namespace berberis
+--- a/runtime/arm64/unified_ir_test.cc
++++ b/runtime/arm64/unified_ir_test.cc
+@@ -150,12 +150,8 @@
+   EXPECT_EQ(Execute(*b.region, state, memory, 4).status, ExecuteStatus::kBudget);
+   EXPECT_EQ(state.slots[0].low, 3u);
+   EXPECT_EQ(state.pc, 0x4000u);
+-  for (uint32_t unsupported : {0xd5033bbfu,
+-                               0xd4000001u,
+-                               0x4e21cc00u,
+-                               0xf8408420u,
+-                               0xc85f7c20u,
+-                               0x91000000u | (1u << 29)}) {
++  for (uint32_t unsupported :
++       {0xd5033f5fu, 0xd4000001u, 0x4e21cc00u, 0xf8408421u, 0xc85f7c20u, 0xd69f03e0u}) {
+     auto failed = BuildArm64Region(std::span(&unsupported, 1), 0x4000);
+     EXPECT_FALSE(failed.region);
+     EXPECT_EQ(failed.failure, BuildFailure::kUnsupportedInstruction);
+@@ -248,5 +244,80 @@
+   EXPECT_EQ(Execute(broken, state, memory).status, ExecuteStatus::kInvalidIR);
+   EXPECT_TRUE(state == old);
+ }
++TEST(UnifiedIRTest, BarrierEffectsStayOrderedBetweenMemoryOperations) {
++  class OrderedMemory : public Memory {
++   public:
++    uint64_t value = 0;
++    std::vector<unsigned> events;
++    bool Load(uint64_t, unsigned, uint64_t& v) override {
++      events.push_back(2);
++      v = value;
++      return true;
++    }
++    bool Store(uint64_t, unsigned, uint64_t v) override {
++      events.push_back(1);
++      value = v;
++      return true;
++    }
++    void Barrier(unsigned kind, unsigned option) override {
++      events.push_back(10 + kind);
++      EXPECT_EQ(option, 15u);
++    }
++  } memory;
++  const uint32_t words[]{0xf9000020, 0xd5033fbf, 0xf9400022, 0xd5033f9f, 0xd5033fdf};
++  auto ir = BuildArm64Region(words, 0x4000);
++  ASSERT_TRUE(ir.region);
++  ASSERT_FALSE(Verify(*ir.region));
++  GuestState state;
++  state.slots[0].low = 123;
++  state.slots[1].low = 0x1000;
++  ASSERT_EQ(Execute(*ir.region, state, memory).status, ExecuteStatus::kExit);
++  EXPECT_EQ(state.slots[2].low, 123u);
++  EXPECT_EQ(memory.events, (std::vector<unsigned>{1, 11, 2, 10, 12}));
++  for (auto& node : ir.region->blocks[1].nodes)
++    if (node.op == Op::kBarrier) {
++      auto saved = node;
++      node.immediate = 16;
++      EXPECT_TRUE(Verify(*ir.region));
++      node = saved;
++      node.shift = 3;
++      EXPECT_TRUE(Verify(*ir.region));
++      node = saved;
++      node.memory_in = kInvalid;
++      EXPECT_TRUE(Verify(*ir.region));
++      node = saved;
++      node.snapshot = 0;
++      EXPECT_TRUE(Verify(*ir.region));
++      node = saved;
++    }
++}
++TEST(UnifiedIRTest, PairFaultSnapshotsDeferRegistersButKeepCommittedMemory) {
++  for (bool load : {false, true})
++    for (unsigned mode : {1u, 2u, 3u}) {
++      uint32_t op =
++          0xa8000000u | (mode << 23) | (unsigned(load) << 22) | (1u << 15) | (1u << 10) | (2u << 5);
++      std::vector<uint32_t> words{0x91000400, op, 0x91000400, 0xd503201f};
++      auto ir = BuildArm64Region(words, 0x4000);
++      ASSERT_TRUE(ir.region);
++      ASSERT_FALSE(Verify(*ir.region));
++      BoundedMemory mem;
++      mem.bytes.fill(0xab);
++      GuestState state;
++      state.slots[0].low = 100;
++      state.slots[1].low = 200;
++      const uint64_t base = mem.base + 56 - (mode == 1 ? 0 : 8);
++      state.slots[2].low = base;
++      auto result = Execute(*ir.region, state, mem);
++      EXPECT_EQ(result.status, ExecuteStatus::kMemoryFault);
++      EXPECT_EQ(result.fault_address, mem.base + 64);
++      EXPECT_EQ(state.pc, 0x4004u);
++      EXPECT_EQ(state.slots[0].low, 101u);
++      EXPECT_EQ(state.slots[1].low, 200u);
++      EXPECT_EQ(state.slots[2].low, base);
++      uint64_t first;
++      ASSERT_TRUE(mem.Load(mem.base + 56, 8, first));
++      EXPECT_EQ(first, load ? 0xababababababababULL : 101u);
++    }
++}
+ }  // namespace
+ }  // namespace berberis::opt

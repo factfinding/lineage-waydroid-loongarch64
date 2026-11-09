@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+# Copyright (C) 2026 The Android Open Source Project
+# SPDX-License-Identifier: Apache-2.0
+"""Independent GNU/LLVM encoded, QEMU-executed FP sequences, including every prefix."""
+import argparse
+from pathlib import Path
+import struct
+import subprocess
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('--work',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
+p.add_argument('--gnu-prefix',default='aarch64-linux-gnu-');p.add_argument('--qemu',default='qemu-aarch64');p.add_argument('--clang',default='clang')
+a=p.parse_args();a.work.mkdir(parents=True,exist_ok=True)
+def run(args):return subprocess.run(list(map(str,args)),check=True,capture_output=True).stdout
+sequences=[]
+for kind in ['4s','2d']:
+ lane='s[1]' if kind=='4s' else 'd[1]'
+ sequences += [
+  [f'fmla v0.{kind},v1.{kind},v2.{kind}',f'fmla v3.{kind},v1.{kind},v2.{kind}',
+   f'fmls v0.{kind},v1.{kind},v2.{kind}',f'fmul v1.{kind},v0.{kind},v2.{lane}',
+   f'fmla v0.{kind},v1.{kind},v2.{kind}',f'fmla v3.{kind},v1.{kind},v2.{kind}'],
+  [f'fmul v0.{kind},v1.{kind},v2.{lane}',f'fabd v0.{kind},v0.{kind},v2.{kind}',
+   f'fmul v1.{kind},v0.{kind},v2.{lane}',f'fsqrt v3.{kind},v1.{kind}',
+   f'fabd v0.{kind},v0.{kind},v3.{kind}',f'fmla v0.{kind},v1.{kind},v2.{kind}'],
+  [f'fmax v0.{kind},v1.{kind},v2.{kind}',f'fminnm v3.{kind},v1.{kind},v2.{kind}',
+   f'fcmeq v1.{kind},v0.{kind},v3.{kind}',f'fneg v0.{kind},v1.{kind}',
+   f'fmla v3.{kind},v1.{kind},v2.{kind}',f'fmla v0.{kind},v1.{kind},v2.{kind}'],
+ ]
+controls=[0,0x400000,0x800000,0xc00000,0x1000000,0x1400000,0x2000000,0x3c00000]
+values32=[0,0x80000000,1,0x807fffff,0x00800000,0x80800000,0x7f800000,0xff800000,0x7f800001,0x7fc12345,0x7f7fffff,0x3f800001]
+values64=[0,0x8000000000000000,1,0x800fffffffffffff,0x0010000000000000,0x8010000000000000,0x7ff0000000000000,0xfff0000000000000,0x7ff0000000000001,0x7ff8123456789abc,0x7fefffffffffffff,0x3ff0000000000001]
+forms=[f for seq in sequences for f in seq]
+(a.work/'forms.s').write_text('.text\n'+'\n'.join(forms)+'\n')
+run([a.gnu_prefix+'as',a.work/'forms.s','-o',a.work/'gnu.o']);run(['llvm-mc-20','--triple=aarch64','--filetype=obj',a.work/'forms.s','-o',a.work/'llvm.o'])
+for n in ['gnu','llvm']:run(['llvm-objcopy-20','--only-section=.text','-O','binary',a.work/(n+'.o'),a.work/(n+'.bin')])
+raw=(a.work/'gnu.bin').read_bytes();assert raw==(a.work/'llvm.bin').read_bytes();words=struct.unpack('<36I',raw)
+asm=['.text'];fns=[]
+for seq,forms in enumerate(sequences):
+ for prefix in range(1,7):
+  name=f'f{seq}_{prefix}';fns.append(name)
+  asm += [f'.global {name}',f'{name}:','msr fpcr,x1','mov x3,#2','movk x3,#0x0800,lsl#16','msr fpsr,x3','ldp q0,q1,[x0]','ldp q2,q3,[x0,#32]',*forms[:prefix],'stp q0,q1,[x2]','stp q2,q3,[x2,#32]','mrs x0,fpsr','str w0,[x2,#64]','ret']
+(a.work/'runner.s').write_text('\n'.join(asm)+'\n')
+# Mixed lanes force upper-lane exceptions; repeated all-lane values cover entire-normal fast paths.
+initial=[]
+for seq in range(6):
+ width=32 if seq<3 else 64;vals=values32 if width==32 else values64
+ for v in range(16):
+  one=0x3f800000 if width==32 else 0x3ff0000000000000;half=0x3f000001 if width==32 else 0x3fe0000000000001
+  lanes=[]
+  for reg in range(4):
+   for lane in range(128//width):
+    val= one if reg in [0,3] else (half if reg==2 else vals[v%12])
+    if v>=12 and lane==(v-12)%(128//width):val=vals[(v+reg*3)%12]
+    if v==15 and reg==1: val=vals[10]
+    if v==15 and reg==2: val=0x40000000 if width==32 else 0x4000000000000000
+    lanes.append(val)
+  initial.append(struct.pack('<'+('I' if width==32 else 'Q')*len(lanes),*lanes))
+s='typedef unsigned U;typedef unsigned long long Q;\n'
+s+=''.join(f'extern void {f}(void*,Q,void*);\n' for f in fns)
+s+='static void (*fn[])(void*,Q,void*)={'+','.join(fns)+'};\n'
+s+='static Q in[6][16][8]={'+','.join('{'+','.join('{'+','.join(hex(x)+'ULL' for x in struct.unpack('<8Q',b))+'}' for b in initial[i*16:(i+1)*16])+'}' for i in range(6))+'};\n'
+s+='static U controls[]={'+','.join(hex(x) for x in controls)+'};\n'
+s+='''static U out[6][6][8][16][18];
+void _start(void){
+for(U s=0;s<6;++s)for(U n=0;n<6;++n)for(U c=0;c<8;++c)for(U v=0;v<16;++v) fn[s*6+n](in[s][v],controls[c],out[s][n][c][v]);
+register Q x0 __asm__("x0")=1,x1 __asm__("x1")=(Q)out,x2 __asm__("x2")=sizeof(out),x8 __asm__("x8")=64;
+__asm__ volatile("svc #0": "+r"(x0):"r"(x1),"r"(x2),"r"(x8):"memory");
+x0=0;x8=93;__asm__ volatile("svc #0"::"r"(x0),"r"(x8):"memory");__builtin_unreachable();}
+'''
+(a.work/'runner.c').write_text(s)
+run([a.clang,'--target=aarch64-linux-gnu','-O2','-ffreestanding','-fno-builtin','-fno-stack-protector','-c',a.work/'runner.c','-o',a.work/'runner-c.o'])
+run([a.gnu_prefix+'as',a.work/'runner.s','-o',a.work/'runner-s.o']);run([a.gnu_prefix+'ld','-static','-e','_start',a.work/'runner-c.o',a.work/'runner-s.o','-o',a.work/'oracle'])
+result=run([a.qemu,'-cpu','max',a.work/'oracle']);assert len(result)==6*6*8*16*72
+(a.work/'oracle.bin').write_bytes(result)
+lines=['// Generated by tests/fp-span/generate-oracle.py; independent GNU/LLVM + QEMU.', 'constexpr uint32_t kFpSpanWords[6][6] = {']
+for i in range(6):lines+=['  {'+', '.join(hex(x) for x in words[i*6:(i+1)*6])+'},']
+lines+=['};','constexpr uint32_t kFpSpanControls[] = {'+', '.join(hex(x) for x in controls)+'};','constexpr uint64_t kFpSpanInitial[6][16][8] = {']
+for i in range(6):
+ lines+=[' {']
+ for b in initial[i*16:(i+1)*16]:lines+=['  {'+', '.join(f'0x{x:016x}ULL' for x in struct.unpack('<8Q',b))+'},']
+ lines+=[' },']
+lines+=['};','constexpr uint64_t kFpSpanExpected[6][6][8][16][9] = {']
+idx=0
+for seq in range(6):
+ lines+=[' {']
+ for prefix in range(6):
+  lines+=['  {']
+  for control in controls:
+   lines+=['   {']
+   for v in range(16):
+    row=struct.unpack_from('<9Q',result,idx);idx+=72
+    lines+=['    {'+', '.join(f'0x{x:016x}ULL' for x in row)+'},']
+   lines+=['   },']
+  lines+=['  },']
+ lines+=[' },']
+lines+=['};'];a.output.write_text('\n'.join(lines)+'\n')
+print('4608 independent full-vector/FPSR prefix expectations generated')

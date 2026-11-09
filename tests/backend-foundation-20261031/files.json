@@ -1,0 +1,17 @@
+[
+  "lite_translator/arm64_to_loongarch64/lite_translate_region.cc",
+  "lite_translator/include/berberis/lite_translator/arm64_extended_value_ir.h",
+  "lite_translator/include/berberis/lite_translator/lite_translate_region.h",
+  "lite_translator/include/berberis/lite_translator/translation_diagnostics.h",
+  "optimizing_translator/Android.bp",
+  "optimizing_translator/README.txt",
+  "optimizing_translator/include/berberis/optimizing_translator/recovery_map.h",
+  "optimizing_translator/include/berberis/optimizing_translator/region_ir.h",
+  "optimizing_translator/recovery_map.cc",
+  "optimizing_translator/region_ir.cc",
+  "runtime/arm64/Android.bp",
+  "runtime/arm64/backend_diagnostics_test.cc",
+  "runtime/arm64/backend_hot_corpus.inc",
+  "runtime/arm64/recovery_map_test.cc",
+  "runtime/arm64/unified_ir_test.cc"
+]

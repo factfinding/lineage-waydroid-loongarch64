@@ -1,0 +1,13 @@
+[
+  "/home/noctis/aosp-la64/android-sdk/ndk/28.0.13004108/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android29-clang",
+  "-std=c11",
+  "-O2",
+  "-Wall",
+  "-Wextra",
+  "-Werror",
+  "/home/noctis/aosp-la64/logs/vulkan-20261025/probe.c",
+  "-lvulkan",
+  "-landroid",
+  "-o",
+  "/home/noctis/aosp-la64/logs/vulkan-20261025/probe-arm64"
+]

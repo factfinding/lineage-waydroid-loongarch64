@@ -1,0 +1,129 @@
+  bool VectorFloatFast(const Node& n, A::Label& done) {
+    const auto& f = n.fp;
+    const bool fused = f.operation == FpOperation::kFma;
+    if (f.lanes <= 1 || f.absolute || f.zero || f.pair || f.general || f.from_general ||
+        f.reduction || f.conditional || f.negate_addend || (n.width != 32 && n.width != 64) ||
+        (!fused && f.operation != FpOperation::kMul && f.operation != FpOperation::kAdd &&
+         f.operation != FpOperation::kSub))
+      return false;
+    const unsigned count = fused ? 3 : 2;
+    std::array<V, 3> operands{A::vr0, A::vr0, A::vr0};
+    for (unsigned i = 0; i < count; ++i) {
+      const auto& loc = *plan_.locations[n.inputs[i]];
+      if (loc.kind != LocationKind::kVector) return false;
+      operands[i] = VectorPhysical(loc.index);
+    }
+    auto* slow = as_.MakeLabel();
+    const bool single = n.width == 32;
+    const unsigned shift = single ? 24 : 53;
+    const uint64_t max_exp = single ? 255 : 2047;
+    auto splat = [&](V dst, uint64_t bits) {
+      as_.LiOptimized(A::t0, bits);
+      if (single)
+        as_.Vreplgr2vrW(dst, A::t0);
+      else
+        as_.Vreplgr2vrD(dst, A::t0);
+    };
+    auto any = [&](V source, V scratch) {
+      as_.Movfr2grD(A::t0, source);
+      as_.VbsrlV(scratch, source, 8);
+      as_.Movfr2grD(A::t1, scratch);
+      as_.Or(A::t0, A::t0, A::t1);
+      as_.Bnez(A::t0, *slow);
+    };
+    // vr4 is activation-preserved at entry/exit. No allocated value or Lite
+    // cache register is clobbered on a failed speculative guard.
+    as_.VxorV(A::vr4, A::vr4, A::vr4);
+    splat(A::vr2, uint64_t{1} << shift);
+    splat(A::vr3, (max_exp - 1) << shift);
+    for (unsigned i = 0; i < count; ++i) {
+      if (i && (operands[i] == operands[0] || (i == 2 && operands[i] == operands[1]))) continue;
+      if (single)
+        as_.VslliW(A::vr0, operands[i], 1);
+      else
+        as_.VslliD(A::vr0, operands[i], 1);
+      as_.VxorV(A::vr1, A::vr1, A::vr1);
+      if (single) {
+        as_.VseqW(A::vr1, A::vr0, A::vr1);
+        as_.VsubW(A::vr0, A::vr0, A::vr2);
+        as_.VsleWu(A::vr0, A::vr3, A::vr0);
+      } else {
+        as_.VseqD(A::vr1, A::vr0, A::vr1);
+        as_.VsubD(A::vr0, A::vr0, A::vr2);
+        as_.VsleDu(A::vr0, A::vr3, A::vr0);
+      }
+      as_.VxorV(A::vr0, A::vr0, A::vr1);
+      as_.VorV(A::vr4, A::vr4, A::vr0);
+    }
+    any(A::vr4, A::vr1);
+    // Guarding inactive/indexed lanes too is conservative; the precise path
+    // remains responsible for unusual values in those unused lanes.
+    V lhs = operands[0], rhs = operands[1], addend = operands[2];
+    if (f.indexed) {
+      if (single)
+        as_.VreplveiW(A::vr1, rhs, f.element);
+      else
+        as_.VreplveiD(A::vr1, rhs, f.element);
+      rhs = A::vr1;
+    }
+    if (f.lanes * n.width == 64) {
+      as_.VbsllV(A::vr0, lhs, 8);
+      as_.VbsrlV(A::vr0, A::vr0, 8);
+      lhs = A::vr0;
+      as_.VbsllV(A::vr1, rhs, 8);
+      as_.VbsrlV(A::vr1, A::vr1, 8);
+      rhs = A::vr1;
+      if (fused) {
+        as_.VbsllV(A::vr2, addend, 8);
+        as_.VbsrlV(A::vr2, A::vr2, 8);
+        addend = A::vr2;
+      }
+    }
+    EnsureFpEnvironment(n.fpcr_in);
+    if (fused) {
+      if (single) as_.VfmaddS(A::vr3, lhs, rhs, addend);
+      else as_.VfmaddD(A::vr3, lhs, rhs, addend);
+    } else if (f.operation == FpOperation::kMul) {
+      if (single) as_.VfmulS(A::vr3, lhs, rhs);
+      else as_.VfmulD(A::vr3, lhs, rhs);
+    } else if (f.operation == FpOperation::kAdd) {
+      if (single) as_.VfaddS(A::vr3, lhs, rhs);
+      else as_.VfaddD(A::vr3, lhs, rhs);
+    } else {
+      if (single) as_.VfsubS(A::vr3, lhs, rhs);
+      else as_.VfsubD(A::vr3, lhs, rhs);
+    }
+    // Reject underflow, tiny nonzero results, the lowest normal exponent and
+    // non-finite results before publishing any guest value or FPSR update.
+    as_.Movfcsr2gr(A::t0);
+    as_.BstrpickD(A::t0, A::t0, 25, 25);
+    as_.Bnez(A::t0, *slow);
+    if (single) as_.VslliW(A::vr0, A::vr3, 1);
+    else as_.VslliD(A::vr0, A::vr3, 1);
+    as_.VxorV(A::vr1, A::vr1, A::vr1);
+    if (single) as_.VseqW(A::vr1, A::vr0, A::vr1);
+    else as_.VseqD(A::vr1, A::vr0, A::vr1);
+    splat(A::vr2, uint64_t{2} << shift);
+    splat(A::vr4, (max_exp - 2) << shift);
+    if (single) {
+      as_.VsubW(A::vr0, A::vr0, A::vr2);
+      as_.VsleWu(A::vr0, A::vr4, A::vr0);
+    } else {
+      as_.VsubD(A::vr0, A::vr0, A::vr2);
+      as_.VsleDu(A::vr0, A::vr4, A::vr0);
+    }
+    as_.VxorV(A::vr0, A::vr0, A::vr1);
+    any(A::vr0, A::vr1);
+    if (plan_.locations[n.output]) WriteVector(*plan_.locations[n.output], A::vr3);
+    if (plan_.locations[n.fpsr_out]) {
+      as_.Movfcsr2gr(A::t1);
+      as_.BitrevW(A::t1, A::t1);
+      as_.BstrpickD(A::t1, A::t1, 7, 3);
+      Read(*plan_.locations[n.fpsr_in], A::t0);
+      as_.Or(A::t1, A::t1, A::t0);
+      Write(*plan_.locations[n.fpsr_out], A::t1);
+    }
+    as_.B(done);
+    as_.Bind(slow);
+    return true;
+  }

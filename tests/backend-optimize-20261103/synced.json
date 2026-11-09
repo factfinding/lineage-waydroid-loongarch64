@@ -1,0 +1,13 @@
+{
+  "lite_translator/arm64_to_loongarch64/unified_native.cc": "7a2da5bdb8a68a13245681784a8d87e334dcbc1d726afd7e62fe642adfda9627",
+  "runtime/arm64/unified_native_test.cc": "fc720b376c54659ed6901bbe1cf1d81fcf201f0f712917832c23af45e99290a9",
+  "runtime_primitives/host_function_wrapper_impl.cc": "f77d41d410e6c64cf0d387a82e18f979ed9a7733c6c5294a7881b81dfd74680d",
+  "runtime_primitives/include/berberis/runtime_primitives/host_function_wrapper_impl.h": "80e61c0c528916985de7431297c58aa3de5dfb2324f2b4e5475a8fbc68e49c7d",
+  "runtime_primitives/crash_reporter.cc": "9bdaee8121f754ff57a40c4adfb79f1891aff3310fe0952106be743b5a86e8a1",
+  "guest_os_primitives/guest_signal_handling.cc": "68f1a0314d5203b6e51ab0367f488808daad9df75c6e8f8a03ee99f3c5b3cd18",
+  "runtime/arm64/host_bridge_cost_loongarch64_test.cc": "c990705d69d93e9975d0542031630f5a82918695f6005b4d103a0e35d279b58f",
+  "runtime/arm64/translator_loongarch64.cc": "5651e1e14f1b5121f3038495bc04e26097e55638a72e57922a3411df518ed1e7",
+  "optimizing_translator/include/berberis/optimizing_translator/region_ir.h": "361b017020dad9dbcbb8a9f670b9cc66a62f7812a76a6700d3b1fcc5791ade2d",
+  "runtime_primitives/include/berberis/runtime_primitives/mapped_aot.h": "854d3b53949f8dc51f2d739a467f0fd5976e52b2ef0136128fe44e81dc3c02d0",
+  "runtime/arm64/aot/mapped_aot_test.cc": "938e6fe0cbe06a1210838b4853438b9c2beff7085676f456d88b7e441dda6483"
+}

@@ -1,0 +1,15 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.waydroid.seamlessprobe" android:versionCode="1" android:versionName="1">
+    <application android:label="Seamless probe" android:theme="@android:style/Theme.Material.Light.NoActionBar"
+        android:resizeableActivity="true" android:allowBackup="false">
+        <activity android:name=".MainActivity" android:exported="true"
+            android:label="Seamless canvas" android:taskAffinity="org.waydroid.seamlessprobe.canvas">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".SurfaceActivity" android:exported="true"
+            android:label="Seamless surface" android:taskAffinity="org.waydroid.seamlessprobe.surface" />
+    </application>
+</manifest>

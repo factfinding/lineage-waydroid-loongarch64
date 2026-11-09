@@ -1,0 +1,55 @@
+本机调用包装与浮点慢路径优化 — 2026-10-30
+
+结果
+19:42:33 已部署到 Waydroid，仅替换 libberberis_arm64.so。
+新 SHA256：cb56a70f26764453d2bf2a4564828c0314a380e5b52156433a0fd127dce8ddd8
+旧 SHA256：7f683fc487ca3a3579c43c4d5d4166568bca6c9e1a1c4c658bf2bc9e0ab6ac00
+Mali-G710 身份与 copy_sync 原样保留。19:44 原神 PID1718 已映射新运行库、原 Radeon 驱动及两个 Vulkan 层，POST_COPY 日志确认补偿继续执行。启动检查 crash buffer 为空；这不是长期稳定性或所有游戏画面的证明。
+
+修改
+1. 本机调用包装
+调用入口仍逐次保存实际信号掩码。只读查询改为已有的 rt_sigprocmask syscall helper，避免 bionic/sigchain 的额外转发和 TLS 查询；sigsetjmp(...,0) 仍使用公开 ABI 的寄存器保存、cookie 与校验机制。
+故障时仍通过 sigprocmask 恢复入口掩码，再 siglongjmp。正常返回保留本机函数主动做出的掩码变更；嵌套调用分别恢复各自入口状态。不缓存可能过期的信号掩码，不改 libc 私有 jmp_buf 布局。
+这项改动减少查询包装成本，并没有消除每次调用的系统调用。先前约76万次/秒的频率不应被解释成现在已降为零。
+
+2. 浮点精确零结果
+MathFpFastExtended 和 MathFpFastVector 原来在 FZ 或 inexact 条件下，将包含零的结果向量也送入完整慢路径。
+新路径先保留原来的“是否存在极小结果”检查；普通非零结果仍走原有长度的短路径。遇到可能极小的结果时，检查 LoongArch Underflow Cause（bit25），再用 unsigned(abs(result)-1) < min_normal 排除精确正/负零。
+真正下溢、非零非规格化结果、最小正规数边界、NaN/Infinity 输入和相应 ARM FPSR/FZ 处理仍走原有完整实现；不放松舍入或异常语义。
+上一轮报告将 FADD 的 FZ 条件概括为直接转慢路径不够准确。此次按实际 Extended/Vector 路由核对，改动针对的是结果零值被保守判为 tiny 的条件，没有删除一个通用“FADD FZ”保护分支。
+
+性能（微基准，不是游戏 FPS）
+三轮新旧交替，每轮每场景七次，CPU2绑定、线程 CPU 时间计量；完整套件结束后单独执行。
+- 包装单目标：416.419 -> 348.644 ns/次，耗时 -16.28%。
+- 包装16目标轮换：406.804 -> 343.935 ns/次，耗时 -15.45%。
+- FZ开启、含精确零的 indexed FMUL 区域：1796.025 -> 280.012 ns/区域，耗时 -84.41%（约6.41倍）。
+- 其余三个浮点对照：-0.22%～+0.61%。
+浮点计时单位为一次区域执行，区域含32条 guest 指令；优化器可消除冗余，不能将该数字称为单条硬件浮点指令的延迟。
+八个 ARM64 工作负载，游戏切后台后五轮交替、每次20000迭代：变化 -1.02%～+0.76%，全部结果校验通过。没有超过3%的部署门槛。
+最初2000迭代、游戏活跃时三个工作负载出现3.9%～20.3%退步；延长计时并降低干扰后未复现。原始短测仍保存，不作为最终门槛结果。
+没有相同场景的原神 FPS 对照，不能将局部微基准倍率套用到整场游戏。运行库身份改变后旧 AOT/JIT 产物按既有机制失配并重建；没有清空缓存或游戏数据，首次运行可能尚有后台编译负载。
+
+验证
+- baseline3 的运行库字节摘要与原部署版本完全相同。
+- 原 ARM64 机器独立执行75712组专项输入，覆盖两种精度、活跃/非活跃 lane、寄存器重叠、16种舍入/FZ/DN组合、零、非规格化数、最小正规数、无穷与NaN。新旧专项结果一致。
+- 优化版完整原生套件4082项中4071成功、11项按条件跳过；无失败。跳过的性能、跨exec、大AOT等所需项目另行执行。
+- 真实空地址故障恢复、嵌套不同掩码、正常返回改掩码、后续调用入口、重注册、线程隔离和fork测试通过。
+- 加载真实 libsigchain 后的包装测试通过。
+- 独立跨exec缓存复用与超过64MiB AOT专项通过。
+- systemimage/vendorimage 常规构建成功；只安装运行库，未安装镜像。runner、AOT工具、worker摘要未变。
+- 安装后通过系统 runner（无LD_LIBRARY_PATH覆盖）再次执行八个ARM工作负载，全部正确。
+- Android boot_completed=1，186个原应用/UID、其他overlay、配置文件、持久属性、GPU层设置及宿主boot ID核验不变；非持久属性也无需额外恢复。
+
+测试修正与限制
+早期 baseline/baseline2 测试错误地以不完整解释器为浮点参考，且部分普通算术落在旧直译路径而非本次目标路径；相关数据废弃。随后改为真实ARM oracle及明确进入 MathFpFastVector/Extended 的编码。未据此声称修复旧直译路径的全部浮点限制。
+首次跨exec失败是夹具目录0755被缓存的私有权限校验拒绝，换新0700目录后通过；没有放宽缓存权限校验。
+首轮微基准与完整测试有重叠，已移入 comparison-overlapped，最终 comparison.json 来自完整套件结束后的独立交替测量。
+未处理用户已明确暂停的GPU内存fault问题；本轮启动无崩溃不等于历史GPU问题已解决。
+
+文件与回滚
+本地：cpu-optimization-20261030/implementation.patch、source-manifest.json、source/、generate-oracle.py、arm-zero-oracle.c、evidence/、backup/。
+开发机记录：/home/noctis/aosp-la64/logs/cpu-optimization-20261030/
+设备备份：/var/lib/waydroid/deploy-backups/20261030-cpu-optimization/
+备份含原运行库、配置及停机overlay归档；原库与归档均已下载并核对SHA256。不是全量应用数据备份。
+回滚：正常停止 noctis 的 Waydroid session，确认 LXC STOPPED，再以root运行上述备份目录的 rollback.py，仅恢复旧运行库。随后正常启动noctis会话并按 properties-at-deploy.txt 检查运行属性，保留GPU层和copy_sync。
+源码保留在既有未提交改动之上；没有提交或推送。

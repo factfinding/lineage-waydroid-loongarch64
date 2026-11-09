@@ -1,0 +1,174 @@
+{
+  "source": [
+    {
+      "round": 0,
+      "mode": "scan",
+      "filler_maps": 12000,
+      "entries": 512,
+      "cpu_ns": 5200122540,
+      "wall_ns": 5208894006,
+      "queries": 0,
+      "fallback_scans": 0
+    },
+    {
+      "round": 0,
+      "mode": "indexed",
+      "filler_maps": 12000,
+      "entries": 512,
+      "cpu_ns": 4738210,
+      "wall_ns": 4739129,
+      "queries": 512,
+      "fallback_scans": 0
+    },
+    {
+      "round": 1,
+      "mode": "indexed",
+      "filler_maps": 12000,
+      "entries": 512,
+      "cpu_ns": 4716670,
+      "wall_ns": 4717528,
+      "queries": 512,
+      "fallback_scans": 0
+    },
+    {
+      "round": 1,
+      "mode": "scan",
+      "filler_maps": 12000,
+      "entries": 512,
+      "cpu_ns": 5166357900,
+      "wall_ns": 5169693902,
+      "queries": 0,
+      "fallback_scans": 0
+    },
+    {
+      "round": 2,
+      "mode": "scan",
+      "filler_maps": 12000,
+      "entries": 512,
+      "cpu_ns": 5198321980,
+      "wall_ns": 5201134494,
+      "queries": 0,
+      "fallback_scans": 0
+    },
+    {
+      "round": 2,
+      "mode": "indexed",
+      "filler_maps": 12000,
+      "entries": 512,
+      "cpu_ns": 4686250,
+      "wall_ns": 4687156,
+      "queries": 512,
+      "fallback_scans": 0
+    }
+  ],
+  "cache": {
+    "old": [
+      {
+        "mode": "batch",
+        "cpu_us": 315485,
+        "wall_us": 5157115,
+        "mapping_scans": 12,
+        "shard_rewrites": 183,
+        "shard_write_bytes": 17295741,
+        "read_syscalls": 2349,
+        "write_syscalls": 532,
+        "write_bytes": 17780736,
+        "wchar": 17336781,
+        "admission_retries": 0
+      },
+      {
+        "mode": "batch",
+        "cpu_us": 209997,
+        "wall_us": 5147928,
+        "mapping_scans": 12,
+        "shard_rewrites": 183,
+        "shard_write_bytes": 17291551,
+        "read_syscalls": 2349,
+        "write_syscalls": 532,
+        "write_bytes": 17780736,
+        "wchar": 17332591,
+        "admission_retries": 0
+      },
+      {
+        "mode": "batch",
+        "cpu_us": 208310,
+        "wall_us": 5147244,
+        "mapping_scans": 12,
+        "shard_rewrites": 183,
+        "shard_write_bytes": 17290417,
+        "read_syscalls": 2349,
+        "write_syscalls": 532,
+        "write_bytes": 17780736,
+        "wchar": 17331457,
+        "admission_retries": 0
+      }
+    ],
+    "new": [
+      {
+        "mode": "batch",
+        "cpu_us": 187736,
+        "wall_us": 5139258,
+        "mapping_scans": 12,
+        "shard_rewrites": 0,
+        "shard_write_bytes": 1326206,
+        "read_syscalls": 6232,
+        "write_syscalls": 357,
+        "write_bytes": 2121728,
+        "wchar": 1367246,
+        "admission_retries": 0
+      },
+      {
+        "mode": "batch",
+        "cpu_us": 187259,
+        "wall_us": 5140970,
+        "mapping_scans": 12,
+        "shard_rewrites": 0,
+        "shard_write_bytes": 1327006,
+        "read_syscalls": 6232,
+        "write_syscalls": 357,
+        "write_bytes": 2121728,
+        "wchar": 1368046,
+        "admission_retries": 0
+      },
+      {
+        "mode": "batch",
+        "cpu_us": 182439,
+        "wall_us": 5139016,
+        "mapping_scans": 12,
+        "shard_rewrites": 0,
+        "shard_write_bytes": 1326258,
+        "read_syscalls": 6232,
+        "write_syscalls": 357,
+        "write_bytes": 2121728,
+        "wchar": 1367298,
+        "admission_retries": 0
+      }
+    ]
+  },
+  "median": {
+    "source": {
+      "scan": 5198321980,
+      "indexed": 4716670
+    },
+    "cache": {
+      "old": {
+        "cpu_us": 209997,
+        "wall_us": 5147928,
+        "shard_write_bytes": 17291551,
+        "write_bytes": 17780736,
+        "read_syscalls": 2349,
+        "write_syscalls": 532,
+        "shard_rewrites": 183
+      },
+      "new": {
+        "cpu_us": 187259,
+        "wall_us": 5139258,
+        "shard_write_bytes": 1326258,
+        "write_bytes": 2121728,
+        "read_syscalls": 6232,
+        "write_syscalls": 357,
+        "shard_rewrites": 0
+      }
+    }
+  }
+}

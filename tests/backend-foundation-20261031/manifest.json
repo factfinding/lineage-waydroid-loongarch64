@@ -1,0 +1,62 @@
+{
+  "lite_translator/arm64_to_loongarch64/lite_translate_region.cc": {
+    "before": "3b070bc4e26547ac67c9330e6cf0abe60035efeefc0c7def42eda2736ce8d90c",
+    "after": "fc55084c55b80b19e36c5f5b7ef9068439947025a266836169de8b021478c554"
+  },
+  "lite_translator/include/berberis/lite_translator/arm64_extended_value_ir.h": {
+    "before": "4845f37189f9356a53b27596ff3e2199c3289caedce3e164839c2f3eb437f97a",
+    "after": "bd777a2a7ed3e7945eb1d030827c9b134620cf9fe1cf6bf6c20a3ccb869912de"
+  },
+  "lite_translator/include/berberis/lite_translator/lite_translate_region.h": {
+    "before": "b2706f2a7536c0370bf029881d50777aaf2e36d63da55804bd4f9e3223230033",
+    "after": "746e9edfdeaa25c5ab3a78ac669b5475fdd5164de4f6b4a3b06316e53d5a48cb"
+  },
+  "lite_translator/include/berberis/lite_translator/translation_diagnostics.h": {
+    "before": null,
+    "after": "517d9df97a5d338d77d4e36efa9bee48764e1c25656f629cdd55c52d4a111b84"
+  },
+  "optimizing_translator/Android.bp": {
+    "before": null,
+    "after": "d21571f8955a28409673c7a9f33a59b0ee80b20db0659913a8328a354940b9d2"
+  },
+  "optimizing_translator/README.txt": {
+    "before": null,
+    "after": "d5caa73a3a6f50c2dc0240033a2b975cdc3a5047682ed3498af36a2078705ea6"
+  },
+  "optimizing_translator/include/berberis/optimizing_translator/recovery_map.h": {
+    "before": null,
+    "after": "7f56f0aabe8455d95a7fbcdba3e7922b56427ad9c4620ac13878e2700c97a503"
+  },
+  "optimizing_translator/include/berberis/optimizing_translator/region_ir.h": {
+    "before": null,
+    "after": "e4cd74b4b463d9c91fc68e90e03b71b3e4e3be00d373501ae263a6c0dce79cc1"
+  },
+  "optimizing_translator/recovery_map.cc": {
+    "before": null,
+    "after": "3c174229b0c1f2a33ce41afd71926ec2aa19ef7a2b6544eae410289802acf7d2"
+  },
+  "optimizing_translator/region_ir.cc": {
+    "before": null,
+    "after": "9a1b1a62b97345dbd8b3382de849ca7f42fe871a44eaa0a0afba1720afa066e0"
+  },
+  "runtime/arm64/Android.bp": {
+    "before": "3b897baddc7544c3ced41b5ff6d62ad4f5f11f0b8fae0e21da5487a018e0e81c",
+    "after": "43b09d80cddf837e9d4c6c7acd60682f76b43b70290fd6bd4648ddec3faa79a8"
+  },
+  "runtime/arm64/backend_diagnostics_test.cc": {
+    "before": null,
+    "after": "449c1108ddc2b8671597aa28b6d1f48603795d19d9dbf6762e09bf321c73ea54"
+  },
+  "runtime/arm64/backend_hot_corpus.inc": {
+    "before": null,
+    "after": "637a7218e31cafc88ab9a892622a11fd92375e415d912d051ac0b6ea882b33f9"
+  },
+  "runtime/arm64/recovery_map_test.cc": {
+    "before": null,
+    "after": "578642d09972aec955ac2c9a2ef49c28914453ade79f8e80b53b6c7172a6de99"
+  },
+  "runtime/arm64/unified_ir_test.cc": {
+    "before": null,
+    "after": "113c00c3eb18c8fc21d7a19228bc8d305229ba01aacb47805b335352264244a1"
+  }
+}

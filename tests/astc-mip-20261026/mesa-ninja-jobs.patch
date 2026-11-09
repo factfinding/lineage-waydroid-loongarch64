@@ -1,0 +1,14 @@
+--- a/android/mesa3d_cross.mk
++++ b/android/mesa3d_cross.mk
+@@ -108,8 +108,10 @@
+ 	-Dxmlconfig=enabled															 \
+ 	$(BOARD_MESA3D_MESON_ARGS)                                                   \
+ 
++# Bound the nested Ninja separately; the outer Android job limit is not inherited.
++MESA3D_NINJA_JOBS ?= 8
+ MESON_BUILD := PATH=$(AOSP_ABSOLUTE_PATH)/prebuilts/build-tools/linux-x86/bin:/usr/bin:/bin:/sbin:$$PATH \
+-	ninja -C $(MESON_OUT_DIR)/build
++	ninja -j$(MESA3D_NINJA_JOBS) -C $(MESON_OUT_DIR)/build
+ 
+ $(MESON_GEN_FILES_TARGET): MESON_CPU_FAMILY := $(subst arm64,aarch64,$(TARGET_$(M_TARGET_PREFIX)ARCH))
+ 

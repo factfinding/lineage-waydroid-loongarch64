@@ -1,0 +1,162 @@
+{
+  "decimal_parse": {
+    "baseline": {
+      "first_ns": 4890422,
+      "elapsed_ns": 9103538,
+      "cpu_us": 260037,
+      "maxrss_kb": 109200,
+      "min_elapsed_ns": 9079932,
+      "max_elapsed_ns": 9106199
+    },
+    "candidate": {
+      "first_ns": 3971356,
+      "elapsed_ns": 9096768,
+      "cpu_us": 263277,
+      "maxrss_kb": 108732,
+      "min_elapsed_ns": 9080859,
+      "max_elapsed_ns": 9208122
+    },
+    "steady_change_percent": -0.07436669127980355,
+    "first_change_percent": -18.793183901103017
+  },
+  "hash_bytes": {
+    "baseline": {
+      "first_ns": 3905370,
+      "elapsed_ns": 14264385,
+      "cpu_us": 268521,
+      "maxrss_kb": 109404,
+      "min_elapsed_ns": 14245967,
+      "max_elapsed_ns": 14583347
+    },
+    "candidate": {
+      "first_ns": 4841952,
+      "elapsed_ns": 14226095,
+      "cpu_us": 264642,
+      "maxrss_kb": 109432,
+      "min_elapsed_ns": 14216672,
+      "max_elapsed_ns": 14231957
+    },
+    "steady_change_percent": -0.2684307805769448,
+    "first_change_percent": 23.981901842847165
+  },
+  "rle_expand": {
+    "baseline": {
+      "first_ns": 5122199,
+      "elapsed_ns": 15648540,
+      "cpu_us": 269407,
+      "maxrss_kb": 109020,
+      "min_elapsed_ns": 15632401,
+      "max_elapsed_ns": 15742471
+    },
+    "candidate": {
+      "first_ns": 5079153,
+      "elapsed_ns": 15661941,
+      "cpu_us": 269331,
+      "maxrss_kb": 109096,
+      "min_elapsed_ns": 15636920,
+      "max_elapsed_ns": 15675654
+    },
+    "steady_change_percent": 0.08563738214555361,
+    "first_change_percent": -0.8403812503184671
+  },
+  "pointer_chase": {
+    "baseline": {
+      "first_ns": 4855052,
+      "elapsed_ns": 25658806,
+      "cpu_us": 282560,
+      "maxrss_kb": 109140,
+      "min_elapsed_ns": 25360726,
+      "max_elapsed_ns": 25869617
+    },
+    "candidate": {
+      "first_ns": 4787470,
+      "elapsed_ns": 25721877,
+      "cpu_us": 283273,
+      "maxrss_kb": 109324,
+      "min_elapsed_ns": 25689029,
+      "max_elapsed_ns": 25723495
+    },
+    "steady_change_percent": 0.2458064494505363,
+    "first_change_percent": -1.3919933298345732
+  },
+  "vector_mix": {
+    "baseline": {
+      "first_ns": 3862047,
+      "elapsed_ns": 32804882,
+      "cpu_us": 294880,
+      "maxrss_kb": 109268,
+      "min_elapsed_ns": 32794539,
+      "max_elapsed_ns": 32821837
+    },
+    "candidate": {
+      "first_ns": 4924902,
+      "elapsed_ns": 32805429,
+      "cpu_us": 294036,
+      "maxrss_kb": 109192,
+      "min_elapsed_ns": 32772987,
+      "max_elapsed_ns": 32955500
+    },
+    "steady_change_percent": 0.0016674347433909276,
+    "first_change_percent": 27.52050920146751
+  },
+  "float_dot": {
+    "baseline": {
+      "first_ns": 4138556,
+      "elapsed_ns": 157913954,
+      "cpu_us": 493159,
+      "maxrss_kb": 109152,
+      "min_elapsed_ns": 157907057,
+      "max_elapsed_ns": 158241947
+    },
+    "candidate": {
+      "first_ns": 5023361,
+      "elapsed_ns": 157939791,
+      "cpu_us": 486938,
+      "maxrss_kb": 109152,
+      "min_elapsed_ns": 157931447,
+      "max_elapsed_ns": 157942177
+    },
+    "steady_change_percent": 0.016361442004031446,
+    "first_change_percent": 21.379558474018467
+  },
+  "indirect_calls": {
+    "baseline": {
+      "first_ns": 3990993,
+      "elapsed_ns": 15772078,
+      "cpu_us": 268877,
+      "maxrss_kb": 109228,
+      "min_elapsed_ns": 15752012,
+      "max_elapsed_ns": 15777642
+    },
+    "candidate": {
+      "first_ns": 4922736,
+      "elapsed_ns": 15782209,
+      "cpu_us": 268251,
+      "maxrss_kb": 109004,
+      "min_elapsed_ns": 15758127,
+      "max_elapsed_ns": 15787051
+    },
+    "steady_change_percent": 0.06423376805517744,
+    "first_change_percent": 23.346144681286084
+  },
+  "atomic_update": {
+    "baseline": {
+      "first_ns": 3839460,
+      "elapsed_ns": 25748998,
+      "cpu_us": 283244,
+      "maxrss_kb": 109244,
+      "min_elapsed_ns": 25722886,
+      "max_elapsed_ns": 26123214
+    },
+    "candidate": {
+      "first_ns": 3731957,
+      "elapsed_ns": 25774303,
+      "cpu_us": 284022,
+      "maxrss_kb": 109392,
+      "min_elapsed_ns": 25738899,
+      "max_elapsed_ns": 25789880
+    },
+    "steady_change_percent": 0.09827566882407712,
+    "first_change_percent": -2.799951034780934
+  }
+}

@@ -1,0 +1,59 @@
+diff --git a/services/java/id/waydro/server/WayDroidService.java b/services/java/id/waydro/server/WayDroidService.java
+index 629f5e4..931933e 100644
+--- a/services/java/id/waydro/server/WayDroidService.java
++++ b/services/java/id/waydro/server/WayDroidService.java
+@@ -16,6 +16,9 @@
+ 
+ package id.waydro.server;
+ 
++import static android.app.WindowConfiguration.WINDOWING_MODE_FREEFORM;
++
++import android.app.ActivityOptions;
+ import android.app.Notification;
+ import android.app.NotificationChannel;
+ import android.app.NotificationManager;
+@@ -32,6 +35,7 @@ import android.content.pm.PackageInstaller;
+ import android.content.pm.PackageManager;
+ import android.content.pm.PackageManager.NameNotFoundException;
+ import android.content.pm.ResolveInfo;
++import android.os.Bundle;
+ import android.os.IBinder;
+ import android.os.RemoteException;
+ import android.os.SystemProperties;
+@@ -532,6 +536,18 @@ public class WayDroidService extends SystemService {
+     }
+ 
+     /* Service */
++    private Bundle getHostLaunchOptions() {
++        if (!SystemProperties.getBoolean("persist.waydroid.multi_windows", false)) {
++            return null;
++        }
++        // These entry points launch from the host, including intents whose active_apps
++        // property is updated after this call. Keep desktop apps visible together. Let
++        // Android apply its normal resizeability and freeform bounds policies.
++        ActivityOptions options = ActivityOptions.makeBasic();
++        options.setLaunchWindowingMode(WINDOWING_MODE_FREEFORM);
++        return options.toBundle();
++    }
++
+     private final IBinder mPlatformService = new IPlatform.Stub() {
+         @Override
+         public String getprop(String prop, String default_value) {
+@@ -702,7 +718,7 @@ public class WayDroidService extends SystemService {
+                 return;
+             }
+ 
+-            mContext.startActivity(launchIntent);
++            mContext.startActivity(launchIntent, getHostLaunchOptions());
+         }
+ 
+         @Override
+@@ -719,7 +735,7 @@ public class WayDroidService extends SystemService {
+ 
+             ResolveInfo ri = mPm.resolveActivity(i, 0);
+             try {
+-                mContext.startActivity(i);
++                mContext.startActivity(i, getHostLaunchOptions());
+             } catch (ActivityNotFoundException ignored) {}
+ 
+             if (ri != null) {

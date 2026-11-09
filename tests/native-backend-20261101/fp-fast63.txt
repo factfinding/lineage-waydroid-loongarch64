@@ -1,0 +1,73 @@
+  // A non-faulting scalar fast path owns only dedicated scratch registers.
+  // Normal finite operands and a result safely above the subnormal boundary
+  // have identical ARM/LoongArch arithmetic under the translated rounding mode.
+  // All exceptional classifications retain the exact shared semantic body.
+  bool ScalarFloatFast(const Node& n, A::Label& done) {
+    const auto& f = n.fp;
+    const bool fused = f.operation == FpOperation::kFma;
+    if (f.lanes != 1 || f.absolute || f.zero || f.pair || f.general || f.from_general ||
+        f.reduction || f.conditional || f.negate_addend || (n.width != 32 && n.width != 64) ||
+        (!fused && f.operation != FpOperation::kMul && f.operation != FpOperation::kAdd &&
+         f.operation != FpOperation::kSub)) return false;
+    auto* slow = as_.MakeLabel();
+    const unsigned frac = n.width == 32 ? 23 : 52;
+    const unsigned max_exp = n.width == 32 ? 255 : 2047;
+    auto normal = [&](V reg, unsigned margin) {
+      as_.Movfr2grD(A::t0, reg);
+      as_.BstrpickD(A::t0, A::t0, n.width-2, frac);
+      as_.AddiD(A::t0, A::t0, -int(margin));
+      as_.Sltiu(A::t0, A::t0, max_exp-margin);
+      as_.Beqz(A::t0, *slow);
+    };
+    ReadVector(*plan_.locations[n.inputs[0]], A::vr0);
+    ReadVector(*plan_.locations[n.inputs[1]], A::vr1);
+    if (f.indexed) as_.VbsrlV(A::vr1, A::vr1, f.element*(n.width/8));
+    normal(A::vr0, 1); normal(A::vr1, 1);
+    if (fused) {ReadVector(*plan_.locations[n.inputs[2]], A::vr2);normal(A::vr2,1);}
+    as_.Movfcsr2gr(A::t0);
+    as_.StD(A::t0,A::sp,FpBase()+272);
+    Read(*plan_.locations[n.fpcr_in],A::t0);
+    as_.BstrpickD(A::t0,A::t0,23,22);
+    as_.SlliD(A::t0,A::t0,1);
+    as_.LiOptimized(A::t1,0x78);
+    as_.SrlD(A::t1,A::t1,A::t0);
+    as_.Andi(A::t1,A::t1,3);
+    as_.SlliD(A::t1,A::t1,8);
+    as_.Movgr2fcsr(A::t1);
+    if (fused) {
+      if(n.width==32)as_.FmaddS(A::vr3,A::vr0,A::vr1,A::vr2);
+      else as_.FmaddD(A::vr3,A::vr0,A::vr1,A::vr2);
+    } else if (f.operation==FpOperation::kMul) {
+      if(n.width==32)as_.FmulS(A::vr3,A::vr0,A::vr1);
+      else as_.FmulD(A::vr3,A::vr0,A::vr1);
+    } else if (f.operation==FpOperation::kAdd) {
+      if(n.width==32)as_.FaddS(A::vr3,A::vr0,A::vr1);
+      else as_.FaddD(A::vr3,A::vr0,A::vr1);
+    } else {
+      if(n.width==32)as_.FsubS(A::vr3,A::vr0,A::vr1);
+      else as_.FsubD(A::vr3,A::vr0,A::vr1);
+    }
+    as_.Movfcsr2gr(A::t1);
+    as_.LdD(A::t0,A::sp,FpBase()+272);
+    as_.Movgr2fcsr(A::t0);
+    // Restored before any slow branch; no state has been committed. Excluding
+    // the lowest normal exponent also covers tininess before rounding to normal.
+    normal(A::vr3,2);
+    if(plan_.locations[n.output]) {
+      as_.Movfr2grD(A::t0,A::vr3);
+      if(n.width==32)as_.BstrpickD(A::t0,A::t0,31,0);
+      as_.VxorV(A::vr0,A::vr0,A::vr0);
+      as_.Vinsgr2vrD(A::vr0,A::t0,0);
+      WriteVector(*plan_.locations[n.output],A::vr0);
+    }
+    if(plan_.locations[n.fpsr_out]) {
+      as_.BitrevW(A::t1,A::t1);
+      as_.BstrpickD(A::t1,A::t1,7,3);
+      Read(*plan_.locations[n.fpsr_in],A::t0);
+      as_.Or(A::t1,A::t1,A::t0);
+      Write(*plan_.locations[n.fpsr_out],A::t1);
+    }
+    as_.B(done);
+    as_.Bind(slow);
+    return true;
+  }

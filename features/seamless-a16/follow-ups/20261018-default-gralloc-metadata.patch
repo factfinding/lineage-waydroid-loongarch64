@@ -1,0 +1,211 @@
+--- a/hwcomposer/Android.bp
++++ b/hwcomposer/Android.bp
+@@ -65,6 +65,7 @@
+         "minigbm_headers",
+     ],
+     include_dirs: [
++        "hardware/libhardware/modules/gralloc",
+         "system/core",
+         "system/core/libsync",
+         "system/core/libsync/include",
+--- a/hwcomposer/ShmPixels.h
++++ b/hwcomposer/ShmPixels.h
+@@ -8,31 +8,40 @@
+ namespace waydroid {
+ enum class ShmSourceFormat { Rgba8888, Rgbx8888, Bgra8888, Rgb888, Rgb565 };
+ 
+-// Normalize to Wayland's mandatory ARGB8888 format. Source stride is in pixels;
+-// destination rows are packed. Byte loads also permit unaligned RGB565 buffers.
+-inline bool CopyShmPixels(uint32_t* destination, const void* source, size_t width, size_t height,
+-                          size_t stride, ShmSourceFormat format) {
+-    size_t bytes;
++inline size_t ShmPixelBytes(ShmSourceFormat format) {
+     switch (format) {
+         case ShmSourceFormat::Rgb565:
+-            bytes = 2;
+-            break;
++            return 2;
+         case ShmSourceFormat::Rgb888:
+-            bytes = 3;
+-            break;
++            return 3;
+         case ShmSourceFormat::Rgba8888:
+         case ShmSourceFormat::Rgbx8888:
+         case ShmSourceFormat::Bgra8888:
+-            bytes = 4;
+-            break;
++            return 4;
+         default:
+-            return false;
++            return 0;
+     }
++}
++
++inline bool ShmLayoutFits(size_t width, size_t height, size_t stride, ShmSourceFormat format,
++                          size_t source_size) {
++    const size_t bytes = ShmPixelBytes(format);
+     constexpr auto limit = std::numeric_limits<size_t>::max();
+-    if (!destination || !source || !width || !height || stride < width ||
+-        width > limit / 4 / height || stride > limit / bytes / height) {
++    if (!bytes || !width || !height || stride < width || width > limit / 4 / height ||
++        stride > limit / bytes / height)
++        return false;
++    return ((height - 1) * stride + width) <= source_size / bytes;
++}
++
++// Normalize to Wayland's mandatory ARGB8888 format. Source stride is in pixels;
++// destination rows are packed. Byte loads also permit unaligned RGB565 buffers.
++// source_size comes from the actual allocation, never a layer-index sideband.
++inline bool CopyShmPixels(uint32_t* destination, const void* source, size_t width, size_t height,
++                          size_t stride, ShmSourceFormat format, size_t source_size) {
++    if (!destination || !source || !ShmLayoutFits(width, height, stride, format, source_size)) {
+         return false;
+     }
++    const size_t bytes = ShmPixelBytes(format);
+     const auto* pixels = static_cast<const uint8_t*>(source);
+     for (size_t y = 0; y < height; ++y) {
+         const auto* row = pixels + y * stride * bytes;
+--- a/hwcomposer/ShmPixelsTest.cpp
++++ b/hwcomposer/ShmPixelsTest.cpp
+@@ -8,7 +8,7 @@
+ TEST(ShmPixelsTest, Rgb565UsesTwoBytePixelsAndSkipsRowPadding) {
+     const uint8_t source[] = {0, 0xf8, 0xe0, 7, 0xaa, 0xbb, 0x1f, 0, 0xff, 0xff, 0xcc, 0xdd};
+     uint32_t output[5] = {0, 0, 0, 0, 0x12345678};
+-    ASSERT_TRUE(CopyShmPixels(output, source, 2, 2, 3, ShmSourceFormat::Rgb565));
++    ASSERT_TRUE(CopyShmPixels(output, source, 2, 2, 3, ShmSourceFormat::Rgb565, sizeof(source)));
+     EXPECT_EQ(output[0], 0xffff0000u);
+     EXPECT_EQ(output[1], 0xff00ff00u);
+     EXPECT_EQ(output[2], 0xff0000ffu);
+@@ -20,7 +20,8 @@
+     for (uint32_t value = 0; value < 65536; ++value) {
+         const uint8_t source[] = {uint8_t(value), uint8_t(value >> 8)};
+         uint32_t output = 0;
+-        ASSERT_TRUE(CopyShmPixels(&output, source, 1, 1, 1, ShmSourceFormat::Rgb565));
++        ASSERT_TRUE(
++                CopyShmPixels(&output, source, 1, 1, 1, ShmSourceFormat::Rgb565, sizeof(source)));
+         const auto r = value >> 11, g = (value >> 5) & 63, b = value & 31;
+         EXPECT_EQ(output, 0xff000000u | ((r * 8 + r / 4) << 16) | ((g * 4 + g / 16) << 8) |
+                                   (b * 8 + b / 4));
+@@ -30,22 +31,37 @@
+ TEST(ShmPixelsTest, RgbaBgraRgbxAndPackedRgbHaveCorrectChannelsAndAlpha) {
+     const uint8_t source[] = {0x11, 0x22, 0x33, 0x44, 0x55, 0x66};
+     uint32_t output[2] = {};
+-    ASSERT_TRUE(CopyShmPixels(output, source, 1, 1, 1, ShmSourceFormat::Rgba8888));
++    ASSERT_TRUE(CopyShmPixels(output, source, 1, 1, 1, ShmSourceFormat::Rgba8888, sizeof(source)));
+     EXPECT_EQ(output[0], 0x44112233u);
+-    ASSERT_TRUE(CopyShmPixels(output, source, 1, 1, 1, ShmSourceFormat::Bgra8888));
++    ASSERT_TRUE(CopyShmPixels(output, source, 1, 1, 1, ShmSourceFormat::Bgra8888, sizeof(source)));
+     EXPECT_EQ(output[0], 0x44332211u);
+-    ASSERT_TRUE(CopyShmPixels(output, source, 1, 1, 1, ShmSourceFormat::Rgbx8888));
++    ASSERT_TRUE(CopyShmPixels(output, source, 1, 1, 1, ShmSourceFormat::Rgbx8888, sizeof(source)));
+     EXPECT_EQ(output[0], 0xff112233u);
+-    ASSERT_TRUE(CopyShmPixels(output, source, 2, 1, 2, ShmSourceFormat::Rgb888));
++    ASSERT_TRUE(CopyShmPixels(output, source, 2, 1, 2, ShmSourceFormat::Rgb888, sizeof(source)));
+     EXPECT_EQ(output[0], 0xff112233u);
+     EXPECT_EQ(output[1], 0xff445566u);
+ }
+ 
+ TEST(ShmPixelsTest, InvalidDimensionsAndFormatsDoNotWrite) {
+     uint32_t output = 0x12345678, source = 0;
+-    EXPECT_FALSE(CopyShmPixels(&output, &source, 2, 1, 1, ShmSourceFormat::Rgb565));
+-    EXPECT_FALSE(CopyShmPixels(&output, &source, 0, 1, 1, ShmSourceFormat::Rgb565));
+-    EXPECT_FALSE(CopyShmPixels(&output, &source, 1, SIZE_MAX, 1, ShmSourceFormat::Rgb565));
+-    EXPECT_FALSE(CopyShmPixels(&output, &source, 1, 1, 1, static_cast<ShmSourceFormat>(100)));
++    EXPECT_FALSE(CopyShmPixels(&output, &source, 2, 1, 1, ShmSourceFormat::Rgb565, sizeof(source)));
++    EXPECT_FALSE(CopyShmPixels(&output, &source, 0, 1, 1, ShmSourceFormat::Rgb565, sizeof(source)));
++    EXPECT_FALSE(CopyShmPixels(&output, &source, 1, SIZE_MAX, 1, ShmSourceFormat::Rgb565,
++                               sizeof(source)));
++    EXPECT_FALSE(CopyShmPixels(&output, &source, 1, 1, 1, static_cast<ShmSourceFormat>(100),
++                               sizeof(source)));
+     EXPECT_EQ(output, 0x12345678u);
+ }
++
++TEST(ShmPixelsTest, RejectsLayerMetadataLargerThanActualCaptionAllocation) {
++    // Captured from the VM fault: a 921x54 caption was indexed as a 921x576 app.
++    EXPECT_TRUE(waydroid::ShmLayoutFits(921, 54, 922, ShmSourceFormat::Rgba8888, 200704));
++    EXPECT_FALSE(waydroid::ShmLayoutFits(921, 576, 922, ShmSourceFormat::Rgba8888, 200704));
++    const uint8_t source[] = {1, 2, 3, 4};
++    uint32_t output = 0x12345678;
++    EXPECT_FALSE(
++            CopyShmPixels(&output, source, 1, 2, 1, ShmSourceFormat::Rgba8888, sizeof(source)));
++    EXPECT_EQ(output, 0x12345678u);
++    EXPECT_TRUE(waydroid::ShmLayoutFits(2, 2, 3, ShmSourceFormat::Rgb565, 10));
++    EXPECT_FALSE(waydroid::ShmLayoutFits(2, 2, 3, ShmSourceFormat::Rgb565, 9));
++}
+--- a/hwcomposer/gralloc_handler.cpp
++++ b/hwcomposer/gralloc_handler.cpp
+@@ -41,6 +41,7 @@
+ #include <ui/GraphicBufferMapper.h>
+ #include <gralloc_handle.h>
+ #include <cros_gralloc/cros_gralloc_handle.h>
++#include <gralloc_priv.h>
+ 
+ #include "linux-dmabuf-unstable-v1-client-protocol.h"
+ #include "wayland-android-client-protocol.h"
+@@ -73,6 +74,22 @@
+         }
+     }
+ 
++    const private_handle_t* GetDefaultShmHandle(buffer_handle_t handle) {
++        if (private_handle_t::validate(handle)) return nullptr;
++        const auto* source = static_cast<const private_handle_t*>(handle);
++        waydroid::ShmSourceFormat format;
++        if (source->width <= 0 || source->height <= 0 || source->stride <= 0 ||
++            source->offset < 0 || source->size <= source->offset ||
++            !GetShmSourceFormat(source->format, &format) ||
++            !waydroid::ShmLayoutFits(source->width, source->height, source->stride,
++                                     format, source->size - source->offset)) {
++            ALOGE("Invalid default gralloc allocation %dx%d stride=%d size=%d offset=%d",
++                  source->width, source->height, source->stride, source->size, source->offset);
++            return nullptr;
++        }
++        return source;
++    }
++
+     const wl_buffer_listener buffer_listener {
+         [](void *, struct wl_buffer *) {}
+     };
+@@ -283,6 +300,14 @@
+ 
+     return {height, width, pixel_stride, format};
+ }
++buffer_metadata get_buffer_metadata_default(display *, hwc_layer_1_t *layer, size_t) {
++    // The HIDL sideband is keyed by layer order and can lag task transitions.
++    // Read the validated allocator ABI tied to this particular buffer instead.
++    const auto* handle = GetDefaultShmHandle(layer->handle);
++    if (!handle) return {};
++    return {uint32_t(handle->height), uint32_t(handle->width),
++            uint32_t(handle->stride), uint32_t(handle->format)};
++}
+ buffer_metadata get_buffer_metadata_gbm(display *, hwc_layer_1_t *layer, size_t) {
+     auto handle = reinterpret_cast<const gralloc_handle_t *>(layer->handle);
+     return {
+@@ -331,6 +356,8 @@
+ }
+ void update_shm_buffer_default(display *, buffer *buffer) {
+     void *data;
++    const auto* handle = GetDefaultShmHandle(buffer->handle);
++    if (!handle) return;
+     waydroid::ShmSourceFormat source_format;
+     if (!GetShmSourceFormat(buffer->metadata.format, &source_format)) {
+         return;
+@@ -339,7 +366,7 @@
+     if (android::GraphicBufferMapper::get().lock(buffer->handle, GRALLOC_USAGE_SW_READ_OFTEN, bounds, &data) == 0) {
+         if (!waydroid::CopyShmPixels(static_cast<uint32_t*>(buffer->shm_data), data,
+                 buffer->metadata.width, buffer->metadata.height,
+-                buffer->metadata.pixel_stride, source_format)) {
++                buffer->metadata.pixel_stride, source_format, handle->size - handle->offset)) {
+             ALOGE("Invalid SHM source stride %u for width %u", buffer->metadata.pixel_stride, buffer->metadata.width);
+         }
+         android::GraphicBufferMapper::get().unlock(buffer->handle);
+@@ -354,8 +381,9 @@
+         case GrallocType::GRALLOC_CROS:
+             return get_buffer_metadata_cros;
+         case GrallocType::GRALLOC_ANDROID:
++            return get_buffer_metadata_generic;
+         case GrallocType::GRALLOC_DEFAULT:
+-            return get_buffer_metadata_generic;
++            return get_buffer_metadata_default;
+         default:
+             abort();
+     }

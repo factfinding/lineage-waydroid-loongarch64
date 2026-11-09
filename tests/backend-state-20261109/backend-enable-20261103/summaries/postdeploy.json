@@ -1,0 +1,12 @@
+{
+  "boot_completed": true,
+  "installed_sha256": "a748e815133eb98be07450cb1c19830669a3c350083682160e5d295f0250f1cd",
+  "standalone_arm_probe_exit": 0,
+  "probe_stdout": "",
+  "probe_stderr": "",
+  "global_unified_native": true,
+  "fp_class_analysis_default": true,
+  "other_five_experiments_default": false,
+  "configs_and_gpu_settings_preserved": true,
+  "actual_app_test_performed": false
+}

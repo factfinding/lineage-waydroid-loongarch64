@@ -1,0 +1,109 @@
+{
+  "warm_compile_pooled": [
+    {
+      "fma_per_region": 1,
+      "local_ns": 71810.0,
+      "shared_warm_ns": 66180,
+      "percent_change": -7.840133686116135
+    },
+    {
+      "fma_per_region": 16,
+      "local_ns": 216620.0,
+      "shared_warm_ns": 212300.0,
+      "percent_change": -1.9942756901486502
+    }
+  ],
+  "method": "20 groups of 5 alternating rounds, 200000 calls per round; one pinned CPU; retired instructions include equal call wrapper",
+  "results": [
+    {
+      "fma_per_call": 1,
+      "exceptional_input": false,
+      "local": {
+        "instructions": 22200135.0,
+        "cpu_ns": 3943155.0,
+        "region_bytes": 3976.0,
+        "compile_ns": 73645.0
+      },
+      "shared": {
+        "instructions": 22200135.0,
+        "cpu_ns": 3942790.0,
+        "region_bytes": 500.0,
+        "compile_ns": 63905.0
+      },
+      "percent_change": {
+        "instructions": 0.0,
+        "cpu_ns": -0.009256547105052082,
+        "region_bytes": -87.42454728370221,
+        "compile_ns": -13.225609342114197
+      }
+    },
+    {
+      "fma_per_call": 1,
+      "exceptional_input": true,
+      "local": {
+        "instructions": 55200135.0,
+        "cpu_ns": 11381810.0,
+        "region_bytes": 3976.0,
+        "compile_ns": 70645.0
+      },
+      "shared": {
+        "instructions": 56600135.0,
+        "cpu_ns": 11429290.0,
+        "region_bytes": 500.0,
+        "compile_ns": 66640.0
+      },
+      "percent_change": {
+        "instructions": 2.536225681332116,
+        "cpu_ns": 0.41715684939389597,
+        "region_bytes": -87.42454728370221,
+        "compile_ns": -5.66919102555029
+      }
+    },
+    {
+      "fma_per_call": 16,
+      "exceptional_input": false,
+      "local": {
+        "instructions": 82600135.0,
+        "cpu_ns": 19125030.0,
+        "region_bytes": 7524.0,
+        "compile_ns": 208485.0
+      },
+      "shared": {
+        "instructions": 82600135.0,
+        "cpu_ns": 19126165.0,
+        "region_bytes": 4468.0,
+        "compile_ns": 198880.0
+      },
+      "percent_change": {
+        "instructions": 0.0,
+        "cpu_ns": 0.00593463121365545,
+        "region_bytes": -40.6166932482722,
+        "compile_ns": -4.607046070460708
+      }
+    },
+    {
+      "fma_per_call": 16,
+      "exceptional_input": true,
+      "local": {
+        "instructions": 613600135.0,
+        "cpu_ns": 115135975.0,
+        "region_bytes": 7524.0,
+        "compile_ns": 219320.0
+      },
+      "shared": {
+        "instructions": 636000135.0,
+        "cpu_ns": 113269650.0,
+        "region_bytes": 4468.0,
+        "compile_ns": 229240.0
+      },
+      "percent_change": {
+        "instructions": 3.6505858982576633,
+        "cpu_ns": -1.6209746779840106,
+        "region_bytes": -40.6166932482722,
+        "compile_ns": 4.523071311325921
+      }
+    }
+  ],
+  "installed_shared_bytes": 3504,
+  "first_shared_compile_ns": 218510
+}

@@ -1,0 +1,7 @@
+{
+  "tests": "79423e3860cd5f35ab819d8330ad068c97812110ad777f8bbdb2f005ab46ae79",
+  "libberberis_arm64.so": "e7cecaaccec9f59cd2a93e7a5778727fdd0bbb1df469cc1f514bc728a00a6b9b",
+  "runner": "1445a0f7cfa122db9271473b8f056b4f2db0e3e7ab31bb9cbde189d6d0a26f90",
+  "berberis_aot": "5b2b8ee894e173a95b5d4335e1012e4893aa99a4daab4142963b01433728c010",
+  "berberis_aot_worker": "5b2b8ee894e173a95b5d4335e1012e4893aa99a4daab4142963b01433728c010"
+}

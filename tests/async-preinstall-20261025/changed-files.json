@@ -1,0 +1,5 @@
+{
+  "frameworks/libs/binary_translation/runtime/arm64/persistent_code_cache_test.cc": "8ee073975281715c3f9a28cb9a2e7ed317f04e0731bd261ab2ef9e07f07ea67a",
+  "frameworks/libs/binary_translation/runtime/arm64/persistent_code_cache.cc": "7c8b1b37c48f56d0384db453ef88ba28315b9951e44ffbb864848351f63bfed4",
+  "frameworks/libs/binary_translation/runtime_primitives/include/berberis/runtime_primitives/persistent_code_cache.h": "1d91147247087257cb2f277d0f395c0f753e22a6d180d5818c55e8e4d9251255"
+}
