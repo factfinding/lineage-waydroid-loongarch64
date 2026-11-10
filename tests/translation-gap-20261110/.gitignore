@@ -1,0 +1,8 @@
+# Built probe/benchmark executables; rebuild from the .c sources.
+callbench/callbench-aarch64
+callbench/callbench-loongarch64
+fp-probe/fcsr_cost
+fp-probe/la64_fp_probe
+fp-probe/la64_fp_probe2
+fp-diff/fp_diff-aarch64
+fp-diff/fp_diff-loongarch64

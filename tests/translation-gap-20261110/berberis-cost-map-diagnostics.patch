@@ -1,0 +1,148 @@
+diff --git a/lite_translator/arm64_to_loongarch64/unified_native.cc b/lite_translator/arm64_to_loongarch64/unified_native.cc
+index d303c4f9..a53eabcc 100644
+--- a/lite_translator/arm64_to_loongarch64/unified_native.cc
++++ b/lite_translator/arm64_to_loongarch64/unified_native.cc
+@@ -24,6 +24,7 @@
+ #include "berberis/optimizing_translator/region_optimizer.h"
+ #include "berberis/optimizing_translator/vector_crypto.h"
+ #include "berberis/runtime_primitives/code_pool.h"
++#include "berberis/runtime_primitives/profiler_interface.h"
+ #include "berberis/runtime_primitives/translation_cache.h"
+ 
+ namespace berberis {
+@@ -3379,6 +3380,8 @@ uint64_t ResolveSharedFpHelper(uint64_t key) {
+     shared_fp_installed_bytes.fetch_sub(charged_size, std::memory_order_relaxed);
+     return 0;  // Never publish a failed installation as a reusable body.
+   }
++  // Shared bodies have no guest range; name them for perf-map attribution.
++  ProfilerLogGeneratedCode(reinterpret_cast<const void*>(address), size, 0, 0, "shared_fp_helper");
+   auto* candidate = new SharedFpEntry{key, address, size, nullptr};
+   for (;;) {
+     head = shared_fp_entries.load(std::memory_order_acquire);
+diff --git a/runtime/arm64/translator_loongarch64.cc b/runtime/arm64/translator_loongarch64.cc
+index b1a5fa34..5de5792e 100644
+--- a/runtime/arm64/translator_loongarch64.cc
++++ b/runtime/arm64/translator_loongarch64.cc
+@@ -16,7 +16,9 @@
+ 
+ #include "translator.h"
+ 
++#include <fcntl.h>
+ #include <unistd.h>
++#include <algorithm>
+ #include <array>
+ #include <atomic>
+ #include <cerrno>
+@@ -39,6 +41,7 @@
+ #include "berberis/interpreter/arm64/interpreter.h"
+ #include "berberis/kernel_api/run_guest_syscall.h"
+ #include "berberis/lite_translator/lite_translate_region.h"
++#include "berberis/lite_translator/translation_diagnostics.h"
+ #include "berberis/runtime_primitives/fallback_monitor.h"
+ #include "berberis/runtime_primitives/hot_profile.h"
+ #include "berberis/runtime_primitives/mapped_aot.h"
+@@ -71,6 +74,11 @@ uint32_t g_jit_threshold = kDefaultJitThreshold;
+ uint32_t g_gear_switch_threshold = config::kGearSwitchThreshold;
+ uint32_t g_max_region_insns = kDefaultMaxRegionInsns;
+ bool g_runtime_diagnostics_enabled;
++// Opt-in measurement aid (BERBERIS_COST_MAP=1): writes the compile-time
++// CodeArea/CodeCost byte ranges of every freshly compiled region to
++// /data/local/tmp/berberis-costs-PID.map so that sampled host PCs can be
++// attributed to entry/body/fp/recovery/control code. Codegen is unchanged.
++int g_cost_map_fd = -1;
+ bool g_integer_ir_enabled;
+ bool g_unified_native_enabled = false;
+ bool g_memory_ir_enabled = true;
+@@ -214,6 +222,42 @@ void RecordInterpreterEntry(ThreadState* state) {
+   }
+ }
+ 
++void UpdateCostMap() {
++  static ConfigStr config("BERBERIS_COST_MAP", "berberis.cost_map");
++  const char* value = config.get();
++  if (!value || strcmp(value, "1") != 0) return;
++  char path[96];
++  snprintf(path, sizeof(path), "/data/local/tmp/berberis-costs-%d.map", getpid());
++  g_cost_map_fd = open(path, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
++}
++
++// Ranges are local to the MachineCode they were emitted into. Only accept a
++// diagnostics set whose completed ranges are disjoint and fit this code; any
++// other shape (bundle parts, abandoned attempts) is reported as skipped.
++void WriteCostMap(const TranslationDiagnostics& d, uint64_t host, uint32_t size, GuestAddr pc) {
++  std::vector<const CodeCostRange*> ranges;
++  for (const auto& r : d.ranges)
++    if (r.unit < d.units.size() && d.units[r.unit].complete) ranges.push_back(&r);
++  std::sort(ranges.begin(), ranges.end(),
++            [](auto* a, auto* b) { return a->begin < b->begin; });
++  bool valid = !ranges.empty();
++  for (size_t i = 0; valid && i < ranges.size(); ++i)
++    valid = ranges[i]->end <= size && (i == 0 || ranges[i - 1]->end <= ranges[i]->begin);
++  char buf[160];
++  if (!valid) {
++    int n = snprintf(buf, sizeof(buf), "%" PRIx64 " %x skipped 0x%" PRIx64 "\n", host, size,
++                     static_cast<uint64_t>(pc));
++    UNUSED(write(g_cost_map_fd, buf, n));
++    return;
++  }
++  for (auto* r : ranges) {
++    int n = snprintf(buf, sizeof(buf), "%" PRIx64 " %x %s/%s 0x%" PRIx64 "\n", host + r->begin,
++                     r->end - r->begin, kCodeAreaNames[static_cast<size_t>(r->area)],
++                     kCodeCostNames[static_cast<size_t>(r->cost)], static_cast<uint64_t>(pc));
++    UNUSED(write(g_cost_map_fd, buf, n));
++  }
++}
++
+ void UpdateRuntimeDiagnostics() {
+   const char* profiling = GetProfilingConfig();
+   const char* package = GetAppPackageName();
+@@ -502,6 +546,17 @@ std::tuple<bool, HostCodePiece, size_t> TryLiteTranslateAndInstallRegion(
+   auto ticket = cached_ticket.pc == pc
+                     ? std::move(cached_ticket)
+                     : (persistent ? persistent->Prepare(pc, cache_params) : PersistentCodeTicket{});
++  TranslationDiagnostics cost_diagnostics;
++  if (g_cost_map_fd >= 0 && !params.diagnostics) params.diagnostics = &cost_diagnostics;
++  auto write_costs = [&](const MachineCode& code, const HostCodePiece& piece, bool installed) {
++    if (params.diagnostics != &cost_diagnostics || !installed) return;
++    // install_code may select an inner bundle entry; ranges are relative to
++    // the start of the installed MachineCode.
++    uint64_t base = piece.code;
++    for (const auto& e : code.entry_points())
++      if (e.guest_offset == 0) base = piece.code - e.host_offset;
++    WriteCostMap(cost_diagnostics, base, code.install_size(), pc);
++  };
+   MachineCode machine_code;
+   machine_code.RecordCodeReferences(ticket && !params.enable_self_profiling);
+   auto [success, stop_pc] = TryLiteTranslateRegionBundle(pc, &machine_code, params);
+@@ -509,8 +564,11 @@ std::tuple<bool, HostCodePiece, size_t> TryLiteTranslateAndInstallRegion(
+   if (success) {
+     TranslationStageTimer install(params.metrics ? &params.metrics->install_ns : nullptr);
+     if (ticket && !params.enable_self_profiling) persistent->Store(ticket, machine_code, size);
+-    return install_code(&machine_code, size, "lite_la64");
++    auto result = install_code(&machine_code, size, "lite_la64");
++    write_costs(machine_code, std::get<1>(result), std::get<0>(result));
++    return result;
+   }
++  cost_diagnostics = {};
+   RecordJitRejection(stop_pc);
+   if (size == 0) {
+     return {false, {}, 0};
+@@ -526,7 +584,9 @@ std::tuple<bool, HostCodePiece, size_t> TryLiteTranslateAndInstallRegion(
+   CHECK(success);
+   TranslationStageTimer install(params.metrics ? &params.metrics->install_ns : nullptr);
+   if (ticket && !params.enable_self_profiling) persistent->Store(ticket, prefix_code, size);
+-  return install_code(&prefix_code, size, "lite_la64_prefix");
++  auto result = install_code(&prefix_code, size, "lite_la64_prefix");
++  write_costs(prefix_code, std::get<1>(result), std::get<0>(result));
++  return result;
+ }
+ 
+ bool TranslateRegion(GuestAddr pc, bool gear_up = false) {
+@@ -661,6 +721,7 @@ void InitTranslatorArch() {
+   UpdateGearSwitchThreshold();
+   UpdateMaxRegionInsns();
+   UpdateRuntimeDiagnostics();
++  UpdateCostMap();
+   UpdateIntegerIRMode();
+   UpdateLbtMode();
+   // NativeBridge has supplied the app-private directory before this point.

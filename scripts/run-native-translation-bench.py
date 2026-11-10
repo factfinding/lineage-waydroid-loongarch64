@@ -28,8 +28,18 @@ CASES.update({'bullet-fall': ['bullet', '1', '20'],
 ENV = ['BERBERIS_MODE=lite-translate-or-interpret', 'BERBERIS_INTEGER_IR=1',
        'BERBERIS_PROFILING=0', 'BERBERIS_HOT_PROFILE_DIR=',
        'BERBERIS_FALLBACK_MONITOR=0', 'BERBERIS_CODE_CACHE=0',
-       'BERBERIS_GEAR_SWITCH_THRESHOLD=1000', 'BERBERIS_MAX_REGION_INSNS=64',
-       'BERBERIS_JIT_THRESHOLD=4']
+       'BERBERIS_GEAR_SWITCH_THRESHOLD=1000', 'BERBERIS_JIT_THRESHOLD=4']
+# Variant name -> (architecture, extra environment). 'native' is the reference
+# and must stay first. Translated variants pin the backend explicitly instead
+# of inheriting berberis.unified_native from the running system.
+VARIANTS = {'native': ('loongarch64', []),
+            'lite': ('aarch64', ['BERBERIS_UNIFIED_NATIVE=0']),
+            'unified': ('aarch64', ['BERBERIS_UNIFIED_NATIVE=1']),
+            # Private candidate library staged in /data/local/tmp/tg-fix1; the
+            # installed system library is not touched.
+            'fix1': ('aarch64', ['BERBERIS_UNIFIED_NATIVE=1',
+                                 'LD_LIBRARY_PATH=/data/local/tmp/tg-fix1'])}
+PERF_EVENTS = 'instructions,cycles,branch-misses'
 LXC = ['lxc-attach', '-P', '/var/lib/waydroid/lxc', '-n', 'waydroid', '--']
 NUMBER = re.compile(r'[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?')
 
@@ -81,7 +91,16 @@ def main():
     parser.add_argument('--cpu-mask', default='1')
     parser.add_argument('--root-host', default='la64-root')
     parser.add_argument('--timeout', type=int, default=240)
+    parser.add_argument('--variants', nargs='+', choices=VARIANTS, default=list(VARIANTS))
+    parser.add_argument('--max-region-insns', type=int,
+                        help='override BERBERIS_MAX_REGION_INSNS (default: runtime default)')
+    parser.add_argument('--perf-stat', action='store_true',
+                        help='count host instructions/cycles for each process tree')
     args = parser.parse_args()
+    if args.variants[0] != 'native':
+        parser.error('the native reference variant must be listed first')
+    env = ENV + ([f'BERBERIS_MAX_REGION_INSNS={args.max_region_insns}']
+                 if args.max_region_insns else [])
     if args.rounds < 1 or args.timeout < 10 or not re.fullmatch(r'[0-9a-fA-F]+', args.cpu_mask):
         parser.error('positive rounds, timeout >= 10 and hexadecimal CPU mask required')
     args.output.mkdir(parents=True, exist_ok=False)
@@ -130,35 +149,56 @@ def main():
         (args.output / (name + '.txt')).write_text(read(command) + '\n')
     metadata = {'build': build, 'host_boot_id': boot, 'remote_directory': directory,
                 'library_sha256': library_hash, 'cpu_mask': args.cpu_mask,
-                'env': ENV, 'rounds': args.rounds, 'cases': {k: CASES[k] for k in args.cases},
+                'env': env, 'variants': {v: VARIANTS[v] for v in args.variants},
+                'perf_stat': PERF_EVENTS if args.perf_stat else None, 'rounds': args.rounds, 'cases': {k: CASES[k] for k in args.cases},
                 'started_at': time.strftime('%Y-%m-%dT%H:%M:%S%z')}
     (args.output / 'metadata.json').write_text(json.dumps(metadata, indent=2) + '\n')
     all_rows, references, errors = [], {}, []
+    if args.perf_stat:
+        remote(['mkdir', '-p', '/root/native-translation-bench-perf'])
     for round_index in range(args.rounds):
         for name in args.cases:
-            for arch in (['loongarch64', 'aarch64'] if round_index % 2 == 0 else ['aarch64', 'loongarch64']):
+            # Rotate variant order each round; the first round always starts
+            # with native so that the reference output exists.
+            shift = round_index % len(args.variants)
+            for variant in args.variants[shift:] + args.variants[:shift]:
+                arch, extra_env = VARIANTS[variant]
                 # Prevent ordinary screen-idle freezing without changing timeout settings.
                 read([*LXC, '/system/bin/input', 'keyevent', 'KEYCODE_WAKEUP'])
                 binary, *params = CASES[name]
-                command = ['timeout', '-k', '5', str(args.timeout), *LXC, '/system/bin/taskset', args.cpu_mask,
-                           '/system/bin/env', *ENV]
+                stem = f'{name}-{variant}-{round_index}'
+                command = ['timeout', '-k', '5', str(args.timeout)]
+                if args.perf_stat:
+                    command += ['perf', 'stat', '-x', ',', '-e', PERF_EVENTS,
+                                '-o', f'/root/native-translation-bench-perf/{stem}.csv', '--']
+                command += [*LXC, '/system/bin/taskset', args.cpu_mask,
+                            '/system/bin/env', *env, *extra_env]
                 if arch == 'aarch64':
                     command += ['/system/bin/berberis_program_runner_arm64']
                 command += [directory + '/' + arch + '/' + binary, *params]
-                stem = f'{name}-{arch}-{round_index}'
                 (args.output / (stem + '.command.json')).write_text(json.dumps(command) + '\n')
-                print(f'round {round_index + 1}: {name} {arch}', flush=True)
+                print(f'round {round_index + 1}: {name} {variant}', flush=True)
                 with (args.output / (stem + '.stdout')).open('w') as out, (args.output / (stem + '.stderr')).open('w') as err:
                     try:
                         remote(command, timeout=args.timeout + 15, stdout=out, stderr=err)
                         rows = parse((args.output / (stem + '.stdout')).read_text())
                         if name not in references:
-                            if arch != 'loongarch64':
+                            if variant != 'native':
                                 raise ValueError('missing native reference')
                             references[name] = rows[0]['output']
                         for row in rows:
                             compare(references[name], row['output'], name)
-                            row.update(case=name, arch=arch, round=round_index)
+                            row.update(case=name, arch=arch, variant=variant, round=round_index)
+                        if args.perf_stat:
+                            csv = read(['cat', f'/root/native-translation-bench-perf/{stem}.csv'])
+                            (args.output / (stem + '.perf.csv')).write_text(csv + '\n')
+                            counters = {}
+                            for line in csv.splitlines():
+                                fields = line.split(',')
+                                if len(fields) > 2 and fields[0].isdigit():
+                                    counters[fields[2]] = int(fields[0])
+                            for row in rows:
+                                row['process_counters'] = counters
                         all_rows.extend(rows)
                         print(f'  correct; first={rows[0]["seconds"]:.4f}s warm={rows[1]["seconds"]:.4f}/{rows[2]["seconds"]:.4f}s', flush=True)
                     except (subprocess.SubprocessError, ValueError) as exc:
@@ -178,18 +218,30 @@ def main():
     summary = {}
     for name in args.cases:
         values = {}
-        for arch in ['loongarch64', 'aarch64']:
-            rows = [r for r in all_rows if r['case'] == name and r['arch'] == arch]
+        for arch in args.variants:
+            rows = [r for r in all_rows if r['case'] == name and r['variant'] == arch]
             if len(rows) != args.rounds * 3:
                 continue
             warm = [r['seconds'] for r in rows if r['iteration'] > 0]
             values[arch] = {'first_seconds': statistics.median(r['seconds'] for r in rows if r['iteration'] == 0),
                             'warm_seconds': statistics.median(warm), 'min_warm': min(warm), 'max_warm': max(warm)}
+            if args.perf_stat:
+                # Whole-process counts, once per process (iteration 0 row).
+                for key in ['instructions', 'cycles', 'branch-misses']:
+                    counts = [r['process_counters'].get(key) for r in rows if r['iteration'] == 0]
+                    if all(counts):
+                        values[arch][key] = statistics.median(counts)
             if name == 'lzma':
                 for key in ['encode_seconds', 'decode_seconds']:
                     values[arch][key] = statistics.median(r[key] for r in rows if r['iteration'] > 0)
-        if len(values) == 2:
-            values['slowdown'] = values['aarch64']['warm_seconds'] / values['loongarch64']['warm_seconds']
+        if 'native' in values:
+            base = values['native']
+            for variant in args.variants[1:]:
+                if variant in values:
+                    values[variant]['slowdown'] = values[variant]['warm_seconds'] / base['warm_seconds']
+                    if 'instructions' in values[variant] and 'instructions' in base:
+                        values[variant]['instruction_ratio'] = (
+                            values[variant]['instructions'] / base['instructions'])
         summary[name] = values
     (args.output / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
     print(json.dumps(summary, indent=2), flush=True)
