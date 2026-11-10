@@ -38,8 +38,15 @@ VARIANTS = {'native': ('loongarch64', []),
             # Private candidate library staged in /data/local/tmp/tg-fix1; the
             # installed system library is not touched.
             'fix1': ('aarch64', ['BERBERIS_UNIFIED_NATIVE=1',
-                                 'LD_LIBRARY_PATH=/data/local/tmp/tg-fix1'])}
+                                 'LD_LIBRARY_PATH=/data/local/tmp/tg-fix1']),
+            'nfp': ('aarch64', ['BERBERIS_UNIFIED_NATIVE=1', 'BERBERIS_NATIVE_FP=1',
+                                'LD_LIBRARY_PATH=/data/local/tmp/tg-nfp'])}
 PERF_EVENTS = 'instructions,cycles,branch-misses'
+# Development screening set: FP-bound, memory-bound, call-heavy and integer
+# kernels, one round (~5 min for two translated variants). Use the full set
+# and three rounds before drawing conclusions or committing.
+QUICK_CASES = ['montecarlo', 'fft', 'lu', 'sparse', 'Reductions-flt',
+               'IndirectAddressing-flt', 'bullet-ragdolls', 'lzma']
 LXC = ['lxc-attach', '-P', '/var/lib/waydroid/lxc', '-n', 'waydroid', '--']
 NUMBER = re.compile(r'[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?')
 
@@ -87,7 +94,9 @@ def main():
     parser.add_argument('--build', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--rounds', type=int, default=3)
-    parser.add_argument('--cases', nargs='+', choices=CASES, default=list(CASES))
+    parser.add_argument('--cases', nargs='+', choices=CASES, default=None)
+    parser.add_argument('--quick', action='store_true',
+                        help='screening run: QUICK_CASES and one round unless overridden')
     parser.add_argument('--cpu-mask', default='1')
     parser.add_argument('--root-host', default='la64-root')
     parser.add_argument('--timeout', type=int, default=240)
@@ -97,6 +106,10 @@ def main():
     parser.add_argument('--perf-stat', action='store_true',
                         help='count host instructions/cycles for each process tree')
     args = parser.parse_args()
+    if args.cases is None:
+        args.cases = list(QUICK_CASES) if args.quick else list(CASES)
+    if args.quick and '--rounds' not in ' '.join(__import__('sys').argv):
+        args.rounds = 1
     if args.variants[0] != 'native':
         parser.error('the native reference variant must be listed first')
     env = ENV + ([f'BERBERIS_MAX_REGION_INSNS={args.max_region_insns}']
@@ -150,7 +163,8 @@ def main():
     metadata = {'build': build, 'host_boot_id': boot, 'remote_directory': directory,
                 'library_sha256': library_hash, 'cpu_mask': args.cpu_mask,
                 'env': env, 'variants': {v: VARIANTS[v] for v in args.variants},
-                'perf_stat': PERF_EVENTS if args.perf_stat else None, 'rounds': args.rounds, 'cases': {k: CASES[k] for k in args.cases},
+                'perf_stat': PERF_EVENTS if args.perf_stat else None, 'rounds': args.rounds,
+                'quick': args.quick, 'cases': {k: CASES[k] for k in args.cases},
                 'started_at': time.strftime('%Y-%m-%dT%H:%M:%S%z')}
     (args.output / 'metadata.json').write_text(json.dumps(metadata, indent=2) + '\n')
     all_rows, references, errors = [], {}, []

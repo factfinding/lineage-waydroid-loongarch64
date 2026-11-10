@@ -124,3 +124,13 @@ FCVTZU 的截断夹取，以及向量 4S/2D 的 add/mul/maxnm/minnm）结果和�
 
 第 6 项（AOT 节流）：Waydroid 中没有 cpuset，`ServiceCapacityLow` 不起作用。worker 可以直接改用 `SCHED_IDLE`
 （现有策略允许 `setsched`）；按负载暂停需要改 sepolicy（读 `/proc/stat`），并通过 broker 到 worker 的管道协作完成，暂缓实现。
+
+## 9. 追加：浮点原生化第一批（Berberis eae5c788，`BERBERIS_NATIVE_FP=1`）
+
+- 正确性：NativeFpTest 与精确路径对比，51 种指令形式 × 8 种 FPCR × 2048 组输入（83.6 万次执行），
+  寄存器、NZCV 和其余状态逐位一致；FPSR 仅 38 次只差 UFC；FZ/DN/AH 下的回退完全一致。完整套件 4384 个，0 失败。
+- 三方对照（相对只含修复一、二的版本）：几何平均耗时 0.851（向量组）/ 0.904（标量组），没有任何负载变慢；
+  相对最初的 native88d 为 0.712 / 0.756。指令数大幅下降（例如普通循环 double 从原生的 10.8 倍降到 5.3 倍），
+  IPC 降到 2 左右：每个浮点操作后为计算 FPSR 而读 FCSR，造成串行依赖。这是下一步“FPSR 懒惰计算”要解决的。
+- 设计文档：`FP_POLICY_DESIGN.zh-CN.md`（浮点）、`HOST_CALL_MASK_DESIGN.zh-CN.md`（宿主调用）、
+  `STATIC_REGISTER_MAPPING_DESIGN.zh-CN.md`（静态寄存器映射）。
