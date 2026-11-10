@@ -45,6 +45,8 @@ VARIANTS = {'native': ('loongarch64', []),
                                  'BERBERIS_LAZY_FPSR=1', 'LD_LIBRARY_PATH=/data/local/tmp/tg-lazy']),
             'conv': ('aarch64', ['BERBERIS_UNIFIED_NATIVE=1', 'BERBERIS_NATIVE_FP=1',
                                  'BERBERIS_LAZY_FPSR=1', 'LD_LIBRARY_PATH=/data/local/tmp/tg-conv']),
+            'fms': ('aarch64', ['BERBERIS_UNIFIED_NATIVE=1', 'BERBERIS_NATIVE_FP=1',
+                                'BERBERIS_LAZY_FPSR=1', 'LD_LIBRARY_PATH=/data/local/tmp/tg-fms']),
             # Experiment-only library: skips per-op FPSR (wrong FPSR), bounds lazy FPSR.
             'skipfpsr': ('aarch64', ['BERBERIS_UNIFIED_NATIVE=1', 'BERBERIS_NATIVE_FP=1',
                                      'BERBERIS_EXPERIMENT_SKIP_FPSR=1',

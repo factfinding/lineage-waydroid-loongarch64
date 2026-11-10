@@ -37,6 +37,8 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--suite', type=Path, default=WORKSPACE / 'benchmark-workspace/llvm-test-suite')
     parser.add_argument('--scalar', action='store_true')
+    parser.add_argument('--fp-contract', action='store_true',
+                        help='build with -ffp-contract=fast (FMA/FMLA heavy code)')
     parser.add_argument('--jobs', type=int, default=8)
     args = parser.parse_args()
     if not 1 <= args.jobs <= 8:
@@ -55,7 +57,7 @@ def main():
     clang = android / 'prebuilts/clang/host/linux-x86/clang-r563880c'
     ndk = WORKSPACE / 'android-sdk/ndk/28.0.13004108/toolchains/llvm/prebuilt/linux-x86_64/sysroot'
     intermediates = android / 'out/soong/.intermediates/bionic'
-    metadata = {'llvm_suite_revision': revision, 'scalar': args.scalar,
+    metadata = {'llvm_suite_revision': revision, 'scalar': args.scalar, 'fp_contract': args.fp_contract,
                 'compiler': subprocess.check_output([str(clang / 'bin/clang'), '--version'], text=True),
                 'source': str(suite), 'commands': [], 'binaries': {}, 'adapter_sha256': {},
                 'static_runtime_sha256': {}}
@@ -105,7 +107,8 @@ def main():
              '-DCMAKE_MAKE_PROGRAM=' + str(android / 'prebuilts/build-tools/linux-x86/bin/ninja'),
              '-DCMAKE_TOOLCHAIN_FILE=' + str(toolchain), '-DLLVM_SUITE=' + str(suite),
              '-DCMAKE_C_FLAGS=' + common, '-DCMAKE_CXX_FLAGS=' + cpp,
-             '-DBENCH_SCALAR=' + ('ON' if args.scalar else 'OFF'), '-DCMAKE_EXPORT_COMPILE_COMMANDS=ON'],
+             '-DBENCH_SCALAR=' + ('ON' if args.scalar else 'OFF'),
+             '-DBENCH_FP_CONTRACT=' + ('ON' if args.fp_contract else 'OFF'), '-DCMAKE_EXPORT_COMPILE_COMMANDS=ON'],
             ['cmake', '--build', build, '-j', args.jobs]]
         with (output / (arch + '-build.log')).open('w') as log:
             for cmd in commands:
