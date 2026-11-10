@@ -40,7 +40,15 @@ VARIANTS = {'native': ('loongarch64', []),
             'fix1': ('aarch64', ['BERBERIS_UNIFIED_NATIVE=1',
                                  'LD_LIBRARY_PATH=/data/local/tmp/tg-fix1']),
             'nfp': ('aarch64', ['BERBERIS_UNIFIED_NATIVE=1', 'BERBERIS_NATIVE_FP=1',
-                                'LD_LIBRARY_PATH=/data/local/tmp/tg-nfp'])}
+                                'LD_LIBRARY_PATH=/data/local/tmp/tg-nfp']),
+            'lazy': ('aarch64', ['BERBERIS_UNIFIED_NATIVE=1', 'BERBERIS_NATIVE_FP=1',
+                                 'BERBERIS_LAZY_FPSR=1', 'LD_LIBRARY_PATH=/data/local/tmp/tg-lazy']),
+            'conv': ('aarch64', ['BERBERIS_UNIFIED_NATIVE=1', 'BERBERIS_NATIVE_FP=1',
+                                 'BERBERIS_LAZY_FPSR=1', 'LD_LIBRARY_PATH=/data/local/tmp/tg-conv']),
+            # Experiment-only library: skips per-op FPSR (wrong FPSR), bounds lazy FPSR.
+            'skipfpsr': ('aarch64', ['BERBERIS_UNIFIED_NATIVE=1', 'BERBERIS_NATIVE_FP=1',
+                                     'BERBERIS_EXPERIMENT_SKIP_FPSR=1',
+                                     'LD_LIBRARY_PATH=/data/local/tmp/tg-skip'])}
 PERF_EVENTS = 'instructions,cycles,branch-misses'
 # Development screening set: FP-bound, memory-bound, call-heavy and integer
 # kernels, one round (~5 min for two translated variants). Use the full set

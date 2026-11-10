@@ -134,3 +134,25 @@ FCVTZU 的截断夹取，以及向量 4S/2D 的 add/mul/maxnm/minnm）结果和�
   IPC 降到 2 左右：每个浮点操作后为计算 FPSR 而读 FCSR，造成串行依赖。这是下一步“FPSR 懒惰计算”要解决的。
 - 设计文档：`FP_POLICY_DESIGN.zh-CN.md`（浮点）、`HOST_CALL_MASK_DESIGN.zh-CN.md`（宿主调用）、
   `STATIC_REGISTER_MAPPING_DESIGN.zh-CN.md`（静态寄存器映射）。
+
+## 10. 追加：宿主调用掩码缓存、懒惰 FPSR、转换原生化
+
+Berberis 本地提交：`210a7d55`（掩码缓存，`berberis.host_mask_cache`）、`50bbba2f`（懒惰 FPSR，`berberis.lazy_fpsr`，
+需要同时开启 `berberis.native_fp`）、`9e1bd34a`（标量转换原生化）。三项默认全部关闭。
+
+- 掩码缓存：`clock_gettime` 这类非内存宿主调用 368 → 137 ns；每次运行的 `rt_sigprocmask` 次数 220 万 → 89。
+  校验模式（`BERBERIS_VERIFY_HOST_MASK=1`）下，真实翻译程序完整跑完，没有发现缓存过期。
+- FPSR 收益上限实验（跳过每次读 FCSR，FPSR 不正确，只用于测量）：快速档几何平均 0.634。
+  原生微基准：4 条互相独立的 `fadd.s` 需要 0.72 ns，每条后读一次 FCSR 就变成 12.34 ns；
+  写 `$fcsr2` 和写 `$fcsr0` 同样约 8.4 ns（`fcsr2-cost.txt`）。
+- 懒惰 FPSR 第一版：在热循环里含有必然走慢路径的浮点指令的区域（Monte Carlo、归约），因为每次调用慢路径都要保存和恢复 FCSR，
+  反而变慢（1.22、1.28）。改成按区域启用：只有区域内全部浮点节点都能走原生路径时才用懒惰模式。
+- 懒惰 FPSR 完整档（14 个负载 × 3 轮 × 两种编译模式，结果全部通过校验，相对只开原生浮点）：
+  几何平均 0.620（向量组）/ 0.610（标量组），没有负载变慢（最大 1.002）；
+  **相对最初的 native88d 为 0.445 / 0.465**。SOR 现在慢 2.3 倍，普通循环 double 慢 2.2–3.8 倍。
+- 转换原生化（快速档，相对懒惰 FPSR）：几何平均 0.899，Monte Carlo 0.76，没有负载变慢。完整档见下一节。
+- 正确性：NativeFpTest 覆盖 67 种形式，即时模式和懒惰模式各 110 万次执行，外加多指令序列；
+  完整套件 4387 个，0 失败。
+
+已知偏差（懒惰 FPSR）：客户机信号处理函数看到的 FPSR，可能缺少被中断区域尚未合并的异常位；处理函数正常返回后补上，
+只有用 `siglongjmp` 跳出时才会丢失。FPSR.UFC 按宿主“舍入后判定下溢”的规则（原生浮点本来就有这一偏差）。
