@@ -6,3 +6,4 @@ fp-probe/la64_fp_probe
 fp-probe/la64_fp_probe2
 fp-diff/fp_diff-aarch64
 fp-diff/fp_diff-loongarch64
+fp-probe/fcsr2_cost
