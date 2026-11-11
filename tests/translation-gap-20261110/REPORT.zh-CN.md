@@ -170,3 +170,19 @@ Berberis 本地提交：`210a7d55`（掩码缓存，`berberis.host_mask_cache`�
   原因：这些区域含有 FMLS/FMSUB，之前无法启用懒惰 FPSR，而且每次都走慢路径。
   LZMA 在单轮测量中显示 1.06，3 轮复测为 1.001（噪声）；Bullet 3 轮复测 0.586。
 - 结论：真实应用（尤其是游戏引擎）通常开启乘加合并编译，原有基准集低估了乘加相关优化的作用。之后的完整档应把乘加合并版本作为第三组。
+
+## 12. 追加（2026-11-11）：浮点 SIMD 转换、成对运算与归约，宿主调用 setjmp
+
+Berberis 本地提交：`bb40453d`（FCVTZU；SIMD 和标量 SIMD 形式的 FCVT*S/FCVTZU/SCVTF/UCVTF；FADDP、FMAX[NM]P、FMIN[NM]P；
+4S 的 FMAX[NM]V、FMIN[NM]V 归约），`98074a52`（宿主调用故障恢复改用专用 setjmp）。
+
+- 正确性：NativeFpTest 104 种形式，即时和懒惰模式各 170 万次执行，和精确路径一致（只差 UFC）；完整套件 4387 个，0 失败；
+  宿主调用边界测试全部通过。
+- 测试拦下的两个问题：
+  - LSX 无符号转换对 (−1, 0) 的输入会置“无效运算”，ARM 只置 inexact。现在负数输入一律走精确路径。
+  - 标量形式用的是向量指令，会把其余 lane 也一起转换，那些 lane 的值会产生多余的异常标志。现在转换前先清零其余 lane。
+- 宿主调用拆解（perf，`memcpy` 循环）：bionic `sigsetjmp` 占 24%（`clock_gettime` 时 30%），栈上恢复点被
+  `-ftrivial-auto-var-init` 清零的 `memset` 占 10.5%，区域出口和重新进入约 25%，查找和派发约 8%。
+  修改后（打开掩码缓存）：`memcpy` 95 → 78 ns，`strlen` 97 → 75 ns，`clock_gettime` 138 → 122 ns。
+  “不退出区域的直接调用”可以去掉那 25%，但涉及恢复和信号处理，留到静态寄存器映射阶段一起做。
+- 快速档（相对 FMSUB 那一版）：普通版本 0.983，乘加合并版本 0.977；Bullet 3 轮复测 0.96–0.98。
