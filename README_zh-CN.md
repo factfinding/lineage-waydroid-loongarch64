@@ -1,4 +1,4 @@
-> **Current development handoff / 最新开发状态：2026-11-09** — [docs/PROJECT_STATE_20261109.zh-CN.md](docs/PROJECT_STATE_20261109.zh-CN.md).
+> **Current development handoff / 最新开发状态：2026-11-11** — [docs/PROJECT_STATE_20261111.zh-CN.md](docs/PROJECT_STATE_20261111.zh-CN.md).
 > Last verified runtime: native88d, 2026-11-03. Earlier “current” entries below are historical.
 
 # 面向 LoongArch64 的 LineageOS Waydroid

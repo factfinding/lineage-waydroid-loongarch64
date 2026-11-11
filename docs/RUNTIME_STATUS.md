@@ -1,4 +1,5 @@
-> **Current development handoff / 最新开发状态：2026-11-09** — [PROJECT_STATE_20261109.zh-CN.md](PROJECT_STATE_20261109.zh-CN.md).
+> **Current development handoff / 最新开发状态：2026-11-11** — [PROJECT_STATE_20261111.zh-CN.md](PROJECT_STATE_20261111.zh-CN.md). Deployed dc1c1514 with opt-in native FP, lazy FPSR and host-call mask cache.
+> Previous handoff: [PROJECT_STATE_20261109.zh-CN.md](PROJECT_STATE_20261109.zh-CN.md).
 > Last verified runtime: native88d, 2026-11-03. Earlier “current” entries below are historical.
 
 # Runtime and Translation Status
