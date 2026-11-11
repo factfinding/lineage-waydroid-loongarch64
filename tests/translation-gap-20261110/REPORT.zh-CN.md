@@ -186,3 +186,17 @@ Berberis 本地提交：`bb40453d`（FCVTZU；SIMD 和标量 SIMD 形式的 FCVT
   修改后（打开掩码缓存）：`memcpy` 95 → 78 ns，`strlen` 97 → 75 ns，`clock_gettime` 138 → 122 ns。
   “不退出区域的直接调用”可以去掉那 25%，但涉及恢复和信号处理，留到静态寄存器映射阶段一起做。
 - 快速档（相对 FMSUB 那一版）：普通版本 0.983，乘加合并版本 0.977；Bullet 3 轮复测 0.96–0.98。
+
+## 13. 追加（2026-11-11）：部署与应用冒烟测试
+
+- 部署：系统库 `dc1c1514…`（包含 Berberis 截至 `98074a52` 的全部提交），按 DEVICE.md 流程部署；
+  部署前的 `8769234c…` 备份在 `/var/lib/waydroid/deploy-backups/20261111-124042-fp-hostcall/`，
+  最早的 native88d 备份仍在 `/var/lib/waydroid/deploy-backups/20261110-213555-native-fp/`。
+  `berberis.native_fp`、`berberis.lazy_fpsr`、`berberis.host_mask_cache` 均为非持久打开（Waydroid 重启后失效）。
+- 冒烟测试（`app-smoke.py`，每个应用启动后等 20 秒）：27 个 ARM64 应用中 **26 个存活并加载了新翻译库，没有新增崩溃**。
+  - Clash Royale：Java 层 `uaxhash.u: 02`（应用保护 SDK 在 `System.loadLibrary` 时抛出）。三个开关全部关闭时完全相同，
+    和 11 月 2 日基线记录的错误码 02 一致，属于已有问题。
+  - 小红书：第一次启动 37 秒，出现“没有焦点窗口”的 ANR；第二次启动 23.9 秒，没有 ANR。判断为部署后缓存重建造成的冷启动慢。
+  - YouTube：脚本解析出的启动 Activity 不存在；改用 MAIN/LAUNCHER intent 启动，8.3 秒完成，正常。
+  - 最初的脚本用 `monkey` 启动，而这个镜像里 `monkey` 经 `sh -c` 调用时不会启动应用，第一次的结果全部无效，已改为 `am start -W`。
+- 与基线一致（11 月 2 日：27 个中 26 个存活，Clash Royale 已有启动失败）。冒烟测试只检查存活和崩溃，不代表帧数或长时间运行的稳定性。
