@@ -5,12 +5,22 @@
 
 ## 1. 设备当前状态
 
-- 已部署的系统库仍是 `dc1c1514…`（Berberis `98074a52`），本轮**没有部署**。
-- `berberis.native_fp`、`berberis.lazy_fpsr`、`berberis.host_mask_cache` 自 2026-11-11 22:57 起已持久化
-  （`waydroid.cfg` 和 `waydroid_base.prop`），2026-11-13 设备重启后用 `getprop` 确认生效。
-  备份：`/var/lib/waydroid/deploy-backups/20261111-225713-fp-switches/`。
-- 候选库 `a52088ba…` 只放在容器的 `/data/local/tmp/tg-cand/`，通过 `LD_LIBRARY_PATH` 私有加载，供基准使用。
-- 11-11 晚原神轻量采样 18.9 FPS（`dc1c1514`，三个开关全开，非原地 A/B）。
+- **2026-11-13 22:20 已部署（用户确认）**：系统库 `a52088ba…`（Berberis `65c89540`），替换 `dc1c1514…`。
+  库的备份：`/var/lib/waydroid/deploy-backups/20261113-222013-fp-overhead/`（`dc1c1514`）。
+- 持久开关（`waydroid.cfg` 和 `waydroid_base.prop`）：
+  - `native_fp`、`lazy_fpsr`、`host_mask_cache`：2026-11-11 22:57 起，备份 `20261111-225713-fp-switches/`；
+  - `fp_result_insert`、`fpcr_flag`、`lbt_across_fp`：2026-11-13 22:20 起，备份 `20261113-222016-fp-overhead-switches/`。
+  部署后会话重启，约 50 秒 `sys.boot_completed=1`，`getprop` 七个开关都是 1，crash 缓冲区为空。
+- 回滚：按 DEVICE.md 用确切的备份路径换回库。只回滚库也安全，旧库不认识三个新属性，会直接忽略。
+  要完全还原，再从开关备份里恢复那两个配置文件。
+- 应用冒烟测试（与 11-11 相同的 26 个 ARM64 应用）：25 个存活并加载了新库，没有新增崩溃或 ANR。
+  YouTube 和 11-11 一样用 MAIN/LAUNCHER intent 启动（8.4 秒）。
+  Clash Royale 仍是已有的保护 SDK 失败（`uaxhash.u` 错误码 02，与 11-02、11-11 基线相同）。
+  首次启动因缓存重建偏慢：小红书 37 秒，与 11-11 部署后首次启动相同，这次没有 ANR。
+  结果在 `logs/deploy-20261113/app-smoke-20261113.{txt,json}`。
+- 新库的构建 ID 变了，旧的持久翻译记录全部作废，系统 AOT 会在后台重建。部署后头几次启动应用会偏慢，
+  这时测帧数或性能会受影响，要等 AOT 重建完。
+- 11-11 晚原神轻量采样 18.9 FPS（`dc1c1514`，前三个开关全开，非原地 A/B）。新库上还没测。
 
 ## 2. 本轮完成（Berberis 本地提交，未推送）
 
@@ -27,8 +37,7 @@
 
 ## 3. 下一步（建议顺序）
 
-1. **启用（需要用户确认）**：部署 `a52088ba`（按 DEVICE.md 只换库），再把 `fp_result_insert`、`fpcr_flag`、
-   `lbt_across_fp` 像 `native_fp` 一样持久化；部署后应用冒烟测试（`tests/translation-gap-20261110/app-smoke.py`）。
+1. ~~启用~~：已于 2026-11-13 22:20 部署并持久化，见第 1 节。
 2. **寄存器分配**（通用，收益最大的下一项）：lu 热区域 25% 样本在溢出槽访存，循环回边上约 20 个值在溢出槽之间轮换拷贝。
    回边合并 phi 与输入的溢出槽；把空闲的 `$s0`–`$s5` 加入可分配寄存器（`$s6` 已用作 FPCR 标志）。
 3. 去掉每块一次的 FP 环境比较（在 `MSR FPCR` 时立即更新 FCSR），估计约 1%。
