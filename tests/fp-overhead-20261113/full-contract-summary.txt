@@ -1,0 +1,20 @@
+full-contract: rounds=3 base=cur library=dc1c1514262221f3
+case                      native s    cur x            cand          insert         insflag             all
+fft                         0.1612     8.72     0.998 i1.00     0.971 i0.97     0.934 i0.92     0.925 i0.90
+sor                         0.1051     2.10     0.999 i1.00     0.819 i0.96     0.791 i0.88     0.825 i0.85
+lu                          0.0486     7.34     0.997 i1.00     0.985 i0.99     0.953 i0.96     0.938 i0.94
+sparse                      0.1116     4.98     1.009 i1.00     0.964 i0.99     0.988 i0.96     0.930 i0.92
+montecarlo                  0.0192    11.56     1.000 i1.00     0.998 i0.99     0.991 i0.99     0.991 i0.99
+ControlLoops-flt            0.3895     2.66     0.998 i1.00     0.609 i0.90     0.598 i0.82     0.586 i0.81
+ControlLoops-dbl            0.4906     1.90     1.004 i1.00     0.905 i0.96     0.896 i0.87     0.860 i0.84
+Reductions-flt              0.6097     6.50     1.000 i1.00     0.853 i0.94     0.822 i0.90     0.829 i0.89
+Reductions-dbl              0.6120     4.53     1.001 i1.00     0.973 i0.98     0.961 i0.94     0.957 i0.93
+IndirectAddressing-flt      0.0698     4.19     1.004 i1.00     0.870 i0.95     0.856 i0.92     0.819 i0.87
+IndirectAddressing-dbl      0.0751     3.51     1.012 i1.00     0.958 i0.99     0.937 i0.96     0.887 i0.91
+bullet-fall                 0.2566     4.54     0.998 i1.00     0.980 i0.99     0.979 i0.98     0.976 i0.98
+bullet-ragdolls             0.1487     5.43     1.006 i1.00     0.946 i0.97     0.945 i0.95     0.940 i0.95
+lzma                        0.1342     3.89     0.994 i1.00     0.994 i1.00     0.994 i1.00     0.988 i1.00
+cand     geomean 1.001  min 0.994  max 1.012  cases 14
+insert   geomean 0.910  min 0.609  max 0.998  cases 14
+insflag  geomean 0.896  min 0.598  max 0.994  cases 14
+all      geomean 0.882  min 0.586  max 0.991  cases 14

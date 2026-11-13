@@ -1,0 +1,24 @@
+ns per cycle 0.4007 (2.50 GHz)
+int addi chain (1 cycle)                      0.401 ns   1.00 cycles/link
+S fadd.s alone                                1.202 ns   3.00 cycles/link
+S current (gpr roundtrip + vor copy)          4.007 ns  10.00 cycles/link
+S current without copy                        3.609 ns   9.01 cycles/link
+S fadd.s + vinsgr2vr.w + vinsgr2vr.d          2.004 ns   5.00 cycles/link
+S fadd.s + vbsll/vbsrl 12                     2.004 ns   5.00 cycles/link
+S fadd.s + vand mask                          1.603 ns   4.00 cycles/link
+S fadd.s + vxor + vextrins.w                  1.603 ns   4.00 cycles/link
+S vfadd.s (vector, clean inputs)              1.202 ns   3.00 cycles/link
+S fadd.s + vor copy only                      1.603 ns   4.00 cycles/link
+D fadd.d alone                                1.203 ns   3.00 cycles/link
+D current (vinsgr2vr.d zero + vor copy)       2.004 ns   5.00 cycles/link
+D fadd.d + vinsgr2vr.d zero                   1.603 ns   4.00 cycles/link
+D fadd.d + vbsll/vbsrl 8                      2.003 ns   5.00 cycles/link
+D fadd.d + vand mask                          1.603 ns   4.00 cycles/link
+D vfadd.d (vector, clean inputs)              1.202 ns   3.00 cycles/link
+LS current st/ld.wu/vxor/vinsgr2vr/fadd       6.014 ns  15.01 cycles/link
+LS fst/fld.s/fadd (no clean)                  5.209 ns  13.00 cycles/link
+LS fst/fld.s/2x vinsgr2vr/fadd                6.019 ns  15.02 cycles/link
+LS fst/vldrepl.w/vand/fadd                    5.612 ns  14.01 cycles/link
+LD current st/ld.d/vxor/vinsgr2vr/fadd        6.012 ns  15.00 cycles/link
+LD fst/fld.d/vinsgr2vr.d zero/fadd            5.614 ns  14.01 cycles/link
+LD fst/vldrepl.d/vinsgr2vr.d zero/fadd        5.612 ns  14.01 cycles/link

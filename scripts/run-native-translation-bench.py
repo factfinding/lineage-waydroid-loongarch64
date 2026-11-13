@@ -52,7 +52,33 @@ VARIANTS = {'native': ('loongarch64', []),
             # Experiment-only library: skips per-op FPSR (wrong FPSR), bounds lazy FPSR.
             'skipfpsr': ('aarch64', ['BERBERIS_UNIFIED_NATIVE=1', 'BERBERIS_NATIVE_FP=1',
                                      'BERBERIS_EXPERIMENT_SKIP_FPSR=1',
-                                     'LD_LIBRARY_PATH=/data/local/tmp/tg-skip'])}
+                                     'LD_LIBRARY_PATH=/data/local/tmp/tg-skip']),
+            # Installed library with the production switches pinned (the system
+            # properties enable them persistently since 2026-11-11).
+            'cur': ('aarch64', ['BERBERIS_UNIFIED_NATIVE=1', 'BERBERIS_NATIVE_FP=1',
+                                'BERBERIS_LAZY_FPSR=1', 'BERBERIS_HOST_MASK_CACHE=1']),
+            # One candidate library in /data/local/tmp/tg-cand; the variants
+            # differ only in the 2026-11-13 switches (all off = control).
+            'cand': ('aarch64', ['BERBERIS_UNIFIED_NATIVE=1', 'BERBERIS_NATIVE_FP=1',
+                                 'BERBERIS_LAZY_FPSR=1', 'BERBERIS_HOST_MASK_CACHE=1',
+                                 'BERBERIS_FP_RESULT_INSERT=0', 'BERBERIS_FPCR_FLAG=0',
+                                 'BERBERIS_LBT_ACROSS_FP=0',
+                                 'LD_LIBRARY_PATH=/data/local/tmp/tg-cand']),
+            'insert': ('aarch64', ['BERBERIS_UNIFIED_NATIVE=1', 'BERBERIS_NATIVE_FP=1',
+                                   'BERBERIS_LAZY_FPSR=1', 'BERBERIS_HOST_MASK_CACHE=1',
+                                   'BERBERIS_FP_RESULT_INSERT=1', 'BERBERIS_FPCR_FLAG=0',
+                                   'BERBERIS_LBT_ACROSS_FP=0',
+                                   'LD_LIBRARY_PATH=/data/local/tmp/tg-cand']),
+            'insflag': ('aarch64', ['BERBERIS_UNIFIED_NATIVE=1', 'BERBERIS_NATIVE_FP=1',
+                                    'BERBERIS_LAZY_FPSR=1', 'BERBERIS_HOST_MASK_CACHE=1',
+                                    'BERBERIS_FP_RESULT_INSERT=1', 'BERBERIS_FPCR_FLAG=1',
+                                    'BERBERIS_LBT_ACROSS_FP=0',
+                                    'LD_LIBRARY_PATH=/data/local/tmp/tg-cand']),
+            'all': ('aarch64', ['BERBERIS_UNIFIED_NATIVE=1', 'BERBERIS_NATIVE_FP=1',
+                                'BERBERIS_LAZY_FPSR=1', 'BERBERIS_HOST_MASK_CACHE=1',
+                                'BERBERIS_FP_RESULT_INSERT=1', 'BERBERIS_FPCR_FLAG=1',
+                                'BERBERIS_LBT_ACROSS_FP=1',
+                                'LD_LIBRARY_PATH=/data/local/tmp/tg-cand'])}
 PERF_EVENTS = 'instructions,cycles,branch-misses'
 # Development screening set: FP-bound, memory-bound, call-heavy and integer
 # kernels, one round (~5 min for two translated variants). Use the full set
