@@ -106,6 +106,51 @@ VARIANTS.update({
     'fzon': ('aarch64', PRODUCTION_20261113 + ['BERBERIS_FP_SPECIAL_FALLBACK=1',
                                                'LD_LIBRARY_PATH=/data/local/tmp/tg-fz']),
 })
+# Production switches since 2026-11-14 13:09 (library 78b6b2b1), pinned.
+PRODUCTION_20261114 = PRODUCTION_20261113 + ['BERBERIS_FP_SPECIAL_FALLBACK=1',
+                                             'BERBERIS_SPILL_SLOT_COALESCING=1',
+                                             'BERBERIS_CALLEE_SAVED_GPRS=0']
+_LOOP_FREQUENCY_SWITCHES = ['BERBERIS_LOOP_FREQUENCY_ALLOCATION', 'BERBERIS_GEORGE_COALESCING',
+                            'BERBERIS_SINK_PURE_NODES']
+
+
+def _loop_frequency_variant(enabled, callee_saved=False, library='tg-lf', switches=None):
+    # Candidate library in /data/local/tmp/tg-lf (2026-11-14); every new
+    # switch is pinned, on or off.
+    names = switches or _LOOP_FREQUENCY_SWITCHES
+    pinned = [f'{name}={int(name in enabled)}' for name in names]
+    production = [f'BERBERIS_CALLEE_SAVED_GPRS={int(callee_saved)}'
+                  if e.startswith('BERBERIS_CALLEE_SAVED_GPRS=') else e for e in PRODUCTION_20261114]
+    return ('aarch64', production + pinned + [f'LD_LIBRARY_PATH=/data/local/tmp/{library}'])
+
+
+# Second candidate (tg-lf4): adds berberis.eager_fp_environment.
+_LF4_SWITCHES = _LOOP_FREQUENCY_SWITCHES + ['BERBERIS_EAGER_FP_ENVIRONMENT']
+
+
+def _lf4_variant(enabled, callee_saved=False):
+    return _loop_frequency_variant(enabled, callee_saved, library='tg-lf4', switches=_LF4_SWITCHES)
+
+
+def _lf4_without(name):
+    # All three allocation switches and the 21-GPR bank, minus one.
+    return _lf4_variant([s for s in _LOOP_FREQUENCY_SWITCHES if not s.endswith(name)], True)
+
+
+VARIANTS.update({
+    'cur3': ('aarch64', PRODUCTION_20261114),
+    'lfbase': _loop_frequency_variant([]),
+    'lfsink': _loop_frequency_variant(['BERBERIS_SINK_PURE_NODES']),
+    'lfall': _loop_frequency_variant(_LOOP_FREQUENCY_SWITCHES),
+    'lfall21': _loop_frequency_variant(_LOOP_FREQUENCY_SWITCHES, callee_saved=True),
+    'lf4base': _lf4_variant([]),
+    'lf4eager': _lf4_variant(['BERBERIS_EAGER_FP_ENVIRONMENT']),
+    'lf4r21': _lf4_variant(_LOOP_FREQUENCY_SWITCHES, True),
+    'lf4r21e': _lf4_variant(_LF4_SWITCHES, True),
+    'lf4nolf': _lf4_without('LOOP_FREQUENCY_ALLOCATION'),
+    'lf4nog': _lf4_without('GEORGE_COALESCING'),
+    'lf4nosink': _lf4_without('SINK_PURE_NODES'),
+})
 PERF_EVENTS = 'instructions,cycles,branch-misses'
 # Development screening set: FP-bound, memory-bound, call-heavy and integer
 # kernels, one round (~5 min for two translated variants). Use the full set
@@ -243,7 +288,16 @@ def main():
             for variant in args.variants[shift:] + args.variants[:shift]:
                 arch, extra_env = VARIANTS[variant]
                 # Prevent ordinary screen-idle freezing without changing timeout settings.
-                read([*LXC, '/system/bin/input', 'keyevent', 'KEYCODE_WAKEUP'])
+                # Waydroid freezes the whole container on screen-off. The wakeup is a
+                # helper: a transient ssh/lxc-attach failure (seen 2026-11-14) is
+                # retried and must not abort the run; the workload's own command
+                # still fails loudly.
+                for attempt in range(3):
+                    try:
+                        read([*LXC, '/system/bin/input', 'keyevent', 'KEYCODE_WAKEUP'])
+                        break
+                    except subprocess.CalledProcessError:
+                        time.sleep(2)
                 binary, *params = CASES[name]
                 stem = f'{name}-{variant}-{round_index}'
                 command = ['timeout', '-k', '5', str(args.timeout)]

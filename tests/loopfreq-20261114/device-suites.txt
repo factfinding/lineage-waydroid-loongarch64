@@ -1,0 +1,20 @@
+logs/loopfreq-20261114/test-v3-default.log:[  PASSED  ] 4378 tests.
+logs/loopfreq-20261114/test-v3-default.log:[  SKIPPED ] 23 tests, listed below:
+logs/loopfreq-20261114/test-v3-default.log:[==========] 4401 tests from 87 test suites ran. (206641 ms total)
+logs/loopfreq-20261114/test-v3-flipped.log:[  FAILED  ] 1 test, listed below:
+logs/loopfreq-20261114/test-v3-flipped.log:[  FAILED  ] RegisterAllocationQuality.SwitchesDisabledByDefaultAndKeyedSeparately
+logs/loopfreq-20261114/test-v3-flipped.log:[  FAILED  ] RegisterAllocationQuality.SwitchesDisabledByDefaultAndKeyedSeparately (0 ms)
+logs/loopfreq-20261114/test-v3-flipped.log:[  PASSED  ] 4377 tests.
+logs/loopfreq-20261114/test-v3-flipped.log:[  SKIPPED ] 23 tests, listed below:
+logs/loopfreq-20261114/test-v3-flipped.log:[==========] 4401 tests from 87 test suites ran. (151129 ms total)
+logs/loopfreq-20261114/test-v4-default.log:[  PASSED  ] 4379 tests.
+logs/loopfreq-20261114/test-v4-default.log:[  SKIPPED ] 23 tests, listed below:
+logs/loopfreq-20261114/test-v4-default.log:[==========] 4402 tests from 87 test suites ran. (139031 ms total)
+logs/loopfreq-20261114/test-v4-flipped.log:[  FAILED  ] 2 tests, listed below:
+logs/loopfreq-20261114/test-v4-flipped.log:[  FAILED  ] NativeFpTest.DisabledByDefaultAndKeyedSeparately
+logs/loopfreq-20261114/test-v4-flipped.log:[  FAILED  ] NativeFpTest.DisabledByDefaultAndKeyedSeparately (0 ms)
+logs/loopfreq-20261114/test-v4-flipped.log:[  FAILED  ] RegisterAllocationQuality.SwitchesDisabledByDefaultAndKeyedSeparately
+logs/loopfreq-20261114/test-v4-flipped.log:[  FAILED  ] RegisterAllocationQuality.SwitchesDisabledByDefaultAndKeyedSeparately (0 ms)
+logs/loopfreq-20261114/test-v4-flipped.log:[  PASSED  ] 4377 tests.
+logs/loopfreq-20261114/test-v4-flipped.log:[  SKIPPED ] 23 tests, listed below:
+logs/loopfreq-20261114/test-v4-flipped.log:[==========] 4402 tests from 87 test suites ran. (172377 ms total)

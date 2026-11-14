@@ -1,0 +1,19 @@
+r2-scalar: rounds=3 base=lf4base library=78b6b2b14d32fc4f
+case                      native s lf4base x        lf4eager          lf4r21         lf4r21e
+fft                         0.1936     7.14     0.984 i0.98     0.972 i0.94     0.956 i0.92
+sor                         0.1384     1.72     0.976 i0.97     1.006 i0.94     0.966 i0.91
+lu                          0.0975     5.36     0.960 i0.95     0.964 i0.92     0.866 i0.88
+sparse                      0.1114     4.59     0.927 i0.96     0.811 i0.87     0.813 i0.82
+montecarlo                  0.0191    11.51     0.996 i0.98     1.004 i1.00     0.996 i0.98
+ControlLoops-flt            0.5326     3.52     0.884 i0.94     0.888 i0.95     0.820 i0.90
+ControlLoops-dbl            0.5563     3.37     0.887 i0.94     0.898 i0.95     0.831 i0.89
+Reductions-flt              0.5754     5.95     0.970 i0.96     0.952 i0.97     0.931 i0.93
+Reductions-dbl              0.5760     4.85     0.975 i0.97     0.943 i0.96     0.924 i0.93
+IndirectAddressing-flt      0.0600     3.85     0.915 i0.95     0.899 i0.94     0.841 i0.89
+IndirectAddressing-dbl      0.0649     3.54     0.945 i0.95     0.909 i0.94     0.862 i0.89
+bullet-fall                 0.2494     4.52     0.996 i1.00     0.987 i0.96     0.976 i0.96
+bullet-ragdolls             0.1456     5.19     0.975 i1.00     0.987 i0.99     0.971 i0.99
+lzma                        0.1338     3.88     0.999 i1.00     0.887 i0.85     0.871 i0.84
+lf4eager geomean 0.956  min 0.884  max 0.999  cases 14
+lf4r21   geomean 0.934  min 0.811  max 1.006  cases 14
+lf4r21e  geomean 0.900  min 0.813  max 0.996  cases 14

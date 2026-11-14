@@ -1,0 +1,20 @@
+full-vector: rounds=3 base=lfbase library=78b6b2b14d32fc4f
+case                      native s lfbase x            cur3          lfsink           lfall         lfall21
+fft                         0.1775     7.20     1.001 i1.00     0.993 i0.98     0.989 i0.98     0.971 i0.93
+sor                         0.1352     1.55     1.000 i1.00     1.011 i0.96     1.005 i0.95     1.014 i0.94
+lu                          0.0484     5.77     0.999 i1.00     0.975 i1.00     0.995 i0.99     0.979 i0.98
+sparse                      0.1111     4.60     0.999 i1.00     0.991 i0.97     0.947 i0.98     0.812 i0.87
+montecarlo                  0.0191    11.55     0.997 i1.00     0.999 i1.00     1.000 i1.00     1.000 i1.00
+ControlLoops-flt            0.3209     1.85     1.000 i1.00     0.981 i0.97     0.953 i0.97     0.963 i0.96
+ControlLoops-dbl            0.4228     1.85     1.001 i1.00     0.967 i0.97     0.955 i0.97     0.957 i0.95
+Reductions-flt              0.5745     5.72     1.000 i1.00     0.978 i0.98     0.977 i0.98     0.974 i0.98
+Reductions-dbl              0.5761     4.58     0.999 i1.00     0.975 i0.98     0.972 i0.98     0.973 i0.97
+IndirectAddressing-flt      0.0601     4.02     1.007 i1.00     0.938 i0.96     0.963 i0.99     0.904 i0.94
+IndirectAddressing-dbl      0.0644     3.66     1.002 i1.00     0.961 i0.96     0.985 i0.99     0.911 i0.94
+bullet-fall                 0.2516     4.65     1.000 i1.00     0.999 i1.01     0.987 i0.99     0.998 i0.98
+bullet-ragdolls             0.1506     5.13     1.001 i1.00     1.000 i1.01     0.996 i1.00     0.988 i0.99
+lzma                        0.1338     3.85     1.011 i1.00     1.018 i1.01     1.076 i0.95     0.887 i0.85
+cur3     geomean 1.001  min 0.997  max 1.011  cases 14
+lfsink   geomean 0.984  min 0.938  max 1.018  cases 14
+lfall    geomean 0.985  min 0.947  max 1.076  cases 14
+lfall21  geomean 0.951  min 0.812  max 1.014  cases 14

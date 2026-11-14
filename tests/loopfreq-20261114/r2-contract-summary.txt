@@ -1,0 +1,22 @@
+r2-contract: rounds=3 base=lf4base library=78b6b2b14d32fc4f
+case                      native s lf4base x        lf4eager          lf4r21         lf4r21e         lf4nolf          lf4nog       lf4nosink
+fft                         0.1604     8.02     0.988 i0.98     0.958 i0.92     0.947 i0.90     0.992 i0.97     0.956 i0.92     0.965 i0.93
+sor                         0.1048     1.70     1.049 i0.97     1.025 i0.94     0.954 i0.91     1.032 i0.94     1.025 i0.94     1.017 i0.97
+lu                          0.0495     5.73     0.969 i0.97     0.977 i0.98     0.956 i0.96     0.979 i0.99     1.021 i1.01     1.003 i1.00
+sparse                      0.1111     4.56     0.988 i0.96     0.811 i0.86     0.801 i0.82     0.967 i0.97     0.889 i0.89     0.922 i0.89
+montecarlo                  0.0191    11.49     0.991 i0.98     0.997 i1.00     0.991 i0.98     0.997 i1.00     0.998 i1.00     0.997 i1.00
+ControlLoops-flt            0.3868     1.57     0.981 i0.98     0.965 i0.96     0.938 i0.94     0.964 i0.96     0.966 i0.96     0.988 i0.99
+ControlLoops-dbl            0.4887     1.66     0.965 i0.97     0.964 i0.96     0.933 i0.92     0.959 i0.96     0.962 i0.96     0.982 i0.99
+Reductions-flt              0.6075     5.40     0.986 i0.97     0.977 i0.98     0.969 i0.95     0.974 i0.98     0.976 i0.98     0.997 i1.00
+Reductions-dbl              0.6088     4.33     0.994 i0.98     0.973 i0.97     0.973 i0.95     0.971 i0.97     0.973 i0.97     0.998 i0.99
+IndirectAddressing-flt      0.0696     3.46     0.911 i0.95     0.897 i0.95     0.842 i0.90     0.893 i0.95     0.901 i0.95     0.951 i0.98
+IndirectAddressing-dbl      0.0746     3.11     0.940 i0.95     0.917 i0.95     0.867 i0.90     0.911 i0.95     0.934 i0.95     1.015 i0.98
+bullet-fall                 0.2522     4.44     0.998 i1.00     1.007 i0.98     0.999 i0.98     1.016 i1.00     1.006 i0.99     1.003 i0.98
+bullet-ragdolls             0.1467     5.09     0.986 i1.00     0.985 i0.99     0.972 i0.98     0.994 i1.00     0.991 i0.99     0.983 i0.98
+lzma                        0.1337     3.90     1.002 i1.00     0.881 i0.85     0.875 i0.85     0.888 i0.88     0.889 i0.85     0.886 i0.85
+lf4eager geomean 0.981  min 0.911  max 1.049  cases 14
+lf4r21   geomean 0.951  min 0.811  max 1.025  cases 14
+lf4r21e  geomean 0.928  min 0.801  max 0.999  cases 14
+lf4nolf  geomean 0.966  min 0.888  max 1.032  cases 14
+lf4nog   geomean 0.962  min 0.889  max 1.025  cases 14
+lf4nosink geomean 0.978  min 0.886  max 1.017  cases 14
