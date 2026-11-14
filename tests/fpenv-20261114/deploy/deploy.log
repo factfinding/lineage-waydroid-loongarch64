@@ -1,0 +1,8 @@
+Session:	STOPPED
+Vendor type:	MAINLINE
+STOPPED
+Sat Nov 14 23:52:03 CST 2026
+DEPLOY_BACKUP=/var/lib/waydroid/deploy-backups/20261114-235203-chained-fp
+bb24004bb515a25e913ba10905003b3ed9423f1b4710081e63eb82286be6ad01  /var/lib/waydroid/deploy-backups/20261114-235203-chained-fp/libberberis_arm64.so
+aa8fff41cafe2209d8c8dc2eaf11cda5f5c4e5488341f81025a7c73ab2a24c01  /home/noctis/libberberis_arm64-candidate.so
+aa8fff41cafe2209d8c8dc2eaf11cda5f5c4e5488341f81025a7c73ab2a24c01  /var/lib/waydroid/overlay_rw/system/system/lib64/libberberis_arm64.so

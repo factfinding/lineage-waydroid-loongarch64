@@ -1,0 +1,37 @@
+{
+  "time": "2026-11-14T23:52:04.325036+08:00",
+  "backup": "/var/lib/waydroid/deploy-backups/20261114-235204-chained-fp-switches",
+  "added": {
+    "berberis.chained_fp_mode": "1"
+  },
+  "sha256": {
+    "waydroid.cfg.before": "d62bd707c04594e0ca52e298d2cde683fd7a9836b7dd8113aa0142e918da4b32",
+    "waydroid.cfg.after": "c061a17c7aafe0873c6410dba33cae754c980f100c361d31421723f3520eb521",
+    "waydroid_base.prop.before": "b75e020d2fe97360badecb753a270adb268d10bee4a28fd8f7d5e72dc9fd57e2",
+    "waydroid_base.prop.after": "c49e5487ab3382c7e3df7900dfee4fef76b3e0081ac31a71d917e81b613efa3b"
+  },
+  "stat_after": {
+    "/var/lib/waydroid/waydroid.cfg": "0o644 uid=0 gid=0",
+    "/var/lib/waydroid/waydroid_base.prop": "0o644 uid=0 gid=0"
+  },
+  "live_props": {
+    "berberis.chained_fp_mode": "",
+    "berberis.unified_native": "",
+    "berberis.native_fp": ""
+  }
+}
+--- waydroid.cfg.before
++++ waydroid.cfg
+@@ -46,4 +46,5 @@
+ berberis.eager_fp_environment = 1
+ berberis.region_tails = 1
+ berberis.bitwise_fp_skip_fcsr = 1
++berberis.chained_fp_mode = 1
+ 
+--- waydroid_base.prop.before
++++ waydroid_base.prop
+@@ -44,3 +44,4 @@
+ berberis.eager_fp_environment=1
+ berberis.region_tails=1
+ berberis.bitwise_fp_skip_fcsr=1
++berberis.chained_fp_mode=1
