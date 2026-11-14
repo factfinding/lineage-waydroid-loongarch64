@@ -6,12 +6,23 @@
 
 ## 1. 设备当前状态
 
-- 已部署的系统库：`a52088ba…`（Berberis `65c89540`，2026-11-13 22:20 部署）。
-  持久开关：`unified_native`、`native_fp`、`lazy_fpsr`、`host_mask_cache`、`fp_result_insert`、`fpcr_flag`、`lbt_across_fp`。
-- **已部署的库在 FZ 模式下有严重性能问题**：打开 FPCR.FZ 的代码，每个原生浮点操作都走精确慢路径，
-  比关掉原生浮点还慢 5～6 倍。Geekbench 7 有几项因此掉到 0.17～0.47 倍（11-14 跑分：单核 52、多核 226）。
-  修复在下面的候选库里，**还没部署**。
-- 候选库 `78b6b2b1…`（Berberis `6721b7c5`）只放在容器的 `/data/local/tmp/tg-ra2/`，由基准通过 `LD_LIBRARY_PATH` 私有加载。
+- **2026-11-14 13:09 已部署（用户确认）**：系统库 `78b6b2b1…`（Berberis `6721b7c5`），替换 `a52088ba…`。
+  库的备份：`/var/lib/waydroid/deploy-backups/20261114-130926-fz-coalesce/`（`a52088ba`）。
+- 持久开关（九个）：`unified_native`、`native_fp`、`lazy_fpsr`、`host_mask_cache`、`fp_result_insert`、`fpcr_flag`、`lbt_across_fp`，
+  以及这次新增的 `fp_special_fallback`、`spill_slot_coalescing`。
+  新增两项的配置备份：`/var/lib/waydroid/deploy-backups/20261114-130928-fz-coalesce-switches/`。`callee_saved_gprs` 没有打开。
+- 部署后验证：
+  - 约 60 秒 `sys.boot_completed=1`，crash 缓冲区为空。
+  - 部署后的系统库直接跑 FZ 小程序（设备空闲时）：FZ 开 4.19 / 6.23 ns，FZ 关 0.64 / 4.13 ns。部署前 FZ 开是 26.4 / 30.5 ns。
+  - 冒烟测试（同样 26 个应用）：24 个存活并加载了新库，没有崩溃或 ANR。YouTube 用 MAIN intent 启动（11 秒），正常。
+    Clash Royale 仍是错误码 02，应用更新后混淆类名变成了 `qkavrickk.T`。
+  - 第一次冒烟测试在开机高峰期（`system_server` 258%、两个 AOT worker 满载）中断：AnTuTu 启动超过 120 秒，脚本超时退出。
+    同期 GMS 的同步服务和三个原生系统进程出现开机广播 ANR。负载下降后重跑一切正常，AnTuTu 5 秒启动。
+    冒烟脚本已改成超时只记录、不退出（`logs/deploy-20261114/app-smoke.py`）。
+- 回滚：按 DEVICE.md 用确切的备份路径换回库。只回滚库也安全，旧库会忽略这两个新属性。
+- Geekbench 7 还没有在新库上重跑：11-14 上午那次单核 52、多核 226，测的是 `a52088ba`。
+- 设备磁盘 95%（剩约 23 GB）。较大的占用：`deploy-backups` 63 GB，容器 `/data/local/tmp/native-backend-20261101` 18 GB，
+  基准部署目录和候选库约 0.8 GB。清理需要用户确认。
 
 ## 2. 本轮完成（Berberis 本地提交，未推送）
 
@@ -29,8 +40,7 @@
 
 ## 3. 下一步（建议顺序）
 
-1. **部署（需要用户确认）**：按 DEVICE.md 部署 `78b6b2b1`，持久化 `berberis.fp_special_fallback=1` 和 `berberis.spill_slot_coalescing=1`，
-   然后做应用冒烟测试。等 AOT 重建完，再在空闲设备上重跑 Geekbench 7（约 2.8 小时）。
+1. ~~部署~~：已于 2026-11-14 13:09 完成，见第 1 节。等 AOT 重建完，再在空闲设备上重跑 Geekbench 7（约 2.8 小时，由用户决定何时跑）。
 2. **热回边合并**：分配器按边的执行频率（循环深度）合并拷贝，内层回边优先，然后重新评估 `callee_saved_gprs`。
 3. **IR 顺序**：后增量寻址和 `subs` 计数器把写回排在使用旧值之后，消掉回边上循环变量的搬运。
 4. **FP 环境比较**：在 `MSR FPCR` 时就更新 FCSR，去掉每个块一次的比较。
