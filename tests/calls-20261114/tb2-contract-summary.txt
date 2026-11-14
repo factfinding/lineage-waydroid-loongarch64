@@ -1,0 +1,18 @@
+tb2-contract: rounds=3 base=t2base library=d5f0529f1f8cb0bf
+case                      native s t2base x         t2tails          t2both
+fft                         0.1606     7.61     0.997 i1.00     0.890 i0.98
+sor                         0.1048     1.63     1.008 i1.00     0.998 i1.00
+lu                          0.0481     5.69     0.994 i1.00     0.868 i0.98
+sparse                      0.1112     3.68     0.998 i1.00     0.994 i1.00
+montecarlo                  0.0192    11.37     0.668 i0.87     0.667 i0.87
+ControlLoops-flt            0.3877     1.48     1.000 i1.00     1.010 i1.00
+ControlLoops-dbl            0.4885     1.57     0.993 i1.00     0.996 i1.00
+Reductions-flt              0.6142     5.21     0.997 i1.00     0.815 i0.95
+Reductions-dbl              0.6108     4.22     1.000 i1.00     0.762 i0.95
+IndirectAddressing-flt      0.0698     2.92     1.001 i1.00     1.000 i1.00
+IndirectAddressing-dbl      0.0752     2.68     1.003 i1.00     1.000 i1.00
+bullet-fall                 0.2526     4.43     0.999 i1.01     0.946 i1.00
+bullet-ragdolls             0.1470     4.99     1.003 i1.05     0.971 i1.04
+lzma                        0.1342     3.44     0.990 i1.02     0.996 i1.02
+t2tails  geomean 0.971  min 0.668  max 1.008  cases 14
+t2both   geomean 0.916  min 0.667  max 1.010  cases 14

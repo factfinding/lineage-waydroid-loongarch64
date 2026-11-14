@@ -151,6 +151,38 @@ VARIANTS.update({
     'lf4nog': _lf4_without('GEORGE_COALESCING'),
     'lf4nosink': _lf4_without('SINK_PURE_NODES'),
 })
+# Production switches since 2026-11-14 17:17 (library d5f0529f), pinned.
+PRODUCTION_20261114B = [
+    'BERBERIS_CALLEE_SAVED_GPRS=1' if e.startswith('BERBERIS_CALLEE_SAVED_GPRS=') else e
+    for e in PRODUCTION_20261114] + [f'{name}=1' for name in _LF4_SWITCHES]
+VARIANTS.update({
+    'cur4': ('aarch64', PRODUCTION_20261114B),
+    # Region-tails candidate in /data/local/tmp/tg-tails (2026-11-14 evening).
+    'tlbase': ('aarch64', PRODUCTION_20261114B + ['BERBERIS_REGION_TAILS=0',
+                                                  'LD_LIBRARY_PATH=/data/local/tmp/tg-tails']),
+    'tltails': ('aarch64', PRODUCTION_20261114B + ['BERBERIS_REGION_TAILS=1',
+                                                   'LD_LIBRARY_PATH=/data/local/tmp/tg-tails']),
+    # Region tails plus bitwise-only FP regions without FCSR, in tg-tb.
+    'tbbase': ('aarch64', PRODUCTION_20261114B + ['BERBERIS_REGION_TAILS=0',
+                                                  'BERBERIS_BITWISE_FP_SKIP_FCSR=0',
+                                                  'LD_LIBRARY_PATH=/data/local/tmp/tg-tb']),
+    'tbbit': ('aarch64', PRODUCTION_20261114B + ['BERBERIS_REGION_TAILS=0',
+                                                 'BERBERIS_BITWISE_FP_SKIP_FCSR=1',
+                                                 'LD_LIBRARY_PATH=/data/local/tmp/tg-tb']),
+    'tbboth': ('aarch64', PRODUCTION_20261114B + ['BERBERIS_REGION_TAILS=1',
+                                                  'BERBERIS_BITWISE_FP_SKIP_FCSR=1',
+                                                  'LD_LIBRARY_PATH=/data/local/tmp/tg-tb']),
+    # Region tails limited to loop-free code (tg-tb2).
+    't2base': ('aarch64', PRODUCTION_20261114B + ['BERBERIS_REGION_TAILS=0',
+                                                  'BERBERIS_BITWISE_FP_SKIP_FCSR=0',
+                                                  'LD_LIBRARY_PATH=/data/local/tmp/tg-tb2']),
+    't2tails': ('aarch64', PRODUCTION_20261114B + ['BERBERIS_REGION_TAILS=1',
+                                                   'BERBERIS_BITWISE_FP_SKIP_FCSR=0',
+                                                   'LD_LIBRARY_PATH=/data/local/tmp/tg-tb2']),
+    't2both': ('aarch64', PRODUCTION_20261114B + ['BERBERIS_REGION_TAILS=1',
+                                                  'BERBERIS_BITWISE_FP_SKIP_FCSR=1',
+                                                  'LD_LIBRARY_PATH=/data/local/tmp/tg-tb2']),
+})
 PERF_EVENTS = 'instructions,cycles,branch-misses'
 # Development screening set: FP-bound, memory-bound, call-heavy and integer
 # kernels, one round (~5 min for two translated variants). Use the full set
@@ -228,8 +260,14 @@ def main():
         parser.error('positive rounds, timeout >= 10 and hexadecimal CPU mask required')
     args.output.mkdir(parents=True, exist_ok=False)
     build = json.loads((args.build / 'build.json').read_text())
+    # One multiplexed connection: every command reuses it instead of a fresh
+    # handshake. On 2026-11-14 fresh handshakes occasionally outlasted an 8 s
+    # ConnectTimeout ("Connection reset ... [preauth]") and aborted whole runs.
+    ssh = ['ssh', '-o', 'ConnectTimeout=20', '-o', 'ControlMaster=auto',
+           '-o', 'ControlPath=/tmp/ntb-cm-%C', '-o', 'ControlPersist=120']
+
     def remote(cmd, timeout=30, **kwargs):
-        return subprocess.run(['ssh', '-o', 'ConnectTimeout=8', args.root_host, shlex.join(map(str, cmd))],
+        return subprocess.run([*ssh, args.root_host, shlex.join(map(str, cmd))],
                               timeout=timeout, check=True, **kwargs)
     def read(cmd):
         return remote(cmd, text=True, capture_output=True).stdout.strip()
@@ -313,7 +351,23 @@ def main():
                 print(f'round {round_index + 1}: {name} {variant}', flush=True)
                 with (args.output / (stem + '.stdout')).open('w') as out, (args.output / (stem + '.stderr')).open('w') as err:
                     try:
-                        remote(command, timeout=args.timeout + 15, stdout=out, stderr=err)
+                        # ssh exits 255 only for its own failures (a dropped
+                        # connection, seen 2026-11-14 even when multiplexed);
+                        # the workload is rerun from scratch, never resumed.
+                        for attempt in range(3):
+                            out.seek(0)
+                            out.truncate()
+                            err.seek(0)
+                            err.truncate()
+                            try:
+                                remote(command, timeout=args.timeout + 15, stdout=out, stderr=err)
+                                break
+                            except subprocess.CalledProcessError as failure:
+                                if failure.returncode != 255 or attempt == 2:
+                                    raise
+                                print(f'  ssh failure, retrying ({attempt + 1})', flush=True)
+                                time.sleep(5)
+                        out.flush()
                         rows = parse((args.output / (stem + '.stdout')).read_text())
                         if name not in references:
                             if variant != 'native':

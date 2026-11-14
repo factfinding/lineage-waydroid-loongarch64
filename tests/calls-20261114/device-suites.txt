@@ -1,0 +1,47 @@
+logs/calls-20261114/repro-default-env1.log:[  PASSED  ] 215 tests.
+logs/calls-20261114/repro-default-env1.log:[==========] 215 tests from 1 test suite ran. (7282 ms total)
+logs/calls-20261114/repro-flipped-env0.log:[  PASSED  ] 215 tests.
+logs/calls-20261114/repro-flipped-env0.log:[==========] 215 tests from 1 test suite ran. (9091 ms total)
+logs/calls-20261114/repro-flipped-env1.log:[  PASSED  ] 215 tests.
+logs/calls-20261114/repro-flipped-env1.log:[==========] 215 tests from 1 test suite ran. (9429 ms total)
+logs/calls-20261114/test-tails-default.log:[  PASSED  ] 4382 tests.
+logs/calls-20261114/test-tails-default.log:[  SKIPPED ] 23 tests, listed below:
+logs/calls-20261114/test-tails-default.log:[==========] 4405 tests from 87 test suites ran. (162558 ms total)
+logs/calls-20261114/test-tails-flipped.log:[  FAILED  ] 5 tests, listed below:
+logs/calls-20261114/test-tails-flipped.log:[  FAILED  ] LoongArch64RuntimeLibraryTest.LiteFmls4SMatchesInterpreter
+logs/calls-20261114/test-tails-flipped.log:[  FAILED  ] LoongArch64RuntimeLibraryTest.LiteFmls4SMatchesInterpreter (0 ms)
+logs/calls-20261114/test-tails-flipped.log:[  FAILED  ] LoongArch64RuntimeLibraryTest.LiteHot2SLaneOperationsMatchInterpreter
+logs/calls-20261114/test-tails-flipped.log:[  FAILED  ] LoongArch64RuntimeLibraryTest.LiteHot2SLaneOperationsMatchInterpreter (0 ms)
+logs/calls-20261114/test-tails-flipped.log:[  FAILED  ] LoongArch64RuntimeLibraryTest.LiteScvtf4SMatchesInterpreter
+logs/calls-20261114/test-tails-flipped.log:[  FAILED  ] LoongArch64RuntimeLibraryTest.LiteScvtf4SMatchesInterpreter (0 ms)
+logs/calls-20261114/test-tails-flipped.log:[  FAILED  ] LoongArch64RuntimeLibraryTest.LiteUcvtf4SMatchesInterpreter
+logs/calls-20261114/test-tails-flipped.log:[  FAILED  ] LoongArch64RuntimeLibraryTest.LiteUcvtf4SMatchesInterpreter (0 ms)
+logs/calls-20261114/test-tails-flipped.log:[  FAILED  ] UnifiedNativeTest.RegionTailsDisabledByDefaultAndKeyed
+logs/calls-20261114/test-tails-flipped.log:[  FAILED  ] UnifiedNativeTest.RegionTailsDisabledByDefaultAndKeyed (0 ms)
+logs/calls-20261114/test-tails-flipped.log:[  PASSED  ] 4377 tests.
+logs/calls-20261114/test-tails-flipped.log:[  SKIPPED ] 23 tests, listed below:
+logs/calls-20261114/test-tails-flipped.log:[==========] 4405 tests from 87 test suites ran. (159236 ms total)
+logs/calls-20261114/test-tb-default.log:[  PASSED  ] 4383 tests.
+logs/calls-20261114/test-tb-default.log:[  SKIPPED ] 23 tests, listed below:
+logs/calls-20261114/test-tb-default.log:[==========] 4406 tests from 87 test suites ran. (200615 ms total)
+logs/calls-20261114/test-tb-flipped.log:[  FAILED  ] 2 tests, listed below:
+logs/calls-20261114/test-tb-flipped.log:[  FAILED  ] NativeFpTest.DisabledByDefaultAndKeyedSeparately
+logs/calls-20261114/test-tb-flipped.log:[  FAILED  ] NativeFpTest.DisabledByDefaultAndKeyedSeparately (0 ms)
+logs/calls-20261114/test-tb-flipped.log:[  FAILED  ] UnifiedNativeTest.RegionTailsDisabledByDefaultAndKeyed
+logs/calls-20261114/test-tb-flipped.log:[  FAILED  ] UnifiedNativeTest.RegionTailsDisabledByDefaultAndKeyed (0 ms)
+logs/calls-20261114/test-tb-flipped.log:[  PASSED  ] 4381 tests.
+logs/calls-20261114/test-tb-flipped.log:[  SKIPPED ] 23 tests, listed below:
+logs/calls-20261114/test-tb-flipped.log:[==========] 4406 tests from 87 test suites ran. (192024 ms total)
+logs/calls-20261114/test-tb2-default.log:[  PASSED  ] 4384 tests.
+logs/calls-20261114/test-tb2-default.log:[  SKIPPED ] 23 tests, listed below:
+logs/calls-20261114/test-tb2-default.log:[==========] 4407 tests from 87 test suites ran. (195887 ms total)
+logs/calls-20261114/test-tb2-flipped.log:[  FAILED  ] 3 tests, listed below:
+logs/calls-20261114/test-tb2-flipped.log:[  FAILED  ] NativeFpTest.DisabledByDefaultAndKeyedSeparately
+logs/calls-20261114/test-tb2-flipped.log:[  FAILED  ] NativeFpTest.DisabledByDefaultAndKeyedSeparately (0 ms)
+logs/calls-20261114/test-tb2-flipped.log:[  FAILED  ] PersistentCodeCacheTest.StopsAndResumesWriterWithoutLosingLoadedCode
+logs/calls-20261114/test-tb2-flipped.log:[  FAILED  ] PersistentCodeCacheTest.StopsAndResumesWriterWithoutLosingLoadedCode (10 ms)
+logs/calls-20261114/test-tb2-flipped.log:[  FAILED  ] UnifiedNativeTest.RegionTailsDisabledByDefaultAndKeyed
+logs/calls-20261114/test-tb2-flipped.log:[  FAILED  ] UnifiedNativeTest.RegionTailsDisabledByDefaultAndKeyed (0 ms)
+logs/calls-20261114/test-tb2-flipped.log:[  PASSED  ] 4381 tests.
+logs/calls-20261114/test-tb2-flipped.log:[  SKIPPED ] 23 tests, listed below:
+logs/calls-20261114/test-tb2-flipped.log:[==========] 4407 tests from 87 test suites ran. (173143 ms total)

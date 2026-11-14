@@ -1,0 +1,17 @@
+tb2-vector: rounds=3 base=t2base library=d5f0529f1f8cb0bf
+case                      native s t2base x         t2tails          t2both
+fft                         0.1786     6.85     1.000 i1.00     0.890 i0.98
+sor                         0.1355     1.50     0.997 i1.00     1.005 i1.00
+lu                          0.0484     5.45     0.996 i1.00     0.892 i0.99
+sparse                      0.1120     3.70     0.998 i1.00     0.996 i1.00
+montecarlo                  0.0191    11.50     0.668 i0.87     0.671 i0.87
+ControlLoops-dbl            0.4237     1.73     1.003 i1.00     1.002 i1.00
+Reductions-flt              0.5762     5.53     1.000 i1.00     0.812 i0.95
+Reductions-dbl              0.5768     4.46     1.000 i1.00     0.763 i0.95
+IndirectAddressing-flt      0.0601     3.42     1.006 i1.00     1.009 i1.00
+IndirectAddressing-dbl      0.0648     3.15     0.998 i1.00     0.998 i1.00
+bullet-fall                 0.2541     4.65     0.990 i1.01     0.946 i1.00
+bullet-ragdolls             0.1514     5.03     1.003 i1.04     0.962 i1.03
+lzma                        0.1357     3.40     1.004 i1.03     0.989 i1.02
+t2tails  geomean 0.969  min 0.668  max 1.006  cases 13
+t2both   geomean 0.912  min 0.671  max 1.009  cases 13

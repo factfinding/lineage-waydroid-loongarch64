@@ -1,0 +1,18 @@
+tb-vector: rounds=3 base=tbbase library=d5f0529f1f8cb0bf
+case                      native s tbbase x           tbbit          tbboth
+fft                         0.1781     6.90     0.892 i0.98     0.889 i1.00
+sor                         0.1356     1.50     1.000 i1.00     0.998 i1.06
+lu                          0.0497     5.29     0.876 i0.98     0.886 i1.05
+sparse                      0.1111     3.72     1.001 i1.00     1.082 i1.10
+montecarlo                  0.0191    11.50     1.000 i1.00     0.667 i0.96
+ControlLoops-flt            0.3212     1.74     0.998 i1.00     1.002 i1.02
+ControlLoops-dbl            0.4252     1.74     0.997 i1.00     1.001 i1.02
+Reductions-flt              0.5767     5.52     0.814 i0.95     0.815 i0.96
+Reductions-dbl              0.5773     4.46     0.763 i0.95     0.763 i0.96
+IndirectAddressing-flt      0.0603     3.43     0.998 i1.00     0.997 i1.05
+IndirectAddressing-dbl      0.0646     3.15     1.008 i1.00     1.006 i1.05
+bullet-fall                 0.2527     4.67     0.951 i0.99     0.955 i1.07
+bullet-ragdolls             0.1517     5.02     0.957 i0.99     0.996 i1.16
+lzma                        0.1353     3.37     1.010 i1.00     0.982 i1.19
+tbbit    geomean 0.944  min 0.763  max 1.010  cases 14
+tbboth   geomean 0.924  min 0.667  max 1.082  cases 14

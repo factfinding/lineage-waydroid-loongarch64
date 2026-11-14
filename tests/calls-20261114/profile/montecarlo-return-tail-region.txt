@@ -1,0 +1,402 @@
+##### region contract/scimark_lite_la64_0x7fffe3986b4c+12 host 0x7ffcef45f880+0x640  samples 1126 (28.8%)
+    15 -                                  7ffcef45f880: addi.d	$sp, $sp, -368
+    14 -                                  7ffcef45f884: movfcsr2gr	$t0, $fcsr0
+    12 -                                  7ffcef45f888: st.d	$t0, $sp, 304
+     1 -                                  7ffcef45f88c: vst	$vr4, $sp, 320
+    11 -                                  7ffcef45f890: ld.wu	$t0, $s8, 252
+     7 -                                  7ffcef45f894: rotri.w	$s6, $t0, 24
+    19 -                                  7ffcef45f898: andi	$s6, $s6, 1795
+     4 -                                  7ffcef45f89c: st.w	$t0, $sp, 288
+     6 -                                  7ffcef45f8a0: bstrpick.d	$t0, $t0, 23, 22
+     7 -                                  7ffcef45f8a4: slli.d	$t0, $t0, 1
+    27 -                                  7ffcef45f8a8: addi.d	$t1, $zero, 120
+     9 -                                  7ffcef45f8ac: srl.d	$t1, $t1, $t0
+    23 -                                  7ffcef45f8b0: andi	$t1, $t1, 3
+    23 -                                  7ffcef45f8b4: slli.d	$t1, $t1, 8
+    19 -                                  7ffcef45f8b8: ld.d	$t0, $sp, 304
+     4 -                                  7ffcef45f8bc: andi	$t0, $t0, 799
+    11 -                                  7ffcef45f8c0: beq	$t0, $t1, 24
+     0 -                                  7ffcef45f8c4: ori	$zero, $zero, 0
+     0 -                                  7ffcef45f8c8: movfcsr2gr	$t0, $fcsr0
+     0 -                                  7ffcef45f8cc: bstrins.d	$t0, $zero, 9, 0
+     0 -                                  7ffcef45f8d0: or	$t1, $t1, $t0
+     0 -                                  7ffcef45f8d4: movgr2fcsr	$fcsr0, $t1
+    12 -                                  7ffcef45f8d8: ld.d	$a4, $s8, 64
+    10 -                                  7ffcef45f8dc: ld.d	$a3, $s8, 240
+    11 -                                  7ffcef45f8e0: vld	$vr9, $s8, 272
+     7 -                                  7ffcef45f8e4: ld.wu	$a2, $s8, 252
+     7 -                                  7ffcef45f8e8: ld.wu	$a0, $s8, 256
+    17 -                                  7ffcef45f8ec: addi.d	$a1, $a4, 224
+    14 -                                  7ffcef45f8f0: bstrpick.d	$t0, $a1, 55, 0
+    24 -                                  7ffcef45f8f4: ld.d	$t1, $t0, 0
+    19 -                                  7ffcef45f8f8: vxor.v	$vr17, $vr17, $vr17
+    17 -                                  7ffcef45f8fc: vinsgr2vr.d	$vr17, $t1, 0
+     7 -                                  7ffcef45f900: bnez	$s6, 324
+     5 -                                  7ffcef45f904: ori	$zero, $zero, 0
+    13 -                                  7ffcef45f908: fmul.d	$fa3, $ft9, $ft1
+     2 -                                  7ffcef45f90c: vxor.v	$vr9, $vr9, $vr9
+     6 -                                  7ffcef45f910: vextrins.d	$vr9, $vr3, 0
+     5 -                                  7ffcef45f914: move	$s7, $a3
+    21 -                                  7ffcef45f918: st.d	$a4, $s8, 64
+     0 -                                  7ffcef45f91c: st.d	$a3, $s8, 240
+     8 -                                  7ffcef45f920: vst	$vr9, $s8, 272
+     5 -                                  7ffcef45f924: vst	$vr17, $s8, 288
+    17 -                                  7ffcef45f928: st.w	$a2, $s8, 252
+     0 -                                  7ffcef45f92c: st.w	$a0, $s8, 256
+     4 -                                  7ffcef45f930: beqz	$s6, 16
+     0 -                                  7ffcef45f934: ori	$zero, $zero, 0
+     0 -                                  7ffcef45f938: movgr2fcsr	$fcsr2, $zero
+     0 -                                  7ffcef45f93c: b	28
+     4 -                                  7ffcef45f940: movfcsr2gr	$t0, $fcsr0
+    16 -                                  7ffcef45f944: bitrev.w	$t0, $t0
+     4 -                                  7ffcef45f948: bstrpick.d	$t0, $t0, 15, 11
+     5 -                                  7ffcef45f94c: ld.wu	$t1, $s8, 256
+    10 -                                  7ffcef45f950: or	$t1, $t1, $t0
+    27 -                                  7ffcef45f954: st.w	$t1, $s8, 256
+     0 -                                  7ffcef45f958: vld	$vr4, $sp, 320
+    20 -                                  7ffcef45f95c: ld.d	$t0, $sp, 304
+    16 -                                  7ffcef45f960: movfcsr2gr	$t1, $fcsr0
+    42 -                                  7ffcef45f964: xor	$t1, $t1, $t0
+     1 -                                  7ffcef45f968: andi	$t1, $t1, 799
+    32 -                                  7ffcef45f96c: beqz	$t1, 12
+     0 -                                  7ffcef45f970: ori	$zero, $zero, 0
+     0 -                                  7ffcef45f974: movgr2fcsr	$fcsr0, $t0
+    18 -                                  7ffcef45f978: addi.d	$sp, $sp, 368
+    40 -                                  7ffcef45f97c: ld.bu	$t0, $s8, 864
+     7 -                                  7ffcef45f980: addi.d	$t1, $zero, 2
+    43 -                                  7ffcef45f984: beq	$t0, $t1, 52
+    36 -                                  7ffcef45f988: ori	$zero, $zero, 0
+    78 -                                  7ffcef45f98c: lu12i.w	$t0, -28160
+     2 -                                  7ffcef45f990: ori	$t0, $t0, 0
+    25 -                                  7ffcef45f994: lu32i.d	$t0, 32752
+    21 -                                  7ffcef45f998: lu52i.d	$t0, $t0, 0
+    72 -                                  7ffcef45f99c: bstrpick.d	$t1, $s7, 47, 24
+    23 -                                  7ffcef45f9a0: alsl.d	$t0, $t1, $t0, 3
+    59 -                                  7ffcef45f9a4: ld.d	$t0, $t0, 0
+    21 -                                  7ffcef45f9a8: bstrpick.d	$t1, $s7, 23, 0
+    35 -                                  7ffcef45f9ac: alsl.d	$t0, $t1, $t0, 3
+    13 -                                  7ffcef45f9b0: ld.d	$t0, $t0, 0
+    13 -                                  7ffcef45f9b4: jr	$t0
+     0 -                                  7ffcef45f9b8: lu12i.w	$t0, -276536
+     0 -                                  7ffcef45f9bc: ori	$t0, $t0, 0
+     0 -                                  7ffcef45f9c0: lu32i.d	$t0, 32767
+     0 -                                  7ffcef45f9c4: lu52i.d	$t0, $t0, 0
+     0 -                                  7ffcef45f9c8: jr	$t0
+     0 -                                  7ffcef45f9cc: st.d	$a4, $s8, 64
+     0 -                                  7ffcef45f9d0: st.d	$a3, $s8, 240
+     0 -                                  7ffcef45f9d4: vst	$vr9, $s8, 272
+     0 -                                  7ffcef45f9d8: st.w	$a2, $s8, 252
+     0 -                                  7ffcef45f9dc: st.w	$a0, $s8, 256
+     0 -                                  7ffcef45f9e0: beqz	$s6, 16
+     0 -                                  7ffcef45f9e4: ori	$zero, $zero, 0
+     0 -                                  7ffcef45f9e8: movgr2fcsr	$fcsr2, $zero
+     0 -                                  7ffcef45f9ec: b	28
+     0 -                                  7ffcef45f9f0: movfcsr2gr	$t0, $fcsr0
+     0 -                                  7ffcef45f9f4: bitrev.w	$t0, $t0
+     0 -                                  7ffcef45f9f8: bstrpick.d	$t0, $t0, 15, 11
+     0 -                                  7ffcef45f9fc: ld.wu	$t1, $s8, 256
+     0 -                                  7ffcef45fa00: or	$t1, $t1, $t0
+     0 -                                  7ffcef45fa04: st.w	$t1, $s8, 256
+     0 -                                  7ffcef45fa08: addi.d	$s7, $s7, 0
+     0 -                                  7ffcef45fa0c: vld	$vr4, $sp, 320
+     0 -                                  7ffcef45fa10: ld.d	$t0, $sp, 304
+     0 -                                  7ffcef45fa14: movfcsr2gr	$t1, $fcsr0
+     0 -                                  7ffcef45fa18: xor	$t1, $t1, $t0
+     0 -                                  7ffcef45fa1c: andi	$t1, $t1, 799
+     0 -                                  7ffcef45fa20: beqz	$t1, 12
+     0 -                                  7ffcef45fa24: ori	$zero, $zero, 0
+     0 -                                  7ffcef45fa28: movgr2fcsr	$fcsr0, $t0
+     0 -                                  7ffcef45fa2c: addi.d	$sp, $sp, 368
+     0 -                                  7ffcef45fa30: lu12i.w	$t0, -276536
+     0 -                                  7ffcef45fa34: ori	$t0, $t0, 0
+     0 -                                  7ffcef45fa38: lu32i.d	$t0, 32767
+     0 -                                  7ffcef45fa3c: lu52i.d	$t0, $t0, 0
+     0 -                                  7ffcef45fa40: jr	$t0
+     0 -                                  7ffcef45fa44: andi	$t0, $s6, 1792
+     0 -                                  7ffcef45fa48: bnez	$t0, 228
+     0 -                                  7ffcef45fa4c: ori	$zero, $zero, 0
+     0 -                                  7ffcef45fa50: vor.v	$vr0, $vr17, $vr17
+     0 -                                  7ffcef45fa54: vor.v	$vr1, $vr9, $vr9
+     0 -                                  7ffcef45fa58: vfclass.d	$vr3, $vr0
+     0 -                                  7ffcef45fa5c: movfr2gr.d	$t0, $fa3
+     0 -                                  7ffcef45fa60: andi	$t0, $t0, 343
+     0 -                                  7ffcef45fa64: bnez	$t0, 200
+     0 -                                  7ffcef45fa68: ori	$zero, $zero, 0
+     0 -                                  7ffcef45fa6c: vfclass.d	$vr3, $vr1
+     0 -                                  7ffcef45fa70: movfr2gr.d	$t0, $fa3
+     0 -                                  7ffcef45fa74: andi	$t0, $t0, 343
+     0 -                                  7ffcef45fa78: bnez	$t0, 180
+     0 -                                  7ffcef45fa7c: ori	$zero, $zero, 0
+     0 -                                  7ffcef45fa80: move	$t0, $a2
+     0 -                                  7ffcef45fa84: ld.wu	$t1, $sp, 288
+     0 -                                  7ffcef45fa88: beq	$t0, $t1, 68
+     0 -                                  7ffcef45fa8c: ori	$zero, $zero, 0
+     0 -                                  7ffcef45fa90: st.w	$t0, $sp, 288
+     0 -                                  7ffcef45fa94: bstrpick.d	$t0, $t0, 23, 22
+     0 -                                  7ffcef45fa98: slli.d	$t0, $t0, 1
+     0 -                                  7ffcef45fa9c: addi.d	$t1, $zero, 120
+     0 -                                  7ffcef45faa0: srl.d	$t1, $t1, $t0
+     0 -                                  7ffcef45faa4: andi	$t1, $t1, 3
+     0 -                                  7ffcef45faa8: slli.d	$t1, $t1, 8
+     0 -                                  7ffcef45faac: movfcsr2gr	$t0, $fcsr0
+     0 -                                  7ffcef45fab0: andi	$t0, $t0, 799
+     0 -                                  7ffcef45fab4: beq	$t0, $t1, 24
+     0 -                                  7ffcef45fab8: ori	$zero, $zero, 0
+     0 -                                  7ffcef45fabc: movfcsr2gr	$t0, $fcsr0
+     0 -                                  7ffcef45fac0: bstrins.d	$t0, $zero, 9, 0
+     0 -                                  7ffcef45fac4: or	$t1, $t1, $t0
+     0 -                                  7ffcef45fac8: movgr2fcsr	$fcsr0, $t1
+     0 -                                  7ffcef45facc: fmul.d	$fa3, $fa0, $fa1
+     0 -                                  7ffcef45fad0: movfcsr2gr	$t1, $fcsr0
+     0 -                                  7ffcef45fad4: movfr2gr.d	$t0, $fa3
+     0 -                                  7ffcef45fad8: bstrpick.d	$t0, $t0, 62, 0
+     0 -                                  7ffcef45fadc: beqz	$t0, 36
+     0 -                                  7ffcef45fae0: ori	$zero, $zero, 0
+     0 -                                  7ffcef45fae4: movfr2gr.d	$t0, $fa3
+     0 -                                  7ffcef45fae8: bstrpick.d	$t0, $t0, 62, 52
+     0 -                                  7ffcef45faec: addi.d	$t0, $t0, -2
+     0 -                                  7ffcef45faf0: sltui	$t0, $t0, 2045
+     0 -                                  7ffcef45faf4: beqz	$t0, 56
+     0 -                                  7ffcef45faf8: ori	$zero, $zero, 0
+     0 -                                  7ffcef45fafc: b	16
+     0 -                                  7ffcef45fb00: bstrpick.d	$t0, $t1, 25, 25
+     0 -                                  7ffcef45fb04: bnez	$t0, 40
+     0 -                                  7ffcef45fb08: ori	$zero, $zero, 0
+     0 -                                  7ffcef45fb0c: movfr2gr.d	$t0, $fa3
+     0 -                                  7ffcef45fb10: vxor.v	$vr0, $vr0, $vr0
+     0 -                                  7ffcef45fb14: vinsgr2vr.d	$vr0, $t0, 0
+     0 -                                  7ffcef45fb18: vor.v	$vr9, $vr0, $vr0
+     0 -                                  7ffcef45fb1c: bitrev.w	$t1, $t1
+     0 -                                  7ffcef45fb20: bstrpick.d	$t1, $t1, 7, 3
+     0 -                                  7ffcef45fb24: or	$a0, $t1, $a0
+     0 -                                  7ffcef45fb28: b	-532
+     0 -                                  7ffcef45fb2c: movfcsr2gr	$t0, $fcsr0
+     0 -                                  7ffcef45fb30: st.d	$t0, $sp, 352
+     0 -                                  7ffcef45fb34: vor.v	$vr0, $vr17, $vr17
+     0 -                                  7ffcef45fb38: vst	$vr0, $sp, 224
+     0 -                                  7ffcef45fb3c: vor.v	$vr0, $vr9, $vr9
+     0 -                                  7ffcef45fb40: vst	$vr0, $sp, 240
+     0 -                                  7ffcef45fb44: vor.v	$vr0, $vr9, $vr9
+     0 -                                  7ffcef45fb48: vst	$vr0, $sp, 256
+     0 -                                  7ffcef45fb4c: move	$t0, $a2
+     0 -                                  7ffcef45fb50: st.w	$t0, $sp, 288
+     0 -                                  7ffcef45fb54: move	$t0, $a0
+     0 -                                  7ffcef45fb58: st.w	$t0, $sp, 296
+     0 -                                  7ffcef45fb5c: st.d	$ra, $sp, 312
+     0 -                                  7ffcef45fb60: bl	36
+     0 -                                  7ffcef45fb64: ld.d	$ra, $sp, 312
+     0 -                                  7ffcef45fb68: ld.d	$t0, $sp, 352
+     0 -                                  7ffcef45fb6c: movgr2fcsr	$fcsr0, $t0
+     0 -                                  7ffcef45fb70: vld	$vr0, $sp, 272
+     0 -                                  7ffcef45fb74: vor.v	$vr9, $vr0, $vr0
+     0 -                                  7ffcef45fb78: ld.wu	$t0, $sp, 296
+     0 -                                  7ffcef45fb7c: move	$a0, $t0
+     0 -                                  7ffcef45fb80: b	-620
+     0 -                                  7ffcef45fb84: vld	$vr9, $sp, 224
+     0 -                                  7ffcef45fb88: vld	$vr10, $sp, 240
+     0 -                                  7ffcef45fb8c: vld	$vr11, $sp, 256
+     0 -                                  7ffcef45fb90: ld.wu	$t6, $sp, 288
+     0 -                                  7ffcef45fb94: ld.wu	$t7, $sp, 296
+     0 -                                  7ffcef45fb98: bstrpick.d	$t0, $t6, 23, 22
+     0 -                                  7ffcef45fb9c: slli.d	$t0, $t0, 1
+     0 -                                  7ffcef45fba0: addi.d	$t1, $zero, 120
+     0 -                                  7ffcef45fba4: srl.d	$t1, $t1, $t0
+     0 -                                  7ffcef45fba8: andi	$t1, $t1, 3
+     0 -                                  7ffcef45fbac: slli.d	$t1, $t1, 8
+     0 -                                  7ffcef45fbb0: movfcsr2gr	$t0, $fcsr0
+     0 -                                  7ffcef45fbb4: andi	$t0, $t0, 799
+     0 -                                  7ffcef45fbb8: beq	$t0, $t1, 12
+     0 -                                  7ffcef45fbbc: ori	$zero, $zero, 0
+     0 -                                  7ffcef45fbc0: movgr2fcsr	$fcsr0, $t1
+     0 -                                  7ffcef45fbc4: vxor.v	$vr12, $vr12, $vr12
+     0 -                                  7ffcef45fbc8: vor.v	$vr0, $vr9, $vr9
+     0 -                                  7ffcef45fbcc: movfr2gr.d	$t0, $fa0
+     0 -                                  7ffcef45fbd0: vor.v	$vr0, $vr10, $vr10
+     0 -                                  7ffcef45fbd4: movfr2gr.d	$t1, $fa0
+     0 -                                  7ffcef45fbd8: vor.v	$vr0, $vr11, $vr11
+     0 -                                  7ffcef45fbdc: movfr2gr.d	$t2, $fa0
+     0 -                                  7ffcef45fbe0: bstrpick.d	$t3, $t6, 24, 24
+     0 -                                  7ffcef45fbe4: beqz	$t3, 52
+     0 -                                  7ffcef45fbe8: ori	$zero, $zero, 0
+     0 -                                  7ffcef45fbec: bstrpick.d	$t3, $t0, 62, 0
+     0 -                                  7ffcef45fbf0: beqz	$t3, 40
+     0 -                                  7ffcef45fbf4: ori	$zero, $zero, 0
+     0 -                                  7ffcef45fbf8: lu12i.w	$t4, 0
+     0 -                                  7ffcef45fbfc: lu32i.d	$t4, 0
+     0 -                                  7ffcef45fc00: lu52i.d	$t4, $t4, 1
+     0 -                                  7ffcef45fc04: bgeu	$t3, $t4, 20
+     0 -                                  7ffcef45fc08: ori	$zero, $zero, 0
+     0 -                                  7ffcef45fc0c: ori	$t7, $t7, 128
+     0 -                                  7ffcef45fc10: srli.d	$t0, $t0, 63
+     0 -                                  7ffcef45fc14: slli.d	$t0, $t0, 63
+     0 -                                  7ffcef45fc18: bstrpick.d	$t3, $t6, 24, 24
+     0 -                                  7ffcef45fc1c: beqz	$t3, 52
+     0 -                                  7ffcef45fc20: ori	$zero, $zero, 0
+     0 -                                  7ffcef45fc24: bstrpick.d	$t3, $t1, 62, 0
+     0 -                                  7ffcef45fc28: beqz	$t3, 40
+     0 -                                  7ffcef45fc2c: ori	$zero, $zero, 0
+     0 -                                  7ffcef45fc30: lu12i.w	$t4, 0
+     0 -                                  7ffcef45fc34: lu32i.d	$t4, 0
+     0 -                                  7ffcef45fc38: lu52i.d	$t4, $t4, 1
+     0 -                                  7ffcef45fc3c: bgeu	$t3, $t4, 20
+     0 -                                  7ffcef45fc40: ori	$zero, $zero, 0
+     0 -                                  7ffcef45fc44: ori	$t7, $t7, 128
+     0 -                                  7ffcef45fc48: srli.d	$t1, $t1, 63
+     0 -                                  7ffcef45fc4c: slli.d	$t1, $t1, 63
+     0 -                                  7ffcef45fc50: bstrpick.d	$t3, $t0, 62, 0
+     0 -                                  7ffcef45fc54: lu12i.w	$t4, 0
+     0 -                                  7ffcef45fc58: lu32i.d	$t4, 0
+     0 -                                  7ffcef45fc5c: lu52i.d	$t4, $t4, 2047
+     0 -                                  7ffcef45fc60: bgeu	$t4, $t3, 72
+     0 -                                  7ffcef45fc64: ori	$zero, $zero, 0
+     0 -                                  7ffcef45fc68: bstrpick.d	$t3, $t0, 51, 51
+     0 -                                  7ffcef45fc6c: bnez	$t3, 60
+     0 -                                  7ffcef45fc70: ori	$zero, $zero, 0
+     0 -                                  7ffcef45fc74: ori	$t7, $t7, 1
+     0 -                                  7ffcef45fc78: bstrpick.d	$t3, $t6, 25, 25
+     0 -                                  7ffcef45fc7c: beqz	$t3, 24
+     0 -                                  7ffcef45fc80: ori	$zero, $zero, 0
+     0 -                                  7ffcef45fc84: lu12i.w	$t0, 0
+     0 -                                  7ffcef45fc88: lu32i.d	$t0, -524288
+     0 -                                  7ffcef45fc8c: lu52i.d	$t0, $t0, 2047
+     0 -                                  7ffcef45fc90: b	20
+     0 -                                  7ffcef45fc94: lu12i.w	$t3, 0
+     0 -                                  7ffcef45fc98: lu32i.d	$t3, -524288
+     0 -                                  7ffcef45fc9c: lu52i.d	$t3, $t3, 0
+     0 -                                  7ffcef45fca0: or	$t0, $t0, $t3
+     0 -                                  7ffcef45fca4: b	524
+     0 -                                  7ffcef45fca8: bstrpick.d	$t3, $t1, 62, 0
+     0 -                                  7ffcef45fcac: lu12i.w	$t4, 0
+     0 -                                  7ffcef45fcb0: lu32i.d	$t4, 0
+     0 -                                  7ffcef45fcb4: lu52i.d	$t4, $t4, 2047
+     0 -                                  7ffcef45fcb8: bgeu	$t4, $t3, 72
+     0 -                                  7ffcef45fcbc: ori	$zero, $zero, 0
+     0 -                                  7ffcef45fcc0: bstrpick.d	$t3, $t1, 51, 51
+     0 -                                  7ffcef45fcc4: bnez	$t3, 60
+     0 -                                  7ffcef45fcc8: ori	$zero, $zero, 0
+     0 -                                  7ffcef45fccc: ori	$t7, $t7, 1
+     0 -                                  7ffcef45fcd0: bstrpick.d	$t3, $t6, 25, 25
+     0 -                                  7ffcef45fcd4: beqz	$t3, 24
+     0 -                                  7ffcef45fcd8: ori	$zero, $zero, 0
+     0 -                                  7ffcef45fcdc: lu12i.w	$t0, 0
+     0 -                                  7ffcef45fce0: lu32i.d	$t0, -524288
+     0 -                                  7ffcef45fce4: lu52i.d	$t0, $t0, 2047
+     0 -                                  7ffcef45fce8: b	20
+     0 -                                  7ffcef45fcec: lu12i.w	$t3, 0
+     0 -                                  7ffcef45fcf0: lu32i.d	$t3, -524288
+     0 -                                  7ffcef45fcf4: lu52i.d	$t3, $t3, 0
+     0 -                                  7ffcef45fcf8: or	$t0, $t1, $t3
+     0 -                                  7ffcef45fcfc: b	436
+     0 -                                  7ffcef45fd00: bstrpick.d	$t3, $t0, 62, 0
+     0 -                                  7ffcef45fd04: lu12i.w	$t4, 0
+     0 -                                  7ffcef45fd08: lu32i.d	$t4, 0
+     0 -                                  7ffcef45fd0c: lu52i.d	$t4, $t4, 2047
+     0 -                                  7ffcef45fd10: bgeu	$t4, $t3, 56
+     0 -                                  7ffcef45fd14: ori	$zero, $zero, 0
+     0 -                                  7ffcef45fd18: bstrpick.d	$t3, $t6, 25, 25
+     0 -                                  7ffcef45fd1c: beqz	$t3, 24
+     0 -                                  7ffcef45fd20: ori	$zero, $zero, 0
+     0 -                                  7ffcef45fd24: lu12i.w	$t0, 0
+     0 -                                  7ffcef45fd28: lu32i.d	$t0, -524288
+     0 -                                  7ffcef45fd2c: lu52i.d	$t0, $t0, 2047
+     0 -                                  7ffcef45fd30: b	20
+     0 -                                  7ffcef45fd34: lu12i.w	$t3, 0
+     0 -                                  7ffcef45fd38: lu32i.d	$t3, -524288
+     0 -                                  7ffcef45fd3c: lu52i.d	$t3, $t3, 0
+     0 -                                  7ffcef45fd40: or	$t0, $t0, $t3
+     0 -                                  7ffcef45fd44: b	364
+     0 -                                  7ffcef45fd48: bstrpick.d	$t3, $t1, 62, 0
+     0 -                                  7ffcef45fd4c: lu12i.w	$t4, 0
+     0 -                                  7ffcef45fd50: lu32i.d	$t4, 0
+     0 -                                  7ffcef45fd54: lu52i.d	$t4, $t4, 2047
+     0 -                                  7ffcef45fd58: bgeu	$t4, $t3, 56
+     0 -                                  7ffcef45fd5c: ori	$zero, $zero, 0
+     0 -                                  7ffcef45fd60: bstrpick.d	$t3, $t6, 25, 25
+     0 -                                  7ffcef45fd64: beqz	$t3, 24
+     0 -                                  7ffcef45fd68: ori	$zero, $zero, 0
+     0 -                                  7ffcef45fd6c: lu12i.w	$t0, 0
+     0 -                                  7ffcef45fd70: lu32i.d	$t0, -524288
+     0 -                                  7ffcef45fd74: lu52i.d	$t0, $t0, 2047
+     0 -                                  7ffcef45fd78: b	20
+     0 -                                  7ffcef45fd7c: lu12i.w	$t3, 0
+     0 -                                  7ffcef45fd80: lu32i.d	$t3, -524288
+     0 -                                  7ffcef45fd84: lu52i.d	$t3, $t3, 0
+     0 -                                  7ffcef45fd88: or	$t0, $t1, $t3
+     0 -                                  7ffcef45fd8c: b	292
+     0 -                                  7ffcef45fd90: movgr2fr.d	$fa0, $t0
+     0 -                                  7ffcef45fd94: movgr2fr.d	$fa1, $t1
+     0 -                                  7ffcef45fd98: movgr2fr.d	$fa2, $t2
+     0 -                                  7ffcef45fd9c: movgr2fr.d	$ft7, $t7
+     0 -                                  7ffcef45fda0: fmul.d	$fa0, $fa0, $fa1
+     0 -                                  7ffcef45fda4: movfcsr2gr	$t3, $fcsr0
+     0 -                                  7ffcef45fda8: bitrev.w	$t3, $t3
+     0 -                                  7ffcef45fdac: bstrpick.d	$t3, $t3, 7, 3
+     0 -                                  7ffcef45fdb0: or	$t7, $t7, $t3
+     0 -                                  7ffcef45fdb4: movgr2fr.d	$ft8, $t3
+     0 -                                  7ffcef45fdb8: movfr2gr.d	$t3, $fa0
+     0 -                                  7ffcef45fdbc: bstrpick.d	$t3, $t3, 62, 0
+     0 -                                  7ffcef45fdc0: lu12i.w	$t4, 0
+     0 -                                  7ffcef45fdc4: lu32i.d	$t4, 0
+     0 -                                  7ffcef45fdc8: lu52i.d	$t4, $t4, 1
+     0 -                                  7ffcef45fdcc: bltu	$t4, $t3, 184
+     0 -                                  7ffcef45fdd0: ori	$zero, $zero, 0
+     0 -                                  7ffcef45fdd4: bltu	$t3, $t4, 92
+     0 -                                  7ffcef45fdd8: ori	$zero, $zero, 0
+     0 -                                  7ffcef45fddc: movfr2gr.d	$t3, $ft8
+     0 -                                  7ffcef45fde0: andi	$t3, $t3, 16
+     0 -                                  7ffcef45fde4: beqz	$t3, 160
+     0 -                                  7ffcef45fde8: ori	$zero, $zero, 0
+     0 -                                  7ffcef45fdec: vor.v	$vr13, $vr0, $vr0
+     0 -                                  7ffcef45fdf0: movfcsr2gr	$t3, $fcsr0
+     0 -                                  7ffcef45fdf4: movgr2fr.d	$ft6, $t3
+     0 -                                  7ffcef45fdf8: addi.d	$t3, $zero, 256
+     0 -                                  7ffcef45fdfc: movgr2fcsr	$fcsr0, $t3
+     0 -                                  7ffcef45fe00: movgr2fr.d	$fa0, $t0
+     0 -                                  7ffcef45fe04: movgr2fr.d	$fa1, $t1
+     0 -                                  7ffcef45fe08: movgr2fr.d	$fa2, $t2
+     0 -                                  7ffcef45fe0c: fmul.d	$fa0, $fa0, $fa1
+     0 -                                  7ffcef45fe10: movfr2gr.d	$t3, $fa0
+     0 -                                  7ffcef45fe14: bstrpick.d	$t3, $t3, 62, 0
+     0 -                                  7ffcef45fe18: movfr2gr.d	$t5, $ft6
+     0 -                                  7ffcef45fe1c: movgr2fcsr	$fcsr0, $t5
+     0 -                                  7ffcef45fe20: vor.v	$vr0, $vr13, $vr13
+     0 -                                  7ffcef45fe24: bgeu	$t3, $t4, 96
+     0 -                                  7ffcef45fe28: ori	$zero, $zero, 0
+     0 -                                  7ffcef45fe2c: b	28
+     0 -                                  7ffcef45fe30: bnez	$t3, 24
+     0 -                                  7ffcef45fe34: ori	$zero, $zero, 0
+     0 -                                  7ffcef45fe38: movfr2gr.d	$t3, $ft8
+     0 -                                  7ffcef45fe3c: andi	$t3, $t3, 8
+     0 -                                  7ffcef45fe40: beqz	$t3, 68
+     0 -                                  7ffcef45fe44: ori	$zero, $zero, 0
+     0 -                                  7ffcef45fe48: bstrpick.d	$t3, $t6, 24, 24
+     0 -                                  7ffcef45fe4c: beqz	$t3, 36
+     0 -                                  7ffcef45fe50: ori	$zero, $zero, 0
+     0 -                                  7ffcef45fe54: movfr2gr.d	$t7, $ft7
+     0 -                                  7ffcef45fe58: ori	$t7, $t7, 8
+     0 -                                  7ffcef45fe5c: movfr2gr.d	$t3, $fa0
+     0 -                                  7ffcef45fe60: bstrpick.d	$t3, $t3, 63, 63
+     0 -                                  7ffcef45fe64: slli.d	$t3, $t3, 63
+     0 -                                  7ffcef45fe68: movgr2fr.d	$fa0, $t3
+     0 -                                  7ffcef45fe6c: b	24
+     0 -                                  7ffcef45fe70: movfr2gr.d	$t3, $ft8
+     0 -                                  7ffcef45fe74: andi	$t3, $t3, 16
+     0 -                                  7ffcef45fe78: beqz	$t3, 12
+     0 -                                  7ffcef45fe7c: ori	$zero, $zero, 0
+     0 -                                  7ffcef45fe80: ori	$t7, $t7, 8
+     0 -                                  7ffcef45fe84: movfr2gr.d	$t0, $fa0
+     0 -                                  7ffcef45fe88: bstrpick.d	$t3, $t0, 62, 0
+     0 -                                  7ffcef45fe8c: lu12i.w	$t4, 0
+     0 -                                  7ffcef45fe90: lu32i.d	$t4, 0
+     0 -                                  7ffcef45fe94: lu52i.d	$t4, $t4, 2047
+     0 -                                  7ffcef45fe98: bgeu	$t4, $t3, 24
+     0 -                                  7ffcef45fe9c: ori	$zero, $zero, 0
+     0 -                                  7ffcef45fea0: lu12i.w	$t0, 0
+     0 -                                  7ffcef45fea4: lu32i.d	$t0, -524288
+     0 -                                  7ffcef45fea8: lu52i.d	$t0, $t0, 2047
+     0 -                                  7ffcef45feac: b	4
+     0 -                                  7ffcef45feb0: vinsgr2vr.d	$vr12, $t0, 0
+     0 -                                  7ffcef45feb4: vst	$vr12, $sp, 272
+     0 -                                  7ffcef45feb8: st.w	$t7, $sp, 296
+     0 -                                  7ffcef45febc: ret
+

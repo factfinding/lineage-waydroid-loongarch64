@@ -1,0 +1,132 @@
+##### region 64/arm64/libm.so_lite_la64_0x7fffd259dab0+8 host 0x7ffcf8ac7900+0x208  samples 650 (16.9%)
+     0 -                                  7ffcf8ac7900: addi.d	$sp, $sp, -368
+    38 -                                  7ffcf8ac7904: movfcsr2gr	$t0, $fcsr0
+     1 -                                  7ffcf8ac7908: st.d	$t0, $sp, 304
+    16 -                                  7ffcf8ac790c: vst	$vr4, $sp, 320
+     0 -                                  7ffcf8ac7910: ld.wu	$t0, $s8, 252
+    41 -                                  7ffcf8ac7914: rotri.w	$s6, $t0, 24
+     0 -                                  7ffcf8ac7918: andi	$s6, $s6, 1795
+    70 -                                  7ffcf8ac791c: st.w	$t0, $sp, 288
+     0 -                                  7ffcf8ac7920: bstrpick.d	$t0, $t0, 23, 22
+    70 -                                  7ffcf8ac7924: slli.d	$t0, $t0, 1
+     0 -                                  7ffcf8ac7928: addi.d	$t1, $zero, 120
+    31 -                                  7ffcf8ac792c: srl.d	$t1, $t1, $t0
+     1 -                                  7ffcf8ac7930: andi	$t1, $t1, 3
+    10 -                                  7ffcf8ac7934: slli.d	$t1, $t1, 8
+     9 -                                  7ffcf8ac7938: ld.d	$t0, $sp, 304
+    11 -                                  7ffcf8ac793c: andi	$t0, $t0, 799
+     1 -                                  7ffcf8ac7940: beq	$t0, $t1, 24
+     0 -                                  7ffcf8ac7944: ori	$zero, $zero, 0
+     0 -                                  7ffcf8ac7948: movfcsr2gr	$t0, $fcsr0
+     0 -                                  7ffcf8ac794c: bstrins.d	$t0, $zero, 9, 0
+     0 -                                  7ffcf8ac7950: or	$t1, $t1, $t0
+     0 -                                  7ffcf8ac7954: movgr2fcsr	$fcsr0, $t1
+    10 -                                  7ffcf8ac7958: ld.d	$a2, $s8, 240
+     0 -                                  7ffcf8ac795c: vld	$vr9, $s8, 272
+    12 -                                  7ffcf8ac7960: ld.wu	$a1, $s8, 252
+     1 -                                  7ffcf8ac7964: ld.wu	$a0, $s8, 256
+     9 -                                  7ffcf8ac7968: bnez	$s6, 196
+     1 -                                  7ffcf8ac796c: ori	$zero, $zero, 0
+     9 -                                  7ffcf8ac7970: vbitclri.d	$vr3, $vr9, 63
+     0 -                                  7ffcf8ac7974: vxor.v	$vr9, $vr9, $vr9
+    11 -                                  7ffcf8ac7978: vextrins.d	$vr9, $vr3, 0
+     2 -                                  7ffcf8ac797c: move	$s7, $a2
+    10 -                                  7ffcf8ac7980: st.d	$a2, $s8, 240
+     1 -                                  7ffcf8ac7984: vst	$vr9, $s8, 272
+     7 -                                  7ffcf8ac7988: st.w	$a1, $s8, 252
+     1 -                                  7ffcf8ac798c: st.w	$a0, $s8, 256
+     9 -                                  7ffcf8ac7990: beqz	$s6, 16
+     0 -                                  7ffcf8ac7994: ori	$zero, $zero, 0
+     0 -                                  7ffcf8ac7998: movgr2fcsr	$fcsr2, $zero
+     0 -                                  7ffcf8ac799c: b	28
+     0 -                                  7ffcf8ac79a0: movfcsr2gr	$t0, $fcsr0
+     4 -                                  7ffcf8ac79a4: bitrev.w	$t0, $t0
+     0 -                                  7ffcf8ac79a8: bstrpick.d	$t0, $t0, 15, 11
+     8 -                                  7ffcf8ac79ac: ld.wu	$t1, $s8, 256
+     1 -                                  7ffcf8ac79b0: or	$t1, $t1, $t0
+    43 -                                  7ffcf8ac79b4: st.w	$t1, $s8, 256
+     1 -                                  7ffcf8ac79b8: vld	$vr4, $sp, 320
+    46 -                                  7ffcf8ac79bc: ld.d	$t0, $sp, 304
+     1 -                                  7ffcf8ac79c0: movfcsr2gr	$t1, $fcsr0
+     7 -                                  7ffcf8ac79c4: xor	$t1, $t1, $t0
+     1 -                                  7ffcf8ac79c8: andi	$t1, $t1, 799
+    23 -                                  7ffcf8ac79cc: beqz	$t1, 12
+     0 -                                  7ffcf8ac79d0: ori	$zero, $zero, 0
+     0 -                                  7ffcf8ac79d4: movgr2fcsr	$fcsr0, $t0
+     1 -                                  7ffcf8ac79d8: addi.d	$sp, $sp, 368
+     7 -                                  7ffcf8ac79dc: ld.bu	$t0, $s8, 864
+     0 -                                  7ffcf8ac79e0: addi.d	$t1, $zero, 2
+     9 -                                  7ffcf8ac79e4: beq	$t0, $t1, 52
+     0 -                                  7ffcf8ac79e8: ori	$zero, $zero, 0
+     5 -                                  7ffcf8ac79ec: lu12i.w	$t0, 10752
+     0 -                                  7ffcf8ac79f0: ori	$t0, $t0, 0
+    36 -                                  7ffcf8ac79f4: lu32i.d	$t0, 32753
+     0 -                                  7ffcf8ac79f8: lu52i.d	$t0, $t0, 0
+    32 -                                  7ffcf8ac79fc: bstrpick.d	$t1, $s7, 47, 24
+     0 -                                  7ffcf8ac7a00: alsl.d	$t0, $t1, $t0, 3
+    19 -                                  7ffcf8ac7a04: ld.d	$t0, $t0, 0
+     1 -                                  7ffcf8ac7a08: bstrpick.d	$t1, $s7, 23, 0
+     9 -                                  7ffcf8ac7a0c: alsl.d	$t0, $t1, $t0, 3
+     1 -                                  7ffcf8ac7a10: ld.d	$t0, $t0, 0
+    13 -                                  7ffcf8ac7a14: jr	$t0
+     0 -                                  7ffcf8ac7a18: lu12i.w	$t0, -305163
+     0 -                                  7ffcf8ac7a1c: ori	$t0, $t0, 0
+     0 -                                  7ffcf8ac7a20: lu32i.d	$t0, 32767
+     0 -                                  7ffcf8ac7a24: lu52i.d	$t0, $t0, 0
+     0 -                                  7ffcf8ac7a28: jr	$t0
+     0 -                                  7ffcf8ac7a2c: andi	$t0, $s6, 1792
+     0 -                                  7ffcf8ac7a30: bnez	$t0, 16
+     0 -                                  7ffcf8ac7a34: ori	$zero, $zero, 0
+     0 -                                  7ffcf8ac7a38: b	8
+     0 -                                  7ffcf8ac7a3c: b	-192
+     0 -                                  7ffcf8ac7a40: movfcsr2gr	$t0, $fcsr0
+     0 -                                  7ffcf8ac7a44: st.d	$t0, $sp, 352
+     0 -                                  7ffcf8ac7a48: vor.v	$vr0, $vr9, $vr9
+     0 -                                  7ffcf8ac7a4c: vst	$vr0, $sp, 224
+     0 -                                  7ffcf8ac7a50: vor.v	$vr0, $vr9, $vr9
+     0 -                                  7ffcf8ac7a54: vst	$vr0, $sp, 240
+     0 -                                  7ffcf8ac7a58: vor.v	$vr0, $vr9, $vr9
+     0 -                                  7ffcf8ac7a5c: vst	$vr0, $sp, 256
+     0 -                                  7ffcf8ac7a60: move	$t0, $a1
+     0 -                                  7ffcf8ac7a64: st.w	$t0, $sp, 288
+     0 -                                  7ffcf8ac7a68: move	$t0, $a0
+     0 -                                  7ffcf8ac7a6c: st.w	$t0, $sp, 296
+     0 -                                  7ffcf8ac7a70: st.d	$ra, $sp, 312
+     0 -                                  7ffcf8ac7a74: bl	36
+     0 -                                  7ffcf8ac7a78: ld.d	$ra, $sp, 312
+     0 -                                  7ffcf8ac7a7c: ld.d	$t0, $sp, 352
+     0 -                                  7ffcf8ac7a80: movgr2fcsr	$fcsr0, $t0
+     0 -                                  7ffcf8ac7a84: vld	$vr0, $sp, 272
+     0 -                                  7ffcf8ac7a88: vor.v	$vr9, $vr0, $vr0
+     0 -                                  7ffcf8ac7a8c: ld.wu	$t0, $sp, 296
+     0 -                                  7ffcf8ac7a90: move	$a0, $t0
+     0 -                                  7ffcf8ac7a94: b	-280
+     0 -                                  7ffcf8ac7a98: vld	$vr9, $sp, 224
+     0 -                                  7ffcf8ac7a9c: vld	$vr10, $sp, 240
+     0 -                                  7ffcf8ac7aa0: vld	$vr11, $sp, 256
+     0 -                                  7ffcf8ac7aa4: ld.wu	$t6, $sp, 288
+     0 -                                  7ffcf8ac7aa8: ld.wu	$t7, $sp, 296
+     0 -                                  7ffcf8ac7aac: bstrpick.d	$t0, $t6, 23, 22
+     0 -                                  7ffcf8ac7ab0: slli.d	$t0, $t0, 1
+     0 -                                  7ffcf8ac7ab4: addi.d	$t1, $zero, 120
+     0 -                                  7ffcf8ac7ab8: srl.d	$t1, $t1, $t0
+     0 -                                  7ffcf8ac7abc: andi	$t1, $t1, 3
+     0 -                                  7ffcf8ac7ac0: slli.d	$t1, $t1, 8
+     0 -                                  7ffcf8ac7ac4: movfcsr2gr	$t0, $fcsr0
+     0 -                                  7ffcf8ac7ac8: andi	$t0, $t0, 799
+     0 -                                  7ffcf8ac7acc: beq	$t0, $t1, 12
+     0 -                                  7ffcf8ac7ad0: ori	$zero, $zero, 0
+     0 -                                  7ffcf8ac7ad4: movgr2fcsr	$fcsr0, $t1
+     0 -                                  7ffcf8ac7ad8: vxor.v	$vr12, $vr12, $vr12
+     0 -                                  7ffcf8ac7adc: vor.v	$vr0, $vr9, $vr9
+     0 -                                  7ffcf8ac7ae0: movfr2gr.d	$t0, $fa0
+     0 -                                  7ffcf8ac7ae4: vor.v	$vr0, $vr10, $vr10
+     0 -                                  7ffcf8ac7ae8: movfr2gr.d	$t1, $fa0
+     0 -                                  7ffcf8ac7aec: vor.v	$vr0, $vr11, $vr11
+     0 -                                  7ffcf8ac7af0: movfr2gr.d	$t2, $fa0
+     0 -                                  7ffcf8ac7af4: bstrpick.d	$t0, $t0, 62, 0
+     0 -                                  7ffcf8ac7af8: vinsgr2vr.d	$vr12, $t0, 0
+     0 -                                  7ffcf8ac7afc: vst	$vr12, $sp, 272
+     0 -                                  7ffcf8ac7b00: st.w	$t7, $sp, 296
+     0 -                                  7ffcf8ac7b04: ret
+

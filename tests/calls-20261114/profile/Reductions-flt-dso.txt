@@ -1,0 +1,4 @@
+    98.33%  memfd:exec (deleted)
+     1.07%  libberberis_arm64.so
+     0.36%  libc.so             
+     0.24%  [unknown]           

@@ -1,0 +1,18 @@
+tails-vector: rounds=3 base=tlbase library=d5f0529f1f8cb0bf
+case                      native s tlbase x            cur4         tltails
+fft                         0.1776     6.91     0.996 i1.00     0.999 i1.02
+sor                         0.1353     1.49     0.999 i1.00     1.003 i1.06
+lu                          0.0493     5.34     1.000 i1.00     1.004 i1.07
+sparse                      0.1120     3.69     1.003 i1.00     1.076 i1.10
+montecarlo                  0.0191    11.41     0.996 i1.00     0.669 i0.96
+ControlLoops-flt            0.3216     1.73     0.997 i1.00     0.998 i1.02
+ControlLoops-dbl            0.4232     1.73     1.005 i1.00     1.003 i1.02
+Reductions-flt              0.5765     5.52     0.999 i1.00     1.000 i1.01
+Reductions-dbl              0.5763     4.46     0.998 i1.00     1.002 i1.01
+IndirectAddressing-flt      0.0601     3.46     0.994 i1.00     1.009 i1.05
+IndirectAddressing-dbl      0.0646     3.17     1.000 i1.00     0.999 i1.05
+bullet-fall                 0.2533     4.62     1.004 i1.00     1.005 i1.08
+bullet-ragdolls             0.1520     4.99     0.995 i1.00     1.030 i1.17
+lzma                        0.1343     3.42     0.991 i1.00     0.980 i1.19
+cur4     geomean 0.998  min 0.991  max 1.005  cases 14
+tltails  geomean 0.979  min 0.669  max 1.076  cases 14

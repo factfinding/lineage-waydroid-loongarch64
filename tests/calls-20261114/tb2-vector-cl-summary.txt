@@ -1,0 +1,5 @@
+tb2-vector-cl: rounds=3 base=t2base library=d5f0529f1f8cb0bf
+case                      native s t2base x         t2tails          t2both
+ControlLoops-flt            0.3210     1.74     0.998 i1.00     0.998 i1.00
+t2tails  geomean 0.998  min 0.998  max 0.998  cases 1
+t2both   geomean 0.998  min 0.998  max 0.998  cases 1
