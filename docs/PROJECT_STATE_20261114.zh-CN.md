@@ -6,6 +6,19 @@
 
 ## 1. 设备当前状态
 
+- **2026-11-14 17:17 再次部署（用户确认，这是当前状态）**：系统库 `d5f0529f…`（Berberis `2ea33a0d`），替换 `78b6b2b1…`。
+  - 库的备份：`/var/lib/waydroid/deploy-backups/20261114-171719-loopfreq-eager/`。
+  - 新增五个持久开关（`loop_frequency_allocation`、`george_coalescing`、`sink_pure_nodes`、`callee_saved_gprs`、`eager_fp_environment`），现在共十四个。
+    配置备份：`/var/lib/waydroid/deploy-backups/20261114-171728-loopfreq-eager-switches/`。
+  - 部署后：约 60 秒开机完成，十四个开关都是 1，crash 缓冲区为空。
+  - 冒烟测试（26 个应用）：
+    - 23 个存活并加载了新库；
+    - YouTube 用 MAIN intent 启动正常；
+    - Gemini 交给 Google 应用接管，正常；
+    - Clash Royale 仍是错误码 02。
+  - 冒烟测试期间，Android 屏幕超时休眠导致容器被冻结。临时把 `screen_off_timeout` 调大后重跑通过，跑完已恢复成 60000，详见 DEVICE.md。
+  - 回滚：用上面那个确切的备份路径换回库。只回滚库也是安全的。
+- 以下是 13:09 部署的记录（已被上面这次取代）。
 - **2026-11-14 13:09 已部署（用户确认）**：系统库 `78b6b2b1…`（Berberis `6721b7c5`），替换 `a52088ba…`。
   库的备份：`/var/lib/waydroid/deploy-backups/20261114-130926-fz-coalesce/`（`a52088ba`）。
 - 持久开关（九个）：`unified_native`、`native_fp`、`lazy_fpsr`、`host_mask_cache`、`fp_result_insert`、`fpcr_flag`、`lbt_across_fp`，
@@ -53,7 +66,7 @@
 | `ae012507` | `berberis.sink_pure_nodes`：后增量寻址和 SUBS 的新值挪到旧值最后一次使用之后 |
 | `2ea33a0d` | `berberis.eager_fp_environment`：MSR FPCR 时就设好 FCSR，去掉每块一次的 FPCR 比较 |
 
-- **候选库**：`d5f0529f…`，从 `2ea33a0d` 编出，已放在容器 `/data/local/tmp/tg-lf4/`。
+- **库**：`d5f0529f…`，从 `2ea33a0d` 编出。17:17 已部署，见第 1 节；容器 `/data/local/tmp/tg-lf4/` 里也留了一份，供基准使用。
 - **建议的组合**：四个新开关 + `callee_saved_gprs`。
   - 完整档，相对生产开关：0.928 / 0.928 / 0.900（乘加合并 / 向量 / 标量），没有一项慢于 0.999。
   - sparse 约 0.81，IndirectAddressing 0.84～0.87，lzma 约 0.87。
@@ -67,7 +80,8 @@
 
 1. ~~部署~~：已于 2026-11-14 13:09 完成，见第 1 节。等 AOT 重建完，再在空闲设备上重跑 Geekbench 7（约 2.8 小时，由用户决定何时跑）。
 2. ~~热回边合并~~、~~IR 顺序~~、~~FP 环境比较~~：已于下午完成，见 2a。
-   **部署 `d5f0529f`，并持久化五个开关（需要用户确认）**，然后做冒烟测试。
+   ~~部署 `d5f0529f` 并持久化五个开关~~：已于 17:17 完成，见第 1 节。
+   Geekbench 7 可以在这个库上重跑（由用户决定何时跑；跑之前要处理屏幕超时，否则容器会被冻结）。
 3. **FZ 原生化**：FZ 下也走原生运算，只对非规格化的输入和结果加守卫。
 4. 只配 15 个寄存器时，三个分配开关会让 lzma 的 IPC 下降（慢 4%～8%）。如果以后需要不开 `callee_saved_gprs` 的配置，要先查清原因。
 5. 11-11 交接里其余各项不变：浮点继续扩展、宿主调用、静态寄存器映射、AOT 降优先级。

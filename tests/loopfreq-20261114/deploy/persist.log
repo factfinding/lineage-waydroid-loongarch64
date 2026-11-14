@@ -1,0 +1,53 @@
+{
+  "time": "2026-11-14T17:17:28.769597+08:00",
+  "backup": "/var/lib/waydroid/deploy-backups/20261114-171728-loopfreq-eager-switches",
+  "added": {
+    "berberis.loop_frequency_allocation": "1",
+    "berberis.george_coalescing": "1",
+    "berberis.sink_pure_nodes": "1",
+    "berberis.callee_saved_gprs": "1",
+    "berberis.eager_fp_environment": "1"
+  },
+  "sha256": {
+    "waydroid.cfg.before": "e3359715cfa4f6addd8cfafaa883c2856a5f646c0c0485f5a0a43b8ee21fc0f9",
+    "waydroid.cfg.after": "ddb280af6ef6e7c6470cc924812c8543cddc488bb9282c1ea52a3d6e74d767d7",
+    "waydroid_base.prop.before": "248988a921caf4e3b6b9df783dcf61bbe29f2c8d1dfea2087a803ab0abc2cd61",
+    "waydroid_base.prop.after": "5384dc7f69641f0272440eae536adf6a9b6d6fa7da5871e52aceaa3e5a69991a"
+  },
+  "stat_after": {
+    "/var/lib/waydroid/waydroid.cfg": "0o644 uid=0 gid=0",
+    "/var/lib/waydroid/waydroid_base.prop": "0o644 uid=0 gid=0"
+  },
+  "live_props": {
+    "berberis.loop_frequency_allocation": "",
+    "berberis.george_coalescing": "",
+    "berberis.sink_pure_nodes": "",
+    "berberis.callee_saved_gprs": "",
+    "berberis.eager_fp_environment": "",
+    "berberis.unified_native": "",
+    "berberis.native_fp": ""
+  }
+}
+--- waydroid.cfg.before
++++ waydroid.cfg
+@@ -39,4 +39,9 @@
+ berberis.lbt_across_fp = 1
+ berberis.fp_special_fallback = 1
+ berberis.spill_slot_coalescing = 1
++berberis.loop_frequency_allocation = 1
++berberis.george_coalescing = 1
++berberis.sink_pure_nodes = 1
++berberis.callee_saved_gprs = 1
++berberis.eager_fp_environment = 1
+ 
+--- waydroid_base.prop.before
++++ waydroid_base.prop
+@@ -37,3 +37,8 @@
+ berberis.lbt_across_fp=1
+ berberis.fp_special_fallback=1
+ berberis.spill_slot_coalescing=1
++berberis.loop_frequency_allocation=1
++berberis.george_coalescing=1
++berberis.sink_pure_nodes=1
++berberis.callee_saved_gprs=1
++berberis.eager_fp_environment=1
