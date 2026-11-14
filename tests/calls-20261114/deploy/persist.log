@@ -1,0 +1,41 @@
+{
+  "time": "2026-11-14T21:11:14.365634+08:00",
+  "backup": "/var/lib/waydroid/deploy-backups/20261114-211114-tails-bitwise-switches",
+  "added": {
+    "berberis.region_tails": "1",
+    "berberis.bitwise_fp_skip_fcsr": "1"
+  },
+  "sha256": {
+    "waydroid.cfg.before": "ddb280af6ef6e7c6470cc924812c8543cddc488bb9282c1ea52a3d6e74d767d7",
+    "waydroid.cfg.after": "d62bd707c04594e0ca52e298d2cde683fd7a9836b7dd8113aa0142e918da4b32",
+    "waydroid_base.prop.before": "5384dc7f69641f0272440eae536adf6a9b6d6fa7da5871e52aceaa3e5a69991a",
+    "waydroid_base.prop.after": "b75e020d2fe97360badecb753a270adb268d10bee4a28fd8f7d5e72dc9fd57e2"
+  },
+  "stat_after": {
+    "/var/lib/waydroid/waydroid.cfg": "0o644 uid=0 gid=0",
+    "/var/lib/waydroid/waydroid_base.prop": "0o644 uid=0 gid=0"
+  },
+  "live_props": {
+    "berberis.region_tails": "",
+    "berberis.bitwise_fp_skip_fcsr": "",
+    "berberis.unified_native": "",
+    "berberis.native_fp": ""
+  }
+}
+--- waydroid.cfg.before
++++ waydroid.cfg
+@@ -44,4 +44,6 @@
+ berberis.sink_pure_nodes = 1
+ berberis.callee_saved_gprs = 1
+ berberis.eager_fp_environment = 1
++berberis.region_tails = 1
++berberis.bitwise_fp_skip_fcsr = 1
+ 
+--- waydroid_base.prop.before
++++ waydroid_base.prop
+@@ -42,3 +42,5 @@
+ berberis.sink_pure_nodes=1
+ berberis.callee_saved_gprs=1
+ berberis.eager_fp_environment=1
++berberis.region_tails=1
++berberis.bitwise_fp_skip_fcsr=1

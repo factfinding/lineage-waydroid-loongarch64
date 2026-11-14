@@ -6,7 +6,12 @@
 
 ## 1. 设备当前状态
 
-- **2026-11-14 17:17 再次部署（用户确认，这是当前状态）**：系统库 `d5f0529f…`（Berberis `2ea33a0d`），替换 `78b6b2b1…`。
+- **2026-11-14 21:11 第三次部署（用户确认，这是当前状态；用户说这次不用做冒烟测试）**：系统库 `bb24004b…`（Berberis `20815d2b`），替换 `d5f0529f…`。
+  - 库的备份：`/var/lib/waydroid/deploy-backups/20261114-211113-tails-bitwise/`。
+  - 新增两个持久开关 `region_tails` 和 `bitwise_fp_skip_fcsr`，现在共十六个。配置备份：`/var/lib/waydroid/deploy-backups/20261114-211114-tails-bitwise-switches/`。
+  - 部署后：约 58 秒开机完成，十六个开关都是 1，crash 缓冲区为空。没有做冒烟测试。
+  - 回滚：用上面那个确切的备份路径换回库。只回滚库也是安全的。
+- **2026-11-14 17:17 再次部署（用户确认，已被 21:11 的部署取代）**：系统库 `d5f0529f…`（Berberis `2ea33a0d`），替换 `78b6b2b1…`。
   - 库的备份：`/var/lib/waydroid/deploy-backups/20261114-171719-loopfreq-eager/`。
   - 新增五个持久开关（`loop_frequency_allocation`、`george_coalescing`、`sink_pure_nodes`、`callee_saved_gprs`、`eager_fp_environment`），现在共十四个。
     配置备份：`/var/lib/waydroid/deploy-backups/20261114-171728-loopfreq-eager-switches/`。
@@ -85,7 +90,7 @@
 - **新开关**（代码里默认关闭，都参与缓存键）：
   - `berberis.region_tails`：区域收集到 RET 或跳出窗口的无条件跳转时，如果前面还有指向前方的分支，就把提前返回的那段代码也收进区域。只对无循环的代码这样做。
   - `berberis.bitwise_fp_skip_fcsr`：浮点运算只有 FABS/FNEG 的区域，不再保存、设置和恢复 FCSR。
-- **候选库**：`bb24004b…`，放在容器 `/data/local/tmp/tg-tb2/`。
+- **库**：`bb24004b…`。21:11 已部署，见第 1 节；容器 `/data/local/tmp/tg-tb2/` 里也留了一份。
   两个开关都开时，相对当前生产配置是 0.916 / 0.918 / 0.922（乘加合并 / 向量 / 标量），没有一项慢于 1.016。
   - montecarlo 0.67
   - Reductions 0.76～0.81
@@ -93,7 +98,7 @@
   - fft 0.89
   - bullet 0.95～0.97
 - **正确性**：默认开关的完整套件 4407 项，0 失败；两个开关全开时只有"默认关闭"检查失败，另有一次已知的测试时序问题。
-- **建议**：部署 `bb24004b`，并持久化 `region_tails` 和 `bitwise_fp_skip_fcsr`（需要用户确认）。
+- ~~部署 `bb24004b` 并持久化两个开关~~：已于 21:11 完成。
 
 ## 3. 下一步（建议顺序）
 
