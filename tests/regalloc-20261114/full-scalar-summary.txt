@@ -1,0 +1,20 @@
+full-scalar: rounds=3 base=cur2 library=a52088ba242adaaa
+case                      native s   cur2 x          racand            coal          callee              ra
+fft                         0.1936     7.24     1.000 i1.00     0.988 i0.99     0.984 i0.97     0.985 i0.97
+sor                         0.1384     1.72     1.000 i1.00     1.005 i1.00     0.984 i0.96     0.987 i0.96
+lu                          0.0974     5.19     1.000 i1.00     1.001 i1.00     0.997 i0.97     0.997 i0.97
+sparse                      0.1113     4.62     0.998 i1.00     0.995 i0.94     1.089 i0.97     1.088 i0.97
+montecarlo                  0.0192    11.48     1.002 i1.00     1.005 i1.00     1.004 i1.00     1.001 i1.00
+ControlLoops-flt            0.5323     3.52     0.998 i1.00     1.002 i1.00     1.011 i1.00     1.010 i1.00
+ControlLoops-dbl            0.5558     3.36     0.999 i1.00     0.999 i1.00     1.004 i1.00     1.004 i1.00
+Reductions-flt              0.5746     5.93     1.000 i1.00     1.001 i1.00     1.004 i0.99     1.004 i0.99
+Reductions-dbl              0.5769     4.84     1.000 i1.00     1.000 i1.00     0.999 i0.99     1.000 i0.99
+IndirectAddressing-flt      0.0599     3.80     0.999 i1.00     0.992 i1.00     0.964 i0.97     0.964 i0.97
+IndirectAddressing-dbl      0.0647     3.55     1.002 i1.00     1.003 i1.00     0.972 i0.97     0.970 i0.97
+bullet-fall                 0.2497     4.68     0.979 i1.00     0.963 i0.98     0.951 i0.95     0.954 i0.95
+bullet-ragdolls             0.1458     5.14     0.991 i1.00     0.992 i1.00     0.985 i0.98     0.985 i0.98
+lzma                        0.1341     3.85     0.992 i1.00     1.005 i0.98     0.884 i0.85     0.878 i0.84
+racand   geomean 0.997  min 0.979  max 1.002  cases 14
+coal     geomean 0.996  min 0.963  max 1.005  cases 14
+callee   geomean 0.987  min 0.884  max 1.089  cases 14
+ra       geomean 0.987  min 0.878  max 1.088  cases 14

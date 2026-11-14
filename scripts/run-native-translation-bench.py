@@ -79,6 +79,33 @@ VARIANTS = {'native': ('loongarch64', []),
                                 'BERBERIS_FP_RESULT_INSERT=1', 'BERBERIS_FPCR_FLAG=1',
                                 'BERBERIS_LBT_ACROSS_FP=1',
                                 'LD_LIBRARY_PATH=/data/local/tmp/tg-cand'])}
+# Production switches since 2026-11-13 22:20 (library a52088ba), pinned.
+PRODUCTION_20261113 = ['BERBERIS_UNIFIED_NATIVE=1', 'BERBERIS_NATIVE_FP=1',
+                       'BERBERIS_LAZY_FPSR=1', 'BERBERIS_HOST_MASK_CACHE=1',
+                       'BERBERIS_FP_RESULT_INSERT=1', 'BERBERIS_FPCR_FLAG=1',
+                       'BERBERIS_LBT_ACROSS_FP=1']
+VARIANTS.update({
+    'cur2': ('aarch64', PRODUCTION_20261113),
+    # Register allocation candidate in /data/local/tmp/tg-ra: both switches
+    # off (control), spill slot coalescing, callee-saved GPRs, and both.
+    'racand': ('aarch64', PRODUCTION_20261113 + ['BERBERIS_SPILL_SLOT_COALESCING=0',
+                                                 'BERBERIS_CALLEE_SAVED_GPRS=0',
+                                                 'LD_LIBRARY_PATH=/data/local/tmp/tg-ra']),
+    'coal': ('aarch64', PRODUCTION_20261113 + ['BERBERIS_SPILL_SLOT_COALESCING=1',
+                                               'BERBERIS_CALLEE_SAVED_GPRS=0',
+                                               'LD_LIBRARY_PATH=/data/local/tmp/tg-ra']),
+    'callee': ('aarch64', PRODUCTION_20261113 + ['BERBERIS_SPILL_SLOT_COALESCING=0',
+                                                 'BERBERIS_CALLEE_SAVED_GPRS=1',
+                                                 'LD_LIBRARY_PATH=/data/local/tmp/tg-ra']),
+    'ra': ('aarch64', PRODUCTION_20261113 + ['BERBERIS_SPILL_SLOT_COALESCING=1',
+                                             'BERBERIS_CALLEE_SAVED_GPRS=1',
+                                             'LD_LIBRARY_PATH=/data/local/tmp/tg-ra']),
+    # Special-FPCR fallback candidate in /data/local/tmp/tg-fz (2026-11-14).
+    'fzoff': ('aarch64', PRODUCTION_20261113 + ['BERBERIS_FP_SPECIAL_FALLBACK=0',
+                                                'LD_LIBRARY_PATH=/data/local/tmp/tg-fz']),
+    'fzon': ('aarch64', PRODUCTION_20261113 + ['BERBERIS_FP_SPECIAL_FALLBACK=1',
+                                               'LD_LIBRARY_PATH=/data/local/tmp/tg-fz']),
+})
 PERF_EVENTS = 'instructions,cycles,branch-misses'
 # Development screening set: FP-bound, memory-bound, call-heavy and integer
 # kernels, one round (~5 min for two translated variants). Use the full set

@@ -1,0 +1,169 @@
+######## callee_saved_gprs=0 (hottest region, samples > 15)
+##### region contract/scimark_lite_la64_0x7fffed0467e0+144 host 0x7ffd0f86b740+0x1610  samples 3496 (94.4%)
+    18 -                                  7ffd0f86b9b4: armmfflag	$a1, 57
+    24 -                                  7ffd0f86b9bc: xori	$a1, $a1, 2
+    34 -                                  7ffd0f86b9c4: add.d	$a0, $a2, $a0
+    30 -                                  7ffd0f86b9cc: movfr2gr.d	$t1, $ft1
+    18 -                                  7ffd0f86b9d4: addi.d	$t0, $zero, 0
+    21 -                                  7ffd0f86b9dc: bstrpick.d	$a6, $a6, 31, 0
+    20 -                                  7ffd0f86b9ec: st.d	$t2, $s8, 96
+    16 -                                  7ffd0f86b9f4: move	$a7, $t6
+    20 -                                  7ffd0f86ba0c: ld.d	$t0, $sp, 32
+    32 -                                  7ffd0f86ba14: st.d	$a2, $sp, 32
+    22 -                                  7ffd0f86ba1c: ld.d	$t0, $sp, 48
+    17 -                                  7ffd0f86ba24: st.d	$t8, $sp, 48
+    22 -                                  7ffd0f86ba2c: ld.d	$t7, $sp, 48
+    16 -                                  7ffd0f86ba34: addi.d	$t0, $zero, 0
+    20 -                                  7ffd0f86ba3c: vinsgr2vr.d	$vr9, $zero, 1
+    24 -                                  7ffd0f86ba40: slli.d	$a0, $t2, 2
+    21 -                                  7ffd0f86ba48: bstrpick.d	$t0, $a0, 55, 0
+    17 -                                  7ffd0f86ba50: armsub.w	$a1, $t6, 14
+    22 -                                  7ffd0f86ba58: bstrpick.d	$t3, $t3, 31, 28
+    25 -                                  7ffd0f86ba68: bne	$a0, $zero, 1364
+    17 -                                  7ffd0f86ba70: st.d	$a7, $s8, 112
+    17 -                                  7ffd0f86ba78: move	$a0, $a1
+    19 -                                  7ffd0f86ba80: move	$a7, $a3
+    22 -                                  7ffd0f86ba90: move	$t6, $t4
+    22 -                                  7ffd0f86ba98: move	$t2, $a4
+    16 -                                  7ffd0f86baa0: srli.d	$a1, $a2, 0
+    19 -                                  7ffd0f86baa8: srai.d	$a1, $a1, 32
+    27 -                                  7ffd0f86bab0: srai.d	$a6, $a6, 32
+    18 -                                  7ffd0f86bac0: srai.d	$a5, $a5, 32
+    25 -                                  7ffd0f86bac8: add.d	$a5, $a4, $a5
+    29 -                                  7ffd0f86bad0: srai.d	$a0, $a0, 32
+    29 -                                  7ffd0f86bad8: st.d	$a4, $sp, 24
+    17 -                                  7ffd0f86bae0: st.d	$a3, $sp, 8
+    17 -                                  7ffd0f86bae8: move	$a1, $t2
+    26 -                                  7ffd0f86baf0: move	$t3, $a2
+    52 -                                  7ffd0f86baf8: addi.d	$t2, $a6, 4
+    63 -                                  7ffd0f86bb00: ld.w	$a3, $t0, 0
+    60 -                                  7ffd0f86bb04: addi.d	$a6, $a0, -1
+    58 -                                  7ffd0f86bb08: addi.d	$t1, $zero, 1
+    50 -                                  7ffd0f86bb0c: x86sub.d	$a0, $t1
+    66 -                                  7ffd0f86bb10: armmfflag	$a2, 57
+    50 -                                  7ffd0f86bb18: xori	$a2, $a2, 2
+    57 -                                  7ffd0f86bb1c: addi.d	$a0, $a5, 8
+    98 -                                  7ffd0f86bb20: bstrpick.d	$t0, $a5, 55, 0
+    74 -                                  7ffd0f86bb24: ld.d	$t1, $t0, 0
+    63 -                                  7ffd0f86bb28: vxor.v	$vr17, $vr17, $vr17
+    60 -                                  7ffd0f86bb2c: vinsgr2vr.d	$vr17, $t1, 0
+    67 -                                  7ffd0f86bb30: slli.d	$a5, $a3, 3
+    51 -                                  7ffd0f86bb34: add.d	$a5, $a4, $a5
+    52 -                                  7ffd0f86bb38: bstrpick.d	$t0, $a5, 55, 0
+    64 -                                  7ffd0f86bb3c: ld.d	$t1, $t0, 0
+    66 -                                  7ffd0f86bb40: vxor.v	$vr18, $vr18, $vr18
+    54 -                                  7ffd0f86bb44: vinsgr2vr.d	$vr18, $t1, 0
+    55 -                                  7ffd0f86bb48: bnez	$s6, 3248
+    47 -                                  7ffd0f86bb4c: ori	$zero, $zero, 0
+    49 -                                  7ffd0f86bb50: move	$t0, $a1
+    75 -                                  7ffd0f86bb54: ld.wu	$t1, $sp, 336
+    71 -                                  7ffd0f86bb58: beq	$t0, $t1, 68
+    44 -                                  7ffd0f86bba0: movcf2gr	$t0, $fcc0
+    66 -                                  7ffd0f86bba4: bnez	$t0, 3156
+    50 -                                  7ffd0f86bba8: ori	$zero, $zero, 0
+    61 -                                  7ffd0f86bbac: fmadd.d	$fa3, $ft10, $ft9, $ft1
+    56 -                                  7ffd0f86bbb0: vxor.v	$vr9, $vr9, $vr9
+    68 -                                  7ffd0f86bbb8: setarmj	$a5, 1
+    55 -                                  7ffd0f86bbbc: bne	$a5, $zero, 1108
+    19 -                                  7ffd0f86bbc8: move	$a0, $a7
+    21 -                                  7ffd0f86bbd0: move	$t3, $t5
+    22 -                                  7ffd0f86bbd8: ld.d	$t7, $sp, 0
+    21 -                                  7ffd0f86bbe0: st.d	$t0, $sp, 0
+    23 -                                  7ffd0f86bbe8: st.d	$t0, $sp, 8
+    19 -                                  7ffd0f86bbf0: st.d	$t0, $sp, 16
+    27 -                                  7ffd0f86bbf8: st.d	$t0, $sp, 24
+    20 -                                  7ffd0f86bc08: move	$t8, $a4
+    26 -                                  7ffd0f86bc10: move	$a6, $t2
+    18 -                                  7ffd0f86bc18: move	$t4, $t6
+    16 -                                  7ffd0f86bc20: ld.bu	$t0, $s8, 864
+    21 -                                  7ffd0f86bc28: beq	$t0, $t1, 1032
+    20 -                                  7ffd0f86bc30: ld.d	$t0, $sp, 32
+    20 -                                  7ffd0f86bc38: ld.d	$t0, $sp, 16
+    20 -                                  7ffd0f86bc40: ld.d	$t0, $sp, 0
+    20 -                                  7ffd0f86bc48: st.d	$t7, $sp, 0
+    16 -                                  7ffd0f86bc50: move	$t6, $a6
+    23 -                                  7ffd0f86bc68: st.d	$t0, $sp, 24
+    24 -                                  7ffd0f86bc70: move	$t8, $t5
+    19 -                                  7ffd0f86bc78: move	$a5, $a3
+    19 -                                  7ffd0f86bc80: b	-720
+    35 -                                  7ffd0f86c010: ld.bu	$t0, $s8, 864
+    61 -                                  7ffd0f86c014: addi.d	$t1, $zero, 2
+    31 -                                  7ffd0f86c018: beq	$t0, $t1, 620
+    36 -                                  7ffd0f86c020: move	$a5, $a0
+    68 -                                  7ffd0f86c024: move	$a0, $a6
+    34 -                                  7ffd0f86c028: move	$a6, $t2
+    76 -                                  7ffd0f86c02c: b	-1332
+######## callee_saved_gprs=1 (hottest region, samples > 15)
+##### region contract/scimark_lite_la64_0x7fffcc5467e0+144 host 0x7ffce7a698c0+0x13f4  samples 3685 (97.5%)
+    28 -                                  7ffce7a69a94: x86sub.d	$a3, $a4
+    36 -                                  7ffce7a69aa0: xori	$a6, $a6, 2
+    31 -                                  7ffce7a69aac: bstrpick.d	$t0, $a0, 55, 0
+    21 -                                  7ffce7a69ab8: addi.d	$t0, $zero, 0
+    34 -                                  7ffce7a69ac4: setarmj	$a0, 0
+    26 -                                  7ffce7a69ad0: move	$s2, $t8
+    18 -                                  7ffce7a69adc: move	$t6, $t5
+    25 -                                  7ffce7a69ae8: vst	$vr9, $s8, 272
+    30 -                                  7ffce7a69af4: move	$a7, $s4
+    24 -                                  7ffce7a69b00: move	$s0, $s1
+    48 -                                  7ffce7a69b0c: move	$a4, $a6
+    64 -                                  7ffce7a69b18: ld.d	$a2, $sp, 0
+    38 -                                  7ffce7a69b24: vreplgr2vr.d	$vr9, $t0
+    29 -                                  7ffce7a69b2c: slli.d	$a0, $a5, 2
+    47 -                                  7ffce7a69b38: ld.wu	$a0, $t0, 0
+    28 -                                  7ffce7a69b44: bstrpick.d	$a4, $a4, 31, 28
+    33 -                                  7ffce7a69b50: setarmj	$a3, 10
+    33 -                                  7ffce7a69b5c: st.d	$t6, $s8, 112
+    46 -                                  7ffce7a69b68: move	$t5, $s3
+    66 -                                  7ffce7a69b74: move	$s1, $a5
+    25 -                                  7ffce7a69b80: move	$s2, $a6
+    52 -                                  7ffce7a69b8c: move	$t2, $t8
+    47 -                                  7ffce7a69b98: move	$a0, $a1
+    36 -                                  7ffce7a69ba4: srai.d	$a3, $a3, 32
+    54 -                                  7ffce7a69bb0: slli.d	$a2, $a2, 2
+    20 -                                  7ffce7a69bbc: srai.d	$a1, $a1, 32
+    39 -                                  7ffce7a69bc8: slli.d	$a0, $a0, 32
+    19 -                                  7ffce7a69bd4: move	$s3, $t7
+   105 -                                  7ffce7a69be0: move	$a3, $a6
+    54 -                                  7ffce7a69bec: move	$t6, $s4
+    94 -                                  7ffce7a69bf4: addi.d	$a7, $a2, 4
+    68 -                                  7ffce7a69bf8: bstrpick.d	$t0, $a2, 55, 0
+    46 -                                  7ffce7a69bfc: ld.w	$a3, $t0, 0
+    53 -                                  7ffce7a69c00: addi.d	$t8, $a0, -1
+   103 -                                  7ffce7a69c04: addi.d	$t1, $zero, 1
+    78 -                                  7ffce7a69c0c: armmfflag	$a2, 57
+    27 -                                  7ffce7a69c10: bstrpick.d	$a2, $a2, 31, 28
+    64 -                                  7ffce7a69c14: xori	$a2, $a2, 2
+    68 -                                  7ffce7a69c18: addi.d	$a0, $a1, 8
+    92 -                                  7ffce7a69c1c: bstrpick.d	$t0, $a1, 55, 0
+    68 -                                  7ffce7a69c24: vxor.v	$vr17, $vr17, $vr17
+    89 -                                  7ffce7a69c28: vinsgr2vr.d	$vr17, $t1, 0
+    77 -                                  7ffce7a69c2c: slli.d	$a1, $a3, 3
+    78 -                                  7ffce7a69c30: add.d	$a1, $a6, $a1
+   104 -                                  7ffce7a69c38: ld.d	$t1, $t0, 0
+    68 -                                  7ffce7a69c3c: vxor.v	$vr18, $vr18, $vr18
+    55 -                                  7ffce7a69c40: vinsgr2vr.d	$vr18, $t1, 0
+    88 -                                  7ffce7a69c44: bnez	$s6, 2840
+    48 -                                  7ffce7a69c4c: move	$t0, $a5
+    77 -                                  7ffce7a69c50: ld.wu	$t1, $sp, 288
+    53 -                                  7ffce7a69c54: beq	$t0, $t1, 68
+    81 -                                  7ffce7a69c9c: movcf2gr	$t0, $fcc0
+    55 -                                  7ffce7a69ca4: ori	$zero, $zero, 0
+    92 -                                  7ffce7a69ca8: fmadd.d	$fa3, $ft10, $ft9, $ft1
+    56 -                                  7ffce7a69cac: vxor.v	$vr9, $vr9, $vr9
+    83 -                                  7ffce7a69cb4: setarmj	$a1, 1
+    28 -                                  7ffce7a69cc0: move	$a1, $s2
+    26 -                                  7ffce7a69ccc: move	$t3, $a3
+    30 -                                  7ffce7a69cd8: move	$t7, $a6
+    29 -                                  7ffce7a69ce4: move	$t6, $t2
+    28 -                                  7ffce7a69cf0: move	$s3, $t5
+    25 -                                  7ffce7a69cfc: ld.d	$a4, $sp, 0
+    30 -                                  7ffce7a69d08: move	$t4, $a0
+    35 -                                  7ffce7a69d14: ld.bu	$t0, $s8, 864
+    23 -                                  7ffce7a69d20: ori	$zero, $zero, 0
+    53 -                                  7ffce7a6a054: ld.bu	$t0, $s8, 864
+    56 -                                  7ffce7a6a058: addi.d	$t1, $zero, 2
+    46 -                                  7ffce7a6a05c: beq	$t0, $t1, 560
+    66 -                                  7ffce7a6a064: move	$a1, $a0
+    57 -                                  7ffce7a6a06c: move	$t8, $a3
+    58 -                                  7ffce7a6a070: move	$a3, $a2
+    63 -                                  7ffce7a6a074: move	$a2, $a7
