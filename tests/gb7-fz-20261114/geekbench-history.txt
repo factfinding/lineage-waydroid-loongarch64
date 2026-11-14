@@ -1,0 +1,44 @@
+id   date(UTC)                  version          single  multi  runtime url
+1    2026-09-25 11:05:49 +0000  Geekbench 7.1.0      52    209     7323 https://browser.geekbench.com/v7/cpu/460965
+2    2026-09-27 02:41:06 +0000  Geekbench 7.1.0      52    213     7327 https://browser.geekbench.com/v7/cpu/477813
+3    2026-09-28 03:21:39 +0000  Geekbench 7.1.0      66    284     4977 https://browser.geekbench.com/v7/cpu/487587
+4    2026-09-28 11:01:57 +0000  Geekbench 7.1.0      66    286     4980 https://browser.geekbench.com/v7/cpu/490336
+5    2026-09-28 13:30:20 +0000  Geekbench 7.1.0      67    248     4946 https://browser.geekbench.com/v7/cpu/491568
+6    2026-09-29 03:40:38 +0000  Geekbench 7.1.0      64    282     5021 https://browser.geekbench.com/v7/cpu/496709
+7    2026-09-29 09:26:13 +0000  Geekbench 7.1.0      69    298     4587 https://browser.geekbench.com/v7/cpu/498734
+8    2026-09-29 12:37:10 +0000  Geekbench 7.1.0      70    295     4553 https://browser.geekbench.com/v7/cpu/500276
+9    2026-10-11 01:46:16 +0000  Geekbench 7.1.0      66    303     4608 https://browser.geekbench.com/v7/cpu/601912
+10   2026-10-11 11:33:22 +0000  Geekbench 7.1.0      70    299     4525 https://browser.geekbench.com/v7/cpu/605619
+12   2026-11-03 10:37:03 +0000  Geekbench 7.1.0      64    211     5666 https://browser.geekbench.com/v7/cpu/792541
+13   2026-11-03 12:15:23 +0000  Geekbench 7.1.0      64    213     5604 https://browser.geekbench.com/v7/cpu/793090
+14   2026-11-14 00:13:22 +0000  Geekbench 7.1.0      52    226     9991 https://browser.geekbench.com/v7/cpu/876468
+
+== Single-Core workload scores
+workload                       #10     #12     #13     #14   14/13
+File Compression               264     286     291     277   0.95
+Navigation                     521     540     532     581   1.09
+HTML5 Browser                   68      75      70     100   1.43
+PDF Viewer                     180     185     178     159   0.89
+Photo Library                   53      46      45      21   0.47
+Clang                           74      59      70      73   1.04
+Text Processing                 68      68      68      82   1.21
+Asset Compression               61      41      41      18   0.44
+HDR                             54      55      58      20   0.34
+Photo Editor                    13      10      10      77   7.70
+Ray Tracer                      50      22      22      71   3.23
+Structure from Motion           57      70      69      12   0.17
+Game Physics                    43      34      35      15   0.43
+Video Encoder                   89     123     122     144   1.18
+Audio Encoder                   59      46      46      17   0.37
+Video Player                    26      30      30       9   0.30
+
+== Multi-Core workload scores
+workload                       #10     #12     #13     #14   14/13
+File Compression               852     801     799     781   0.98
+Photo Library                  253     188     195      89   0.46
+Clang                          339     303     309     348   1.13
+Text Processing                291     275     274     316   1.15
+Asset Compression              331     207     211      80   0.38
+HDR                            319     254     259      93   0.36
+Photo Editor                    91      50      51     311   6.10
+Ray Tracer                     312     117     117     388   3.32

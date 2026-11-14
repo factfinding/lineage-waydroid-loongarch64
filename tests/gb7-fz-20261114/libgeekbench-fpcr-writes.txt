@@ -1,0 +1,11 @@
+ 1e51700:      	msr	FPCR, x8
+ 1e5170c:      	msr	FPCR, x8
+ 1e51714:      	msr	FPCR, x0
+ 6a0350c:      	msr	FPCR, x8
+ 6a03518:      	msr	FPCR, x8
+ 6a25e94:      	msr	FPCR, x8
+ 6bee48c:      	msr	FPCR, x8
+ 6bee52c:      	msr	FPCR, x8
+ 6bee550:      	msr	FPCR, x8
+ 6bee590:      	msr	FPCR, x8
+ 6bee634:      	msr	FPCR, x8

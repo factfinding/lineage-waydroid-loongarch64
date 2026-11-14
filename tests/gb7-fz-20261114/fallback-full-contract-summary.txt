@@ -1,0 +1,18 @@
+full-contract: rounds=3 base=cur2 library=a52088ba242adaaa
+case                      native s   cur2 x           fzoff            fzon
+fft                         0.1603     8.08     0.998 i1.00     0.999 i1.00
+sor                         0.1048     1.73     1.002 i1.00     1.001 i1.00
+lu                          0.0489     6.80     1.000 i1.00     1.001 i1.00
+sparse                      0.1114     4.61     1.000 i1.00     1.004 i1.00
+montecarlo                  0.0192    11.44     1.002 i1.00     1.000 i1.01
+ControlLoops-flt            0.3867     1.56     1.000 i1.00     1.008 i1.00
+ControlLoops-dbl            0.4890     1.63     0.999 i1.00     1.020 i1.00
+Reductions-flt              0.6073     5.37     1.000 i1.00     1.005 i1.01
+Reductions-dbl              0.6089     4.33     1.000 i1.00     1.000 i1.00
+IndirectAddressing-flt      0.0696     3.42     1.000 i1.00     1.013 i1.00
+IndirectAddressing-dbl      0.0749     3.10     1.000 i1.00     1.000 i1.00
+bullet-fall                 0.2522     4.49     1.010 i1.00     0.999 i1.00
+bullet-ragdolls             0.1468     5.10     0.998 i1.00     1.001 i1.00
+lzma                        0.1339     3.85     0.996 i1.00     1.002 i1.00
+fzoff    geomean 1.000  min 0.996  max 1.010  cases 14
+fzon     geomean 1.004  min 0.999  max 1.020  cases 14
