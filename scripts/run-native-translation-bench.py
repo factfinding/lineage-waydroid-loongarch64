@@ -183,6 +183,17 @@ VARIANTS.update({
                                                   'BERBERIS_BITWISE_FP_SKIP_FCSR=1',
                                                   'LD_LIBRARY_PATH=/data/local/tmp/tg-tb2']),
 })
+# Production switches since 2026-11-14 21:11 (library bb24004b), pinned.
+PRODUCTION_20261114C = PRODUCTION_20261114B + ['BERBERIS_REGION_TAILS=1',
+                                               'BERBERIS_BITWISE_FP_SKIP_FCSR=1']
+VARIANTS.update({
+    'cur5': ('aarch64', PRODUCTION_20261114C),
+    # Chained FP mode candidate in /data/local/tmp/tg-chained.
+    'cfbase': ('aarch64', PRODUCTION_20261114C + ['BERBERIS_CHAINED_FP_MODE=0',
+                                                  'LD_LIBRARY_PATH=/data/local/tmp/tg-chained']),
+    'cfon': ('aarch64', PRODUCTION_20261114C + ['BERBERIS_CHAINED_FP_MODE=1',
+                                                'LD_LIBRARY_PATH=/data/local/tmp/tg-chained']),
+})
 PERF_EVENTS = 'instructions,cycles,branch-misses'
 # Development screening set: FP-bound, memory-bound, call-heavy and integer
 # kernels, one round (~5 min for two translated variants). Use the full set
@@ -283,9 +294,18 @@ def main():
             if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
                 raise RuntimeError('binary changed since build: ' + str(path))
             tar.add(path, arcname=name, recursive=False)
-    with archive.open('rb') as stream:
-        remote([*LXC, '/system/bin/sh', '-c', 'mkdir -p ' + shlex.quote(directory) +
-                ' && tar -xf - -C ' + shlex.quote(directory)], stdin=stream)
+    # Staging is idempotent (fresh directory, full archive), so an ssh failure
+    # (exit 255) is retried; the staged hashes are verified below either way.
+    for attempt in range(3):
+        try:
+            with archive.open('rb') as stream:
+                remote([*LXC, '/system/bin/sh', '-c', 'mkdir -p ' + shlex.quote(directory) +
+                        ' && tar -xf - -C ' + shlex.quote(directory)], stdin=stream)
+            break
+        except subprocess.CalledProcessError as failure:
+            if failure.returncode != 255 or attempt == 2:
+                raise
+            time.sleep(5)
     installed_hashes = read([*LXC, '/system/bin/sha256sum',
                              *[directory + '/' + name for name in build['binaries']]])
     for line in installed_hashes.splitlines():

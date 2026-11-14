@@ -1,0 +1,18 @@
+skipfp2-contract: rounds=3 base=sfbase library=bb24004bb515a25e
+case                      native s sfbase x          sfskip          sfmode
+fft                         0.1606     6.75     0.725 i0.95     0.772 i0.96
+sor                         0.1049     1.62     1.000 i1.00     0.999 i1.00
+lu                          0.0488     4.88     0.946 i0.99     0.952 i0.99
+sparse                      0.1111     3.66     0.998 i1.00     0.999 i1.00
+montecarlo                  0.0192     7.65     0.696 i0.90     0.727 i0.93
+ControlLoops-flt            0.3864     1.47     0.992 i1.00     1.007 i1.00
+ControlLoops-dbl            0.4887     1.55     0.991 i1.00     0.999 i1.00
+Reductions-flt              0.6078     4.27     0.608 i0.92     0.723 i0.94
+Reductions-dbl              0.6093     3.22     0.756 i0.95     0.804 i0.97
+IndirectAddressing-flt      0.0698     2.92     1.005 i1.00     1.049 i1.00
+IndirectAddressing-dbl      0.0750     2.68     0.996 i1.00     1.000 i1.00
+bullet-fall                 0.2525     4.19     0.914 i0.98     0.935 i0.99
+bullet-ragdolls             0.1467     4.86     0.874 i0.97     0.907 i0.98
+lzma                        0.1339     3.42     0.999 i1.00     1.003 i1.00
+sfskip   geomean 0.882  min 0.608  max 1.005  cases 14
+sfmode   geomean 0.913  min 0.723  max 1.049  cases 14

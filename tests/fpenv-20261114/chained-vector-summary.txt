@@ -1,0 +1,18 @@
+chained-vector: rounds=3 base=cfbase library=bb24004bb515a25e
+case                      native s cfbase x            cur5            cfon
+fft                         0.1775     6.12     0.999 i1.00     0.785 i0.96
+sor                         0.1353     1.49     1.001 i1.00     1.001 i1.00
+lu                          0.0493     4.66     0.998 i1.00     0.951 i0.99
+sparse                      0.1112     3.71     1.002 i1.00     1.002 i1.00
+montecarlo                  0.0191     7.65     0.999 i1.00     0.717 i0.93
+ControlLoops-flt            0.3205     1.73     1.000 i1.00     1.007 i1.00
+ControlLoops-dbl            0.4230     1.73     1.001 i1.00     0.998 i1.00
+Reductions-flt              0.5747     4.49     1.001 i1.00     0.719 i0.94
+Reductions-dbl              0.5762     3.40     1.000 i1.00     0.802 i0.97
+IndirectAddressing-flt      0.0601     3.42     1.001 i1.00     1.000 i1.00
+IndirectAddressing-dbl      0.0642     3.17     1.000 i1.00     1.002 i1.00
+bullet-fall                 0.2514     4.41     1.000 i1.00     0.934 i0.99
+bullet-ragdolls             0.1504     4.89     0.996 i1.00     0.909 i0.98
+lzma                        0.1340     3.44     0.992 i1.00     0.985 i1.00
+cur5     geomean 0.999  min 0.992  max 1.002  cases 14
+cfon     geomean 0.908  min 0.717  max 1.007  cases 14

@@ -1,0 +1,18 @@
+chained-contract: rounds=3 base=cfbase library=bb24004bb515a25e
+case                      native s cfbase x            cur5            cfon
+fft                         0.1602     6.77     1.001 i1.00     0.772 i0.96
+sor                         0.1048     1.62     1.001 i1.00     1.000 i1.00
+lu                          0.0481     4.94     1.003 i1.00     0.956 i0.99
+sparse                      0.1114     3.65     1.000 i1.00     1.002 i1.00
+montecarlo                  0.0191     7.74     0.984 i1.00     0.722 i0.93
+ControlLoops-flt            0.3864     1.47     1.001 i1.00     1.008 i1.00
+ControlLoops-dbl            0.4889     1.55     0.998 i1.00     1.000 i1.00
+Reductions-flt              0.6078     4.26     1.000 i1.00     0.718 i0.94
+Reductions-dbl              0.6091     3.21     1.001 i1.00     0.802 i0.97
+IndirectAddressing-flt      0.0696     2.92     1.003 i1.00     1.003 i1.00
+IndirectAddressing-dbl      0.0747     2.69     0.998 i1.00     0.999 i1.00
+bullet-fall                 0.2518     4.18     1.003 i1.00     0.944 i0.99
+bullet-ragdolls             0.1468     4.81     1.008 i1.00     0.927 i0.98
+lzma                        0.1340     3.40     1.004 i1.00     1.013 i1.00
+cur5     geomean 1.000  min 0.984  max 1.008  cases 14
+cfon     geomean 0.912  min 0.718  max 1.013  cases 14

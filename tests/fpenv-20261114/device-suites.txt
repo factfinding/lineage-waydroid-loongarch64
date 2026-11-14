@@ -1,0 +1,48 @@
+logs/fpenv-20261114/test-chained-flipped.log:[  FAILED  ] 12 tests, listed below:
+logs/fpenv-20261114/test-chained-flipped.log:[  FAILED  ] ExtendedValueIRTest.FaultCheckpointRestoresIntegerAndVectorVersionsBeforeAccess
+logs/fpenv-20261114/test-chained-flipped.log:[  FAILED  ] ExtendedValueIRTest.FaultCheckpointRestoresIntegerAndVectorVersionsBeforeAccess (1 ms)
+logs/fpenv-20261114/test-chained-flipped.log:[  FAILED  ] FpSpanTest.HotpathVectorMemoryFaultRestoresState
+logs/fpenv-20261114/test-chained-flipped.log:[  FAILED  ] FpSpanTest.HotpathVectorMemoryFaultRestoresState (3 ms)
+logs/fpenv-20261114/test-chained-flipped.log:[  FAILED  ] FpSpanTest.RealFaultCommitsFpStateAndRestoresHostEnvironment
+logs/fpenv-20261114/test-chained-flipped.log:[  FAILED  ] FpSpanTest.RealFaultCommitsFpStateAndRestoresHostEnvironment (0 ms)
+logs/fpenv-20261114/test-chained-flipped.log:[  FAILED  ] LoongArch64RuntimeLibraryTest.LiteFmls4SMatchesInterpreter
+logs/fpenv-20261114/test-chained-flipped.log:[  FAILED  ] LoongArch64RuntimeLibraryTest.LiteFmls4SMatchesInterpreter (0 ms)
+logs/fpenv-20261114/test-chained-flipped.log:[  FAILED  ] LoongArch64RuntimeLibraryTest.LiteHot2SLaneOperationsMatchInterpreter
+logs/fpenv-20261114/test-chained-flipped.log:[  FAILED  ] LoongArch64RuntimeLibraryTest.LiteHot2SLaneOperationsMatchInterpreter (0 ms)
+logs/fpenv-20261114/test-chained-flipped.log:[  FAILED  ] LoongArch64RuntimeLibraryTest.LiteScalarAndVectorFpBinaryMatchInterpreter
+logs/fpenv-20261114/test-chained-flipped.log:[  FAILED  ] LoongArch64RuntimeLibraryTest.LiteScalarAndVectorFpBinaryMatchInterpreter (0 ms)
+logs/fpenv-20261114/test-chained-flipped.log:[  FAILED  ] LoongArch64RuntimeLibraryTest.LiteScalarFusedSignFormsMatchInterpreter
+logs/fpenv-20261114/test-chained-flipped.log:[  FAILED  ] LoongArch64RuntimeLibraryTest.LiteScalarFusedSignFormsMatchInterpreter (0 ms)
+logs/fpenv-20261114/test-chained-flipped.log:[  FAILED  ] LoongArch64RuntimeLibraryTest.LiteScalarUcvtfMatchesInterpreter
+logs/fpenv-20261114/test-chained-flipped.log:[  FAILED  ] LoongArch64RuntimeLibraryTest.LiteScalarUcvtfMatchesInterpreter (0 ms)
+logs/fpenv-20261114/test-chained-flipped.log:[  FAILED  ] LoongArch64RuntimeLibraryTest.LiteScvtf4SMatchesInterpreter
+logs/fpenv-20261114/test-chained-flipped.log:[  FAILED  ] LoongArch64RuntimeLibraryTest.LiteScvtf4SMatchesInterpreter (0 ms)
+logs/fpenv-20261114/test-chained-flipped.log:[  FAILED  ] LoongArch64RuntimeLibraryTest.LiteUcvtf4SMatchesInterpreter
+logs/fpenv-20261114/test-chained-flipped.log:[  FAILED  ] LoongArch64RuntimeLibraryTest.LiteUcvtf4SMatchesInterpreter (0 ms)
+logs/fpenv-20261114/test-chained-flipped.log:[  FAILED  ] LoongArch64RuntimeLibraryTest.LiteUcvtfDFromXFixed64MatchesInterpreter
+logs/fpenv-20261114/test-chained-flipped.log:[  FAILED  ] LoongArch64RuntimeLibraryTest.LiteUcvtfDFromXFixed64MatchesInterpreter (0 ms)
+logs/fpenv-20261114/test-chained-flipped.log:[  FAILED  ] NativeFpTest.DisabledByDefaultAndKeyedSeparately
+logs/fpenv-20261114/test-chained-flipped.log:[  FAILED  ] NativeFpTest.DisabledByDefaultAndKeyedSeparately (0 ms)
+logs/fpenv-20261114/test-chained-flipped.log:[  PASSED  ] 4373 tests.
+logs/fpenv-20261114/test-chained-flipped.log:[  SKIPPED ] 23 tests, listed below:
+logs/fpenv-20261114/test-chained-flipped.log:[==========] 4408 tests from 87 test suites ran. (175133 ms total)
+logs/fpenv-20261114/test-chained-leak.log:HOST_FCSR_MODE_LEAK after SystemBoundaryTest.FpControlWritesAffectRoundingAndPreserveHostFcsr: 0x100200
+logs/fpenv-20261114/test-chained-leak.log:[  FAILED  ] 2 tests, listed below:
+logs/fpenv-20261114/test-chained-leak.log:[  FAILED  ] NativeFpTest.DisabledByDefaultAndKeyedSeparately
+logs/fpenv-20261114/test-chained-leak.log:[  FAILED  ] NativeFpTest.DisabledByDefaultAndKeyedSeparately (0 ms)
+logs/fpenv-20261114/test-chained-leak.log:[  FAILED  ] SystemBoundaryTest.FpControlWritesAffectRoundingAndPreserveHostFcsr
+logs/fpenv-20261114/test-chained-leak.log:[  FAILED  ] SystemBoundaryTest.FpControlWritesAffectRoundingAndPreserveHostFcsr (0 ms)
+logs/fpenv-20261114/test-chained-leak.log:[  PASSED  ] 4383 tests.
+logs/fpenv-20261114/test-chained-leak.log:[  SKIPPED ] 23 tests, listed below:
+logs/fpenv-20261114/test-chained-leak.log:[==========] 4408 tests from 87 test suites ran. (185948 ms total)
+logs/fpenv-20261114/test-chained2-subset.log:[  PASSED  ] 241 tests.
+logs/fpenv-20261114/test-chained2-subset.log:[==========] 241 tests from 3 test suites ran. (11120 ms total)
+logs/fpenv-20261114/test-chained3-default.log:[  PASSED  ] 4385 tests.
+logs/fpenv-20261114/test-chained3-default.log:[  SKIPPED ] 23 tests, listed below:
+logs/fpenv-20261114/test-chained3-default.log:[==========] 4408 tests from 87 test suites ran. (190806 ms total)
+logs/fpenv-20261114/test-chained3-flipped.log:[  FAILED  ] 1 test, listed below:
+logs/fpenv-20261114/test-chained3-flipped.log:[  FAILED  ] NativeFpTest.DisabledByDefaultAndKeyedSeparately
+logs/fpenv-20261114/test-chained3-flipped.log:[  FAILED  ] NativeFpTest.DisabledByDefaultAndKeyedSeparately (0 ms)
+logs/fpenv-20261114/test-chained3-flipped.log:[  PASSED  ] 4384 tests.
+logs/fpenv-20261114/test-chained3-flipped.log:[  SKIPPED ] 23 tests, listed below:
+logs/fpenv-20261114/test-chained3-flipped.log:[==========] 4408 tests from 87 test suites ran. (174730 ms total)
