@@ -23,3 +23,20 @@
 - 缓存不能只按指针作为键，还要比对 fd 对应的 inode。
 
 原始数据：`tabs-exp2-sway.log.gz`、`tabs-exp3-strace.txt`；实验脚本：`tabs-exp*.sh`、`rfb-frames.py`。
+
+## 修复与部署（22:22，用户批准）
+
+- **修复内容**（`hardware/waydroid` 提交 `df4e570`）：
+  - `create_dmabuf_wl_buffer()` 只提交 dma-buf 文件系统上的 fd（`fstatfs` 结果为 `DMA_BUF_MAGIC`），不是的就跳过这一帧；
+  - 缓存的 wl_buffer 额外记录 dma-buf 的 inode，同一个句柄指针对应的 inode 变了就重建。
+- **基线**：未修改的源码重新编译出的文件与设备上的 `37ae5e3b` 逐位相同，所以修复的基础就是已部署的版本。
+- **部署**：
+  - 新 HWC `c44bde52` 与 Berberis 库 `44d466ef` 一起，以 overlay 方式部署；
+  - 备份在 `/var/lib/waydroid/deploy-backups/20261115-222252-workers-hwc/`。
+- **验证**（`deploy/tabs-verify-root.sh`）：
+  - 页签模式下 wayvnc 收到了 Android 画面，采样到 21 到 28 种颜色；
+  - Sway 端导入失败、致命错误、客户端断开都是 0；
+  - composer 进程没有重启；
+  - 防护记录了 1 次跳过失效缓冲。
+  - KDE 窗口下的正常会话照常工作。
+- **仍未解决**：失效句柄本身是从哪条路径来的还没有查清。现在的做法是丢弃那一帧，而不是停在错误的状态。

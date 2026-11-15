@@ -2,8 +2,15 @@
 
 这份交接只记录 11-15 的变化，其余内容以 `PROJECT_STATE_20261114.zh-CN.md` 为准。
 
-## 1. 设备状态：20:48 部署了 `eed51b80`（AOT 入口发现、编译策略和控制接口），之前 18:15 部署了 `87859519`（AOT 编译预算与重试），之前 16:13 部署了 `8a8ab7f9`（FZ 原生化），13:51 部署了 `40c00141`
+## 1. 设备状态：22:22 部署了 `44d466ef`（并行 AOT 编译）和修好的 hwcomposer `c44bde52`；之前 20:48 部署了 `eed51b80`（AOT 入口发现、编译策略和控制接口），之前 18:15 部署了 `87859519`（AOT 编译预算与重试），之前 16:13 部署了 `8a8ab7f9`（FZ 原生化），13:51 部署了 `40c00141`
 
+- **22:22 部署**（用户批准）：
+  - 部署内容：
+    - 库 `44d466ef…`（Berberis `48014f5f`，并行编译数 `workers`，默认 1）；
+    - vendor overlay `hwcomposer.waydroid.so` `c44bde52`（`hardware/waydroid` `df4e570`：不再把非 dma-buf 当缓冲提交，缓存按 inode 校验）。
+  - 备份在 `/var/lib/waydroid/deploy-backups/20261115-222252-workers-hwc/`。启动用了 66 秒。
+  - waydroid-desktop 已更新到 `8a5243a`。
+  - 页签模式现在能看到画面，详见 `tests/tabs-display-20261115/`。
 - **20:48 部署**（用户批准）：库 `eed51b80…`（Berberis `42f77864`）替换 `87859519`，开关没有变化。
   - 库备份在 `/var/lib/waydroid/deploy-backups/20261115-204850-aot-control/`。启动用了 65 秒，崩溃缓冲区为空。
   - 系统 AOT 再次重建。没有写策略文件，所以模式是 all。`berberis_aot ctl status` 在正在运行的 broker 上可用。

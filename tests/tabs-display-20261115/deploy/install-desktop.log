@@ -1,0 +1,39 @@
+778d4e0ebfad2bb7b5d4697a66fd209916a9a287f6f4277b2039b57fd2898644  /home/noctis/waydroid-desktop_0.3.0_aosc_loongarch64.deb
+Inst waydroid-desktop [0.3.0] (0.3.0 local-deb [loongarch64])
+Conf waydroid-desktop (0.3.0 local-deb [loongarch64])
+apt exit=0
+Processing triggers for hicolor-icon-theme (0.18) ...
+Updating icon cache...
+Processing triggers for gtk-update-icon-cache (4.22.1-2) ...
+Updating GTK icon cache ...
+gtk-update-icon-cache: Cache file created successfully.
+sway 1.12 loongarch64 install ok installed
+waydroid 1.6.3-2~pre20260811T115957Z all install ok installed
+waydroid-desktop 0.3.0 loongarch64 install ok installed
+wayvnc 0.10.1 loongarch64 install ok installed
+weston   unknown ok not-installed
+-rwxr-xr-x 1 root root  262 Nov 15 22:24 /usr/libexec/waydroid-desktop-berberis
+-rwxr-xr-x 1 root root  129 Nov 15 22:24 /usr/libexec/waydroid-desktop-bridge
+-rwxr-xr-x 1 root root  263 Nov 15 22:24 /usr/libexec/waydroid-desktop-helper
+-rw-r--r-- 1 root root 2667 Nov 15 22:24 /usr/share/polkit-1/actions/io.github.factfinding.WaydroidDesktop.policy
+  implicit active:   yes
+  annotation:        org.freedesktop.policykit.exec.path -> /usr/libexec/waydroid-desktop-berberis
+  annotation:        org.freedesktop.policykit.exec.argv1 -> status
+  implicit active:   auth_admin_keep
+  annotation:        org.freedesktop.policykit.exec.argv1 -> manage
+== helper status (as root, the way pkexec runs it)
+mode selected apps 186 queue {'priority': 21, 'jobs': 0, 'retries': 0} jit apps 13
+== helper rejects free-form arguments
+{"error": "无效的 Android 包名"}
+exit=1
+== doctor as the desktop user
+arch ok loongarch64
+distro ok AOSC OS (14.0.1)
+pages ok 4096 字节；满足 4 KiB 要求
+syscalls ok stat / rlimit 兼容调用实际检查通过
+binder ok 三个 Binder 设备的协议检查通过（版本 8）
+container ok 命名空间、cgroups、seccomp filter 已启用
+systemd ok systemd 正在运行
+storage ok 187.9 GiB 可用；首次安装至少需要 8 GiB
+graphics fix 安装 Weston；X11 桌面启动时自动创建嵌套 Wayland 会话
+runtime ok 已找到支持 LoongArch64 的 Waydroid；现有 Android 数据保留

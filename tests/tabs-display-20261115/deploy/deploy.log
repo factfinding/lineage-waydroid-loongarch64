@@ -1,0 +1,22 @@
+library 44d466efc12b1f510e49c41a06b800b92a598d77ae8514795a264a67eae0c767
+hwcomposer c44bde5275461fad9b195aa667cb82b02d5a56127f42cf91b8eab4090480959d
+Session:	STOPPED
+Sun Nov 15 22:22:52 CST 2026
+DEPLOY_BACKUP=/var/lib/waydroid/deploy-backups/20261115-222252-workers-hwc
+eed51b80b0372f1fda5c48b8c6994e52e1a9e874404d86383647af872b505323  /var/lib/waydroid/deploy-backups/20261115-222252-workers-hwc/libberberis_arm64.so
+37ae5e3b927e4dbfb79e185d46a696a9ea31c44de7940b0e1bf17451a8a641a3  /var/lib/waydroid/deploy-backups/20261115-222252-workers-hwc/hwcomposer.waydroid.so
+44d466efc12b1f510e49c41a06b800b92a598d77ae8514795a264a67eae0c767  /var/lib/waydroid/overlay_rw/system/system/lib64/libberberis_arm64.so
+c44bde5275461fad9b195aa667cb82b02d5a56127f42cf91b8eab4090480959d  /var/lib/waydroid/overlay_rw/vendor/lib64/hw/hwcomposer.waydroid.so
+boot_completed after 66 s
+7ffcd90ac000-7ffcd9113000 r--p 00000000 00:45 13762775                   /system/lib64/libberberis_arm64.so
+7ffcd90ac000-7ffcd9113000 r--p 00000000 00:45 13762775                   /system/lib64/libberberis_arm64.so
+7ffd30c87000-7ffd30cc0000 r--p 00000000 00:4d 13770787                   /vendor/lib64/hw/hwcomposer.waydroid.so
+composer 211
+composer still 211
+11-15 22:00:41.748     0     0 I init    : ... started service 'vendor.hwcomposer-2-1' has pid 209
+11-15 22:22:54.900     0     0 W init    : ignored duplicate definition of service 'vendor.hwcomposer-2-1'
+11-15 22:22:54.900     0     0 W init    : ignored duplicate definition of service 'vendor.hwcomposer-2-4'
+11-15 22:22:57.554     0     0 I init    : starting service 'vendor.hwcomposer-2-1'...
+11-15 22:22:57.559     0     0 I init    : ... started service 'vendor.hwcomposer-2-1' has pid 211
+mode selected workers 1 max 4 running 1 queue {'priority': 32, 'jobs': 0, 'retries': 0}
+done
