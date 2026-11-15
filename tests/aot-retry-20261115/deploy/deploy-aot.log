@@ -1,0 +1,24 @@
+candidate 8785951919bd65a7709a86a2dd0982e4ee0e14795b1069f6edba075f899dfcac
+before: published system artifacts 365
+Session:	STOPPED
+Vendor type:	MAINLINE
+7:backup=/var/lib/waydroid/deploy-backups/$(date +%Y%m%d-%H%M%S)-aot-retry
+Sun Nov 15 18:15:23 CST 2026
+DEPLOY_BACKUP=/var/lib/waydroid/deploy-backups/20261115-181523-aot-retry
+8a8ab7f9068d83f887b3f93d568d758148e7e3ca205b82be85566e5288855fe9  /var/lib/waydroid/deploy-backups/20261115-181523-aot-retry/libberberis_arm64.so
+8785951919bd65a7709a86a2dd0982e4ee0e14795b1069f6edba075f899dfcac  /home/noctis/libberberis_arm64-candidate.so
+8785951919bd65a7709a86a2dd0982e4ee0e14795b1069f6edba075f899dfcac  /var/lib/waydroid/overlay_rw/system/system/lib64/libberberis_arm64.so
+boot_completed after 63 s
+32
+7ffca8814000-7ffca8879000 r--p 00000000 00:45 13762775                   /system/lib64/libberberis_arm64.so
+7ffca8814000-7ffca8879000 r--p 00000000 00:45 13762775                   /system/lib64/libberberis_arm64.so
+8785951919bd65a7709a86a2dd0982e4ee0e14795b1069f6edba075f899dfcac  /var/lib/waydroid/overlay_rw/system/system/lib64/libberberis_arm64.so
+11-15 18:16:35.834   201   201 I berberis: berberis-aot: reconciled sources=1462 queued=1024 retries=0
+11-15 18:16:45.312   201   201 I berberis: berberis-aot: reconciled sources=1462 queued=1024 retries=0
+worker 89016 /system/bin/berberis_aot_worker worker 5 6 432345163721867135 122879 0 0 0 300
+0::/lxc.payload.waydroid/berberis_aot
+pid 89016's current scheduling policy: SCHED_IDLE
+worker 89991 /system/bin/berberis_aot_worker worker 5 9 432345163721867135 122879 0 0 294844 300
+0::/lxc.payload.waydroid/berberis_aot
+pid 89991's current scheduling policy: SCHED_IDLE
+done
