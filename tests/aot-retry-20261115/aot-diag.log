@@ -1,0 +1,163 @@
+== lib libapp.so offset=0 size=11273136
+   0.2 s wall, output 4096 bytes
+   exit=1
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+   berberis-aot-worker: no supported ELF entry points; supply an entry virtual address
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/libGfxPluginCardboard_only_gles2.so offset=16384 size=121264
+   0.9 s wall, output 2996320 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/libandroid_gif_drawable_jni.so offset=147456 size=35656
+   0.5 s wall, output 1658928 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/libandroidx.graphics.path.so offset=196608 size=10320
+   0.1 s wall, output 60304 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/libavif_android.so offset=212992 size=951352
+   3.7 s wall, output 11114952 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/libc2pa_embedder.so offset=1179648 size=18680
+   0.1 s wall, output 16904 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/libc2pajni_prod.so offset=1212416 size=18680
+   0.1 s wall, output 16904 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/libcardboard_sdk_jni.so offset=1245184 size=121216
+   0.8 s wall, output 3113984 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/libcomposition.so offset=1376256 size=18680
+   0.1 s wall, output 16904 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/libcronet.157.0.8103.38.so offset=1409024 size=7394400
+   0.3 s wall, output 638616 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/libdatastore_shared_counter.so offset=8814592 size=10376
+   0.2 s wall, output 158328 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/libdav1dJNI.so offset=8830976 size=747640
+   0.3 s wall, output 221320 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/libdrishti_jni_native.so offset=9584640 size=18680
+   0.1 s wall, output 16904 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/libelements.so offset=9617408 size=18712
+   0.1 s wall, output 16904 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/libelements2.so offset=9650176 size=18680
+   0.1 s wall, output 11936 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/libenvoy_jni.so offset=9682944 size=18680
+   0.1 s wall, output 11936 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/libfilterframework_jni.so offset=9715712 size=70080
+   0.7 s wall, output 2294528 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/libframesequence.so offset=9797632 size=284992
+   0.2 s wall, output 163152 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/libgoogle3.so offset=10092544 size=66933160
+   88.6 s wall, output 379480728 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/libgvr_audio.so offset=77037568 size=880816
+   3.8 s wall, output 16152704 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/libimage_processing_util_jni.so offset=77922304 size=32528
+   0.8 s wall, output 1584496 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/libjingle_peerconnection_so.so offset=77955072 size=18680
+   0.1 s wall, output 11936 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/liblogsampler.so offset=77987840 size=18680
+   0.1 s wall, output 16904 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/libmedia3EffectJNI.so offset=78020608 size=18920
+   0.2 s wall, output 71368 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/libmemorymappedbufferjni.so offset=78053376 size=18680
+   0.1 s wall, output 16904 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/libmutatecomposition.so offset=78086144 size=18680
+   0.1 s wall, output 11936 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/libnative_crash_handler_jni.so offset=78118912 size=53848
+   0.3 s wall, output 789520 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/libnativecrashdetectorutil.so offset=78184448 size=18680
+   0.1 s wall, output 11936 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/libopusV2JNI.so offset=78217216 size=186424
+   0.1 s wall, output 32080 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/libplatypus.so offset=78413824 size=18680
+   0.1 s wall, output 11936 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/librenderer_gl_android.so offset=78446592 size=18448
+   0.1 s wall, output 4096 bytes
+   exit=1
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+   berberis-aot-worker: no supported ELF entry points; supply an entry virtual address
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/librenderer_gl_android_v1.so offset=78479360 size=18448
+   0.1 s wall, output 4096 bytes
+   exit=1
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+   berberis-aot-worker: no supported ELF entry points; supply an entry virtual address
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/libresampler.so offset=78512128 size=360920
+   2.3 s wall, output 7313616 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/librive-android-v1.so offset=78888960 size=4412096
+   12.3 s wall, output 35813584 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/librive-android.so offset=83312640 size=18728
+   0.1 s wall, output 11936 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/libsurface_util_jni.so offset=83345408 size=4896
+   0.1 s wall, output 20056 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/libvpx.so offset=83361792 size=398312
+   0.6 s wall, output 538440 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/libvpxV2JNI.so offset=83771392 size=54128
+   0.1 s wall, output 38864 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/libxeno_capabilities_manifest.so offset=83836928 size=18680
+   0.1 s wall, output 16904 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+== com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ== lib/arm64-v8a/libxmp_data_handler.so offset=83869696 size=18680
+   0.1 s wall, output 11936 bytes
+   exit=0
+   berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0

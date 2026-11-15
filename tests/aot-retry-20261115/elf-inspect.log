@@ -1,0 +1,29 @@
+== clashroyale libapp.so: 11273136 bytes
+   e_type=3 e_entry=0x0 phnum=7 shnum=11 shoff=0xac00f0
+   LOAD vaddr=0x0 filesz=0x2c27b2 flags=--
+   LOAD vaddr=0x2d0000 filesz=0x7eb2a0 flags=X-
+   LOAD vaddr=0xac0000 filesz=0x90 flags=-W
+   section-header STT_FUNC roots: 0
+   PT_DYNAMIC exported functions: 0 []
+   PT_DYNAMIC init/fini roots in executable segments: 0 (relocated arrays read as 0 until load: 0)
+== youtube librenderer_gl_android.so: 18448 bytes
+   e_type=3 e_entry=0x0 phnum=8 shnum=21 shoff=0x42d0
+   LOAD vaddr=0x0 filesz=0x5f0 flags=X-
+   LOAD vaddr=0x4000 filesz=0x1e8 flags=-W
+   section-header STT_FUNC roots: 0
+   PT_DYNAMIC exported functions: 0 []
+   PT_DYNAMIC init/fini roots in executable segments: 2 (relocated arrays read as 0 until load: 0)
+== youtube librenderer_gl_android_v1.so: 18448 bytes
+   e_type=3 e_entry=0x0 phnum=8 shnum=21 shoff=0x42d0
+   LOAD vaddr=0x0 filesz=0x5f0 flags=X-
+   LOAD vaddr=0x4000 filesz=0x1e8 flags=-W
+   section-header STT_FUNC roots: 0
+   PT_DYNAMIC exported functions: 0 []
+   PT_DYNAMIC init/fini roots in executable segments: 2 (relocated arrays read as 0 until load: 0)
+== youtube librive-android.so: 18728 bytes
+   e_type=3 e_entry=0x0 phnum=8 shnum=23 shoff=0x4368
+   LOAD vaddr=0x0 filesz=0x790 flags=X-
+   LOAD vaddr=0x4000 filesz=0x270 flags=-W
+   section-header STT_FUNC roots: 1
+   PT_DYNAMIC exported functions: 1 ['JNI_OnLoad']
+   PT_DYNAMIC init/fini roots in executable segments: 2 (relocated arrays read as 0 until load: 0)

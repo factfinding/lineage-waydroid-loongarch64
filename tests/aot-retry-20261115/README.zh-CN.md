@@ -54,3 +54,19 @@
 - 旧库编好的 365 个系统产物已经作废。新 broker 的第一次例行检查：`sources=1462 queued=1024 retries=0`。待编队列上限是 1024，剩下的会在后面的例行检查里补上。
 - 编译进程在 `berberis_aot` 组里，调度策略是 `SCHED_IDLE`，命令行末尾多了 CPU 上限参数。
 - 部署脚本和日志在 `deploy/`。
+
+## 7. 部署后的三个失败（18:50 手动复现）
+
+部署后有 3 个系统任务以 `exit 1` 失败，都留下了 `.fail`，18:40 的例行检查也没有再排它们（`retries=0`）。用 broker 的原参数以 nobody 身份手动重跑编译进程（`aot-diag.py`，结果在 `aot-diag.log`），报错都是 `no supported ELF entry points; supply an entry virtual address`：
+
+- **皇室战争 `libapp.so`**（11 MB，可执行段 8 MB）：这是 Flutter 的 Dart AOT 快照，同目录有 `libflutter.so`。`.dynsym` 里只有 5 个数据符号（`_kDartVmSnapshotInstructions`、`_kDartIsolateSnapshotInstructions` 等），没有函数符号。Dart 代码由 Dart VM 通过计算出的地址进入，编译器找不到静态入口。
+- **YouTube `librenderer_gl_android.so` 和 `librenderer_gl_android_v1.so`**（各 18 KB，代码只有 0x5f0 字节）：没有导出函数，只有 init/fini 数组里的两个入口。编译器不读 PT_DYNAMIC，所以没有起点；就算读了，也只能编出几百字节的初始化代码。
+- 同一个 APK 里另外 33 个库都编译成功（`libgoogle3.so`：63.8 MiB，88.6 秒，产物 362 MiB）。
+
+结论：这三个不是编译器的错误，而是库里没有可以静态找到的函数入口。运行时 JIT 照常工作。
+
+按 `6daf5bc1` 的规则，它们会在 1 小时、4 小时、16 小时……后重试，每次 0.1 到 0.2 秒，代价可以忽略。有一处细节可以改进：应用运行时查询某个 PC 时，broker 会以该 PC 为入口排一个任务。旧代码在第一次失败后，这类任务可以马上编出只覆盖这一个入口的小产物；现在要等退避结束。可以考虑的后续改进（需要重新部署，会让系统 AOT 再次从零重建）：
+
+1. 编译进程对"没有入口"用单独的退出码。broker 对入口为 0 的任务永久跳过；对带入口的任务不受这条记录限制。
+2. 编译进程的报错同时写进 logcat，以后不用手动复现。
+3. 可选：从 PT_DYNAMIC（DT_INIT、DT_INIT_ARRAY、DT_FINI_ARRAY、动态符号表）补充入口，用于去掉了节头表的库。目前没有遇到需要它的情况。

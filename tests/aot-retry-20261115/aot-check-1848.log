@@ -1,0 +1,30 @@
+18:48:25
+ 18:48:25 up 10:00,  3 users,  load average: 1.13, 1.30, 1.78
+Container:	RUNNING
+published system artifacts: 187
+artifact bytes: 6.7 GiB
+published per 30 min since 18:15:
+     50 18:00     137 18:30 
+largest artifacts (MiB, mtime):
+  1498 18:28
+  487 18:45
+  398 18:48
+  362 18:41
+  276 18:20
+  254 18:38
+failure records:
+  8585445d9129ba7dd299aac8db49fb01e5df213e7eec72cc767e5f0eae547d29.fail: 1 1794739306 exit 1 
+  9c11d2071f31f89771c25fd383488405c24bee49bb4362eef4612ff384a7ee4e.fail: 1 1794739306 exit 1 
+  ad67f542561b47e4ea75283fe8cfe51aa9ea138a7bf01bb6d0d3f93374b9bf04.fail: 1 1794738657 exit 1 
+private directories:
+  10123-cb81b921d348b0bf1569a85bb81238d690132b9793298df796d4b8b6512ce264 1 artifacts 72K
+  10134-34baf49f56c3d22e481c9964cf815ac398f477330b8a00163fd83787e7a27cdf 8 artifacts 187M
+  10136-fba576d2136462119cb155f2521cd6cd917037a7b917cdb3fdd6415237174112 4 artifacts 34M
+workers:
+  pid=94202 cpu=5s budget=414s ~~6-btMBlKpbQ2bvYo-Ko6fg==/com.halfbrick.fruitninjafree-wUUgtCTKIdpkvlP10E8sdA==/lib/arm64/libil2cpp.so
+logcat:
+11-15 18:23:22.879   201   201 I berberis: berberis-aot: reconciled sources=1462 queued=1024 retries=0
+11-15 18:30:57.526   201   201 W berberis: berberis-aot: compile of /data/app/~~xf5wvPBa_3DbgDdTRrprYQ==/com.supercell.clashroyale-n-hBnjRIeF8HmQ3VqwNNzw==/lib/arm64/libapp.so failed (exit 1, attempt 1, CPU budget 300 s); retry after 3600 s with a larger budget
+11-15 18:40:20.060   201   201 I berberis: berberis-aot: reconciled sources=1462 queued=1024 retries=0
+11-15 18:41:46.420   201   201 W berberis: berberis-aot: compile of /data/app/~~buCxdE1s4uk-yp7dvGrUKQ==/com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ==/split_config.arm64_v8a.apk failed (exit 1, attempt 1, CPU budget 300 s); retry after 3600 s with a larger budget
+11-15 18:41:46.626   201   201 W berberis: berberis-aot: compile of /data/app/~~buCxdE1s4uk-yp7dvGrUKQ==/com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ==/split_config.arm64_v8a.apk failed (exit 1, attempt 1, CPU budget 300 s); retry after 3600 s with a larger budget
