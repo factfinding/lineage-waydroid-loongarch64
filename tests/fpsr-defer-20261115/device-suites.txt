@@ -1,0 +1,39 @@
+# Device results for berberis.deferred_fpsr_flags (excerpts of logs/fpsr-defer-20261115/).
+# test-nofix-e2e: control build without the stale-Flags fix, production switches:
+#   x1 reads IXC back after msr fpsr, xzr (run 1033, optimized tier).
+# test-default: full suite, default environment, with the first version of the
+#   e2e test, whose last block used an exact fmul; only that test failed.
+# test-e2e-*: the corrected e2e test with the final build, in the default
+#   environment, with the 17 production switches, and with this switch added.
+# The final full suites of library 40c00141 are in tests/inline-20261115/.
+
+== test-nofix-e2e.log
+    Which is: 16
+    Which is: 0
+run 1033
+[  FAILED  ] FpsrFlagsTest.SurviveRegionTransitions (96 ms)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] FpsrFlagsTest.SurviveRegionTransitions
+== test-default.log
+    Which is: 2
+    Which is: 18
+run 1033
+[  FAILED  ] FpsrFlagsTest.SurviveRegionTransitions (1 ms)
+[  PASSED  ] 1 test.
+[  PASSED  ] 1 test.
+[  PASSED  ] 1 test.
+[  PASSED  ] 1 test.
+DEFERRED_FPSR_FLAGS bytes deferred=22172 folding=22072 ufc_only=0
+[  PASSED  ] 4390 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] FpsrFlagsTest.SurviveRegionTransitions
+== test-e2e-default.log
+FPSR_FLAGS runs interpreted/mixed=33 baseline=1000 (mismatches 999) optimized=1967
+[  PASSED  ] 1 test.
+== test-e2e-prod.log
+FPSR_FLAGS runs interpreted/mixed=33 baseline=1000 (mismatches 999) optimized=1967
+[  PASSED  ] 1 test.
+== test-e2e-deferred.log
+FPSR_FLAGS runs interpreted/mixed=33 baseline=1000 (mismatches 0) optimized=1967
+[  PASSED  ] 1 test.

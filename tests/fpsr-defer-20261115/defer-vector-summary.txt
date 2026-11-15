@@ -1,0 +1,18 @@
+defer-vector: rounds=3 base=dfbase library=aa8fff41cafe2209
+case                      native s dfbase x            cur6            dfon
+fft                         0.1779     4.79     1.000 i1.00     0.935 i0.98
+sor                         0.1354     1.50     0.999 i1.00     0.998 i1.00
+lu                          0.0495     4.43     0.999 i1.01     0.991 i1.00
+sparse                      0.1116     3.71     1.005 i1.00     1.003 i1.00
+montecarlo                  0.0192     5.58     0.995 i1.00     0.973 i0.97
+ControlLoops-flt            0.3214     1.77     0.996 i1.00     0.977 i1.00
+ControlLoops-dbl            0.4237     1.73     1.001 i1.00     0.994 i1.00
+Reductions-flt              0.5772     3.23     0.999 i1.00     0.846 i0.97
+Reductions-dbl              0.5778     2.74     1.004 i1.00     0.942 i0.99
+IndirectAddressing-flt      0.0604     3.42     1.007 i1.00     1.037 i1.00
+IndirectAddressing-dbl      0.0647     3.21     1.018 i1.00     1.002 i1.00
+bullet-fall                 0.2588     4.10     1.003 i1.00     0.996 i1.00
+bullet-ragdolls             0.1552     4.45     1.025 i1.00     0.995 i0.99
+lzma                        0.1348     3.58     0.991 i1.00     0.999 i1.00
+cur6     geomean 1.003  min 0.991  max 1.025  cases 14
+dfon     geomean 0.977  min 0.846  max 1.037  cases 14

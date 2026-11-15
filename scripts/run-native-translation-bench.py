@@ -194,6 +194,28 @@ VARIANTS.update({
     'cfon': ('aarch64', PRODUCTION_20261114C + ['BERBERIS_CHAINED_FP_MODE=1',
                                                 'LD_LIBRARY_PATH=/data/local/tmp/tg-chained']),
 })
+# Production switches since 2026-11-14 23:52 (library aa8fff41), pinned.
+PRODUCTION_20261114D = PRODUCTION_20261114C + ['BERBERIS_CHAINED_FP_MODE=1']
+VARIANTS.update({
+    'cur6': ('aarch64', PRODUCTION_20261114D),
+    # Deferred FPSR Flag folding candidate in /data/local/tmp/tg-defer
+    # (2026-11-15), switch pinned off and on.
+    'dfbase': ('aarch64', PRODUCTION_20261114D + ['BERBERIS_DEFERRED_FPSR_FLAGS=0',
+                                                  'LD_LIBRARY_PATH=/data/local/tmp/tg-defer']),
+    'dfon': ('aarch64', PRODUCTION_20261114D + ['BERBERIS_DEFERRED_FPSR_FLAGS=1',
+                                                'LD_LIBRARY_PATH=/data/local/tmp/tg-defer']),
+    # Call inlining candidate in /data/local/tmp/tg-inline (2026-11-15), on
+    # top of deferred FPSR Flags, switch pinned off and on.
+    'il0': ('aarch64', PRODUCTION_20261114D + ['BERBERIS_DEFERRED_FPSR_FLAGS=0',
+                                               'BERBERIS_CALL_INLINING=0',
+                                               'LD_LIBRARY_PATH=/data/local/tmp/tg-inline']),
+    'ilbase': ('aarch64', PRODUCTION_20261114D + ['BERBERIS_DEFERRED_FPSR_FLAGS=1',
+                                                  'BERBERIS_CALL_INLINING=0',
+                                                  'LD_LIBRARY_PATH=/data/local/tmp/tg-inline']),
+    'ilon': ('aarch64', PRODUCTION_20261114D + ['BERBERIS_DEFERRED_FPSR_FLAGS=1',
+                                                'BERBERIS_CALL_INLINING=1',
+                                                'LD_LIBRARY_PATH=/data/local/tmp/tg-inline']),
+})
 PERF_EVENTS = 'instructions,cycles,branch-misses'
 # Development screening set: FP-bound, memory-bound, call-heavy and integer
 # kernels, one round (~5 min for two translated variants). Use the full set

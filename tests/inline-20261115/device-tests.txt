@@ -1,0 +1,11 @@
+== test-default.log
+FPSR_FLAGS runs interpreted/mixed=33 baseline=1000 (mismatches 999) optimized=1967
+[  PASSED  ] 1 test.
+[  PASSED  ] 1 test.
+[  PASSED  ] 1 test.
+[  PASSED  ] 1 test.
+DEFERRED_FPSR_FLAGS bytes deferred=22092 folding=22072 ufc_only=0
+[  PASSED  ] 4395 tests.
+== test-inline.log
+FPSR_FLAGS runs interpreted/mixed=33 baseline=1000 (mismatches 0) optimized=1967
+[  PASSED  ] 86 tests.

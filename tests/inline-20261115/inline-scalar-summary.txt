@@ -1,0 +1,18 @@
+inline-scalar: rounds=3 base=il0 library=aa8fff41cafe2209
+case                      native s    il0 x          ilbase            ilon
+fft                         0.1939     4.92     0.937 i0.98     0.939 i0.98
+sor                         0.1384     1.67     0.998 i1.00     0.996 i1.00
+lu                          0.0974     4.09     0.989 i1.00     0.992 i1.00
+sparse                      0.1111     3.75     1.000 i1.00     0.998 i1.00
+montecarlo                  0.0191     5.80     0.932 i0.97     0.942 i0.97
+ControlLoops-flt            0.5326     2.98     0.993 i1.00     1.017 i1.04
+ControlLoops-dbl            0.5565     2.81     1.006 i1.00     1.047 i1.04
+Reductions-flt              0.5750     3.39     0.836 i0.98     0.897 i1.03
+Reductions-dbl              0.5758     2.76     0.956 i0.99     1.046 i1.05
+IndirectAddressing-flt      0.0599     3.25     1.000 i1.00     1.024 i1.04
+IndirectAddressing-dbl      0.0647     3.05     1.001 i1.00     1.037 i1.03
+bullet-fall                 0.2499     3.91     0.982 i1.00     0.972 i1.00
+bullet-ragdolls             0.1463     4.40     0.960 i0.99     0.957 i1.00
+lzma                        0.1335     3.41     1.006 i1.00     1.001 i1.00
+ilbase   geomean 0.970  min 0.836  max 1.006  cases 14
+ilon     geomean 0.990  min 0.897  max 1.047  cases 14

@@ -1,0 +1,18 @@
+inline-contract: rounds=3 base=ilbase library=aa8fff41cafe2209
+case                      native s ilbase x             il0            ilon
+fft                         0.1603     4.90     1.065 i1.02     0.999 i1.00
+sor                         0.1050     1.62     0.997 i1.00     0.997 i1.00
+lu                          0.0483     4.76     0.988 i1.00     0.982 i1.00
+sparse                      0.1111     3.66     1.001 i1.00     1.002 i1.00
+montecarlo                  0.0192     5.36     1.039 i1.03     0.774 i0.79
+ControlLoops-flt            0.3864     1.47     1.008 i1.00     1.061 i1.03
+ControlLoops-dbl            0.4887     1.54     1.010 i1.00     1.037 i1.03
+Reductions-flt              0.6086     2.58     1.190 i1.03     1.073 i1.06
+Reductions-dbl              0.6096     2.43     1.060 i1.01     1.071 i1.07
+IndirectAddressing-flt      0.0695     2.93     0.996 i1.00     1.008 i1.03
+IndirectAddressing-dbl      0.0748     2.67     1.005 i1.00     1.030 i1.03
+bullet-fall                 0.2519     3.87     1.016 i1.00     0.989 i1.00
+bullet-ragdolls             0.1465     4.33     1.034 i1.01     0.999 i1.01
+lzma                        0.1351     3.40     0.991 i1.00     0.992 i1.00
+il0      geomean 1.027  min 0.988  max 1.190  cases 14
+ilon     geomean 0.998  min 0.774  max 1.073  cases 14
