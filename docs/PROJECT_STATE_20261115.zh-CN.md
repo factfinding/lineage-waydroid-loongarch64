@@ -63,6 +63,7 @@
 - 部署后几个小时内 AOT worker 可能一直在满载编译。它跑在基准线程的 SMT 兄弟线程上时，噪声可以超过 20%。基准前用 SIGSTOP 暂停 broker 和 worker，结束后 SIGCONT。
 - 构建脚本里不要用 `set -u`，`build/envsetup.sh` 会因此直接失败。
 - 解冻容器后要循环确认 `waydroid status` 显示 RUNNING，否则 `lxc-attach` 可能卡在刚被重新冻结的容器上。
+- 17:00 起按用户要求把 Android `screen_off_timeout` 设为最大值 2147483647（约 24.8 天），容器不再因自动熄屏被冻结。脚本不要再临时改成 1800000，也不要在结束时恢复 60000；`logs/` 下的工作脚本已改好。
 - ARM64 测试程序要经 `/system/bin/berberis_program_runner_arm64` 运行；直接执行会被宿主机的 qemu binfmt 接走。
 - 设备属性会影响测试进程的跳板标志；测试监听器现在每个测试都钉住默认值。
 - 基准变体：`cur7`（13:51 部署的库加 18 个生产开关），`fz0`/`fz1`（`tg-fz`），`cur6`（11-14 的生产开关），`dfbase`/`dfon`（`tg-defer`），`il0`/`ilbase`/`ilon`（`tg-inline`：两个开关都关 / 只开延迟合并 / 再开内联）。
