@@ -1,0 +1,5 @@
+== clashroyale libapp.so: 0.2 s, output 4096 bytes, exit=3 | berberis-aot-worker: no supported ELF entry points; supply an entry virtual address
+== youtube librenderer_gl_android.so: 0.1 s, output 9440 bytes, exit=0
+== youtube librenderer_gl_android_v1.so: 0.1 s, output 9440 bytes, exit=0
+== youtube librive-android.so: 0.1 s, output 17640 bytes, exit=0
+logcat: 11-15 19:14:19.094  4419  4419 W berberis: berberis-aot: worker failed on /data/app/~~xf5wvPBa_3DbgDdTRrprYQ==/com.supercell.clashroyale-n-hBnjRIeF8HmQ3VqwNNzw==/lib/arm64/libapp.so range 0+0 entry 0: no supported ELF entry points; supply an entry virtual addr
