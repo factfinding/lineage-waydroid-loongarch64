@@ -1,0 +1,92 @@
+candidate 8a8ab7f9068d83f887b3f93d568d758148e7e3ca205b82be85566e5288855fe9
+Session:	STOPPED
+Vendor type:	MAINLINE
+7:backup=/var/lib/waydroid/deploy-backups/$(date +%Y%m%d-%H%M%S)-native-fz
+Sun Nov 15 16:13:06 CST 2026
+DEPLOY_BACKUP=/var/lib/waydroid/deploy-backups/20261115-161306-native-fz
+40c0014128846e1f37e55d45ae6757ae85c7a7dc2e5fafbc982eebaddcf2b56b  /var/lib/waydroid/deploy-backups/20261115-161306-native-fz/libberberis_arm64.so
+8a8ab7f9068d83f887b3f93d568d758148e7e3ca205b82be85566e5288855fe9  /home/noctis/libberberis_arm64-candidate.so
+8a8ab7f9068d83f887b3f93d568d758148e7e3ca205b82be85566e5288855fe9  /var/lib/waydroid/overlay_rw/system/system/lib64/libberberis_arm64.so
+{
+  "time": "2026-11-15T16:13:07.501512+08:00",
+  "backup": "/var/lib/waydroid/deploy-backups/20261115-161307-native-fz-switches",
+  "added": {
+    "berberis.native_fz": "1"
+  },
+  "sha256": {
+    "waydroid.cfg.before": "172fd545c213d40bd8fd2e21107bcb883ade75dda229052fea7ea18f570e7942",
+    "waydroid.cfg.after": "f6d943e8c0d37f1ce489e3b9b0b1480c701b9830eb4037fc0d9bd03288a34a18",
+    "waydroid_base.prop.before": "f62ea9df1416f41f832961bad2b926e3af2f6de790372efa7c9a2aee3b2db640",
+    "waydroid_base.prop.after": "5a9bd445a5928f8cc5c0d3d2a354f7c3ac24ef6303a3f233c212bd19d8de4576"
+  },
+  "stat_after": {
+    "/var/lib/waydroid/waydroid.cfg": "0o644 uid=0 gid=0",
+    "/var/lib/waydroid/waydroid_base.prop": "0o644 uid=0 gid=0"
+  },
+  "live_props": {
+    "berberis.native_fz": "",
+    "berberis.unified_native": "",
+    "berberis.native_fp": ""
+  }
+}
+--- waydroid.cfg.before
++++ waydroid.cfg
+@@ -48,4 +48,5 @@
+ berberis.bitwise_fp_skip_fcsr = 1
+ berberis.chained_fp_mode = 1
+ berberis.deferred_fpsr_flags = 1
++berberis.native_fz = 1
+ 
+--- waydroid_base.prop.before
++++ waydroid_base.prop
+@@ -46,3 +46,4 @@
+ berberis.bitwise_fp_skip_fcsr=1
+ berberis.chained_fp_mode=1
+ berberis.deferred_fpsr_flags=1
++berberis.native_fz=1
+boot_completed after 63 s
+[berberis.bitwise_fp_skip_fcsr]: [1]
+[berberis.callee_saved_gprs]: [1]
+[berberis.chained_fp_mode]: [1]
+[berberis.code_cache]: [1]
+[berberis.code_cache_disk_mb]: [128]
+[berberis.code_cache_install_ahead]: [1]
+[berberis.code_cache_memory_mb]: [64]
+[berberis.code_cache_prewarm]: [1]
+[berberis.deferred_fpsr_flags]: [1]
+[berberis.eager_fp_environment]: [1]
+[berberis.fallback_monitor]: [0]
+[berberis.fp_result_insert]: [1]
+[berberis.fp_special_fallback]: [1]
+[berberis.fpcr_flag]: [1]
+[berberis.george_coalescing]: [1]
+[berberis.host_mask_cache]: [1]
+[berberis.integer_ir]: [1]
+[berberis.lazy_fpsr]: [1]
+[berberis.lbt_across_fp]: [1]
+[berberis.loop_frequency_allocation]: [1]
+[berberis.mode]: [lite-translate-or-interpret]
+[berberis.native_fp]: [1]
+[berberis.native_fz]: [1]
+[berberis.region_bundles]: [1]
+[berberis.region_tails]: [1]
+[berberis.sink_pure_nodes]: [1]
+[berberis.spill_slot_coalescing]: [1]
+[berberis.unified_native]: [1]
+[init.svc.berberis_aot]: [running]
+[init.svc_debug_pid.berberis_aot]: [202]
+[ro.boottime.berberis_aot]: [26711886760719]
+[ro.dalvik.vm.native.bridge]: [libberberis_arm64.so]
+7ffc9f8bf000-7ffc9f924000 r--p 00000000 00:45 13762775                   /system/lib64/libberberis_arm64.so
+7ffc9f8bf000-7ffc9f924000 r--p 00000000 00:45 13762775                   /system/lib64/libberberis_arm64.so
+8a8ab7f9068d83f887b3f93d568d758148e7e3ca205b82be85566e5288855fe9  /var/lib/waydroid/overlay_rw/system/system/lib64/libberberis_arm64.so
+1
+worker 71337
+0::/lxc.payload.waydroid/berberis_aot
+pid 71337's current scheduling policy: SCHED_IDLE
+pid 71337's current scheduling priority: 0
+worker 72360
+0::/lxc.payload.waydroid/berberis_aot
+pid 72360's current scheduling policy: SCHED_IDLE
+pid 72360's current scheduling priority: 0
+done
