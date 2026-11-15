@@ -2,10 +2,16 @@
 
 这份交接只记录 11-15 的变化，其余内容以 `PROJECT_STATE_20261114.zh-CN.md` 为准。
 
-## 1. 设备状态：没有变化
+## 1. 设备状态：13:51 部署了 `40c00141`
 
-- 仍运行 11-14 23:52 部署的库 `aa8fff41`，17 个开关持久化。今天没有部署。
-- 设备上只做了两件事：
+- **部署**（用户批准）：库 `40c00141…`（Berberis `09b4839b`）替换了 `aa8fff41`，并持久化 `berberis.deferred_fpsr_flags=1`，一共 18 个开关。`berberis.call_inlining` 没有设置（保持关闭）。
+  - 库备份：`/var/lib/waydroid/deploy-backups/20261115-135103-deferred-flags/`（`aa8fff41`）。
+  - 配置备份：`/var/lib/waydroid/deploy-backups/20261115-135104-deferred-flags-switches/`。两个配置文件都只多了这一行。
+  - 启动用了 65 秒。18 个开关都读到 1，zygote64 和 system_server 加载的是新库，崩溃缓冲区为空。
+  - 正在重建的两个 AOT worker 都在 `berberis_aot` 组里（`cpu.idle=1`），策略是 `SCHED_IDLE`，I/O 优先级是 idle。
+  - 还没有做应用冒烟测试。
+  - 日志在 `tests/fpsr-defer-20261115/deploy/`，回滚方法见 DEVICE.md 顶部。
+- 部署之前，设备上只做了两件事：
   - 在 `/data/local/tmp/` 下暂存了两个候选库：`tg-defer`（`1bb5c36f`）和 `tg-inline`（`40c00141`）。
   - 跑基准时用 SIGSTOP 暂停过 AOT broker 和 worker，结束后已经 SIGCONT 恢复。
 - 用户上午跑的 Geekbench 7：单核 80（之前 52），多核 287（之前 226）。当时部署后的 AOT 重建还没完成。Clang 和 File Compression 两项更低，用户决定等下次大的部署后在设备空闲时再复测。
@@ -31,9 +37,7 @@
 
 ## 4. 下一步（建议顺序）
 
-1. 部署 `40c00141`，持久化 `berberis.deferred_fpsr_flags`（`call_inlining` 不开），需要用户批准。
-   - 部署后 AOT 会按新的空闲优先级重建，可以确认 `berberis_aot` 组和 `SCHED_IDLE` 是否生效（检查方法见 `tests/aot-idle-20261115/` 第 4 节）。
-   - 然后在空闲时复测 Geekbench。
+1. ~~部署 `40c00141` 并持久化 `deferred_fpsr_flags`~~：已于 13:51 完成，见第 1 节。等 AOT 重建完，在设备空闲时复测 Geekbench；需要时再跑应用冒烟测试。
 2. 内联：先用热点转储查清 Reductions 和 ControlLoops 的退化，再加成本模型；之后支持 PLT/GOT 目标和 AOT（见 `tests/inline-20261115/` 第 4 节）。
 3. 解释器补上 FPSR 异常位的累计，例如在 MRS FPSR 时镜像宿主 FCSR 的 Flags，和 x86 的做法一样。
 4. 11-14 交接里其余各项不变。
