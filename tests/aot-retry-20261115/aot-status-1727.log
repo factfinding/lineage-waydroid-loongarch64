@@ -1,0 +1,39 @@
+Sun Nov 15 17:27:27 CST 2026
+Container:	RUNNING
+2.09 4.49 6.62 3/2658 82465
+== AOT processes (host view) ==
+pid=70958 state=S cpu_s=7 elapsed_s=4457 policy=SCHED_OTHER cmd=/system/bin/berberis_aot serve-system /data/misc/berberis-aot /dev/socket/berberis_aot /system/bin/berberis_aot_worker 
+    fd -> /data/user/0/com.android.chrome/cache/berberis_extract/libchrome.so
+pid=82155 state=R cpu_s=237 elapsed_s=238 policy=SCHED_IDLE cmd=/system/bin/berberis_aot_worker worker 5 8 432345163721867135 122879 0 0 77075344 
+pid=82364 state=R cpu_s=64 elapsed_s=63 policy=SCHED_IDLE cmd=/system/bin/berberis_aot_worker worker 9 10 432345163721867135 122879 0 0 0 
+    fd -> /data/app/~~MQLpzxlgIyrUbSN41XEFaw==/com.rovio.baba-7aNdX5lLrG8ikBqM8mr0ig==/lib/arm64/libil2cpp.so
+== repository ==
+0
+files modified in the last 3 h: 0
+newest:
+== logcat (aot) ==
+11-15 17:21:43.894  6889  6889 I berberis: berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+11-15 17:22:43.797  6904  6906 I berberis: berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=consumer detect_errno=0
+11-15 17:23:27.148  6951  6951 I berberis: berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=private-snapshot detect_errno=0
+11-15 17:23:29.640  6952  6952 I berberis: berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+11-15 17:23:54.415  6957  6957 I berberis: berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+11-15 17:24:00.721  6960  6960 I berberis: berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+11-15 17:24:09.641  6963  6963 I berberis: berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+11-15 17:24:12.054  6964  6964 I berberis: berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+11-15 17:24:15.174  6965  6965 I berberis: berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+11-15 17:24:45.921  6976  6976 I berberis: berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+11-15 17:24:51.734  6979  6979 I berberis: berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+11-15 17:24:53.049  6980  6980 I berberis: berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+11-15 17:25:38.841  6989  6989 I berberis: berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+11-15 17:25:40.047  6990  6990 I berberis: berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+11-15 17:25:50.071  6993  6993 I berberis: berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+11-15 17:25:58.585  6996  6996 I berberis: berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+11-15 17:25:58.797  6997  6997 I berberis: berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+11-15 17:26:03.912  6998  6998 I berberis: berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+11-15 17:26:08.426  7001  7001 I berberis: berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+11-15 17:26:08.631  7002  7002 I berberis: berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+11-15 17:26:18.236   991  7003 I BerberisAotManager: Reconciled installed sources: 1462
+11-15 17:26:23.352  7006  7006 I berberis: berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+11-15 17:26:23.552  7007  7007 I berberis: berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+11-15 17:26:23.755  7008  7008 I berberis: berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+11-15 17:26:23.963  7009  7009 I berberis: berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0

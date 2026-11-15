@@ -1,0 +1,24 @@
+manifest lines=1462 distinct paths=1462 unreadable=0
+jobs (ARM64 sources)=1435 {'elf': 1167, 'apk': 268} source bytes=3928 MiB
+published artifacts=190 artifact bytes=5817 MiB
+remaining jobs ~= 1245
+largest sources:
+    343.3 MiB  /data/app/~~VJRsDOHxXn8SKopAaNw3FA==/com.miHoYo.ys.bilibili-H4-XpOZpvxBICjlO6iWtWA==/lib/arm64/libyuanshen.so
+    272.5 MiB  /data/app/~~SrNHTeRMXWgULzf7OpEHbA==/com.tencent.jkchess-K0nFHyo67ZFu_N-XoMvIfw==/lib/arm64/libil2cpp.so
+    218.2 MiB  /data/app/~~1vs62RnPRdbCb5Q01fOzlg==/com.tencent.tmgp.sgame-W801g0aqgPwIHceupel_4Q==/lib/arm64/libil2cpp.so
+    199.2 MiB  /data/app/~~F3XJy-iKcXprXCmXQtjM1g==/com.hypergryph.arknights-BRDfs-tOjaAGYaNYFDgl_g==/lib/arm64/libil2cpp.so
+    196.6 MiB  /data/app/~~zjzpR1khx0olYqDAhTxL4Q==/com.android.chrome-aWo4JRHo_iauENIQnme6wg==/base.apk @16367616
+    176.7 MiB  /data/app/~~MQLpzxlgIyrUbSN41XEFaw==/com.rovio.baba-7aNdX5lLrG8ikBqM8mr0ig==/lib/arm64/libil2cpp.so
+    154.9 MiB  /data/app/~~ZbOOBOEvtS2yp-md37towQ==/com.blizzard.wtcg.hearthstone-XLNKnfOw880zbXxM3xWbug==/lib/arm64/libil2cpp.so
+    131.3 MiB  /data/app/~~NM8M_pOwmABpVXpqBhz5Jw==/com.primatelabs.parkdale-dT-jiVbo-UxmoqSScdTOJA==/split_config.arm64_v8a.apk @9322496
+     79.1 MiB  /data/app/~~1vs62RnPRdbCb5Q01fOzlg==/com.tencent.tmgp.sgame-W801g0aqgPwIHceupel_4Q==/lib/arm64/libGameCore.so
+     68.4 MiB  /data/app/~~6-btMBlKpbQ2bvYo-Ko6fg==/com.halfbrick.fruitninjafree-wUUgtCTKIdpkvlP10E8sdA==/lib/arm64/libil2cpp.so
+     63.8 MiB  /data/app/~~buCxdE1s4uk-yp7dvGrUKQ==/com.google.android.youtube-OCa3JrWwyKgnFx9ZEX1aOQ==/split_config.arm64_v8a.apk @10092544
+     55.3 MiB  /data/app/~~KbHjNz616f9NziJcGkf5sw==/com.tencent.mobileqq-smuzXZaEJIup1yFsIPxLWg==/lib/arm64/libUE4.so
+worker descriptors:
+  82741 fd5 -> /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.snapshot-J0y9jE
+  82741 fd8 -> /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.building-yyUklZ
+  82741 args 432345163721867135 122879 0 0 134477652 
+  83060 fd9 -> /data/app/~~1vs62RnPRdbCb5Q01fOzlg==/com.tencent.tmgp.sgame-W801g0aqgPwIHceupel_4Q==/lib/arm64/libtts.so
+  83060 fd10 -> /data/misc/berberis-aot/.building-iK9dDw
+  83060 args 432345163721867135 122879 0 0 0 

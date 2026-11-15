@@ -1,0 +1,43 @@
+17:33:35 published=190
+17:33:35 pid=82741 cpu=250 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.snapshot-J0y9jE
+17:33:35 pid=83060 cpu=99 ~~1vs62RnPRdbCb5Q01fOzlg==/com.tencent.tmgp.sgame-W801g0aqgPwIHceupel_4Q==/lib/arm64/libtts.so
+17:33:45 pid=82741 cpu=260 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.snapshot-J0y9jE
+17:33:45 pid=83292 cpu=6 ~~VJRsDOHxXn8SKopAaNw3FA==/com.miHoYo.ys.bilibili-H4-XpOZpvxBICjlO6iWtWA==/lib/arm64/libcri_ware_unity.so
+17:33:55 pid=82741 cpu=270 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.snapshot-J0y9jE
+17:33:55 pid=83292 cpu=16 ~~VJRsDOHxXn8SKopAaNw3FA==/com.miHoYo.ys.bilibili-H4-XpOZpvxBICjlO6iWtWA==/lib/arm64/libcri_ware_unity.so
+17:34:06 pid=82741 cpu=280 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.snapshot-J0y9jE
+17:34:06 pid=83292 cpu=26 ~~VJRsDOHxXn8SKopAaNw3FA==/com.miHoYo.ys.bilibili-H4-XpOZpvxBICjlO6iWtWA==/lib/arm64/libcri_ware_unity.so
+17:34:16 pid=82741 cpu=290 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.snapshot-J0y9jE
+17:34:16 pid=83292 cpu=36 ~~VJRsDOHxXn8SKopAaNw3FA==/com.miHoYo.ys.bilibili-H4-XpOZpvxBICjlO6iWtWA==/lib/arm64/libcri_ware_unity.so
+17:34:26 pid=83292 cpu=46 ~~VJRsDOHxXn8SKopAaNw3FA==/com.miHoYo.ys.bilibili-H4-XpOZpvxBICjlO6iWtWA==/lib/arm64/libcri_ware_unity.so
+17:34:36 pid=83410 cpu=6 ~~pdh1goBx7IluTzJd3K4ANw==/com.xingin.xhs-ga1lKba-paV8guFi2-zj7g==/lib/arm64/libpng16.so
+17:34:46 pid=83432 cpu=2 ~~KbHjNz616f9NziJcGkf5sw==/com.tencent.mobileqq-smuzXZaEJIup1yFsIPxLWg==/lib/arm64/libQQShow2D_shared.so
+17:34:56 pid=83432 cpu=12 ~~KbHjNz616f9NziJcGkf5sw==/com.tencent.mobileqq-smuzXZaEJIup1yFsIPxLWg==/lib/arm64/libQQShow2D_shared.so
+17:35:06 pid=83432 cpu=22 ~~KbHjNz616f9NziJcGkf5sw==/com.tencent.mobileqq-smuzXZaEJIup1yFsIPxLWg==/lib/arm64/libQQShow2D_shared.so
+17:35:16 pid=83491 cpu=2 ~~rC-i7M9sixVFpjOOhGjwGQ==/com.netease.cloudmusic-YhDS5duhM-07F3n9iEUirQ==/lib/arm64/libreact_render_mounting.so
+17:35:26 pid=83516 cpu=1 ~~F3XJy-iKcXprXCmXQtjM1g==/com.hypergryph.arknights-BRDfs-tOjaAGYaNYFDgl_g==/lib/arm64/libbarhopper_v3.so
+17:35:36 pid=83516 cpu=11 ~~F3XJy-iKcXprXCmXQtjM1g==/com.hypergryph.arknights-BRDfs-tOjaAGYaNYFDgl_g==/lib/arm64/libbarhopper_v3.so
+17:35:36 pid=83526 cpu=6 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.building-2GDgt9
+17:35:46 pid=83526 cpu=16 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.building-2GDgt9
+17:35:46 pid=83555 cpu=4 
+17:35:56 pid=83526 cpu=26 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.building-2GDgt9
+17:35:56 pid=83582 cpu=0 
+17:36:06 published=219
+largest artifacts (MiB, mtime):
+  489 16:58
+  385 16:35
+  344 17:12
+  294 17:23
+  254 17:21
+  229 17:02
+  219 16:50
+  217 16:29
+newest artifacts (MiB, mtime):
+  5.6 17:36:05.7612955740
+  0.1 17:36:03.4722534730
+  6.0 17:36:03.3122505240
+  11.3 17:36:01.8182229500
+  0.2 17:35:58.0781536100
+  5.6 17:35:57.8461492930
+building 107013472 17:36 /home/noctis/.local/share/waydroid/data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.building-2GDgt9
+building 4096 17:36 /home/noctis/.local/share/waydroid/data/misc/berberis-aot/.building-LXZ0Ar

@@ -1,0 +1,33 @@
+== /data/app/~~MQLpzxlgIyrUbSN41XEFaw==/com.rovio.baba-7aNdX5lLrG8ikBqM8mr0ig==/lib/arm64/libil2cpp.so 185316336 bytes, start 17:42:52
+exit 0 end 17:52:55
+berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=compiler detect_errno=0
+{"artifact":"262ed06b17dc46ecd5af32973fe6db7c03ed5db8440924d49e38526e5589cdf3.aot","units":710207,"rejected":4,"code_bytes":523488676,"chunks":65,"file_bytes":1159440656}
+Real time (s): 603.292415
+User time (s): 594.489680
+System time (s): 6.235769
+Max RSS (KiB): 530152
+Major faults: 0
+Minor faults: 1593411
+File system inputs: 0
+File system outputs: 2264688
+Voluntary context switches: 48
+Involuntary context switches: 39713
+total 1132272
+-r-------- 1 root root 1159440656 2026-11-15 17:52 262ed06b17dc46ecd5af32973fe6db7c03ed5db8440924d49e38526e5589cdf3.aot
+== /data/local/tmp/aot-measure/libchrome.so 206113352 bytes, start 17:52:55
+exit 0 end 18:04:03
+berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=compiler detect_errno=0
+{"artifact":"ac20359697755c45a2b34889244113fb93c0eb6e2c0931547f218f349f1e54f5.aot","units":936676,"rejected":30060,"code_bytes":761117124,"chunks":95,"file_bytes":1570712992}
+Real time (s): 667.903695
+User time (s): 658.626138
+System time (s): 6.222436
+Max RSS (KiB): 638252
+Major faults: 0
+Minor faults: 1064191
+File system inputs: 0
+File system outputs: 3067952
+Voluntary context switches: 249
+Involuntary context switches: 60857
+total 1533904
+-r-------- 1 root root 1570712992 2026-11-15 18:04 ac20359697755c45a2b34889244113fb93c0eb6e2c0931547f218f349f1e54f5.aot
+ALLDONE

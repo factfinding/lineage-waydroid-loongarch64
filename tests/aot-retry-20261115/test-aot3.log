@@ -1,0 +1,232 @@
+Running main() from external/googletest/googletest/src/gtest_main.cc
+Note: Google Test filter = *Aot*
+[==========] Running 76 tests from 6 test suites.
+[----------] Global test environment set-up.
+[----------] 52 tests from MappedAotTest
+[ RUN      ] MappedAotTest.SystemCompileProfileUsesUnifiedNativeFlagAndCacheIdentity
+[       OK ] MappedAotTest.SystemCompileProfileUsesUnifiedNativeFlagAndCacheIdentity (95 ms)
+[ RUN      ] MappedAotTest.PrivateSnapshotCompilesAndRejectsChangedLiveSource
+[       OK ] MappedAotTest.PrivateSnapshotCompilesAndRejectsChangedLiveSource (5 ms)
+[ RUN      ] MappedAotTest.PrivateSourceRequiresAuthenticatedOwnerAndReadonlyDescriptor
+[       OK ] MappedAotTest.PrivateSourceRequiresAuthenticatedOwnerAndReadonlyDescriptor (0 ms)
+[ RUN      ] MappedAotTest.PrivateSnapshotRejectsConcurrentWrites
+[       OK ] MappedAotTest.PrivateSnapshotRejectsConcurrentWrites (709 ms)
+[ RUN      ] MappedAotTest.PrivateSnapshotRejectsNonElf
+[       OK ] MappedAotTest.PrivateSnapshotRejectsNonElf (0 ms)
+[ RUN      ] MappedAotTest.OfflineSourceDoesNotNeedGuestVirtualMapping
+[       OK ] MappedAotTest.OfflineSourceDoesNotNeedGuestVirtualMapping (0 ms)
+[ RUN      ] MappedAotTest.SameFileRunsAtTwoGuestAndHostAddresses
+[       OK ] MappedAotTest.SameFileRunsAtTwoGuestAndHostAddresses (2 ms)
+[ RUN      ] MappedAotTest.ChangedSourceAndConfigurationReject
+[       OK ] MappedAotTest.ChangedSourceAndConfigurationReject (1 ms)
+[ RUN      ] MappedAotTest.CorruptCodeAndIndexReject
+[       OK ] MappedAotTest.CorruptCodeAndIndexReject (1 ms)
+[ RUN      ] MappedAotTest.FullAnalysisWindowParticipatesInInvalidation
+[       OK ] MappedAotTest.FullAnalysisWindowParticipatesInInvalidation (1 ms)
+[ RUN      ] MappedAotTest.FaultSnapshotRestoresDeferredStateFromMappedCode
+[       OK ] MappedAotTest.FaultSnapshotRestoresDeferredStateFromMappedCode (1 ms)
+[ RUN      ] MappedAotTest.UnifiedNativeRelocatesAndRecoversWithoutAnonymousCodeCopy
+[       OK ] MappedAotTest.UnifiedNativeRelocatesAndRecoversWithoutAnonymousCodeCopy (1 ms)
+[ RUN      ] MappedAotTest.UnifiedNativeIntegerExtensionRelocatesAndRecovers
+[       OK ] MappedAotTest.UnifiedNativeIntegerExtensionRelocatesAndRecovers (1 ms)
+[ RUN      ] MappedAotTest.UnifiedNativePcRelativeMemoryAndCallRelocate
+[       OK ] MappedAotTest.UnifiedNativePcRelativeMemoryAndCallRelocate (1 ms)
+[ RUN      ] MappedAotTest.UnifiedNativeFloatingPointLocalRoutineAndStatusRelocate
+[       OK ] MappedAotTest.UnifiedNativeFloatingPointLocalRoutineAndStatusRelocate (1 ms)
+[ RUN      ] MappedAotTest.UnifiedNativeScalarFusedSignsAndDivideRelocate
+[       OK ] MappedAotTest.UnifiedNativeScalarFusedSignsAndDivideRelocate (2 ms)
+[ RUN      ] MappedAotTest.UnifiedNativeGeneralIntegerFpWidthsAndScaleRelocate
+[       OK ] MappedAotTest.UnifiedNativeGeneralIntegerFpWidthsAndScaleRelocate (1 ms)
+[ RUN      ] MappedAotTest.UnifiedNativePrecisionConversionsRelocateAndPreserveLowHalf
+[       OK ] MappedAotTest.UnifiedNativePrecisionConversionsRelocateAndPreserveLowHalf (1 ms)
+[ RUN      ] MappedAotTest.UnifiedNativeConditionalFpFlagsAndSelectionRelocate
+[       OK ] MappedAotTest.UnifiedNativeConditionalFpFlagsAndSelectionRelocate (1 ms)
+[ RUN      ] MappedAotTest.UnifiedNativeFloatToFixedDestinationsAndStatusRelocate
+[       OK ] MappedAotTest.UnifiedNativeFloatToFixedDestinationsAndStatusRelocate (1 ms)
+[ RUN      ] MappedAotTest.UnifiedNativeReductionAndHighLaneTransfersRelocate
+[       OK ] MappedAotTest.UnifiedNativeReductionAndHighLaneTransfersRelocate (2 ms)
+[ RUN      ] MappedAotTest.UnifiedNativeStructureWraparoundAndPostindexRelocate
+[       OK ] MappedAotTest.UnifiedNativeStructureWraparoundAndPostindexRelocate (3 ms)
+[ RUN      ] MappedAotTest.UnifiedNativeVectorOperationsRelocateWithoutGuestRegisterHomes
+[       OK ] MappedAotTest.UnifiedNativeVectorOperationsRelocateWithoutGuestRegisterHomes (1 ms)
+[ RUN      ] MappedAotTest.UnifiedNativeVectorOperationsSaturationKeepsStickyStatusAfterRelocation
+[       OK ] MappedAotTest.UnifiedNativeVectorOperationsSaturationKeepsStickyStatusAfterRelocation (1 ms)
+[ RUN      ] MappedAotTest.UnifiedNativeVectorOperationsPairReductionRelocates
+[       OK ] MappedAotTest.UnifiedNativeVectorOperationsPairReductionRelocates (1 ms)
+[ RUN      ] MappedAotTest.UnifiedNativeVectorOperationsSaturatingNarrowRelocates
+[       OK ] MappedAotTest.UnifiedNativeVectorOperationsSaturatingNarrowRelocates (1 ms)
+[ RUN      ] MappedAotTest.UnifiedNativeVectorOperationsIndexedBroadcastRelocates
+[       OK ] MappedAotTest.UnifiedNativeVectorOperationsIndexedBroadcastRelocates (1 ms)
+[ RUN      ] MappedAotTest.UnifiedNativeVectorOperationsTableWrapAndExtensionRelocate
+[       OK ] MappedAotTest.UnifiedNativeVectorOperationsTableWrapAndExtensionRelocate (1 ms)
+[ RUN      ] MappedAotTest.UnifiedNativeVectorOperationsPolynomialFullProductRelocates
+[       OK ] MappedAotTest.UnifiedNativeVectorOperationsPolynomialFullProductRelocates (1 ms)
+[ RUN      ] MappedAotTest.UnifiedNativeVectorOperationsAesFixedTablesRelocate
+[       OK ] MappedAotTest.UnifiedNativeVectorOperationsAesFixedTablesRelocate (1 ms)
+[ RUN      ] MappedAotTest.UnifiedNativeVectorOperationsShaWordLoweringRelocates
+[       OK ] MappedAotTest.UnifiedNativeVectorOperationsShaWordLoweringRelocates (1 ms)
+[ RUN      ] MappedAotTest.UnifiedNativeIntegerCrcAndFixedWidenRelocate
+[       OK ] MappedAotTest.UnifiedNativeIntegerCrcAndFixedWidenRelocate (1 ms)
+[ RUN      ] MappedAotTest.UnifiedNativeThreadPointerUsesCurrentActivationAfterRelocation
+[       OK ] MappedAotTest.UnifiedNativeThreadPointerUsesCurrentActivationAfterRelocation (1 ms)
+[ RUN      ] MappedAotTest.UnifiedNativeExclusiveMonitorRelocatesAndClears
+[       OK ] MappedAotTest.UnifiedNativeExclusiveMonitorRelocatesAndClears (2 ms)
+[ RUN      ] MappedAotTest.UnifiedNativeAtomicRelocatesAndKeepsInputs
+[       OK ] MappedAotTest.UnifiedNativeAtomicRelocatesAndKeepsInputs (1 ms)
+[ RUN      ] MappedAotTest.UnifiedNativeRuntimeBoundarySymbolRelocates
+[       OK ] MappedAotTest.UnifiedNativeRuntimeBoundarySymbolRelocates (1 ms)
+[ RUN      ] MappedAotTest.UnifiedNativeEstimateTableAddressRelocates
+[       OK ] MappedAotTest.UnifiedNativeEstimateTableAddressRelocates (2 ms)
+[ RUN      ] MappedAotTest.UnifiedNativeVectorLiteralAndPartialWriteRelocate
+[       OK ] MappedAotTest.UnifiedNativeVectorLiteralAndPartialWriteRelocate (2 ms)
+[ RUN      ] MappedAotTest.UnifiedNativeVectorPageBoundaryFaultAfterRelocation
+[       OK ] MappedAotTest.UnifiedNativeVectorPageBoundaryFaultAfterRelocation (1 ms)
+[ RUN      ] MappedAotTest.UnifiedNativeIndirectDispatchTableRelocates
+[       OK ] MappedAotTest.UnifiedNativeIndirectDispatchTableRelocates (1 ms)
+[ RUN      ] MappedAotTest.UnifiedNativePairSecondFaultAfterRelocation
+[       OK ] MappedAotTest.UnifiedNativePairSecondFaultAfterRelocation (1 ms)
+[ RUN      ] MappedAotTest.UnifiedNativeFlagsRelocateAndRecover
+[       OK ] MappedAotTest.UnifiedNativeFlagsRelocateAndRecover (1 ms)
+[ RUN      ] MappedAotTest.ArtifactSurvivesFreshExecAndAslr
+Running main() from external/googletest/googletest/src/gtest_main.cc
+Note: Google Test filter = AotCrossExecTest.Child
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from AotCrossExecTest
+[ RUN      ] AotCrossExecTest.Child
+[       OK ] AotCrossExecTest.Child (123 ms)
+[----------] 1 test from AotCrossExecTest (123 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (123 ms total)
+[  PASSED  ] 1 test.
+[       OK ] MappedAotTest.ArtifactSurvivesFreshExecAndAslr (208 ms)
+[ RUN      ] MappedAotTest.UnifiedNativeEstimateTableSurvivesFreshExec
+Running main() from external/googletest/googletest/src/gtest_main.cc
+Note: Google Test filter = AotCrossExecTest.Child
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from AotCrossExecTest
+[ RUN      ] AotCrossExecTest.Child
+[       OK ] AotCrossExecTest.Child (95 ms)
+[----------] 1 test from AotCrossExecTest (95 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (95 ms total)
+[  PASSED  ] 1 test.
+[       OK ] MappedAotTest.UnifiedNativeEstimateTableSurvivesFreshExec (167 ms)
+[ RUN      ] MappedAotTest.UnifiedNativeVectorOperationsAesTablesSurviveFreshExec
+Running main() from external/googletest/googletest/src/gtest_main.cc
+Note: Google Test filter = AotCrossExecTest.Child
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from AotCrossExecTest
+[ RUN      ] AotCrossExecTest.Child
+[       OK ] AotCrossExecTest.Child (97 ms)
+[----------] 1 test from AotCrossExecTest (97 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (98 ms total)
+[  PASSED  ] 1 test.
+[       OK ] MappedAotTest.UnifiedNativeVectorOperationsAesTablesSurviveFreshExec (177 ms)
+[ RUN      ] MappedAotTest.ZygoteForkBeforeFirstCacheUseCanConsumeAot
+Running main() from external/googletest/googletest/src/gtest_main.cc
+Note: Google Test filter = MappedAotTest.ZygoteForkBeforeFirstCacheUseCanConsumeAot
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from MappedAotTest
+[ RUN      ] MappedAotTest.ZygoteForkBeforeFirstCacheUseCanConsumeAot
+[       OK ] MappedAotTest.ZygoteForkBeforeFirstCacheUseCanConsumeAot (100 ms)
+[----------] 1 test from MappedAotTest (100 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (100 ms total)
+[  PASSED  ] 1 test.
+[       OK ] MappedAotTest.ZygoteForkBeforeFirstCacheUseCanConsumeAot (165 ms)
+[ RUN      ] MappedAotTest.MoreThan64MiBOfCodeLoadsTheLastWindowOnDemand
+frameworks/libs/binary_translation/runtime/arm64/aot/mapped_aot_test.cc:1482: Skipped
+Opt-in artifact size stress
+[  SKIPPED ] MappedAotTest.MoreThan64MiBOfCodeLoadsTheLastWindowOnDemand (0 ms)
+[ RUN      ] MappedAotTest.BindingEncodingMatchesLlvmAndCrossesPage
+[       OK ] MappedAotTest.BindingEncodingMatchesLlvmAndCrossesPage (0 ms)
+[ RUN      ] MappedAotTest.CompactBindingBoundsAndPageDisplacements
+[       OK ] MappedAotTest.CompactBindingBoundsAndPageDisplacements (0 ms)
+[ RUN      ] MappedAotTest.StoredApkLibraryIsCompiledAndExecutedWithoutExtraction
+[       OK ] MappedAotTest.StoredApkLibraryIsCompiledAndExecutedWithoutExtraction (2 ms)
+[ RUN      ] MappedAotTest.SourceSlicesCannotReadOutsideTheContainer
+[       OK ] MappedAotTest.SourceSlicesCannotReadOutsideTheContainer (0 ms)
+[ RUN      ] MappedAotTest.UnlinkingAnArtifactDoesNotUnmapExecutingCode
+[       OK ] MappedAotTest.UnlinkingAnArtifactDoesNotUnmapExecutingCode (1 ms)
+[----------] 52 tests from MappedAotTest (1604 ms total)
+
+[----------] 1 test from AotCrossExecTest
+[ RUN      ] AotCrossExecTest.Child
+frameworks/libs/binary_translation/runtime/arm64/aot/mapped_aot_test.cc:1423: Skipped
+Run via MappedAotTest.ArtifactSurvivesFreshExecAndAslr
+[  SKIPPED ] AotCrossExecTest.Child (0 ms)
+[----------] 1 test from AotCrossExecTest (0 ms total)
+
+[----------] 3 tests from AotVerityTest
+[ RUN      ] AotVerityTest.AutoIsDefaultAndOffDoesNotTouchTheKernel
+[       OK ] AotVerityTest.AutoIsDefaultAndOffDoesNotTouchTheKernel (0 ms)
+[ RUN      ] AotVerityTest.OnlyLackOfSupportPermitsCompatibilityFallback
+[       OK ] AotVerityTest.OnlyLackOfSupportPermitsCompatibilityFallback (0 ms)
+[ RUN      ] AotVerityTest.AutoWorksOnTheActualFilesystemOrReportsUnsupported
+[       OK ] AotVerityTest.AutoWorksOnTheActualFilesystemOrReportsUnsupported (1 ms)
+[----------] 3 tests from AotVerityTest (1 ms total)
+
+[----------] 1 test from AotTransportTest
+[ RUN      ] AotTransportTest.TruncatedPacketsCloseReceivedDescriptors
+[       OK ] AotTransportTest.TruncatedPacketsCloseReceivedDescriptors (0 ms)
+[----------] 1 test from AotTransportTest (0 ms total)
+
+[----------] 13 tests from AotSelinuxTest
+[ RUN      ] AotSelinuxTest.ParsesBothGlobalModes
+[       OK ] AotSelinuxTest.ParsesBothGlobalModes (0 ms)
+[ RUN      ] AotSelinuxTest.MalformedModeIsNeverReportedDisabled
+[       OK ] AotSelinuxTest.MalformedModeIsNeverReportedDisabled (0 ms)
+[ RUN      ] AotSelinuxTest.MatchesExactFilesystemName
+[       OK ] AotSelinuxTest.MatchesExactFilesystemName (0 ms)
+[ RUN      ] AotSelinuxTest.DisabledRequiresConfirmedAbsence
+[       OK ] AotSelinuxTest.DisabledRequiresConfirmedAbsence (0 ms)
+[ RUN      ] AotSelinuxTest.HiddenOrUnmountedSelinuxFsIsUnknown
+[       OK ] AotSelinuxTest.HiddenOrUnmountedSelinuxFsIsUnknown (0 ms)
+[ RUN      ] AotSelinuxTest.PermissiveAndEnforcingUseTheReadableKernelValue
+[       OK ] AotSelinuxTest.PermissiveAndEnforcingUseTheReadableKernelValue (0 ms)
+[ RUN      ] AotSelinuxTest.PermissionDenialIsNotLackOfSupport
+[       OK ] AotSelinuxTest.PermissionDenialIsNotLackOfSupport (0 ms)
+[ RUN      ] AotSelinuxTest.IoAndParseFailuresAreUnknown
+[       OK ] AotSelinuxTest.IoAndParseFailuresAreUnknown (0 ms)
+[ RUN      ] AotSelinuxTest.InaccessibleRegistryDoesNotMeanDisabled
+[       OK ] AotSelinuxTest.InaccessibleRegistryDoesNotMeanDisabled (0 ms)
+[ RUN      ] AotSelinuxTest.ProbeDoesNotCacheAFormerModeOrAlterErrno
+[       OK ] AotSelinuxTest.ProbeDoesNotCacheAFormerModeOrAlterErrno (0 ms)
+[ RUN      ] AotSelinuxTest.LogsDescribeGlobalObservationWithoutPromisingDomainEnforcement
+[       OK ] AotSelinuxTest.LogsDescribeGlobalObservationWithoutPromisingDomainEnforcement (0 ms)
+[ RUN      ] AotSelinuxTest.LiveProbeAndStartupLogPreserveErrno
+[       OK ] AotSelinuxTest.LiveProbeAndStartupLogPreserveErrno (0 ms)
+[ RUN      ] AotSelinuxTest.AccessFailureLogsAreBoundedAndDoNotClaimSelinuxCausedIt
+[       OK ] AotSelinuxTest.AccessFailureLogsAreBoundedAndDoNotClaimSelinuxCausedIt (2 ms)
+[----------] 13 tests from AotSelinuxTest (2 ms total)
+
+[----------] 6 tests from AotBackgroundTest
+[ RUN      ] AotBackgroundTest.RejectsRootsWithoutCgroupV2
+[       OK ] AotBackgroundTest.RejectsRootsWithoutCgroupV2 (0 ms)
+[ RUN      ] AotBackgroundTest.CompilerSchedulingIsIdle
+[       OK ] AotBackgroundTest.CompilerSchedulingIsIdle (1 ms)
+[ RUN      ] AotBackgroundTest.ChildJoinsTopLevelIdleGroup
+[       OK ] AotBackgroundTest.ChildJoinsTopLevelIdleGroup (8 ms)
+[ RUN      ] AotBackgroundTest.CompileBudgetScalesWithInputAndFailures
+[       OK ] AotBackgroundTest.CompileBudgetScalesWithInputAndFailures (0 ms)
+[ RUN      ] AotBackgroundTest.RetryDelayGrowsToCap
+[       OK ] AotBackgroundTest.RetryDelayGrowsToCap (0 ms)
+[ RUN      ] AotBackgroundTest.CpuBudgetExhaustionIsReported
+[       OK ] AotBackgroundTest.CpuBudgetExhaustionIsReported (20782 ms)
+[----------] 6 tests from AotBackgroundTest (20793 ms total)
+
+[----------] Global test environment tear-down
+[==========] 76 tests from 6 test suites ran. (22402 ms total)
+[  PASSED  ] 74 tests.
+[  SKIPPED ] 2 tests, listed below:
+[  SKIPPED ] MappedAotTest.MoreThan64MiBOfCodeLoadsTheLastWindowOnDemand
+[  SKIPPED ] AotCrossExecTest.Child

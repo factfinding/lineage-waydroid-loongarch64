@@ -1,0 +1,97 @@
+17:37:17 published=231
+17:37:17 pid=83526 cpu=107 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.building-2GDgt9
+17:37:17 pid=83745 cpu=21 
+17:37:27 pid=83526 cpu=117 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.building-2GDgt9
+17:37:27 pid=83745 cpu=31 
+17:37:37 pid=83526 cpu=127 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.building-2GDgt9
+17:37:37 pid=83745 cpu=41 
+17:37:47 pid=83526 cpu=137 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.building-2GDgt9
+17:37:47 pid=83745 cpu=51 
+17:37:57 pid=83526 cpu=147 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.building-2GDgt9
+17:37:57 pid=83745 cpu=61 
+17:38:07 pid=83526 cpu=157 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.building-2GDgt9
+17:38:07 pid=83745 cpu=71 
+17:38:17 pid=83526 cpu=167 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.building-2GDgt9
+17:38:17 pid=83745 cpu=81 
+17:38:28 pid=83526 cpu=177 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.building-2GDgt9
+17:38:28 pid=83745 cpu=91 
+17:38:38 pid=83526 cpu=187 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.building-2GDgt9
+17:38:38 pid=83745 cpu=101 
+17:38:48 pid=83526 cpu=197 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.building-2GDgt9
+17:38:48 pid=83745 cpu=111 
+17:38:58 pid=83526 cpu=207 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.building-2GDgt9
+17:38:58 pid=83745 cpu=121 
+17:39:08 pid=83526 cpu=217 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.building-2GDgt9
+17:39:08 pid=83745 cpu=131 
+17:39:18 pid=83526 cpu=227 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.building-2GDgt9
+17:39:18 pid=83745 cpu=141 
+17:39:28 pid=83526 cpu=237 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.building-2GDgt9
+17:39:28 pid=83745 cpu=151 
+17:39:38 pid=83526 cpu=247 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.building-2GDgt9
+17:39:38 pid=83745 cpu=161 
+17:39:48 pid=83526 cpu=257 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.building-2GDgt9
+17:39:48 pid=83745 cpu=171 
+17:39:58 pid=83526 cpu=267 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.building-2GDgt9
+17:39:58 pid=83745 cpu=181 
+17:40:08 pid=83526 cpu=277 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.building-2GDgt9
+17:40:08 pid=83745 cpu=191 
+17:40:18 pid=83526 cpu=287 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.building-2GDgt9
+17:40:18 pid=83745 cpu=201 
+17:40:28 pid=83526 cpu=297 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.building-2GDgt9
+17:40:28 pid=83745 cpu=211 
+17:40:38 pid=83745 cpu=221 
+17:40:48 pid=83745 cpu=232 
+17:40:58 pid=83745 cpu=242 
+17:41:08 pid=84329 cpu=5 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.snapshot-j1jsPo
+17:41:08 pid=84333 cpu=2 ~~MQLpzxlgIyrUbSN41XEFaw==/com.rovio.baba-7aNdX5lLrG8ikBqM8mr0ig==/lib/arm64/libil2cpp.so
+17:41:18 pid=84329 cpu=15 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.snapshot-j1jsPo
+17:41:18 pid=84333 cpu=12 ~~MQLpzxlgIyrUbSN41XEFaw==/com.rovio.baba-7aNdX5lLrG8ikBqM8mr0ig==/lib/arm64/libil2cpp.so
+17:41:29 pid=84329 cpu=25 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.snapshot-j1jsPo
+17:41:29 pid=84333 cpu=22 ~~MQLpzxlgIyrUbSN41XEFaw==/com.rovio.baba-7aNdX5lLrG8ikBqM8mr0ig==/lib/arm64/libil2cpp.so
+17:41:39 pid=84329 cpu=35 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.snapshot-j1jsPo
+17:41:39 pid=84333 cpu=32 ~~MQLpzxlgIyrUbSN41XEFaw==/com.rovio.baba-7aNdX5lLrG8ikBqM8mr0ig==/lib/arm64/libil2cpp.so
+17:41:49 pid=84329 cpu=45 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.snapshot-j1jsPo
+17:41:49 pid=84333 cpu=42 ~~MQLpzxlgIyrUbSN41XEFaw==/com.rovio.baba-7aNdX5lLrG8ikBqM8mr0ig==/lib/arm64/libil2cpp.so
+17:41:59 pid=84329 cpu=55 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.snapshot-j1jsPo
+17:41:59 pid=84333 cpu=52 ~~MQLpzxlgIyrUbSN41XEFaw==/com.rovio.baba-7aNdX5lLrG8ikBqM8mr0ig==/lib/arm64/libil2cpp.so
+17:42:09 pid=84329 cpu=65 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.snapshot-j1jsPo
+17:42:09 pid=84333 cpu=62 ~~MQLpzxlgIyrUbSN41XEFaw==/com.rovio.baba-7aNdX5lLrG8ikBqM8mr0ig==/lib/arm64/libil2cpp.so
+17:42:19 pid=84329 cpu=75 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.snapshot-j1jsPo
+17:42:19 pid=84333 cpu=72 ~~MQLpzxlgIyrUbSN41XEFaw==/com.rovio.baba-7aNdX5lLrG8ikBqM8mr0ig==/lib/arm64/libil2cpp.so
+17:42:29 pid=84329 cpu=85 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.snapshot-j1jsPo
+17:42:29 pid=84333 cpu=82 ~~MQLpzxlgIyrUbSN41XEFaw==/com.rovio.baba-7aNdX5lLrG8ikBqM8mr0ig==/lib/arm64/libil2cpp.so
+17:42:39 pid=84329 cpu=95 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.snapshot-j1jsPo
+17:42:39 pid=84333 cpu=92 ~~MQLpzxlgIyrUbSN41XEFaw==/com.rovio.baba-7aNdX5lLrG8ikBqM8mr0ig==/lib/arm64/libil2cpp.so
+17:42:49 pid=84329 cpu=105 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.snapshot-j1jsPo
+17:42:49 pid=84333 cpu=102 ~~MQLpzxlgIyrUbSN41XEFaw==/com.rovio.baba-7aNdX5lLrG8ikBqM8mr0ig==/lib/arm64/libil2cpp.so
+17:42:59 pid=84329 cpu=115 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.snapshot-j1jsPo
+17:42:59 pid=84333 cpu=112 ~~MQLpzxlgIyrUbSN41XEFaw==/com.rovio.baba-7aNdX5lLrG8ikBqM8mr0ig==/lib/arm64/libil2cpp.so
+17:43:09 pid=84329 cpu=125 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.snapshot-j1jsPo
+17:43:09 pid=84333 cpu=122 ~~MQLpzxlgIyrUbSN41XEFaw==/com.rovio.baba-7aNdX5lLrG8ikBqM8mr0ig==/lib/arm64/libil2cpp.so
+17:43:19 pid=84329 cpu=135 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.snapshot-j1jsPo
+17:43:19 pid=84333 cpu=132 ~~MQLpzxlgIyrUbSN41XEFaw==/com.rovio.baba-7aNdX5lLrG8ikBqM8mr0ig==/lib/arm64/libil2cpp.so
+17:43:29 pid=84329 cpu=145 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.snapshot-j1jsPo
+17:43:29 pid=84333 cpu=142 ~~MQLpzxlgIyrUbSN41XEFaw==/com.rovio.baba-7aNdX5lLrG8ikBqM8mr0ig==/lib/arm64/libil2cpp.so
+17:43:39 pid=84329 cpu=155 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.snapshot-j1jsPo
+17:43:39 pid=84333 cpu=152 ~~MQLpzxlgIyrUbSN41XEFaw==/com.rovio.baba-7aNdX5lLrG8ikBqM8mr0ig==/lib/arm64/libil2cpp.so
+17:43:49 pid=84329 cpu=165 /data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.snapshot-j1jsPo
+17:43:49 pid=84333 cpu=162 ~~MQLpzxlgIyrUbSN41XEFaw==/com.rovio.baba-7aNdX5lLrG8ikBqM8mr0ig==/lib/arm64/libil2cpp.so
+17:43:59 published=232
+largest artifacts (MiB, mtime):
+  614 17:41
+  489 16:58
+  385 16:35
+  344 17:12
+  294 17:23
+  254 17:21
+  229 17:02
+  219 16:50
+newest artifacts (MiB, mtime):
+  614.2 17:41:05.0248047480
+  0.1 17:36:55.8221776830
+  16.0 17:36:55.6491747530
+  5.0 17:36:50.4490863310
+  15.9 17:36:48.2190481960
+  0.5 17:36:36.9458533690
+building 419547816 17:43 /home/noctis/.local/share/waydroid/data/misc/berberis-aot/private-10142-5982f2494848399b9ed76e81a14c759da05b136f6193654de6e7bff54f9fc601/.building-vzdfXr
+building 301610088 17:43 /home/noctis/.local/share/waydroid/data/misc/berberis-aot/.building-WJ8Cq8
