@@ -216,6 +216,17 @@ VARIANTS.update({
                                                 'BERBERIS_CALL_INLINING=1',
                                                 'LD_LIBRARY_PATH=/data/local/tmp/tg-inline']),
 })
+# Production switches since 2026-11-15 13:51 (library 40c00141), pinned.
+PRODUCTION_20261115 = PRODUCTION_20261114D + ['BERBERIS_DEFERRED_FPSR_FLAGS=1']
+VARIANTS.update({
+    'cur7': ('aarch64', PRODUCTION_20261115),
+    # Native FZ candidate in /data/local/tmp/tg-fz (2026-11-15), switch pinned
+    # off and on; the kernels run with FZ clear.
+    'fz0': ('aarch64', PRODUCTION_20261115 + ['BERBERIS_NATIVE_FZ=0',
+                                              'LD_LIBRARY_PATH=/data/local/tmp/tg-fz']),
+    'fz1': ('aarch64', PRODUCTION_20261115 + ['BERBERIS_NATIVE_FZ=1',
+                                              'LD_LIBRARY_PATH=/data/local/tmp/tg-fz']),
+})
 PERF_EVENTS = 'instructions,cycles,branch-misses'
 # Development screening set: FP-bound, memory-bound, call-heavy and integer
 # kernels, one round (~5 min for two translated variants). Use the full set

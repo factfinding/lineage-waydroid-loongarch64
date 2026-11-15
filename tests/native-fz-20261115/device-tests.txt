@@ -1,0 +1,19 @@
+== test-default.log
+FPSR_FLAGS runs interpreted/mixed=33 baseline=1000 (mismatches 0) optimized=1967
+[==========] 1 test from 1 test suite ran. (77 ms total)
+[  PASSED  ] 1 test.
+[==========] 1 test from 1 test suite ran. (84 ms total)
+[  PASSED  ] 1 test.
+[==========] 1 test from 1 test suite ran. (84 ms total)
+[  PASSED  ] 1 test.
+[==========] 1 test from 1 test suite ran. (89 ms total)
+[  PASSED  ] 1 test.
+DEFERRED_FPSR_FLAGS bytes deferred=22092 folding=22072 ufc_only=0
+== test-fz-env.log
+FPSR_FLAGS runs interpreted/mixed=33 baseline=1000 (mismatches 0) optimized=1967
+DEFERRED_FPSR_FLAGS bytes deferred=22092 folding=22072 ufc_only=0
+NATIVE_FZ lazy=1 deferred=0 executions=851968 bytes native=165544 exact=143908
+NATIVE_FZ lazy=0 deferred=0 executions=851968 bytes native=165916 exact=143908
+NATIVE_FZ lazy=1 deferred=1 executions=851968 bytes native=161936 exact=143908
+[==========] 113 tests from 5 test suites ran. (13761 ms total)
+[  PASSED  ] 109 tests.

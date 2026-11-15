@@ -1,0 +1,29 @@
+8a8ab7f9068d83f887b3f93d568d758148e7e3ca205b82be85566e5288855fe9  /data/local/tmp/tg-fz/libberberis_arm64.so
+pausing AOT: 51352 60657 
+== deployed round 1
+fz=0 vector 0.61 ns/elem scalar 4.28 ns/elem (1.02408 12184.9)
+fz=1 vector 4.26 ns/elem scalar 6.24 ns/elem (1.02408 12184.9)
+== fzoff round 1
+fz=0 vector 0.61 ns/elem scalar 4.45 ns/elem (1.02408 12184.9)
+fz=1 vector 4.28 ns/elem scalar 6.22 ns/elem (1.02408 12184.9)
+== fzon round 1
+fz=0 vector 0.61 ns/elem scalar 4.45 ns/elem (1.02408 12184.9)
+fz=1 vector 1.68 ns/elem scalar 4.83 ns/elem (1.02408 12184.9)
+== deployed round 2
+fz=0 vector 0.61 ns/elem scalar 4.51 ns/elem (1.02408 12184.9)
+fz=1 vector 4.27 ns/elem scalar 6.22 ns/elem (1.02408 12184.9)
+== fzoff round 2
+fz=0 vector 0.61 ns/elem scalar 4.44 ns/elem (1.02408 12184.9)
+fz=1 vector 4.27 ns/elem scalar 6.22 ns/elem (1.02408 12184.9)
+== fzon round 2
+fz=0 vector 0.61 ns/elem scalar 4.40 ns/elem (1.02408 12184.9)
+fz=1 vector 1.66 ns/elem scalar 4.82 ns/elem (1.02408 12184.9)
+== deployed round 3
+fz=0 vector 0.61 ns/elem scalar 4.25 ns/elem (1.02408 12184.9)
+fz=1 vector 4.26 ns/elem scalar 6.22 ns/elem (1.02408 12184.9)
+== fzoff round 3
+fz=0 vector 0.61 ns/elem scalar 4.42 ns/elem (1.02408 12184.9)
+fz=1 vector 4.26 ns/elem scalar 6.23 ns/elem (1.02408 12184.9)
+== fzon round 3
+fz=0 vector 0.61 ns/elem scalar 4.38 ns/elem (1.02408 12184.9)
+fz=1 vector 1.66 ns/elem scalar 4.83 ns/elem (1.02408 12184.9)

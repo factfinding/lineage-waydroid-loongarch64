@@ -1,0 +1,18 @@
+fz-scalar: rounds=3 base=fz0 library=40c0014128846e1f
+case                      native s    fz0 x            cur7             fz1
+fft                         0.1936     4.62     0.999 i1.00     1.004 i1.00
+sor                         0.1383     1.66     0.998 i1.00     1.009 i1.01
+lu                          0.0974     4.05     1.004 i1.00     1.011 i1.01
+sparse                      0.1111     3.75     0.989 i1.00     0.999 i1.00
+montecarlo                  0.0191     5.45     0.993 i1.00     0.993 i1.00
+ControlLoops-flt            0.5309     2.98     0.997 i1.00     0.996 i1.00
+ControlLoops-dbl            0.5560     2.83     1.003 i1.00     0.996 i1.00
+Reductions-flt              0.5746     2.84     1.000 i1.00     0.999 i1.00
+Reductions-dbl              0.5757     2.66     1.002 i1.00     1.001 i1.00
+IndirectAddressing-flt      0.0599     3.24     0.998 i1.00     1.001 i1.00
+IndirectAddressing-dbl      0.0646     3.05     1.000 i1.00     0.998 i1.00
+bullet-fall                 0.2504     3.84     1.001 i1.00     0.995 i1.00
+bullet-ragdolls             0.1454     4.22     0.999 i1.00     1.006 i1.00
+lzma                        0.1334     3.39     0.999 i1.00     1.011 i1.00
+cur7     geomean 0.999  min 0.989  max 1.004  cases 14
+fz1      geomean 1.001  min 0.993  max 1.011  cases 14
