@@ -1,0 +1,32 @@
+PASS reconcile with the real inventory
+PASS status reports selected + paused
+PASS selected mode with no app on queues nothing
+PASS apps mapped to package names: 186 of 186
+PASS JIT cache sizes for 35 apps
+target: com.example.dav1dprobe {'package': 'com.example.dav1dprobe', 'uids': [10138], 'policy': 'default', 'compile': False, 'sources': 2, 'jobs': 2, 'published': 0, 'bytes': 0, 'queued': 0, 'failed': 0, 'no_entry': 0, 'private_artifacts': 0, 'private_bytes': 0, 'failures': []}
+PASS app on
+PASS paused: no job starts after app on
+PASS app on queues its jobs first (priority=2)
+PASS resume
+after resume: {'package': 'com.example.dav1dprobe', 'uids': [10138], 'policy': 'on', 'compile': True, 'sources': 2, 'jobs': 2, 'published': 2, 'bytes': 143821344, 'queued': 0, 'failed': 0, 'no_entry': 0, 'private_artifacts': 0, 'private_bytes': 0, 'failures': []}
+PASS app on: artifacts published
+PASS selected mode: other apps stay unqueued
+clear: {'aot': {'ok': True, 'package': 'com.example.dav1dprobe', 'sources': 2, 'shared': 0, 'artifacts': 2, 'bytes': 143821344, 'private_bytes': 0}, 'jit': None}
+PASS clear removes the app's artifacts
+PASS status shows the cleared app empty
+PASS rebuild accepted
+PASS rebuild compiles the app again
+PASS app off
+PASS mode all
+PASS mode all queues everything (1024)
+FAIL pause stops the running job
+PASS an override for an uninstalled package is kept
+PASS clear of an unknown package is refused
+PASS invalid mode is refused
+policy file:
+BERBERIS-AOT-POLICY-1
+mode all
+paused yes
+app com.invalid.unknownpkg on
+
+FAILURES: ['pause stops the running job']
