@@ -1,0 +1,62 @@
+2b02e439be4dac6d4ba5b79859e44cd5d337349e57fa6b65258a03dc14e8a6ab  /home/noctis/waydroid-desktop_0.3.0_aosc_loongarch64.deb
+W: Failed to fetch https://repo.aosc.io/anthon/debs/dists/stable/InRelease  SSL connection failed: error:0A000126:SSL routines::unexpected eof while reading / Success [IP: 198.18.0.76 443]
+W: Some index files failed to download. They have been ignored, or old ones used instead.
+Inst seatd (0.8.0 AOSC OS:stable [loongarch64])
+Inst libliftoff (0.5.0 AOSC OS:stable [loongarch64])
+Inst xcb-proto (1:1.17.0-1 AOSC OS:stable [all])
+Inst xcb-util-errors (1.0.1 AOSC OS:stable [loongarch64])
+Inst wlroots (0.20.2-1 AOSC OS:stable [loongarch64])
+Inst swaybg (1.2.2 AOSC OS:stable [loongarch64])
+Inst sway (1.12 AOSC OS:stable [loongarch64])
+Inst aml (1.0.0 AOSC OS:stable [loongarch64])
+Inst neatvnc (1.0.1 AOSC OS:stable [loongarch64])
+Inst wayvnc (0.10.1 AOSC OS:stable [loongarch64])
+Inst waydroid-desktop (0.3.0 local-deb [loongarch64])
+Conf seatd (0.8.0 AOSC OS:stable [loongarch64])
+Conf libliftoff (0.5.0 AOSC OS:stable [loongarch64])
+Conf xcb-proto (1:1.17.0-1 AOSC OS:stable [all])
+Conf xcb-util-errors (1.0.1 AOSC OS:stable [loongarch64])
+Conf wlroots (0.20.2-1 AOSC OS:stable [loongarch64])
+Conf swaybg (1.2.2 AOSC OS:stable [loongarch64])
+Conf sway (1.12 AOSC OS:stable [loongarch64])
+Conf aml (1.0.0 AOSC OS:stable [loongarch64])
+Conf neatvnc (1.0.1 AOSC OS:stable [loongarch64])
+Conf wayvnc (0.10.1 AOSC OS:stable [loongarch64])
+Conf waydroid-desktop (0.3.0 local-deb [loongarch64])
+attempt 1 failed
+apt exit=0
+Processing triggers for systemd (1:259-9) ...
+Reloading systemd manager configuration ...
+Processing triggers for gtk-update-icon-cache (4.22.1-2) ...
+Updating GTK icon cache ...
+gtk-update-icon-cache: Cache file created successfully.
+sway 1.12 loongarch64 install ok installed
+waydroid 1.6.3-2~pre20260811T115957Z all install ok installed
+waydroid-desktop 0.3.0 loongarch64 install ok installed
+wayvnc 0.10.1 loongarch64 install ok installed
+weston   unknown ok not-installed
+-rwxr-xr-x 1 root root  262 Nov 15 20:36 /usr/libexec/waydroid-desktop-berberis
+-rwxr-xr-x 1 root root  129 Nov 15 20:36 /usr/libexec/waydroid-desktop-bridge
+-rwxr-xr-x 1 root root  263 Nov 15 20:36 /usr/libexec/waydroid-desktop-helper
+-rw-r--r-- 1 root root 2667 Nov 15 20:36 /usr/share/polkit-1/actions/io.github.factfinding.WaydroidDesktop.policy
+  implicit active:   yes
+  annotation:        org.freedesktop.policykit.exec.path -> /usr/libexec/waydroid-desktop-berberis
+  annotation:        org.freedesktop.policykit.exec.argv1 -> status
+  implicit active:   auth_admin_keep
+  annotation:        org.freedesktop.policykit.exec.argv1 -> manage
+== helper status (as root, the way pkexec runs it)
+mode all apps 186 queue {'priority': 0, 'jobs': 1024, 'retries': 0} jit apps 35
+== helper rejects free-form arguments
+{"error": "无效的 Android 包名"}
+exit=1
+== doctor as the desktop user
+arch ok loongarch64
+distro ok AOSC OS (14.0.1)
+pages ok 4096 字节；满足 4 KiB 要求
+syscalls ok stat / rlimit 兼容调用实际检查通过
+binder ok 三个 Binder 设备的协议检查通过（版本 8）
+container ok 命名空间、cgroups、seccomp filter 已启用
+systemd ok systemd 正在运行
+storage ok 186.8 GiB 可用；首次安装至少需要 8 GiB
+graphics fix 安装 Weston；X11 桌面启动时自动创建嵌套 Wayland 会话
+runtime ok 已找到支持 LoongArch64 的 Waydroid；现有 Android 数据保留

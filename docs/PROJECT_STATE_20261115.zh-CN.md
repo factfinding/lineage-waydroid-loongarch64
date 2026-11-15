@@ -2,8 +2,13 @@
 
 这份交接只记录 11-15 的变化，其余内容以 `PROJECT_STATE_20261114.zh-CN.md` 为准。
 
-## 1. 设备状态：18:15 部署了 `87859519`（AOT 编译预算与重试），之前 16:13 部署了 `8a8ab7f9`（FZ 原生化），13:51 部署了 `40c00141`
+## 1. 设备状态：20:48 部署了 `eed51b80`（AOT 入口发现、编译策略和控制接口），之前 18:15 部署了 `87859519`（AOT 编译预算与重试），之前 16:13 部署了 `8a8ab7f9`（FZ 原生化），13:51 部署了 `40c00141`
 
+- **20:48 部署**（用户批准）：库 `eed51b80…`（Berberis `42f77864`）替换 `87859519`，开关没有变化。
+  - 库备份在 `/var/lib/waydroid/deploy-backups/20261115-204850-aot-control/`。启动用了 65 秒，崩溃缓冲区为空。
+  - 系统 AOT 再次重建。没有写策略文件，所以模式是 all。`berberis_aot ctl status` 在正在运行的 broker 上可用。
+  - 同时用 apt-get 安装了 waydroid-desktop 0.3.0 的 AOSC 包，附带安装了 sway、wayvnc 等依赖，没有删除任何包。
+  - 翻译缓存页还要在图形会话里确认。
 - **18:15 部署**（用户批准）：库 `87859519…`（Berberis `6daf5bc1`）替换 `8a8ab7f9`，开关没有变化，仍是 19 个。
   - 库备份在 `/var/lib/waydroid/deploy-backups/20261115-181523-aot-retry/`。
   - 启动用了 63 秒，崩溃缓冲区为空。
@@ -65,7 +70,7 @@
 - 设备上 `*Aot*` 测试 78 项通过。候选库能编译 YouTube 的两个小库，皇室战争的 Dart 快照以退出码 3 结束。
 - 详见 `tests/aot-roots-20261115/`。
 
-最后加了 AOT 编译策略和控制接口（Berberis `42f77864`，没有开关，**未部署**，候选库 `eed51b80`，同时包含 `b7ac0b1b`）：
+最后加了 AOT 编译策略和控制接口（Berberis `42f77864`，没有开关，库 `eed51b80`，同时包含 `b7ac0b1b`，**20:48 已部署**，waydroid-desktop 也已安装，见第 1 节）：
 
 - `<store>/policy` 保存全局模式（all / selected）、单个应用的开关和暂停状态，换库后仍然保留。
 - `berberis_aot ctl status|mode|pause|resume|app|clear|rebuild` 可以按应用查看、清理和重建 AOT 与 JIT 缓存。
@@ -85,7 +90,7 @@
 1. ~~部署 `40c00141` 并持久化 `deferred_fpsr_flags`~~：已于 13:51 完成，见第 1 节。等 AOT 重建完，在设备空闲时复测 Geekbench；需要时再跑应用冒烟测试。
 2. ~~部署 `8a8ab7f9` 并持久化 `native_fz`~~：已于 16:13 完成。等设备空闲时，在部署后的系统上复测 FZ 小程序和 Geekbench（它的部分负载打开 FZ）。
 3. ~~部署 AOT 编译预算与重试~~：已于 18:15 部署 `87859519`。接下来要看大库的产物有没有陆续发布、`.fail` 文件和 logcat 里的失败记录；顺带核实 Chrome 是否只用解压副本，如果是，系统 AOT 为它的 `base.apk` 编的那份可以跳过。
-4. 部署 `eed51b80`（AOT 入口发现加控制接口，需要用户批准）。可以先在仓库里放好 `policy`（`mode selected` 加上关注的应用），重建就只覆盖这些应用。随后在设备上安装 waydroid-desktop 的 AOSC 包，在图形会话里检查翻译缓存页。
+4. ~~部署 `eed51b80` 并安装 waydroid-desktop~~：已于 20:48 完成。接下来在图形会话里检查翻译缓存页，并按需要把模式改成 selected、标记关注的应用。
 5. 内联：先用热点转储查清 Reductions 和 ControlLoops 的退化，再加成本模型；之后支持 PLT/GOT 目标和 AOT（见 `tests/inline-20261115/` 第 4 节）。
 6. 解释器补上 FPSR 异常位的累计，例如在 MRS FPSR 时镜像宿主 FCSR 的 Flags，和 x86 的做法一样。
 7. 11-14 交接里其余各项不变。

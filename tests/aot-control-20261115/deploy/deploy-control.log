@@ -1,0 +1,25 @@
+candidate eed51b80b0372f1fda5c48b8c6994e52e1a9e874404d86383647af872b505323
+before: published system artifacts 911
+Session:	STOPPED
+Vendor type:	MAINLINE
+7:backup=/var/lib/waydroid/deploy-backups/$(date +%Y%m%d-%H%M%S)-aot-control
+Sun Nov 15 20:48:50 CST 2026
+DEPLOY_BACKUP=/var/lib/waydroid/deploy-backups/20261115-204850-aot-control
+8785951919bd65a7709a86a2dd0982e4ee0e14795b1069f6edba075f899dfcac  /var/lib/waydroid/deploy-backups/20261115-204850-aot-control/libberberis_arm64.so
+eed51b80b0372f1fda5c48b8c6994e52e1a9e874404d86383647af872b505323  /home/noctis/libberberis_arm64-candidate.so
+eed51b80b0372f1fda5c48b8c6994e52e1a9e874404d86383647af872b505323  /var/lib/waydroid/overlay_rw/system/system/lib64/libberberis_arm64.so
+boot_completed after 65 s
+32
+7ffca7e20000-7ffca7e87000 r--p 00000000 00:44 13762775                   /system/lib64/libberberis_arm64.so
+7ffca7e20000-7ffca7e87000 r--p 00000000 00:44 13762775                   /system/lib64/libberberis_arm64.so
+eed51b80b0372f1fda5c48b8c6994e52e1a9e874404d86383647af872b505323  /var/lib/waydroid/overlay_rw/system/system/lib64/libberberis_arm64.so
+11-15 20:50:19.006   201   201 I berberis: berberis-aot: reconciled sources=1462 priority=0 queued=1024 retries=0
+worker 108248 /system/bin/berberis_aot_worker worker 5 6 432345163721867135 122879 0 0 0 300 7
+0::/lxc.payload.waydroid/berberis_aot
+pid 108248's current scheduling policy: SCHED_IDLE
+worker 110842 /system/bin/berberis_aot_worker private-snapshot 15 5 7
+0::/lxc.payload.waydroid/berberis_aot
+pid 110842's current scheduling policy: SCHED_OTHER
+done
+== control interface on the deployed broker
+mode all paused False apps 186 store {'bytes': 0, 'artifacts': 0, 'private_bytes': 16125136, 'failure_records': 0, 'free': 203675291648} queue {'priority': 0, 'jobs': 1024, 'retries': 0} active /data/app/~~KbHjNz616f9NziJcGkf5sw==/com.tencent.mobileqq-smuzXZaEJIup1yFsIPxLWg==/lib/arm64/libMSFKernel.so jit apps 35
