@@ -65,3 +65,12 @@
   - `FastEstimateWithinArmEstimateError`：10 种形式，6 种 FPCR，各 4096 组输入。14 万个特殊通道完全相同，18.7 万个普通通道与 ARM 估算值相差不超过 2^-7，FPSR 除 IXC/UFC/OFC 外完全相同。
 - 完整设备测试：共 4450 项，4427 项通过，跳过 23 项，0 项失败。
 - 第一版有一个问题：64 位向量的估算会清零高半部，`vfrecip(0)` 因此多报 DZC。现在改成复制低半部，高半部只会报出客户机本来就有的标志。
+
+## 部署（2026-11-17 23:01，用户批准）
+
+- 库 `23986649`（Berberis `89db3bb4`，同时包含 `35bccfd7` 和 `125878d6`）。
+- `berberis.native_fp_step = 1` 写入 `waydroid.cfg` 和 `waydroid_base.prop`，持久化开关共 20 个。`fast_estimate`、`fast_nan`、`fz_ignore` 不设置，即默认开启。
+- waydroid-desktop 0.6.0 覆盖安装 0.4.1。
+- 备份：`deploy-backups/20261117-230119-fp-estimate/`（库 `0402c206` 和部署前的两个配置文件）、`deploy-backups/20261117-230119-native-fp-step-switches/`。
+- 检查：启动 79 s，zygote64/system_server 已映射新库，崩溃缓冲区为空。部署后探针的校验和与“step + estimate”一致（`post-deploy-probe.txt`，当时开机后负载约 28，耗时偏高）。
+- 部署脚本和日志在 `deploy/`。

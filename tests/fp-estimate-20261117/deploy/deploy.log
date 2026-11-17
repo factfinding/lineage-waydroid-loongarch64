@@ -1,0 +1,71 @@
+library 23986649d4303a4222db522b82b92f7d71c0be503b4925749f4b20fe43e19200
+foreground before:       topResumedActivity=ActivityRecord{122356201 u0 com.android.launcher3/.uioverrides.QuickstepLauncher t17}
+Session:	STOPPED
+Tue Nov 17 23:01:19 CST 2026
+{
+  "time": "2026-11-17T23:01:19.287829+08:00",
+  "backup": "/var/lib/waydroid/deploy-backups/20261117-230119-native-fp-step-switches",
+  "added": {
+    "berberis.native_fp_step": "1"
+  },
+  "sha256": {
+    "waydroid.cfg.before": "f6d943e8c0d37f1ce489e3b9b0b1480c701b9830eb4037fc0d9bd03288a34a18",
+    "waydroid.cfg.after": "4e3bea5bdc1e51ac25950c852b96c4be1b3ec2c6531d28a78eefe09e0366c4e8",
+    "waydroid_base.prop.before": "5a9bd445a5928f8cc5c0d3d2a354f7c3ac24ef6303a3f233c212bd19d8de4576",
+    "waydroid_base.prop.after": "977dd1ca5fa47e255962ce1a0467309764eb2a9cec3477dcdf51ea8751af4aaf"
+  },
+  "stat_after": {
+    "/var/lib/waydroid/waydroid.cfg": "0o644 uid=0 gid=0",
+    "/var/lib/waydroid/waydroid_base.prop": "0o644 uid=0 gid=0"
+  },
+  "live_props": {
+    "berberis.native_fp_step": "",
+    "berberis.unified_native": ""
+  }
+}
+--- waydroid.cfg.before
++++ waydroid.cfg
+@@ -49,4 +49,5 @@
+ berberis.chained_fp_mode = 1
+ berberis.deferred_fpsr_flags = 1
+ berberis.native_fz = 1
++berberis.native_fp_step = 1
+ 
+--- waydroid_base.prop.before
++++ waydroid_base.prop
+@@ -47,3 +47,4 @@
+ berberis.chained_fp_mode=1
+ berberis.deferred_fpsr_flags=1
+ berberis.native_fz=1
++berberis.native_fp_step=1
+DEPLOY_BACKUP=/var/lib/waydroid/deploy-backups/20261117-230119-fp-estimate
+0402c206bbec3780740790d8a4228d6554b65dd3737cd99f56f854480ae956b5  /var/lib/waydroid/deploy-backups/20261117-230119-fp-estimate/libberberis_arm64.so
+23986649d4303a4222db522b82b92f7d71c0be503b4925749f4b20fe43e19200  /var/lib/waydroid/overlay_rw/system/system/lib64/libberberis_arm64.so
+boot_completed after 79 s
+7ffc9a61c000-7ffc9a684000 r--p 00000000 00:44 13762775                   /system/lib64/libberberis_arm64.so
+7ffc9a61c000-7ffc9a684000 r--p 00000000 00:44 13762775                   /system/lib64/libberberis_arm64.so
+berberis.native_fp_step=[1]
+berberis.fast_estimate=[]
+berberis.fast_nan=[]
+berberis.fz_ignore=[]
+berberis.native_fp=[1]
+(empty fast_estimate/fast_nan/fz_ignore = default on)
+3086dde9147599189a985e3883e3d8427145fa8af8d0af644587e7ae72031f86  /home/noctis/waydroid-desktop_0.6.0_aosc_loongarch64.deb
+Inst waydroid-desktop [0.4.1] (0.6.0 local-deb [loongarch64])
+Conf waydroid-desktop (0.6.0 local-deb [loongarch64])
+Processing triggers for gtk-update-icon-cache (4.22.1-2) ...
+Updating GTK icon cache ...
+gtk-update-icon-cache: Cache file created successfully.
+waydroid-desktop 0.6.0 loongarch64 install ok installed
+== helper status reports FZ, NaN and estimate settings
+aot mode selected fz {'global': None, 'apps': {}} nan {'global': None, 'apps': {}} estimate {'global': None, 'apps': {}}
+== round trip on a dummy package leaves the configuration unchanged
+fz_ignore: live=0 cfg=1 prop=1
+fast_nan: live=0 cfg=1 prop=1
+fast_estimate: live=0 cfg=1 prop=1
+before 4e3bea5bdc1e51ac 977dd1ca5fa47e25 
+after  4e3bea5bdc1e51ac 977dd1ca5fa47e25 
+config unchanged
+== helper rejects free-form arguments
+estimate on exit=1
+done

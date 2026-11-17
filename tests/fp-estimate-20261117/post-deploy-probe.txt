@@ -1,0 +1,5 @@
+rsqrte + 2 frsqrts      10.74 ns/elem  max_err=    0.96 ulp  sum=67170a90
+recpe + 2 frecps         4.54 ns/elem  max_err=    0.66 ulp  sum=4d74dd68
+rsqrte only              3.98 ns/elem  max_err=    1.38 ulp  sum=6b5ed9f2
+recpe only               2.47 ns/elem  max_err=    0.50 ulp  sum=a30c6656
+1/sqrt (div, sqrt)       4.20 ns/elem  max_err=    1.38 ulp  sum=6b5ed9f2
