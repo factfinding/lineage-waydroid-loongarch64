@@ -1,0 +1,62 @@
+candidate ba20b063; load 3.80 4.16 4.15 4/2548 62522
+== round 1: deployed library (production switches)
+rsqrte + 2 frsqrts      30.42 ns/elem  max_err=    1.78 ulp  sum=96f1a781
+recpe + 2 frecps        32.25 ns/elem  max_err=    1.41 ulp  sum=7e828399
+rsqrte only              9.20 ns/elem  max_err=45920.15 ulp  sum=bd7a0000
+recpe only               7.67 ns/elem  max_err=44587.76 ulp  sum=f1270000
+1/sqrt (div, sqrt)       3.95 ns/elem  max_err=    1.38 ulp  sum=6b5ed9f2
+== round 1: candidate, step off, estimate exact
+rsqrte + 2 frsqrts      32.38 ns/elem  max_err=    1.78 ulp  sum=96f1a781
+recpe + 2 frecps        28.12 ns/elem  max_err=    1.41 ulp  sum=7e828399
+rsqrte only              7.31 ns/elem  max_err=45920.15 ulp  sum=bd7a0000
+recpe only               8.80 ns/elem  max_err=44587.76 ulp  sum=f1270000
+1/sqrt (div, sqrt)       3.89 ns/elem  max_err=    1.38 ulp  sum=6b5ed9f2
+== round 1: candidate, native_fp_step=1, estimate exact
+rsqrte + 2 frsqrts      12.82 ns/elem  max_err=    1.78 ulp  sum=96f1a781
+recpe + 2 frecps        11.73 ns/elem  max_err=    1.41 ulp  sum=7e828399
+rsqrte only              6.99 ns/elem  max_err=45920.15 ulp  sum=bd7a0000
+recpe only               8.76 ns/elem  max_err=44587.76 ulp  sum=f1270000
+1/sqrt (div, sqrt)       3.90 ns/elem  max_err=    1.38 ulp  sum=6b5ed9f2
+== round 1: candidate, native_fp_step=1, fast_estimate=1
+rsqrte + 2 frsqrts       7.05 ns/elem  max_err=    0.96 ulp  sum=67170a90
+recpe + 2 frecps         3.27 ns/elem  max_err=    0.66 ulp  sum=4d74dd68
+rsqrte only              3.96 ns/elem  max_err=    1.38 ulp  sum=6b5ed9f2
+recpe only               1.84 ns/elem  max_err=    0.50 ulp  sum=a30c6656
+1/sqrt (div, sqrt)       3.83 ns/elem  max_err=    1.38 ulp  sum=6b5ed9f2
+== round 1: candidate, step off, fast_estimate=1
+rsqrte + 2 frsqrts      28.63 ns/elem  max_err=    0.96 ulp  sum=67170a90
+recpe + 2 frecps        24.26 ns/elem  max_err=    0.66 ulp  sum=4d74dd68
+rsqrte only              3.66 ns/elem  max_err=    1.38 ulp  sum=6b5ed9f2
+recpe only               1.95 ns/elem  max_err=    0.50 ulp  sum=a30c6656
+1/sqrt (div, sqrt)       3.73 ns/elem  max_err=    1.38 ulp  sum=6b5ed9f2
+== round 2: deployed library (production switches)
+rsqrte + 2 frsqrts      33.05 ns/elem  max_err=    1.78 ulp  sum=96f1a781
+recpe + 2 frecps        31.67 ns/elem  max_err=    1.41 ulp  sum=7e828399
+rsqrte only              7.81 ns/elem  max_err=45920.15 ulp  sum=bd7a0000
+recpe only               8.14 ns/elem  max_err=44587.76 ulp  sum=f1270000
+1/sqrt (div, sqrt)       4.49 ns/elem  max_err=    1.38 ulp  sum=6b5ed9f2
+== round 2: candidate, step off, estimate exact
+rsqrte + 2 frsqrts      37.50 ns/elem  max_err=    1.78 ulp  sum=96f1a781
+recpe + 2 frecps        29.63 ns/elem  max_err=    1.41 ulp  sum=7e828399
+rsqrte only              8.41 ns/elem  max_err=45920.15 ulp  sum=bd7a0000
+recpe only               9.03 ns/elem  max_err=44587.76 ulp  sum=f1270000
+1/sqrt (div, sqrt)       4.30 ns/elem  max_err=    1.38 ulp  sum=6b5ed9f2
+== round 2: candidate, native_fp_step=1, estimate exact
+rsqrte + 2 frsqrts      18.23 ns/elem  max_err=    1.78 ulp  sum=96f1a781
+recpe + 2 frecps        18.98 ns/elem  max_err=    1.41 ulp  sum=7e828399
+rsqrte only             12.21 ns/elem  max_err=45920.15 ulp  sum=bd7a0000
+recpe only              14.67 ns/elem  max_err=44587.76 ulp  sum=f1270000
+1/sqrt (div, sqrt)       4.20 ns/elem  max_err=    1.38 ulp  sum=6b5ed9f2
+== round 2: candidate, native_fp_step=1, fast_estimate=1
+rsqrte + 2 frsqrts       7.10 ns/elem  max_err=    0.96 ulp  sum=67170a90
+recpe + 2 frecps         2.97 ns/elem  max_err=    0.66 ulp  sum=4d74dd68
+rsqrte only              3.52 ns/elem  max_err=    1.38 ulp  sum=6b5ed9f2
+recpe only               1.78 ns/elem  max_err=    0.50 ulp  sum=a30c6656
+1/sqrt (div, sqrt)       3.77 ns/elem  max_err=    1.38 ulp  sum=6b5ed9f2
+== round 2: candidate, step off, fast_estimate=1
+rsqrte + 2 frsqrts      27.56 ns/elem  max_err=    0.96 ulp  sum=67170a90
+recpe + 2 frecps        23.45 ns/elem  max_err=    0.66 ulp  sum=4d74dd68
+rsqrte only              3.55 ns/elem  max_err=    1.38 ulp  sum=6b5ed9f2
+recpe only               1.80 ns/elem  max_err=    0.50 ulp  sum=a30c6656
+1/sqrt (div, sqrt)       3.86 ns/elem  max_err=    1.38 ulp  sum=6b5ed9f2
+load 4.23 4.24 4.18 7/2548 62834
