@@ -1,0 +1,625 @@
+25 busy segments, 24 workloads in the result
+   MAIN tid 49742: 94% of samples; jit 80.6%  aot 16.4%  other 1.3%  lib 1.1%  bb 0.6%
+      bb    0.1%  berberis::RuntimeImageIdentity::RuntimeImageIdentity()::{lambda(dl_phdr_info*, unsigned long, void*)#1}::op...
+      bb    0.0%  berberis::Decoder<berberis::SemanticsPlayer<berberis::Interpreter> >::DecodeInstruction()
+      bb    0.0%  berberis::opt::AllocateNative(berberis::opt::Region const&, std::__1::span<unsigned int const, 184467440737...
+      bb    0.0%  std::__1::pair<std::__1::__tree_iterator<std::__1::__value_type<unsigned long, berberis::GuestCodeEntry>, s...
+      bb    0.0%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+      lib   0.4%  libc.so:memcpy
+      lib   0.2%  libc.so:memset
+      lib   0.2%  libc.so:[unknown]
+
+== Single-Core / File Compression: 46s (result 43s), 48060 samples, 18 threads
+   jit 76.0%  aot 15.4%  lib 3.9%  bb 2.4%  other 2.3%
+   bb     0.5%  berberis::TranslationCache::NeedsCachedRegion(unsigned long)
+   bb     0.4%  std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...
+   bb     0.3%  berberis::PersistentCodeCache::Impl::Run()
+   bb     0.1%  std::__1::__murmur2_or_cityhash<unsigned long, 64ul>::operator()[abi:nn210000](void const*, unsigned long) ...
+   bb     0.1%  berberis::RuntimeImageIdentity::RuntimeImageIdentity()::{lambda(dl_phdr_info*, unsigned long, void*)#1}::op...
+   bb     0.1%  berberis::PersistentCodeCache::LoadWithStatus(berberis::PersistentCodeTicket const&, berberis::LiteTranslat...
+   bb     0.1%  berberis::(anonymous namespace)::PatchLi(std::__1::vector<unsigned char, std::__1::allocator<unsigned char>...
+   bb     0.1%  berberis::Decoder<berberis::SemanticsPlayer<berberis::Interpreter> >::DecodeInstruction()
+   lib    0.8%  libc.so:[unknown]
+   lib    0.8%  libcrypto.so:[unknown]
+   lib    0.5%  libc.so:memcpy
+   code  17.9%  jit:gb:1e81118
+   code   7.4%  jit:gb:76e82d0
+   code   3.8%  jit:gb:76e826c
+   code   3.3%  jit:gb:1e9887c
+   code   3.2%  jit:gb:60c4468
+   code   3.1%  jit:gb:1e98a7c
+   MAIN tid 49742: 98% of samples; jit 90.7%  bb 4.6%  lib 2.0%  other 1.6%  aot 1.1%
+      bb    2.0%  berberis_entry_WrappedHostCall
+      bb    1.0%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+      bb    0.5%  berberis_GetDispatchAddress
+      bb    0.2%  berberis_HostCallSetjmp
+      bb    0.2%  berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)
+      lib   1.1%  libc.so:memset
+      lib   0.4%  libberberis_proxy_libc.so:[unknown]
+      lib   0.3%  libc.so:__tls_get_addr
+
+== Single-Core / Navigation: 31s (result 29s), 30457 samples, 6 threads
+   jit 88.6%  bb 5.9%  lib 2.8%  other 1.6%  aot 1.0%
+   bb     2.0%  berberis_entry_WrappedHostCall
+   bb     1.0%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+   bb     0.7%  std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...
+   bb     0.5%  berberis_GetDispatchAddress
+   bb     0.2%  berberis::PersistentCodeCache::Impl::Run()
+   bb     0.2%  berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)
+   bb     0.2%  berberis_HostCallSetjmp
+   bb     0.2%  std::__1::__murmur2_or_cityhash<unsigned long, 64ul>::operator()[abi:nn210000](void const*, unsigned long) ...
+   lib    1.0%  libc.so:memset
+   lib    0.3%  libberberis_proxy_libc.so:[unknown]
+   lib    0.3%  libc.so:[unknown]
+   code  27.9%  jit:gb:1c8f848
+   code  16.4%  jit:gb:1c8f740
+   code  11.2%  jit:gb:1c8f858
+   code   9.9%  jit:gb:1c8f588
+   code   5.5%  jit:gb:1c8f570
+   code   3.6%  jit:gb:1c8faf8
+   MAIN tid 49742: 86% of samples; jit 78.0%  aot 10.2%  bb 6.7%  lib 3.9%  other 1.2%
+      bb    1.8%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+      bb    0.9%  berberis_entry_WrappedHostCall
+      bb    0.8%  berberis_GetDispatchAddress
+      bb    0.4%  berberis::TranslationCache::GetInstance()
+      bb    0.4%  berberis_HostCallSetjmp
+      lib   0.9%  libberberis_proxy_libc.so:[unknown]
+      lib   0.6%  libc.so:[unknown]
+      lib   0.5%  libc.so:__tls_get_addr
+
+== Single-Core / HTML5 Browser: 50s (result 29s), 56098 samples, 6 threads
+   jit 67.4%  bb 12.6%  lib 9.2%  aot 8.8%  other 1.9%
+   bb     1.9%  berberis::TranslationCache::NeedsCachedRegion(unsigned long)
+   bb     1.7%  std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...
+   bb     1.5%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+   bb     1.2%  berberis::PersistentCodeCache::Impl::Run()
+   bb     0.8%  berberis_entry_WrappedHostCall
+   bb     0.7%  berberis_GetDispatchAddress
+   bb     0.5%  std::__1::__murmur2_or_cityhash<unsigned long, 64ul>::operator()[abi:nn210000](void const*, unsigned long) ...
+   bb     0.4%  berberis::TranslationCache::GetInstance()
+   lib    2.0%  libc.so:[unknown]
+   lib    1.8%  libcrypto.so:[unknown]
+   lib    1.5%  libc.so:memcmp
+   code   8.1%  jit:gb:1f4286c
+   code   4.9%  jit:gb:1f42a7c
+   code   3.5%  jit:gb:1f42acc
+   code   2.2%  jit:gb:1f43634
+   code   1.7%  jit:gb:1f42c18
+   code   1.7%  jit:gb:1f42c1c
+   MAIN tid 49742: 77% of samples; jit 83.6%  bb 5.2%  lib 4.3%  aot 3.8%  other 3.0%
+      bb    0.8%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+      bb    0.6%  berberis_entry_WrappedHostCall
+      bb    0.5%  berberis_GetDispatchAddress
+      bb    0.5%  berberis::RuntimeImageIdentity::RuntimeImageIdentity()::{lambda(dl_phdr_info*, unsigned long, void*)#1}::op...
+      bb    0.3%  berberis::TranslationCache::GetInstance()
+      lib   1.0%  libc.so:memset
+      lib   0.8%  libc.so:[unknown]
+      lib   0.6%  libc.so:memcpy
+
+== Single-Core / PDF Viewer: 35s (result 34s), 44575 samples, 7 threads
+   jit 64.1%  bb 15.3%  lib 13.9%  other 3.9%  aot 2.9%
+   bb     3.3%  berberis::TranslationCache::NeedsCachedRegion(unsigned long)
+   bb     2.4%  std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...
+   bb     1.8%  berberis::PersistentCodeCache::Impl::Run()
+   bb     0.7%  std::__1::__murmur2_or_cityhash<unsigned long, 64ul>::operator()[abi:nn210000](void const*, unsigned long) ...
+   bb     0.6%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+   bb     0.6%  berberis::PersistentCodeCache::LoadWithStatus(berberis::PersistentCodeTicket const&, berberis::LiteTranslat...
+   bb     0.5%  berberis_entry_WrappedHostCall
+   bb     0.4%  berberis_GetDispatchAddress
+   lib    3.5%  libc.so:[unknown]
+   lib    3.4%  libcrypto.so:[unknown]
+   lib    2.0%  libc.so:memcmp
+   code  10.1%  jit:gb:6521974
+   code   5.4%  jit:gb:6520d20
+   code   3.6%  jit:gb:6524dac
+   code   3.4%  jit:gb:6627b44
+   code   1.3%  jit:gb:6520ee0
+   code   1.2%  jit:gb:6521228
+   MAIN tid 49742: 96% of samples; jit 90.6%  aot 4.6%  bb 2.7%  lib 1.6%  other 0.6%
+      bb    0.7%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+      bb    0.5%  berberis_entry_WrappedHostCall
+      bb    0.5%  berberis_GetDispatchAddress
+      bb    0.2%  berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)
+      bb    0.2%  berberis_HostCallSetjmp
+      lib   0.6%  libberberis_proxy_libc.so:[unknown]
+      lib   0.4%  libc.so:memcpy
+      lib   0.2%  libc.so:__tls_get_addr
+
+== Single-Core / Photo Library: 254s (result 237s), 261275 samples, 7 threads
+   jit 87.2%  aot 4.5%  bb 4.2%  lib 3.3%  other 0.8%
+   bb     0.7%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+   bb     0.5%  berberis_entry_WrappedHostCall
+   bb     0.5%  berberis::TranslationCache::NeedsCachedRegion(unsigned long)
+   bb     0.4%  berberis_GetDispatchAddress
+   bb     0.3%  std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...
+   bb     0.2%  berberis::PersistentCodeCache::Impl::Run()
+   bb     0.2%  berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)
+   bb     0.2%  berberis_HostCallSetjmp
+   lib    0.6%  libberberis_proxy_libc.so:[unknown]
+   lib    0.5%  libcrypto.so:[unknown]
+   lib    0.5%  libc.so:[unknown]
+   code  12.8%  jit:gb:1edbf58
+   code  10.9%  jit:gb:1edbd58
+   code   5.3%  jit:gb:1dd2d84
+   code   5.2%  jit:gb:221213c
+   code   4.5%  jit:gb:2213f3c
+   code   4.0%  jit:gb:21dd618
+   MAIN tid 49742: 68% of samples; jit 47.8%  bb 22.1%  lib 14.0%  aot 10.6%  other 5.6%
+      bb    4.0%  berberis::opt::AllocateNative(berberis::opt::Region const&, std::__1::span<unsigned int const, 184467440737...
+      bb    3.7%  berberis::opt::Verify(berberis::opt::Region const&)
+      bb    1.9%  berberis::RuntimeImageIdentity::RuntimeImageIdentity()::{lambda(dl_phdr_info*, unsigned long, void*)#1}::op...
+      bb    0.8%  berberis::opt::Verify(berberis::opt::Region const&)::$_2::operator()(unsigned int, berberis::opt::Type) const
+      bb    0.7%  berberis::opt::(anonymous namespace)::Decode(unsigned int, unsigned long)
+      lib   7.4%  libc.so:[unknown]
+      lib   1.2%  libcrypto.so:[unknown]
+      lib   0.7%  libc.so:memcpy
+
+== Single-Core / Clang: 131s (result 130s), 190180 samples, 6 threads
+   jit 32.3%  lib 31.6%  bb 23.2%  aot 7.2%  other 5.8%
+   bb     2.7%  berberis::opt::AllocateNative(berberis::opt::Region const&, std::__1::span<unsigned int const, 184467440737...
+   bb     2.5%  berberis::opt::Verify(berberis::opt::Region const&)
+   bb     2.0%  berberis::TranslationCache::NeedsCachedRegion(unsigned long)
+   bb     1.3%  berberis::RuntimeImageIdentity::RuntimeImageIdentity()::{lambda(dl_phdr_info*, unsigned long, void*)#1}::op...
+   bb     0.9%  berberis::(anonymous namespace)::ReadCatalog(int, unsigned int, std::__1::basic_string<char, std::__1::char...
+   bb     0.7%  std::__1::pair<std::__1::__hash_iterator<std::__1::__hash_node<std::__1::basic_string<char, std::__1::char_...
+   bb     0.6%  std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...
+   bb     0.6%  berberis::opt::Verify(berberis::opt::Region const&)::$_2::operator()(unsigned int, berberis::opt::Type) const
+   lib   16.6%  libc.so:[unknown]
+   lib    8.1%  libcrypto.so:[unknown]
+   lib    1.4%  libc.so:memcpy
+   code   0.1%  aot:4cfbcd:20e2194
+   code   0.1%  aot:4cfbcd:297f558
+   code   0.1%  aot:4cfbcd:20e4d68
+   code   0.1%  jit:gb:44d3f10
+   code   0.1%  jit:gb:47b8e9c
+   code   0.1%  jit:gb:2f25e6c
+   MAIN tid 53885: 11% of samples; jit 53.6%  aot 38.8%  bb 4.8%  lib 2.4%  other 0.4%
+      bb    1.0%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+      bb    0.8%  berberis_entry_WrappedHostCall
+      bb    0.6%  berberis_GetDispatchAddress
+      bb    0.4%  berberis::TranslationCache::GetInstance()
+      bb    0.4%  ?2a7f30
+      lib   0.8%  libberberis_proxy_libc.so:[unknown]
+      lib   0.5%  libc.so:__tls_get_addr
+      lib   0.4%  libc.so:memset
+
+== Single-Core / Text Processing: 203s (result 193s), 214800 samples, 21 threads
+   jit 53.6%  aot 31.4%  bb 8.1%  lib 5.8%  other 1.1%
+   bb     1.0%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+   bb     0.9%  std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...
+   bb     0.8%  berberis::TranslationCache::NeedsCachedRegion(unsigned long)
+   bb     0.7%  berberis_entry_WrappedHostCall
+   bb     0.6%  berberis_GetDispatchAddress
+   bb     0.5%  berberis::PersistentCodeCache::Impl::Run()
+   bb     0.4%  berberis::TranslationCache::GetInstance()
+   bb     0.3%  ?2aa240
+   lib    1.8%  libc.so:[unknown]
+   lib    0.9%  libcrypto.so:[unknown]
+   lib    0.7%  libberberis_proxy_libc.so:[unknown]
+   code   2.8%  jit:jit:7ffc79f60080
+   code   2.5%  jit:gb:1e9887c
+   code   2.5%  jit:gb:1e98a7c
+   code   1.8%  jit:gb:1e98c7c
+   code   1.6%  jit:gb:1e9867c
+   code   0.9%  jit:gb:6798528
+   MAIN tid 49742: 97% of samples; jit 96.7%  bb 1.7%  lib 0.9%  aot 0.4%  other 0.3%
+      bb    0.2%  berberis_entry_WrappedHostCall
+      bb    0.2%  berberis::opt::AllocateNative(berberis::opt::Region const&, std::__1::span<unsigned int const, 184467440737...
+      bb    0.2%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+      bb    0.1%  berberis::opt::Verify(berberis::opt::Region const&)
+      bb    0.1%  berberis_GetDispatchAddress
+      lib   0.3%  libc.so:[unknown]
+      lib   0.2%  libc.so:memcpy
+      lib   0.1%  libberberis_proxy_libc.so:[unknown]
+
+== Single-Core / Asset Compression: 287s (result 286s), 293060 samples, 5 threads
+   jit 93.8%  bb 2.7%  lib 2.6%  other 0.4%  aot 0.4%
+   bb     0.4%  berberis::TranslationCache::NeedsCachedRegion(unsigned long)
+   bb     0.2%  berberis_entry_WrappedHostCall
+   bb     0.2%  berberis::opt::AllocateNative(berberis::opt::Region const&, std::__1::span<unsigned int const, 184467440737...
+   bb     0.2%  std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...
+   bb     0.2%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+   bb     0.1%  berberis::opt::Verify(berberis::opt::Region const&)
+   bb     0.1%  berberis_GetDispatchAddress
+   bb     0.1%  berberis::PersistentCodeCache::Impl::Run()
+   lib    1.2%  libc.so:[unknown]
+   lib    0.5%  libcrypto.so:[unknown]
+   lib    0.2%  libc.so:memcpy
+   code  30.8%  jit:gb:619c6b4
+   code   5.2%  jit:gb:6190af4
+   code   3.1%  jit:gb:619c2a0
+   code   2.1%  jit:gb:618d614
+   code   2.0%  jit:gb:619c450
+   code   2.0%  jit:gb:619b554
+   MAIN tid 49742: 99% of samples; jit 99.1%  lib 0.3%  other 0.3%  bb 0.2%  aot 0.1%
+      bb    0.0%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+      bb    0.0%  berberis_GetDispatchAddress
+      bb    0.0%  berberis::RuntimeImageIdentity::RuntimeImageIdentity()::{lambda(dl_phdr_info*, unsigned long, void*)#1}::op...
+      bb    0.0%  berberis_entry_WrappedHostCall
+      bb    0.0%  berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)
+      lib   0.3%  libc.so:memset
+      lib   0.0%  libc.so:[unknown]
+      lib   0.0%  libberberis_proxy_libc.so:[unknown]
+
+== Single-Core / HDR: 70s (result 70s), 69910 samples, 6 threads
+   jit 98.1%  bb 0.9%  lib 0.6%  other 0.3%  aot 0.1%
+   bb     0.3%  berberis::TranslationCache::NeedsCachedRegion(unsigned long)
+   bb     0.1%  std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...
+   bb     0.1%  berberis::PersistentCodeCache::Impl::Run()
+   bb     0.0%  std::__1::__murmur2_or_cityhash<unsigned long, 64ul>::operator()[abi:nn210000](void const*, unsigned long) ...
+   bb     0.0%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+   bb     0.0%  berberis_GetDispatchAddress
+   bb     0.0%  berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)
+   bb     0.0%  berberis::RuntimeImageIdentity::RuntimeImageIdentity()::{lambda(dl_phdr_info*, unsigned long, void*)#1}::op...
+   lib    0.3%  libc.so:memset
+   lib    0.1%  libc.so:[unknown]
+   lib    0.1%  libc.so:memcmp
+   code  15.2%  jit:gb:1dc0828
+   code  13.3%  jit:gb:1dc52c4
+   code   9.3%  jit:gb:1dc0a28
+   code   9.0%  jit:gb:1dc4ac4
+   code   8.2%  jit:gb:1dc50c4
+   code   7.6%  jit:gb:1dc4ec4
+   MAIN tid 49742: 98% of samples; jit 97.4%  lib 1.0%  other 0.9%  bb 0.5%  aot 0.3%
+      bb    0.1%  berberis::opt::Verify(berberis::opt::Region const&)
+      bb    0.1%  berberis::opt::AllocateNative(berberis::opt::Region const&, std::__1::span<unsigned int const, 184467440737...
+      bb    0.0%  berberis::(anonymous namespace)::Emitter::Run()
+      bb    0.0%  berberis::RuntimeImageIdentity::RuntimeImageIdentity()::{lambda(dl_phdr_info*, unsigned long, void*)#1}::op...
+      bb    0.0%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+      lib   0.7%  libc.so:memcpy
+      lib   0.1%  libc.so:[unknown]
+      lib   0.1%  libc.so:memset
+
+== Single-Core / Photo Editor: 38s (result 34s), 37645 samples, 6 threads
+   jit 95.5%  bb 1.8%  lib 1.6%  other 0.9%  aot 0.2%
+   bb     0.6%  berberis::TranslationCache::NeedsCachedRegion(unsigned long)
+   bb     0.3%  std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...
+   bb     0.2%  berberis::PersistentCodeCache::Impl::Run()
+   bb     0.1%  berberis::opt::Verify(berberis::opt::Region const&)
+   bb     0.1%  std::__1::__murmur2_or_cityhash<unsigned long, 64ul>::operator()[abi:nn210000](void const*, unsigned long) ...
+   bb     0.1%  berberis::opt::AllocateNative(berberis::opt::Region const&, std::__1::span<unsigned int const, 184467440737...
+   bb     0.1%  berberis::(anonymous namespace)::Emitter::Run()
+   bb     0.0%  berberis::RuntimeImageIdentity::RuntimeImageIdentity()::{lambda(dl_phdr_info*, unsigned long, void*)#1}::op...
+   lib    0.7%  libc.so:memcpy
+   lib    0.3%  libc.so:[unknown]
+   lib    0.1%  libc.so:memcmp
+   code  18.4%  jit:gb:1efb8c8
+   code  16.1%  jit:gb:1eed9c8
+   code   8.1%  jit:gb:1eec2e0
+   code   7.7%  jit:gb:1eecaf4
+   code   7.6%  jit:gb:1efc9fc
+   code   6.9%  jit:gb:1efc6a0
+   MAIN tid 57298: 96% of samples; jit 93.2%  bb 3.8%  lib 2.3%  aot 0.6%  other 0.1%
+      bb    1.5%  berberis_entry_WrappedHostCall
+      bb    0.5%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+      bb    0.3%  berberis_GetDispatchAddress
+      bb    0.2%  berberis::TranslationCache::GetInstance()
+      bb    0.2%  berberis_HostCallSetjmp
+      lib   1.2%  deleted):[unknown] (/memfd:exec
+      lib   0.2%  libc.so:__tls_get_addr
+      lib   0.2%  libc.so:[unknown]
+
+== Single-Core / Ray Tracer: 219s (result 212s), 220255 samples, 8 threads
+   jit 89.6%  bb 5.2%  lib 3.5%  aot 1.4%  other 0.3%
+   bb     1.5%  berberis_entry_WrappedHostCall
+   bb     1.0%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+   bb     0.5%  berberis_GetDispatchAddress
+   bb     0.3%  berberis_HostCallSetjmp
+   bb     0.3%  berberis::TranslationCache::GetInstance()
+   bb     0.2%  berberis::TranslationCache::NeedsCachedRegion(unsigned long)
+   bb     0.2%  berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)
+   bb     0.1%  berberis::opt::Verify(berberis::opt::Region const&)
+   lib    1.2%  deleted):[unknown] (/memfd:exec
+   lib    0.7%  libc.so:[unknown]
+   lib    0.3%  libcrypto.so:[unknown]
+   code   7.0%  jit:gb:6f6a570
+   code   5.5%  jit:gb:6f6a9b4
+   code   3.5%  jit:gb:6f6a554
+   code   3.1%  jit:gb:6f6a534
+   code   3.1%  jit:gb:6c0f9a4
+   code   3.1%  jit:gb:6c0c6bc
+   MAIN tid 49742: 98% of samples; jit 94.3%  aot 2.0%  bb 1.8%  lib 1.2%  other 0.8%
+      bb    0.5%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+      bb    0.3%  berberis_entry_WrappedHostCall
+      bb    0.3%  berberis_GetDispatchAddress
+      bb    0.2%  berberis_HostCallSetjmp
+      bb    0.2%  berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)
+      lib   0.5%  deleted):[unknown] (/memfd:exec
+      lib   0.2%  libc.so:memcpy
+      lib   0.1%  libc.so:memset
+
+== Single-Core / Structure from Motion: 222s (result 221s), 223572 samples, 6 threads
+   jit 92.7%  bb 2.9%  aot 1.9%  lib 1.6%  other 0.8%
+   bb     0.5%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+   bb     0.5%  berberis::TranslationCache::NeedsCachedRegion(unsigned long)
+   bb     0.3%  std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...
+   bb     0.3%  berberis_entry_WrappedHostCall
+   bb     0.2%  berberis_GetDispatchAddress
+   bb     0.2%  berberis::PersistentCodeCache::Impl::Run()
+   bb     0.2%  berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)
+   bb     0.2%  berberis_HostCallSetjmp
+   lib    0.5%  deleted):[unknown] (/memfd:exec
+   lib    0.2%  libc.so:[unknown]
+   lib    0.2%  libc.so:memcpy
+   code  16.1%  jit:gb:1efa164
+   code  13.6%  jit:gb:1ef9568
+   code  11.9%  jit:gb:1d96ad8
+   code   6.7%  jit:gb:1efa404
+   code   5.3%  jit:gb:1ef985c
+   code   4.0%  jit:gb:1ef9768
+   MAIN tid 49742: 99% of samples; jit 92.1%  lib 6.6%  bb 0.9%  aot 0.3%  other 0.1%
+      bb    0.1%  berberis::opt::AllocateNative(berberis::opt::Region const&, std::__1::span<unsigned int const, 184467440737...
+      bb    0.1%  berberis::opt::Verify(berberis::opt::Region const&)
+      bb    0.1%  berberis_entry_WrappedHostCall
+      bb    0.1%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+      bb    0.1%  berberis_GetDispatchAddress
+      lib   6.2%  deleted):[unknown] (/memfd:exec
+      lib   0.2%  libc.so:[unknown]
+      lib   0.1%  libc.so:memcpy
+
+== Single-Core / Game Physics: 247s (result 246s), 248071 samples, 6 threads
+   jit 90.9%  lib 7.5%  bb 1.1%  aot 0.3%  other 0.3%
+   bb     0.1%  berberis::opt::AllocateNative(berberis::opt::Region const&, std::__1::span<unsigned int const, 184467440737...
+   bb     0.1%  berberis::opt::Verify(berberis::opt::Region const&)
+   bb     0.1%  berberis_entry_WrappedHostCall
+   bb     0.1%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+   bb     0.1%  berberis_GetDispatchAddress
+   bb     0.1%  berberis::TranslationCache::GetInstance()
+   bb     0.0%  berberis::(anonymous namespace)::ReadCatalog(int, unsigned int, std::__1::basic_string<char, std::__1::char...
+   bb     0.0%  ?2aa240
+   lib    6.1%  deleted):[unknown] (/memfd:exec
+   lib    0.7%  libc.so:[unknown]
+   lib    0.3%  libcrypto.so:[unknown]
+   code  15.5%  jit:gb:6271cdc
+   code   8.2%  jit:gb:6271f10
+   code   8.2%  jit:gb:6271c38
+   code   3.8%  jit:gb:623fef8
+   code   3.4%  jit:gb:626adc4
+   code   2.8%  jit:gb:626abc4
+   MAIN tid 49742: 96% of samples; jit 92.2%  bb 3.8%  lib 2.8%  aot 0.7%  other 0.5%
+      bb    0.9%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+      bb    0.6%  berberis_entry_WrappedHostCall
+      bb    0.6%  berberis_GetDispatchAddress
+      bb    0.2%  berberis::TranslationCache::GetInstance()
+      bb    0.2%  ?2aa240
+      lib   0.8%  libberberis_proxy_libc.so:[unknown]
+      lib   0.7%  libc.so:memcpy
+      lib   0.6%  libc.so:memset
+
+== Single-Core / Video Encoder: 66s (result 65s), 67639 samples, 7 threads
+   jit 88.5%  bb 6.5%  lib 3.6%  aot 0.7%  other 0.6%
+   bb     1.5%  berberis::TranslationCache::NeedsCachedRegion(unsigned long)
+   bb     0.9%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+   bb     0.6%  berberis_entry_WrappedHostCall
+   bb     0.6%  berberis_GetDispatchAddress
+   bb     0.5%  std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...
+   bb     0.4%  berberis::PersistentCodeCache::Impl::Run()
+   bb     0.2%  berberis::TranslationCache::GetInstance()
+   bb     0.2%  berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)
+   lib    0.8%  libberberis_proxy_libc.so:[unknown]
+   lib    0.7%  libc.so:memcpy
+   lib    0.6%  libc.so:memset
+   code   6.5%  jit:gb:23832a4
+   code   2.4%  jit:gb:22b44f4
+   code   2.2%  jit:gb:22b4db0
+   code   2.0%  jit:gb:232a440
+   code   1.8%  jit:gb:27ba158
+   code   1.4%  jit:gb:25956e0
+   MAIN tid 49742: 100% of samples; aot 85.4%  jit 11.6%  bb 1.6%  lib 1.2%  other 0.2%
+      bb    0.4%  berberis_entry_WrappedHostCall
+      bb    0.3%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+      bb    0.2%  berberis_GetDispatchAddress
+      bb    0.1%  berberis::TranslationCache::GetInstance()
+      bb    0.1%  berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)
+      lib   0.3%  deleted):[unknown] (/memfd:exec
+      lib   0.3%  libc.so:memcpy
+      lib   0.3%  libberberis_proxy_libc.so:[unknown]
+
+== Single-Core / Audio Encoder: 75s (result 74s), 73922 samples, 6 threads
+   aot 85.2%  jit 11.6%  bb 1.7%  lib 1.3%  other 0.2%
+   bb     0.4%  berberis_entry_WrappedHostCall
+   bb     0.3%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+   bb     0.2%  berberis_GetDispatchAddress
+   bb     0.1%  berberis::TranslationCache::GetInstance()
+   bb     0.1%  berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)
+   bb     0.1%  ?2aa240
+   bb     0.1%  berberis_HostCallSetjmp
+   bb     0.1%  ?2a8570
+   lib    0.3%  deleted):[unknown] (/memfd:exec
+   lib    0.2%  libc.so:memcpy
+   lib    0.2%  libberberis_proxy_libc.so:[unknown]
+   code   8.2%  aot:4cfbcd:27fbe74
+   code   8.1%  aot:4cfbcd:27fbdd4
+   code   7.0%  jit:gb:22bb940
+   code   3.3%  aot:4cfbcd:27febb4
+   code   2.8%  aot:4cfbcd:2822114
+   code   2.3%  aot:4cfbcd:27ebd00
+   MAIN tid 49742: 100% of samples; jit 60.8%  lib 33.2%  bb 5.2%  aot 0.6%  other 0.1%
+      bb    2.6%  berberis_entry_WrappedHostCall
+      bb    1.0%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+      bb    0.4%  berberis_GetDispatchAddress
+      bb    0.4%  berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)
+      bb    0.3%  berberis_HostCallSetjmp
+      lib  32.5%  deleted):[unknown] (/memfd:exec
+      lib   0.2%  libc.so:__tls_get_addr
+      lib   0.2%  libc.so:memcpy
+
+== Single-Core / Video Player: 716s (result 713s), 714242 samples, 7 threads
+   jit 60.7%  lib 33.2%  bb 5.4%  aot 0.6%  other 0.1%
+   bb     2.6%  berberis_entry_WrappedHostCall
+   bb     1.0%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+   bb     0.4%  berberis_GetDispatchAddress
+   bb     0.4%  berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)
+   bb     0.3%  berberis_HostCallSetjmp
+   bb     0.3%  berberis::TranslationCache::GetInstance()
+   bb     0.1%  berberis::TranslationCache::NeedsCachedRegion(unsigned long)
+   bb     0.1%  ?2aa240
+   lib   32.4%  deleted):[unknown] (/memfd:exec
+   lib    0.2%  libc.so:memcpy
+   lib    0.2%  libc.so:__tls_get_addr
+   code  47.7%  jit:gb:1d600d0
+   code   0.7%  jit:gb:1d5fd7c
+   code   0.6%  jit:gb:1d5fd30
+   code   0.5%  jit:gb:1d3d334
+   code   0.4%  jit:gb:232a440
+   code   0.4%  jit:gb:1d409d8
+
+== Multi-Core / File Compression: 17s (result 15s), 70953 samples, 170 threads
+   jit 78.1%  aot 15.1%  other 2.7%  lib 2.2%  bb 1.8%
+   bb     0.4%  berberis::TranslationCache::NeedsCachedRegion(unsigned long)
+   bb     0.2%  std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...
+   bb     0.2%  std::__1::__murmur2_or_cityhash<unsigned long, 64ul>::operator()[abi:nn210000](void const*, unsigned long) ...
+   bb     0.1%  berberis::PersistentCodeCache::Impl::Run()
+   bb     0.1%  berberis_RunGeneratedCode
+   bb     0.1%  ?2a8470
+   bb     0.1%  berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)
+   bb     0.1%  berberis::ExecuteGuest(berberis::ThreadState*)
+   lib    0.7%  libc.so:memset
+   lib    0.5%  libc.so:memcpy
+   lib    0.3%  libc.so:[unknown]
+   code  18.7%  jit:gb:1e81118
+   code   7.4%  jit:gb:76e82d0
+   code   4.9%  jit:gb:60c4468
+   code   4.2%  jit:gb:6103d8c
+   code   4.0%  jit:gb:76e826c
+   code   2.8%  jit:gb:76edbd0
+
+== Multi-Core / Photo Library: 134s (result 117s), 797636 samples, 13 threads
+   jit 92.9%  aot 2.9%  bb 2.4%  lib 1.0%  other 0.7%
+   bb     0.6%  berberis_entry_WrappedHostCall
+   bb     0.6%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+   bb     0.3%  berberis_GetDispatchAddress
+   bb     0.2%  berberis_HostCallSetjmp
+   bb     0.1%  berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)
+   bb     0.1%  berberis::TranslationCache::GetInstance()
+   bb     0.1%  berberis::TranslationCache::NeedsCachedRegion(unsigned long)
+   bb     0.1%  std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...
+   lib    0.4%  libberberis_proxy_libc.so:[unknown]
+   lib    0.2%  libc.so:memcpy
+   lib    0.1%  libc.so:__tls_get_addr
+   code  12.5%  jit:gb:1edbf58
+   code  11.2%  jit:gb:1edbd58
+   code   5.9%  jit:gb:2213f3c
+   code   5.5%  jit:gb:1dd2d84
+   code   5.5%  jit:gb:221213c
+   code   4.7%  jit:gb:21dd618
+
+== Multi-Core / Clang: 81s (result 80s), 514434 samples, 15 threads
+   jit 68.2%  aot 16.3%  bb 8.1%  lib 6.2%  other 1.2%
+   bb     1.0%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+   bb     0.8%  berberis::opt::Verify(berberis::opt::Region const&)
+   bb     0.7%  berberis_entry_WrappedHostCall
+   bb     0.6%  berberis::opt::AllocateNative(berberis::opt::Region const&, std::__1::span<unsigned int const, 184467440737...
+   bb     0.4%  berberis_GetDispatchAddress
+   bb     0.3%  berberis_RunGeneratedCode
+   bb     0.2%  berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)
+   bb     0.2%  berberis::TranslationCache::NeedsCachedRegion(unsigned long)
+   lib    3.0%  libc.so:[unknown]
+   lib    0.5%  libberberis_proxy_libc.so:[unknown]
+   lib    0.4%  libc.so:__tls_get_addr
+   code   0.3%  aot:4cfbcd:297f558
+   code   0.2%  aot:4cfbcd:20e2194
+   code   0.2%  jit:gb:44d3f10
+   code   0.2%  jit:gb:47b8e9c
+   code   0.2%  jit:jit:7ffc34b23dd8
+   code   0.2%  aot:4cfbcd:20e4dac
+
+== Multi-Core / Text Processing: 60s (result 47s), 314117 samples, 122 threads
+   jit 57.2%  aot 32.1%  bb 6.1%  lib 3.9%  other 0.7%
+   bb     1.3%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+   bb     1.0%  berberis_entry_WrappedHostCall
+   bb     0.7%  berberis_GetDispatchAddress
+   bb     0.4%  berberis::TranslationCache::NeedsCachedRegion(unsigned long)
+   bb     0.4%  berberis::TranslationCache::GetInstance()
+   bb     0.4%  ?2aa240
+   bb     0.3%  ?2a8570
+   bb     0.3%  ?2a7f30
+   lib    1.3%  libc.so:[unknown]
+   lib    0.8%  libberberis_proxy_libc.so:[unknown]
+   lib    0.6%  libc.so:__tls_get_addr
+   code   3.6%  jit:jit:7ffc79f60080
+   code   2.0%  jit:gb:1e9887c
+   code   1.9%  jit:gb:1e98a7c
+   code   1.5%  jit:gb:1e98c7c
+   code   1.3%  jit:gb:1e9867c
+   code   1.2%  jit:gb:6798528
+
+== Multi-Core / Asset Compression: 58s (result 58s), 440498 samples, 13 threads
+   jit 97.7%  bb 1.2%  lib 0.5%  aot 0.4%  other 0.2%
+   bb     0.3%  berberis_entry_WrappedHostCall
+   bb     0.2%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+   bb     0.1%  berberis_GetDispatchAddress
+   bb     0.1%  berberis_HostCallSetjmp
+   bb     0.1%  berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)
+   bb     0.1%  berberis::TranslationCache::GetInstance()
+   bb     0.1%  berberis::TranslationCache::NeedsCachedRegion(unsigned long)
+   bb     0.1%  ?2aa240
+   lib    0.2%  libberberis_proxy_libc.so:[unknown]
+   lib    0.1%  libc.so:__tls_get_addr
+   lib    0.1%  libc.so:memcpy
+   code  32.4%  jit:gb:619c6b4
+   code   6.1%  jit:gb:6190af4
+   code   3.3%  jit:gb:619c2a0
+   code   2.1%  jit:gb:619b554
+   code   2.1%  jit:gb:618d614
+   code   1.9%  jit:gb:619c450
+
+== Multi-Core / HDR: 16s (result 15s), 108328 samples, 13 threads
+   jit 97.9%  other 0.8%  bb 0.7%  lib 0.4%  aot 0.1%
+   bb     0.2%  berberis::TranslationCache::NeedsCachedRegion(unsigned long)
+   bb     0.1%  std::__1::__murmur2_or_cityhash<unsigned long, 64ul>::operator()[abi:nn210000](void const*, unsigned long) ...
+   bb     0.1%  std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...
+   bb     0.1%  berberis::PersistentCodeCache::Impl::Run()
+   bb     0.0%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+   bb     0.0%  berberis_GetDispatchAddress
+   bb     0.0%  berberis_entry_WrappedHostCall
+   bb     0.0%  berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)
+   lib    0.2%  libc.so:memset
+   lib    0.1%  libc.so:[unknown]
+   lib    0.0%  libc.so:memcmp
+   code  17.8%  jit:gb:1dc0828
+   code  12.3%  jit:gb:1dc52c4
+   code   9.7%  jit:gb:1dc0a28
+   code   7.9%  jit:gb:1dc4ac4
+   code   7.2%  jit:gb:1dc50c4
+   code   6.8%  jit:gb:1dc0888
+
+== Multi-Core / Photo Editor: 12s (result 8s), 61000 samples, 12 threads
+   jit 95.5%  other 1.7%  lib 1.7%  bb 0.8%  aot 0.3%
+   bb     0.2%  berberis::TranslationCache::NeedsCachedRegion(unsigned long)
+   bb     0.2%  std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...
+   bb     0.1%  std::__1::__murmur2_or_cityhash<unsigned long, 64ul>::operator()[abi:nn210000](void const*, unsigned long) ...
+   bb     0.1%  berberis::PersistentCodeCache::Impl::Run()
+   bb     0.0%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+   bb     0.0%  berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)
+   bb     0.0%  berberis::RuntimeImageIdentity::RuntimeImageIdentity()::{lambda(dl_phdr_info*, unsigned long, void*)#1}::op...
+   bb     0.0%  berberis_entry_WrappedHostCall
+   lib    1.3%  libc.so:memcpy
+   lib    0.1%  libc.so:memset
+   lib    0.1%  libc.so:[unknown]
+   code  18.8%  jit:gb:1efb8c8
+   code  16.0%  jit:gb:1eed9c8
+   code   9.0%  jit:gb:1efc6a0
+   code   8.3%  jit:gb:1efc9fc
+   code   8.0%  jit:gb:1eec2e0
+   code   6.7%  jit:gb:1eecaf4
+
+== Multi-Core / Ray Tracer: 154s (result 148s), 1122870 samples, 14 threads
+   jit 94.0%  bb 3.6%  lib 1.5%  aot 0.8%  other 0.2%
+   bb     1.3%  berberis_entry_WrappedHostCall
+   bb     0.9%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+   bb     0.4%  berberis_GetDispatchAddress
+   bb     0.2%  berberis::TranslationCache::GetInstance()
+   bb     0.2%  berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)
+   bb     0.2%  ?2aa240
+   bb     0.1%  berberis_HostCallSetjmp
+   bb     0.1%  ?2a7f30
+   lib    0.4%  deleted):[unknown] (/memfd:exec
+   lib    0.4%  libc.so:__tls_get_addr
+   lib    0.2%  libberberis_proxy_libm.so:[unknown]
+   code   8.3%  jit:gb:6f6a570
+   code   6.2%  jit:gb:6f6a9b4
+   code   4.0%  jit:gb:6f6a554
+   code   3.6%  jit:gb:6f6a534
+   code   3.2%  jit:gb:6f6abb4
+   code   3.1%  jit:gb:6f6a9b0

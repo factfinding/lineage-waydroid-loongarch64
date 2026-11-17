@@ -1,0 +1,3410 @@
+[
+ {
+  "section": "Single-Core",
+  "workload": "File Compression",
+  "result_seconds": 42.646700804000005,
+  "seconds": 46,
+  "samples": 48060,
+  "threads": 18,
+  "categories": {
+   "jit": 0.7596,
+   "aot": 0.1545,
+   "lib": 0.0387,
+   "bb": 0.0244,
+   "other": 0.0228
+  },
+  "berberis": [
+   [
+    "berberis::TranslationCache::NeedsCachedRegion(unsigned long)",
+    0.0048
+   ],
+   [
+    "std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...",
+    0.0038
+   ],
+   [
+    "berberis::PersistentCodeCache::Impl::Run()",
+    0.0028
+   ],
+   [
+    "std::__1::__murmur2_or_cityhash<unsigned long, 64ul>::operator()[abi:nn210000](void const*, unsigned long) ...",
+    0.0013
+   ],
+   [
+    "berberis::RuntimeImageIdentity::RuntimeImageIdentity()::{lambda(dl_phdr_info*, unsigned long, void*)#1}::op...",
+    0.0012
+   ],
+   [
+    "berberis::PersistentCodeCache::LoadWithStatus(berberis::PersistentCodeTicket const&, berberis::LiteTranslat...",
+    0.0011
+   ],
+   [
+    "berberis::(anonymous namespace)::PatchLi(std::__1::vector<unsigned char, std::__1::allocator<unsigned char>...",
+    0.0007
+   ],
+   [
+    "berberis::Decoder<berberis::SemanticsPlayer<berberis::Interpreter> >::DecodeInstruction()",
+    0.0005
+   ],
+   [
+    "berberis::PersistentCodeCache::Prepare(unsigned long, berberis::LiteTranslateParams const&)",
+    0.0004
+   ],
+   [
+    "berberis::PersistentCodeCache::Impl::ReadBatch(std::__1::deque<std::__1::basic_string<char, std::__1::char_...",
+    0.0004
+   ],
+   [
+    "std::__1::pair<std::__1::__tree_iterator<std::__1::__value_type<unsigned long, berberis::GuestCodeEntry>, s...",
+    0.0004
+   ],
+   [
+    "std::__1::__hash_iterator<std::__1::__hash_node<std::__1::__hash_value_type<std::__1::basic_string<char, st...",
+    0.0004
+   ]
+  ],
+  "libs": [
+   [
+    "libc.so:[unknown]",
+    0.0081
+   ],
+   [
+    "libcrypto.so:[unknown]",
+    0.0078
+   ],
+   [
+    "libc.so:memcpy",
+    0.0054
+   ],
+   [
+    "libc.so:memcmp",
+    0.0046
+   ],
+   [
+    "libc.so:memset",
+    0.003
+   ],
+   [
+    "libart.so:[unknown]",
+    0.0019
+   ]
+  ],
+  "kernel": [],
+  "guest": [
+   [
+    "jit:gb:1e81118",
+    0.1794
+   ],
+   [
+    "jit:gb:76e82d0",
+    0.0739
+   ],
+   [
+    "jit:gb:76e826c",
+    0.038
+   ],
+   [
+    "jit:gb:1e9887c",
+    0.033
+   ],
+   [
+    "jit:gb:60c4468",
+    0.0321
+   ],
+   [
+    "jit:gb:1e98a7c",
+    0.0311
+   ],
+   [
+    "aot:4cfbcd:1ee9614",
+    0.0301
+   ],
+   [
+    "jit:gb:76eb4e8",
+    0.0287
+   ],
+   [
+    "jit:gb:76edbd0",
+    0.0267
+   ],
+   [
+    "jit:gb:76e76a0",
+    0.0229
+   ],
+   [
+    "jit:gb:1e98c7c",
+    0.022
+   ],
+   [
+    "jit:gb:1e9867c",
+    0.0215
+   ]
+  ]
+ },
+ {
+  "section": "Single-Core",
+  "workload": "Navigation",
+  "result_seconds": 28.712811249,
+  "seconds": 31,
+  "samples": 30457,
+  "threads": 6,
+  "categories": {
+   "jit": 0.886,
+   "bb": 0.0595,
+   "lib": 0.0279,
+   "other": 0.0164,
+   "aot": 0.0103
+  },
+  "berberis": [
+   [
+    "berberis_entry_WrappedHostCall",
+    0.0196
+   ],
+   [
+    "berberis::RunHostCallFromGuest(berberis::ThreadState*)",
+    0.0099
+   ],
+   [
+    "std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...",
+    0.0066
+   ],
+   [
+    "berberis_GetDispatchAddress",
+    0.0052
+   ],
+   [
+    "berberis::PersistentCodeCache::Impl::Run()",
+    0.0024
+   ],
+   [
+    "berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)",
+    0.0023
+   ],
+   [
+    "berberis_HostCallSetjmp",
+    0.0022
+   ],
+   [
+    "std::__1::__murmur2_or_cityhash<unsigned long, 64ul>::operator()[abi:nn210000](void const*, unsigned long) ...",
+    0.0022
+   ],
+   [
+    "berberis::GuestMapShadow::ClearExecutable(unsigned long, unsigned long)",
+    0.0013
+   ],
+   [
+    "berberis::TranslationCache::NeedsCachedRegion(unsigned long)",
+    0.0011
+   ],
+   [
+    "berberis::TranslationCache::GetInstance()",
+    0.0011
+   ],
+   [
+    "berberis_RunHostCallFromGuest",
+    0.0008
+   ]
+  ],
+  "libs": [
+   [
+    "libc.so:memset",
+    0.0104
+   ],
+   [
+    "libberberis_proxy_libc.so:[unknown]",
+    0.0034
+   ],
+   [
+    "libc.so:[unknown]",
+    0.0033
+   ],
+   [
+    "libc.so:__tls_get_addr",
+    0.0029
+   ],
+   [
+    "libc.so:memcmp",
+    0.0019
+   ],
+   [
+    "libcrypto.so:[unknown]",
+    0.0018
+   ]
+  ],
+  "kernel": [],
+  "guest": [
+   [
+    "jit:gb:1c8f848",
+    0.2791
+   ],
+   [
+    "jit:gb:1c8f740",
+    0.1641
+   ],
+   [
+    "jit:gb:1c8f858",
+    0.1118
+   ],
+   [
+    "jit:gb:1c8f588",
+    0.099
+   ],
+   [
+    "jit:gb:1c8f570",
+    0.0553
+   ],
+   [
+    "jit:gb:1c8faf8",
+    0.0363
+   ],
+   [
+    "jit:jit:7ffc7abbfb4c",
+    0.036
+   ],
+   [
+    "jit:gb:1c8f388",
+    0.0206
+   ],
+   [
+    "jit:gb:1c8fbec",
+    0.0186
+   ],
+   [
+    "jit:gb:1c8fb68",
+    0.0172
+   ],
+   [
+    "jit:gb:1c8ea90",
+    0.0069
+   ],
+   [
+    "jit:gb:1c8fbc8",
+    0.0052
+   ]
+  ]
+ },
+ {
+  "section": "Single-Core",
+  "workload": "HTML5 Browser",
+  "result_seconds": 29.032712734,
+  "seconds": 50,
+  "samples": 56098,
+  "threads": 6,
+  "categories": {
+   "jit": 0.6743,
+   "bb": 0.1264,
+   "lib": 0.0924,
+   "aot": 0.088,
+   "other": 0.0189
+  },
+  "berberis": [
+   [
+    "berberis::TranslationCache::NeedsCachedRegion(unsigned long)",
+    0.0186
+   ],
+   [
+    "std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...",
+    0.0167
+   ],
+   [
+    "berberis::RunHostCallFromGuest(berberis::ThreadState*)",
+    0.0153
+   ],
+   [
+    "berberis::PersistentCodeCache::Impl::Run()",
+    0.0119
+   ],
+   [
+    "berberis_entry_WrappedHostCall",
+    0.0075
+   ],
+   [
+    "berberis_GetDispatchAddress",
+    0.0073
+   ],
+   [
+    "std::__1::__murmur2_or_cityhash<unsigned long, 64ul>::operator()[abi:nn210000](void const*, unsigned long) ...",
+    0.0046
+   ],
+   [
+    "berberis::TranslationCache::GetInstance()",
+    0.0045
+   ],
+   [
+    "berberis_HostCallSetjmp",
+    0.0035
+   ],
+   [
+    "berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)",
+    0.0034
+   ],
+   [
+    "berberis::PersistentCodeCache::LoadWithStatus(berberis::PersistentCodeTicket const&, berberis::LiteTranslat...",
+    0.0027
+   ],
+   [
+    "berberis::RuntimeImageIdentity::RuntimeImageIdentity()::{lambda(dl_phdr_info*, unsigned long, void*)#1}::op...",
+    0.0019
+   ]
+  ],
+  "libs": [
+   [
+    "libc.so:[unknown]",
+    0.0201
+   ],
+   [
+    "libcrypto.so:[unknown]",
+    0.0184
+   ],
+   [
+    "libc.so:memcmp",
+    0.015
+   ],
+   [
+    "libberberis_proxy_libc.so:[unknown]",
+    0.0079
+   ],
+   [
+    "libc.so:memcpy",
+    0.0077
+   ],
+   [
+    "libc.so:__tls_get_addr",
+    0.004
+   ]
+  ],
+  "kernel": [],
+  "guest": [
+   [
+    "jit:gb:1f4286c",
+    0.0809
+   ],
+   [
+    "jit:gb:1f42a7c",
+    0.0488
+   ],
+   [
+    "jit:gb:1f42acc",
+    0.0345
+   ],
+   [
+    "jit:gb:1f43634",
+    0.022
+   ],
+   [
+    "jit:gb:1f42c18",
+    0.0171
+   ],
+   [
+    "jit:gb:1f42c1c",
+    0.0169
+   ],
+   [
+    "jit:gb:1f425b0",
+    0.0141
+   ],
+   [
+    "jit:gb:1f42c7c",
+    0.0134
+   ],
+   [
+    "jit:gb:1f437b0",
+    0.011
+   ],
+   [
+    "jit:gb:1f42768",
+    0.0096
+   ],
+   [
+    "jit:gb:1c82a7c",
+    0.0082
+   ],
+   [
+    "jit:gb:61f56c8",
+    0.008
+   ]
+  ]
+ },
+ {
+  "section": "Single-Core",
+  "workload": "PDF Viewer",
+  "result_seconds": 34.304733331,
+  "seconds": 35,
+  "samples": 44575,
+  "threads": 7,
+  "categories": {
+   "jit": 0.6409,
+   "bb": 0.1527,
+   "lib": 0.1386,
+   "other": 0.0387,
+   "aot": 0.0291
+  },
+  "berberis": [
+   [
+    "berberis::TranslationCache::NeedsCachedRegion(unsigned long)",
+    0.0328
+   ],
+   [
+    "std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...",
+    0.0241
+   ],
+   [
+    "berberis::PersistentCodeCache::Impl::Run()",
+    0.0179
+   ],
+   [
+    "std::__1::__murmur2_or_cityhash<unsigned long, 64ul>::operator()[abi:nn210000](void const*, unsigned long) ...",
+    0.0074
+   ],
+   [
+    "berberis::RunHostCallFromGuest(berberis::ThreadState*)",
+    0.0064
+   ],
+   [
+    "berberis::PersistentCodeCache::LoadWithStatus(berberis::PersistentCodeTicket const&, berberis::LiteTranslat...",
+    0.0057
+   ],
+   [
+    "berberis_entry_WrappedHostCall",
+    0.005
+   ],
+   [
+    "berberis_GetDispatchAddress",
+    0.0035
+   ],
+   [
+    "berberis::RuntimeImageIdentity::RuntimeImageIdentity()::{lambda(dl_phdr_info*, unsigned long, void*)#1}::op...",
+    0.0035
+   ],
+   [
+    "berberis::(anonymous namespace)::PatchLi(std::__1::vector<unsigned char, std::__1::allocator<unsigned char>...",
+    0.0033
+   ],
+   [
+    "berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)",
+    0.0029
+   ],
+   [
+    "berberis::TranslationCache::GetInstance()",
+    0.0029
+   ]
+  ],
+  "libs": [
+   [
+    "libc.so:[unknown]",
+    0.0353
+   ],
+   [
+    "libcrypto.so:[unknown]",
+    0.0344
+   ],
+   [
+    "libc.so:memcmp",
+    0.0201
+   ],
+   [
+    "libc.so:memcpy",
+    0.0113
+   ],
+   [
+    "libc.so:memset",
+    0.0093
+   ],
+   [
+    "libberberis_proxy_libc.so:[unknown]",
+    0.0028
+   ]
+  ],
+  "kernel": [],
+  "guest": [
+   [
+    "jit:gb:6521974",
+    0.1014
+   ],
+   [
+    "jit:gb:6520d20",
+    0.0542
+   ],
+   [
+    "jit:gb:6524dac",
+    0.0365
+   ],
+   [
+    "jit:gb:6627b44",
+    0.034
+   ],
+   [
+    "jit:gb:6520ee0",
+    0.0134
+   ],
+   [
+    "jit:gb:6521228",
+    0.0122
+   ],
+   [
+    "jit:gb:6634450",
+    0.0112
+   ],
+   [
+    "jit:gb:6536348",
+    0.011
+   ],
+   [
+    "jit:gb:6633ec8",
+    0.009
+   ],
+   [
+    "jit:gb:6505074",
+    0.0089
+   ],
+   [
+    "jit:gb:6524fac",
+    0.0069
+   ],
+   [
+    "jit:gb:661ea90",
+    0.0062
+   ]
+  ]
+ },
+ {
+  "section": "Single-Core",
+  "workload": "Photo Library",
+  "result_seconds": 236.675812729,
+  "seconds": 254,
+  "samples": 261275,
+  "threads": 7,
+  "categories": {
+   "jit": 0.8725,
+   "aot": 0.0445,
+   "bb": 0.0422,
+   "lib": 0.0326,
+   "other": 0.0082
+  },
+  "berberis": [
+   [
+    "berberis::RunHostCallFromGuest(berberis::ThreadState*)",
+    0.0071
+   ],
+   [
+    "berberis_entry_WrappedHostCall",
+    0.0051
+   ],
+   [
+    "berberis::TranslationCache::NeedsCachedRegion(unsigned long)",
+    0.0049
+   ],
+   [
+    "berberis_GetDispatchAddress",
+    0.0045
+   ],
+   [
+    "std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...",
+    0.0031
+   ],
+   [
+    "berberis::PersistentCodeCache::Impl::Run()",
+    0.0024
+   ],
+   [
+    "berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)",
+    0.0022
+   ],
+   [
+    "berberis_HostCallSetjmp",
+    0.0017
+   ],
+   [
+    "berberis::TranslationCache::GetInstance()",
+    0.0014
+   ],
+   [
+    "berberis::PersistentCodeCache::LoadWithStatus(berberis::PersistentCodeTicket const&, berberis::LiteTranslat...",
+    0.0011
+   ],
+   [
+    "std::__1::__murmur2_or_cityhash<unsigned long, 64ul>::operator()[abi:nn210000](void const*, unsigned long) ...",
+    0.001
+   ],
+   [
+    "berberis::(anonymous namespace)::PatchLi(std::__1::vector<unsigned char, std::__1::allocator<unsigned char>...",
+    0.0006
+   ]
+  ],
+  "libs": [
+   [
+    "libberberis_proxy_libc.so:[unknown]",
+    0.0056
+   ],
+   [
+    "libcrypto.so:[unknown]",
+    0.0054
+   ],
+   [
+    "libc.so:[unknown]",
+    0.0052
+   ],
+   [
+    "libc.so:memcpy",
+    0.0045
+   ],
+   [
+    "libc.so:memcmp",
+    0.0042
+   ],
+   [
+    "libc.so:__tls_get_addr",
+    0.0015
+   ]
+  ],
+  "kernel": [],
+  "guest": [
+   [
+    "jit:gb:1edbf58",
+    0.1281
+   ],
+   [
+    "jit:gb:1edbd58",
+    0.1088
+   ],
+   [
+    "jit:gb:1dd2d84",
+    0.0535
+   ],
+   [
+    "jit:gb:221213c",
+    0.0525
+   ],
+   [
+    "jit:gb:2213f3c",
+    0.0445
+   ],
+   [
+    "jit:gb:21dd618",
+    0.0398
+   ],
+   [
+    "jit:gb:1edc158",
+    0.0365
+   ],
+   [
+    "jit:gb:1edc7a4",
+    0.0307
+   ],
+   [
+    "jit:gb:221233c",
+    0.0235
+   ],
+   [
+    "jit:gb:21d4308",
+    0.0226
+   ],
+   [
+    "jit:gb:1ed1648",
+    0.0192
+   ],
+   [
+    "jit:gb:2212690",
+    0.0189
+   ]
+  ]
+ },
+ {
+  "section": "Single-Core",
+  "workload": "Clang",
+  "result_seconds": 129.647495591,
+  "seconds": 131,
+  "samples": 190180,
+  "threads": 6,
+  "categories": {
+   "jit": 0.3232,
+   "lib": 0.3156,
+   "bb": 0.2318,
+   "aot": 0.072,
+   "other": 0.0575
+  },
+  "berberis": [
+   [
+    "berberis::opt::AllocateNative(berberis::opt::Region const&, std::__1::span<unsigned int const, 184467440737...",
+    0.0269
+   ],
+   [
+    "berberis::opt::Verify(berberis::opt::Region const&)",
+    0.0251
+   ],
+   [
+    "berberis::TranslationCache::NeedsCachedRegion(unsigned long)",
+    0.0203
+   ],
+   [
+    "berberis::RuntimeImageIdentity::RuntimeImageIdentity()::{lambda(dl_phdr_info*, unsigned long, void*)#1}::op...",
+    0.0128
+   ],
+   [
+    "berberis::(anonymous namespace)::ReadCatalog(int, unsigned int, std::__1::basic_string<char, std::__1::char...",
+    0.0085
+   ],
+   [
+    "std::__1::pair<std::__1::__hash_iterator<std::__1::__hash_node<std::__1::basic_string<char, std::__1::char_...",
+    0.0066
+   ],
+   [
+    "std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...",
+    0.0063
+   ],
+   [
+    "berberis::opt::Verify(berberis::opt::Region const&)::$_2::operator()(unsigned int, berberis::opt::Type) const",
+    0.0057
+   ],
+   [
+    "berberis::PersistentCodeCache::Impl::Run()",
+    0.0052
+   ],
+   [
+    "berberis::opt::(anonymous namespace)::Decode(unsigned int, unsigned long)",
+    0.0048
+   ],
+   [
+    "berberis::(anonymous namespace)::Reader::Number()",
+    0.0041
+   ],
+   [
+    "berberis::Decoder<berberis::SemanticsPlayer<berberis::Interpreter> >::DecodeInstruction()",
+    0.0041
+   ]
+  ],
+  "libs": [
+   [
+    "libc.so:[unknown]",
+    0.1662
+   ],
+   [
+    "libcrypto.so:[unknown]",
+    0.0812
+   ],
+   [
+    "libc.so:memcpy",
+    0.0136
+   ],
+   [
+    "libc.so:memcmp",
+    0.0108
+   ],
+   [
+    "libc.so:memset",
+    0.0069
+   ],
+   [
+    "libc.so:memmove",
+    0.0068
+   ]
+  ],
+  "kernel": [],
+  "guest": [
+   [
+    "aot:4cfbcd:20e2194",
+    0.0013
+   ],
+   [
+    "aot:4cfbcd:297f558",
+    0.0012
+   ],
+   [
+    "aot:4cfbcd:20e4d68",
+    0.001
+   ],
+   [
+    "jit:gb:44d3f10",
+    0.0009
+   ],
+   [
+    "jit:gb:47b8e9c",
+    0.0008
+   ],
+   [
+    "jit:gb:2f25e6c",
+    0.0007
+   ],
+   [
+    "jit:gb:4ae4644",
+    0.0007
+   ],
+   [
+    "aot:4cfbcd:20e4dac",
+    0.0007
+   ],
+   [
+    "jit:jit:7ffc34b23dd8",
+    0.0007
+   ],
+   [
+    "aot:4cfbcd:512d820",
+    0.0007
+   ],
+   [
+    "jit:gb:44c7864",
+    0.0006
+   ],
+   [
+    "jit:gb:4385a38",
+    0.0005
+   ]
+  ]
+ },
+ {
+  "section": "Single-Core",
+  "workload": "Text Processing",
+  "result_seconds": 192.59313475,
+  "seconds": 203,
+  "samples": 214800,
+  "threads": 21,
+  "categories": {
+   "jit": 0.5365,
+   "aot": 0.3137,
+   "bb": 0.0807,
+   "lib": 0.0581,
+   "other": 0.0109
+  },
+  "berberis": [
+   [
+    "berberis::RunHostCallFromGuest(berberis::ThreadState*)",
+    0.0101
+   ],
+   [
+    "std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...",
+    0.0094
+   ],
+   [
+    "berberis::TranslationCache::NeedsCachedRegion(unsigned long)",
+    0.0079
+   ],
+   [
+    "berberis_entry_WrappedHostCall",
+    0.0066
+   ],
+   [
+    "berberis_GetDispatchAddress",
+    0.0056
+   ],
+   [
+    "berberis::PersistentCodeCache::Impl::Run()",
+    0.0051
+   ],
+   [
+    "berberis::TranslationCache::GetInstance()",
+    0.0041
+   ],
+   [
+    "?2aa240",
+    0.003
+   ],
+   [
+    "std::__1::__murmur2_or_cityhash<unsigned long, 64ul>::operator()[abi:nn210000](void const*, unsigned long) ...",
+    0.0028
+   ],
+   [
+    "berberis_HostCallSetjmp",
+    0.0027
+   ],
+   [
+    "?2a7f30",
+    0.0027
+   ],
+   [
+    "?2a8570",
+    0.0026
+   ]
+  ],
+  "libs": [
+   [
+    "libc.so:[unknown]",
+    0.0184
+   ],
+   [
+    "libcrypto.so:[unknown]",
+    0.0089
+   ],
+   [
+    "libberberis_proxy_libc.so:[unknown]",
+    0.0072
+   ],
+   [
+    "libc.so:memset",
+    0.0047
+   ],
+   [
+    "libc.so:__tls_get_addr",
+    0.0045
+   ],
+   [
+    "libc.so:memcpy",
+    0.0034
+   ]
+  ],
+  "kernel": [],
+  "guest": [
+   [
+    "jit:jit:7ffc79f60080",
+    0.0277
+   ],
+   [
+    "jit:gb:1e9887c",
+    0.025
+   ],
+   [
+    "jit:gb:1e98a7c",
+    0.0248
+   ],
+   [
+    "jit:gb:1e98c7c",
+    0.018
+   ],
+   [
+    "jit:gb:1e9867c",
+    0.0164
+   ],
+   [
+    "jit:gb:6798528",
+    0.0095
+   ],
+   [
+    "jit:gb:6794a8c",
+    0.0074
+   ],
+   [
+    "jit:gb:679a6dc",
+    0.0072
+   ],
+   [
+    "jit:gb:68fe4b8",
+    0.0069
+   ],
+   [
+    "jit:gb:688c2e4",
+    0.0068
+   ],
+   [
+    "jit:gb:6893ac4",
+    0.0066
+   ],
+   [
+    "jit:gb:6792fec",
+    0.0061
+   ]
+  ]
+ },
+ {
+  "section": "Single-Core",
+  "workload": "Asset Compression",
+  "result_seconds": 285.887838079,
+  "seconds": 287,
+  "samples": 293060,
+  "threads": 5,
+  "categories": {
+   "jit": 0.9381,
+   "bb": 0.0274,
+   "lib": 0.0262,
+   "other": 0.0044,
+   "aot": 0.0039
+  },
+  "berberis": [
+   [
+    "berberis::TranslationCache::NeedsCachedRegion(unsigned long)",
+    0.0038
+   ],
+   [
+    "berberis_entry_WrappedHostCall",
+    0.0023
+   ],
+   [
+    "berberis::opt::AllocateNative(berberis::opt::Region const&, std::__1::span<unsigned int const, 184467440737...",
+    0.0021
+   ],
+   [
+    "std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...",
+    0.0019
+   ],
+   [
+    "berberis::RunHostCallFromGuest(berberis::ThreadState*)",
+    0.0019
+   ],
+   [
+    "berberis::opt::Verify(berberis::opt::Region const&)",
+    0.0014
+   ],
+   [
+    "berberis_GetDispatchAddress",
+    0.0014
+   ],
+   [
+    "berberis::PersistentCodeCache::Impl::Run()",
+    0.0013
+   ],
+   [
+    "berberis::TranslationCache::GetInstance()",
+    0.0008
+   ],
+   [
+    "std::__1::__murmur2_or_cityhash<unsigned long, 64ul>::operator()[abi:nn210000](void const*, unsigned long) ...",
+    0.0007
+   ],
+   [
+    "berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)",
+    0.0007
+   ],
+   [
+    "berberis_HostCallSetjmp",
+    0.0007
+   ]
+  ],
+  "libs": [
+   [
+    "libc.so:[unknown]",
+    0.012
+   ],
+   [
+    "libcrypto.so:[unknown]",
+    0.0053
+   ],
+   [
+    "libc.so:memcpy",
+    0.0022
+   ],
+   [
+    "libberberis_proxy_libc.so:[unknown]",
+    0.0012
+   ],
+   [
+    "libc.so:memcmp",
+    0.0011
+   ],
+   [
+    "libc.so:memset",
+    0.0009
+   ]
+  ],
+  "kernel": [],
+  "guest": [
+   [
+    "jit:gb:619c6b4",
+    0.3078
+   ],
+   [
+    "jit:gb:6190af4",
+    0.0522
+   ],
+   [
+    "jit:gb:619c2a0",
+    0.0313
+   ],
+   [
+    "jit:gb:618d614",
+    0.0208
+   ],
+   [
+    "jit:gb:619c450",
+    0.0202
+   ],
+   [
+    "jit:gb:619b554",
+    0.0197
+   ],
+   [
+    "jit:gb:6190960",
+    0.0137
+   ],
+   [
+    "jit:gb:61aa220",
+    0.0131
+   ],
+   [
+    "jit:gb:619cdd0",
+    0.0129
+   ],
+   [
+    "jit:gb:6190f04",
+    0.0124
+   ],
+   [
+    "jit:gb:618d604",
+    0.012
+   ],
+   [
+    "jit:gb:619bc00",
+    0.0115
+   ]
+  ]
+ },
+ {
+  "section": "Single-Core",
+  "workload": "HDR",
+  "result_seconds": 69.662331335,
+  "seconds": 70,
+  "samples": 69910,
+  "threads": 6,
+  "categories": {
+   "jit": 0.9813,
+   "bb": 0.0085,
+   "lib": 0.0064,
+   "other": 0.0032,
+   "aot": 0.0006
+  },
+  "berberis": [
+   [
+    "berberis::TranslationCache::NeedsCachedRegion(unsigned long)",
+    0.0033
+   ],
+   [
+    "std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...",
+    0.0014
+   ],
+   [
+    "berberis::PersistentCodeCache::Impl::Run()",
+    0.0011
+   ],
+   [
+    "std::__1::__murmur2_or_cityhash<unsigned long, 64ul>::operator()[abi:nn210000](void const*, unsigned long) ...",
+    0.0004
+   ],
+   [
+    "berberis::RunHostCallFromGuest(berberis::ThreadState*)",
+    0.0003
+   ],
+   [
+    "berberis_GetDispatchAddress",
+    0.0003
+   ],
+   [
+    "berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)",
+    0.0002
+   ],
+   [
+    "berberis::RuntimeImageIdentity::RuntimeImageIdentity()::{lambda(dl_phdr_info*, unsigned long, void*)#1}::op...",
+    0.0001
+   ],
+   [
+    "berberis_entry_WrappedHostCall",
+    0.0001
+   ],
+   [
+    "berberis::PersistentCodeCache::LoadWithStatus(berberis::PersistentCodeTicket const&, berberis::LiteTranslat...",
+    0.0001
+   ],
+   [
+    "berberis::TranslationCache::GetInstance()",
+    0.0001
+   ],
+   [
+    "berberis_HostCallSetjmp",
+    0.0001
+   ]
+  ],
+  "libs": [
+   [
+    "libc.so:memset",
+    0.0028
+   ],
+   [
+    "libc.so:[unknown]",
+    0.0013
+   ],
+   [
+    "libc.so:memcmp",
+    0.0005
+   ],
+   [
+    "libcrypto.so:[unknown]",
+    0.0004
+   ],
+   [
+    "libc.so:pthread_mutex_lock",
+    0.0003
+   ],
+   [
+    "libart.so:[unknown]",
+    0.0001
+   ]
+  ],
+  "kernel": [],
+  "guest": [
+   [
+    "jit:gb:1dc0828",
+    0.1524
+   ],
+   [
+    "jit:gb:1dc52c4",
+    0.1334
+   ],
+   [
+    "jit:gb:1dc0a28",
+    0.0932
+   ],
+   [
+    "jit:gb:1dc4ac4",
+    0.0904
+   ],
+   [
+    "jit:gb:1dc50c4",
+    0.0825
+   ],
+   [
+    "jit:gb:1dc4ec4",
+    0.0758
+   ],
+   [
+    "jit:gb:1dc4cc4",
+    0.071
+   ],
+   [
+    "jit:gb:1dc0888",
+    0.0577
+   ],
+   [
+    "jit:gb:1dc48c4",
+    0.0554
+   ],
+   [
+    "jit:gb:21727f4",
+    0.0211
+   ],
+   [
+    "jit:gb:1ef15c0",
+    0.0179
+   ],
+   [
+    "jit:gb:1dcb2b0",
+    0.0178
+   ]
+  ]
+ },
+ {
+  "section": "Single-Core",
+  "workload": "Photo Editor",
+  "result_seconds": 34.074629829,
+  "seconds": 38,
+  "samples": 37645,
+  "threads": 6,
+  "categories": {
+   "jit": 0.9549,
+   "bb": 0.0179,
+   "lib": 0.0155,
+   "other": 0.0092,
+   "aot": 0.0025
+  },
+  "berberis": [
+   [
+    "berberis::TranslationCache::NeedsCachedRegion(unsigned long)",
+    0.0057
+   ],
+   [
+    "std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...",
+    0.0032
+   ],
+   [
+    "berberis::PersistentCodeCache::Impl::Run()",
+    0.002
+   ],
+   [
+    "berberis::opt::Verify(berberis::opt::Region const&)",
+    0.001
+   ],
+   [
+    "std::__1::__murmur2_or_cityhash<unsigned long, 64ul>::operator()[abi:nn210000](void const*, unsigned long) ...",
+    0.001
+   ],
+   [
+    "berberis::opt::AllocateNative(berberis::opt::Region const&, std::__1::span<unsigned int const, 184467440737...",
+    0.0006
+   ],
+   [
+    "berberis::(anonymous namespace)::Emitter::Run()",
+    0.0005
+   ],
+   [
+    "berberis::RuntimeImageIdentity::RuntimeImageIdentity()::{lambda(dl_phdr_info*, unsigned long, void*)#1}::op...",
+    0.0004
+   ],
+   [
+    "berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)",
+    0.0003
+   ],
+   [
+    "berberis::RunHostCallFromGuest(berberis::ThreadState*)",
+    0.0002
+   ],
+   [
+    "void std::__1::__sift_down[abi:nn210000]<std::__1::_ClassicAlgPolicy, std::__1::__less<void, void>&, std::_...",
+    0.0002
+   ],
+   [
+    "berberis::TranslationCache::GetInstance()",
+    0.0002
+   ]
+  ],
+  "libs": [
+   [
+    "libc.so:memcpy",
+    0.0067
+   ],
+   [
+    "libc.so:[unknown]",
+    0.0028
+   ],
+   [
+    "libc.so:memcmp",
+    0.001
+   ],
+   [
+    "libc.so:memset",
+    0.0009
+   ],
+   [
+    "libcrypto.so:[unknown]",
+    0.0009
+   ],
+   [
+    "libc.so:pthread_mutex_lock",
+    0.0005
+   ]
+  ],
+  "kernel": [],
+  "guest": [
+   [
+    "jit:gb:1efb8c8",
+    0.1836
+   ],
+   [
+    "jit:gb:1eed9c8",
+    0.1614
+   ],
+   [
+    "jit:gb:1eec2e0",
+    0.0805
+   ],
+   [
+    "jit:gb:1eecaf4",
+    0.077
+   ],
+   [
+    "jit:gb:1efc9fc",
+    0.0765
+   ],
+   [
+    "jit:gb:1efc6a0",
+    0.0693
+   ],
+   [
+    "jit:gb:1eedbc8",
+    0.0274
+   ],
+   [
+    "jit:gb:1ef0938",
+    0.0197
+   ],
+   [
+    "jit:gb:1ef6688",
+    0.0173
+   ],
+   [
+    "jit:gb:1eeab20",
+    0.0158
+   ],
+   [
+    "jit:gb:2172a30",
+    0.0142
+   ],
+   [
+    "jit:gb:1eed1b0",
+    0.0141
+   ]
+  ]
+ },
+ {
+  "section": "Single-Core",
+  "workload": "Ray Tracer",
+  "result_seconds": 212.360164983,
+  "seconds": 219,
+  "samples": 220255,
+  "threads": 8,
+  "categories": {
+   "jit": 0.8962,
+   "bb": 0.0524,
+   "lib": 0.0348,
+   "aot": 0.0136,
+   "other": 0.003
+  },
+  "berberis": [
+   [
+    "berberis_entry_WrappedHostCall",
+    0.0153
+   ],
+   [
+    "berberis::RunHostCallFromGuest(berberis::ThreadState*)",
+    0.0096
+   ],
+   [
+    "berberis_GetDispatchAddress",
+    0.0046
+   ],
+   [
+    "berberis_HostCallSetjmp",
+    0.0033
+   ],
+   [
+    "berberis::TranslationCache::GetInstance()",
+    0.0028
+   ],
+   [
+    "berberis::TranslationCache::NeedsCachedRegion(unsigned long)",
+    0.0022
+   ],
+   [
+    "berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)",
+    0.0016
+   ],
+   [
+    "berberis::opt::Verify(berberis::opt::Region const&)",
+    0.0014
+   ],
+   [
+    "?2aa240",
+    0.0013
+   ],
+   [
+    "?2a7f30",
+    0.0011
+   ],
+   [
+    "berberis::opt::AllocateNative(berberis::opt::Region const&, std::__1::span<unsigned int const, 184467440737...",
+    0.001
+   ],
+   [
+    "?2a8570",
+    0.0009
+   ]
+  ],
+  "libs": [
+   [
+    "deleted):[unknown] (/memfd:exec",
+    0.0118
+   ],
+   [
+    "libc.so:[unknown]",
+    0.0068
+   ],
+   [
+    "libcrypto.so:[unknown]",
+    0.0031
+   ],
+   [
+    "libc.so:__tls_get_addr",
+    0.0025
+   ],
+   [
+    "libberberis_proxy_libc.so:[unknown]",
+    0.0017
+   ],
+   [
+    "libberberis_proxy_libm.so:[unknown]",
+    0.0014
+   ]
+  ],
+  "kernel": [],
+  "guest": [
+   [
+    "jit:gb:6f6a570",
+    0.07
+   ],
+   [
+    "jit:gb:6f6a9b4",
+    0.0552
+   ],
+   [
+    "jit:gb:6f6a554",
+    0.0347
+   ],
+   [
+    "jit:gb:6f6a534",
+    0.0313
+   ],
+   [
+    "jit:gb:6c0f9a4",
+    0.031
+   ],
+   [
+    "jit:gb:6c0c6bc",
+    0.0308
+   ],
+   [
+    "jit:gb:6f6a9b0",
+    0.0287
+   ],
+   [
+    "jit:gb:6f6abb4",
+    0.0272
+   ],
+   [
+    "jit:gb:6f6a55c",
+    0.0262
+   ],
+   [
+    "jit:gb:754765c",
+    0.0171
+   ],
+   [
+    "jit:gb:6f6a35c",
+    0.0159
+   ],
+   [
+    "jit:gb:7526404",
+    0.0157
+   ]
+  ]
+ },
+ {
+  "section": "Single-Core",
+  "workload": "Structure from Motion",
+  "result_seconds": 221.071156702,
+  "seconds": 222,
+  "samples": 223572,
+  "threads": 6,
+  "categories": {
+   "jit": 0.927,
+   "bb": 0.0294,
+   "aot": 0.0195,
+   "lib": 0.0157,
+   "other": 0.0084
+  },
+  "berberis": [
+   [
+    "berberis::RunHostCallFromGuest(berberis::ThreadState*)",
+    0.0051
+   ],
+   [
+    "berberis::TranslationCache::NeedsCachedRegion(unsigned long)",
+    0.0051
+   ],
+   [
+    "std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...",
+    0.003
+   ],
+   [
+    "berberis_entry_WrappedHostCall",
+    0.003
+   ],
+   [
+    "berberis_GetDispatchAddress",
+    0.0025
+   ],
+   [
+    "berberis::PersistentCodeCache::Impl::Run()",
+    0.0019
+   ],
+   [
+    "berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)",
+    0.0018
+   ],
+   [
+    "berberis_HostCallSetjmp",
+    0.0018
+   ],
+   [
+    "berberis::TranslationCache::GetInstance()",
+    0.0014
+   ],
+   [
+    "std::__1::__murmur2_or_cityhash<unsigned long, 64ul>::operator()[abi:nn210000](void const*, unsigned long) ...",
+    0.0009
+   ],
+   [
+    "?2aa240",
+    0.0003
+   ],
+   [
+    "?2a7f38",
+    0.0002
+   ]
+  ],
+  "libs": [
+   [
+    "deleted):[unknown] (/memfd:exec",
+    0.0052
+   ],
+   [
+    "libc.so:[unknown]",
+    0.0018
+   ],
+   [
+    "libc.so:memcpy",
+    0.0017
+   ],
+   [
+    "libc.so:memset",
+    0.0014
+   ],
+   [
+    "libberberis_proxy_libc.so:[unknown]",
+    0.0011
+   ],
+   [
+    "libc.so:__tls_get_addr",
+    0.0011
+   ]
+  ],
+  "kernel": [],
+  "guest": [
+   [
+    "jit:gb:1efa164",
+    0.161
+   ],
+   [
+    "jit:gb:1ef9568",
+    0.1357
+   ],
+   [
+    "jit:gb:1d96ad8",
+    0.1187
+   ],
+   [
+    "jit:gb:1efa404",
+    0.0673
+   ],
+   [
+    "jit:gb:1ef985c",
+    0.0529
+   ],
+   [
+    "jit:gb:1ef9768",
+    0.0395
+   ],
+   [
+    "jit:gb:1ef9df0",
+    0.0337
+   ],
+   [
+    "jit:gb:1efa670",
+    0.033
+   ],
+   [
+    "jit:gb:1ef9514",
+    0.0221
+   ],
+   [
+    "jit:gb:1efa094",
+    0.0198
+   ],
+   [
+    "jit:gb:1efa294",
+    0.0161
+   ],
+   [
+    "jit:gb:1efa3ec",
+    0.0161
+   ]
+  ]
+ },
+ {
+  "section": "Single-Core",
+  "workload": "Game Physics",
+  "result_seconds": 246.352827972,
+  "seconds": 247,
+  "samples": 248071,
+  "threads": 6,
+  "categories": {
+   "jit": 0.9086,
+   "lib": 0.0752,
+   "bb": 0.011,
+   "aot": 0.0027,
+   "other": 0.0026
+  },
+  "berberis": [
+   [
+    "berberis::opt::AllocateNative(berberis::opt::Region const&, std::__1::span<unsigned int const, 184467440737...",
+    0.0011
+   ],
+   [
+    "berberis::opt::Verify(berberis::opt::Region const&)",
+    0.0009
+   ],
+   [
+    "berberis_entry_WrappedHostCall",
+    0.0008
+   ],
+   [
+    "berberis::RunHostCallFromGuest(berberis::ThreadState*)",
+    0.0008
+   ],
+   [
+    "berberis_GetDispatchAddress",
+    0.0007
+   ],
+   [
+    "berberis::TranslationCache::GetInstance()",
+    0.0005
+   ],
+   [
+    "berberis::(anonymous namespace)::ReadCatalog(int, unsigned int, std::__1::basic_string<char, std::__1::char...",
+    0.0004
+   ],
+   [
+    "?2aa240",
+    0.0004
+   ],
+   [
+    "berberis::(anonymous namespace)::Emitter::Run()",
+    0.0004
+   ],
+   [
+    "std::__1::pair<std::__1::__hash_iterator<std::__1::__hash_node<std::__1::basic_string<char, std::__1::char_...",
+    0.0003
+   ],
+   [
+    "?2a8570",
+    0.0003
+   ],
+   [
+    "?2a7f30",
+    0.0003
+   ]
+  ],
+  "libs": [
+   [
+    "deleted):[unknown] (/memfd:exec",
+    0.0607
+   ],
+   [
+    "libc.so:[unknown]",
+    0.0073
+   ],
+   [
+    "libcrypto.so:[unknown]",
+    0.0034
+   ],
+   [
+    "libc.so:memcpy",
+    0.0012
+   ],
+   [
+    "libc.so:__tls_get_addr",
+    0.0005
+   ],
+   [
+    "libberberis_proxy_libc.so:[unknown]",
+    0.0005
+   ]
+  ],
+  "kernel": [],
+  "guest": [
+   [
+    "jit:gb:6271cdc",
+    0.155
+   ],
+   [
+    "jit:gb:6271f10",
+    0.0819
+   ],
+   [
+    "jit:gb:6271c38",
+    0.0815
+   ],
+   [
+    "jit:gb:623fef8",
+    0.0375
+   ],
+   [
+    "jit:gb:626adc4",
+    0.0343
+   ],
+   [
+    "jit:gb:626abc4",
+    0.0277
+   ],
+   [
+    "jit:gb:626a958",
+    0.0264
+   ],
+   [
+    "jit:gb:626ad64",
+    0.0203
+   ],
+   [
+    "jit:gb:62913c0",
+    0.02
+   ],
+   [
+    "jit:gb:62400f8",
+    0.0186
+   ],
+   [
+    "jit:gb:6273cf0",
+    0.0174
+   ],
+   [
+    "jit:gb:6269f44",
+    0.016
+   ]
+  ]
+ },
+ {
+  "section": "Single-Core",
+  "workload": "Video Encoder",
+  "result_seconds": 65.171770374,
+  "seconds": 66,
+  "samples": 67639,
+  "threads": 7,
+  "categories": {
+   "jit": 0.885,
+   "bb": 0.0654,
+   "lib": 0.0364,
+   "aot": 0.0069,
+   "other": 0.0063
+  },
+  "berberis": [
+   [
+    "berberis::TranslationCache::NeedsCachedRegion(unsigned long)",
+    0.0152
+   ],
+   [
+    "berberis::RunHostCallFromGuest(berberis::ThreadState*)",
+    0.0087
+   ],
+   [
+    "berberis_entry_WrappedHostCall",
+    0.0061
+   ],
+   [
+    "berberis_GetDispatchAddress",
+    0.0059
+   ],
+   [
+    "std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...",
+    0.0053
+   ],
+   [
+    "berberis::PersistentCodeCache::Impl::Run()",
+    0.0038
+   ],
+   [
+    "berberis::TranslationCache::GetInstance()",
+    0.0025
+   ],
+   [
+    "berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)",
+    0.0024
+   ],
+   [
+    "?2aa240",
+    0.0019
+   ],
+   [
+    "?2a8570",
+    0.0019
+   ],
+   [
+    "?2a7f30",
+    0.0018
+   ],
+   [
+    "std::__1::__murmur2_or_cityhash<unsigned long, 64ul>::operator()[abi:nn210000](void const*, unsigned long) ...",
+    0.0016
+   ]
+  ],
+  "libs": [
+   [
+    "libberberis_proxy_libc.so:[unknown]",
+    0.0075
+   ],
+   [
+    "libc.so:memcpy",
+    0.007
+   ],
+   [
+    "libc.so:memset",
+    0.0058
+   ],
+   [
+    "libc.so:__tls_get_addr",
+    0.0041
+   ],
+   [
+    "libc.so:[unknown]",
+    0.0035
+   ],
+   [
+    "libc.so:memcmp",
+    0.0021
+   ]
+  ],
+  "kernel": [],
+  "guest": [
+   [
+    "jit:gb:23832a4",
+    0.0654
+   ],
+   [
+    "jit:gb:22b44f4",
+    0.0236
+   ],
+   [
+    "jit:gb:22b4db0",
+    0.0223
+   ],
+   [
+    "jit:gb:232a440",
+    0.0198
+   ],
+   [
+    "jit:gb:27ba158",
+    0.0178
+   ],
+   [
+    "jit:gb:25956e0",
+    0.0144
+   ],
+   [
+    "jit:gb:2597a1c",
+    0.0132
+   ],
+   [
+    "jit:gb:2367c64",
+    0.0103
+   ],
+   [
+    "jit:gb:2718624",
+    0.0101
+   ],
+   [
+    "jit:gb:24c6f14",
+    0.0099
+   ],
+   [
+    "jit:gb:24e1378",
+    0.0081
+   ],
+   [
+    "jit:gb:25883c0",
+    0.0079
+   ]
+  ]
+ },
+ {
+  "section": "Single-Core",
+  "workload": "Audio Encoder",
+  "result_seconds": 73.541892027,
+  "seconds": 75,
+  "samples": 73922,
+  "threads": 6,
+  "categories": {
+   "aot": 0.8525,
+   "jit": 0.1155,
+   "bb": 0.017,
+   "lib": 0.0129,
+   "other": 0.0021
+  },
+  "berberis": [
+   [
+    "berberis_entry_WrappedHostCall",
+    0.0039
+   ],
+   [
+    "berberis::RunHostCallFromGuest(berberis::ThreadState*)",
+    0.0032
+   ],
+   [
+    "berberis_GetDispatchAddress",
+    0.0019
+   ],
+   [
+    "berberis::TranslationCache::GetInstance()",
+    0.0013
+   ],
+   [
+    "berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)",
+    0.001
+   ],
+   [
+    "?2aa240",
+    0.0008
+   ],
+   [
+    "berberis_HostCallSetjmp",
+    0.0008
+   ],
+   [
+    "?2a8570",
+    0.0008
+   ],
+   [
+    "?2a7f30",
+    0.0007
+   ],
+   [
+    "berberis::TranslationCache::NeedsCachedRegion(unsigned long)",
+    0.0005
+   ],
+   [
+    "berberis_RunHostCallFromGuest",
+    0.0004
+   ],
+   [
+    "std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...",
+    0.0003
+   ]
+  ],
+  "libs": [
+   [
+    "deleted):[unknown] (/memfd:exec",
+    0.0032
+   ],
+   [
+    "libc.so:memcpy",
+    0.0025
+   ],
+   [
+    "libberberis_proxy_libc.so:[unknown]",
+    0.0025
+   ],
+   [
+    "libc.so:memset",
+    0.0013
+   ],
+   [
+    "libc.so:__tls_get_addr",
+    0.0013
+   ],
+   [
+    "libc.so:[unknown]",
+    0.0007
+   ]
+  ],
+  "kernel": [],
+  "guest": [
+   [
+    "aot:4cfbcd:27fbe74",
+    0.0821
+   ],
+   [
+    "aot:4cfbcd:27fbdd4",
+    0.0808
+   ],
+   [
+    "jit:gb:22bb940",
+    0.0698
+   ],
+   [
+    "aot:4cfbcd:27febb4",
+    0.0329
+   ],
+   [
+    "aot:4cfbcd:2822114",
+    0.0284
+   ],
+   [
+    "aot:4cfbcd:27ebd00",
+    0.0231
+   ],
+   [
+    "aot:4cfbcd:27f02e8",
+    0.0213
+   ],
+   [
+    "aot:4cfbcd:27ea77c",
+    0.0213
+   ],
+   [
+    "aot:4cfbcd:27fbd34",
+    0.0204
+   ],
+   [
+    "aot:4cfbcd:27fd5bc",
+    0.0201
+   ],
+   [
+    "aot:4cfbcd:27fe8c8",
+    0.018
+   ],
+   [
+    "aot:4cfbcd:27e9854",
+    0.0149
+   ]
+  ]
+ },
+ {
+  "section": "Single-Core",
+  "workload": "Video Player",
+  "result_seconds": 713.2082997130001,
+  "seconds": 716,
+  "samples": 714242,
+  "threads": 7,
+  "categories": {
+   "jit": 0.6068,
+   "lib": 0.3325,
+   "bb": 0.0536,
+   "aot": 0.0057,
+   "other": 0.0013
+  },
+  "berberis": [
+   [
+    "berberis_entry_WrappedHostCall",
+    0.0257
+   ],
+   [
+    "berberis::RunHostCallFromGuest(berberis::ThreadState*)",
+    0.0103
+   ],
+   [
+    "berberis_GetDispatchAddress",
+    0.0042
+   ],
+   [
+    "berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)",
+    0.0036
+   ],
+   [
+    "berberis_HostCallSetjmp",
+    0.0034
+   ],
+   [
+    "berberis::TranslationCache::GetInstance()",
+    0.0027
+   ],
+   [
+    "berberis::TranslationCache::NeedsCachedRegion(unsigned long)",
+    0.0005
+   ],
+   [
+    "?2aa240",
+    0.0005
+   ],
+   [
+    "?2a7f38",
+    0.0005
+   ],
+   [
+    "std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...",
+    0.0004
+   ],
+   [
+    "?2a8570",
+    0.0003
+   ],
+   [
+    "?2aa248",
+    0.0002
+   ]
+  ],
+  "libs": [
+   [
+    "deleted):[unknown] (/memfd:exec",
+    0.3242
+   ],
+   [
+    "libc.so:memcpy",
+    0.0019
+   ],
+   [
+    "libc.so:__tls_get_addr",
+    0.0019
+   ],
+   [
+    "libm.so:expf",
+    0.001
+   ],
+   [
+    "libc.so:memset",
+    0.0009
+   ],
+   [
+    "libberberis_proxy_libc.so:[unknown]",
+    0.0008
+   ]
+  ],
+  "kernel": [],
+  "guest": [
+   [
+    "jit:gb:1d600d0",
+    0.477
+   ],
+   [
+    "jit:gb:1d5fd7c",
+    0.0072
+   ],
+   [
+    "jit:gb:1d5fd30",
+    0.0064
+   ],
+   [
+    "jit:gb:1d3d334",
+    0.0051
+   ],
+   [
+    "jit:gb:232a440",
+    0.0044
+   ],
+   [
+    "jit:gb:1d409d8",
+    0.0042
+   ],
+   [
+    "jit:gb:1d51cd8",
+    0.0042
+   ],
+   [
+    "jit:gb:1d6030c",
+    0.0041
+   ],
+   [
+    "jit:gb:1d3d458",
+    0.0027
+   ],
+   [
+    "jit:gb:22e255c",
+    0.0026
+   ],
+   [
+    "jit:gb:69c4b38",
+    0.0016
+   ],
+   [
+    "jit:gb:26c7034",
+    0.0015
+   ]
+  ]
+ },
+ {
+  "section": "Multi-Core",
+  "workload": "File Compression",
+  "result_seconds": 15.062359517,
+  "seconds": 17,
+  "samples": 70953,
+  "threads": 170,
+  "categories": {
+   "jit": 0.781,
+   "aot": 0.1514,
+   "other": 0.0269,
+   "lib": 0.0224,
+   "bb": 0.0182
+  },
+  "berberis": [
+   [
+    "berberis::TranslationCache::NeedsCachedRegion(unsigned long)",
+    0.0038
+   ],
+   [
+    "std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...",
+    0.0025
+   ],
+   [
+    "std::__1::__murmur2_or_cityhash<unsigned long, 64ul>::operator()[abi:nn210000](void const*, unsigned long) ...",
+    0.002
+   ],
+   [
+    "berberis::PersistentCodeCache::Impl::Run()",
+    0.0013
+   ],
+   [
+    "berberis_RunGeneratedCode",
+    0.0013
+   ],
+   [
+    "?2a8470",
+    0.0007
+   ],
+   [
+    "berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)",
+    0.0006
+   ],
+   [
+    "berberis::ExecuteGuest(berberis::ThreadState*)",
+    0.0006
+   ],
+   [
+    "berberis::ReconcileHostFpFlagsBeforeGeneratedCode(berberis::ThreadState*)",
+    0.0006
+   ],
+   [
+    "berberis_entry_Invalidating",
+    0.0004
+   ],
+   [
+    "berberis::RunHostCallFromGuest(berberis::ThreadState*)",
+    0.0003
+   ],
+   [
+    "berberis::RuntimeImageIdentity::RuntimeImageIdentity()::{lambda(dl_phdr_info*, unsigned long, void*)#1}::op...",
+    0.0003
+   ]
+  ],
+  "libs": [
+   [
+    "libc.so:memset",
+    0.0073
+   ],
+   [
+    "libc.so:memcpy",
+    0.0054
+   ],
+   [
+    "libc.so:[unknown]",
+    0.0034
+   ],
+   [
+    "libcrypto.so:[unknown]",
+    0.0015
+   ],
+   [
+    "libc.so:memcmp",
+    0.0008
+   ],
+   [
+    "libc.so:strtoumax",
+    0.0006
+   ]
+  ],
+  "kernel": [],
+  "guest": [
+   [
+    "jit:gb:1e81118",
+    0.1874
+   ],
+   [
+    "jit:gb:76e82d0",
+    0.074
+   ],
+   [
+    "jit:gb:60c4468",
+    0.0491
+   ],
+   [
+    "jit:gb:6103d8c",
+    0.0419
+   ],
+   [
+    "jit:gb:76e826c",
+    0.0403
+   ],
+   [
+    "jit:gb:76edbd0",
+    0.0282
+   ],
+   [
+    "jit:gb:76eb4e8",
+    0.0273
+   ],
+   [
+    "jit:gb:76e76a0",
+    0.026
+   ],
+   [
+    "aot:4cfbcd:6140694",
+    0.0229
+   ],
+   [
+    "jit:gb:1e98a7c",
+    0.0222
+   ],
+   [
+    "jit:gb:1e9887c",
+    0.0207
+   ],
+   [
+    "jit:gb:76e7704",
+    0.019
+   ]
+  ]
+ },
+ {
+  "section": "Multi-Core",
+  "workload": "Photo Library",
+  "result_seconds": 117.15021854700001,
+  "seconds": 134,
+  "samples": 797636,
+  "threads": 13,
+  "categories": {
+   "jit": 0.9291,
+   "aot": 0.0294,
+   "bb": 0.0239,
+   "lib": 0.0104,
+   "other": 0.0072
+  },
+  "berberis": [
+   [
+    "berberis_entry_WrappedHostCall",
+    0.0064
+   ],
+   [
+    "berberis::RunHostCallFromGuest(berberis::ThreadState*)",
+    0.0059
+   ],
+   [
+    "berberis_GetDispatchAddress",
+    0.0029
+   ],
+   [
+    "berberis_HostCallSetjmp",
+    0.002
+   ],
+   [
+    "berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)",
+    0.0015
+   ],
+   [
+    "berberis::TranslationCache::GetInstance()",
+    0.0009
+   ],
+   [
+    "berberis::TranslationCache::NeedsCachedRegion(unsigned long)",
+    0.0008
+   ],
+   [
+    "std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...",
+    0.0006
+   ],
+   [
+    "std::__1::__murmur2_or_cityhash<unsigned long, 64ul>::operator()[abi:nn210000](void const*, unsigned long) ...",
+    0.0004
+   ],
+   [
+    "?2aa240",
+    0.0003
+   ],
+   [
+    "berberis::PersistentCodeCache::Impl::Run()",
+    0.0003
+   ],
+   [
+    "?2a7f30",
+    0.0002
+   ]
+  ],
+  "libs": [
+   [
+    "libberberis_proxy_libc.so:[unknown]",
+    0.0038
+   ],
+   [
+    "libc.so:memcpy",
+    0.002
+   ],
+   [
+    "libc.so:__tls_get_addr",
+    0.0015
+   ],
+   [
+    "libc.so:memset",
+    0.0007
+   ],
+   [
+    "libc.so:[unknown]",
+    0.0005
+   ],
+   [
+    "deleted):[unknown] (/memfd:exec",
+    0.0005
+   ]
+  ],
+  "kernel": [],
+  "guest": [
+   [
+    "jit:gb:1edbf58",
+    0.1246
+   ],
+   [
+    "jit:gb:1edbd58",
+    0.1121
+   ],
+   [
+    "jit:gb:2213f3c",
+    0.0591
+   ],
+   [
+    "jit:gb:1dd2d84",
+    0.0555
+   ],
+   [
+    "jit:gb:221213c",
+    0.0551
+   ],
+   [
+    "jit:gb:21dd618",
+    0.0473
+   ],
+   [
+    "jit:gb:1edc7a4",
+    0.0448
+   ],
+   [
+    "jit:gb:1edc158",
+    0.0354
+   ],
+   [
+    "jit:gb:221233c",
+    0.025
+   ],
+   [
+    "jit:gb:21d4308",
+    0.024
+   ],
+   [
+    "jit:gb:1ed1648",
+    0.0216
+   ],
+   [
+    "jit:gb:2212690",
+    0.0213
+   ]
+  ]
+ },
+ {
+  "section": "Multi-Core",
+  "workload": "Clang",
+  "result_seconds": 80.169199309,
+  "seconds": 81,
+  "samples": 514434,
+  "threads": 15,
+  "categories": {
+   "jit": 0.6819,
+   "aot": 0.1634,
+   "bb": 0.0807,
+   "lib": 0.0624,
+   "other": 0.0116
+  },
+  "berberis": [
+   [
+    "berberis::RunHostCallFromGuest(berberis::ThreadState*)",
+    0.0097
+   ],
+   [
+    "berberis::opt::Verify(berberis::opt::Region const&)",
+    0.0075
+   ],
+   [
+    "berberis_entry_WrappedHostCall",
+    0.0067
+   ],
+   [
+    "berberis::opt::AllocateNative(berberis::opt::Region const&, std::__1::span<unsigned int const, 184467440737...",
+    0.0064
+   ],
+   [
+    "berberis_GetDispatchAddress",
+    0.004
+   ],
+   [
+    "berberis_RunGeneratedCode",
+    0.0031
+   ],
+   [
+    "berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)",
+    0.0024
+   ],
+   [
+    "berberis::TranslationCache::NeedsCachedRegion(unsigned long)",
+    0.0023
+   ],
+   [
+    "berberis::TranslationCache::GetInstance()",
+    0.0023
+   ],
+   [
+    "?2aa240",
+    0.0021
+   ],
+   [
+    "?2a8470",
+    0.0018
+   ],
+   [
+    "berberis::opt::Verify(berberis::opt::Region const&)::$_2::operator()(unsigned int, berberis::opt::Type) const",
+    0.0016
+   ]
+  ],
+  "libs": [
+   [
+    "libc.so:[unknown]",
+    0.0304
+   ],
+   [
+    "libberberis_proxy_libc.so:[unknown]",
+    0.0054
+   ],
+   [
+    "libc.so:__tls_get_addr",
+    0.0044
+   ],
+   [
+    "libcrypto.so:[unknown]",
+    0.0041
+   ],
+   [
+    "libc.so:memcpy",
+    0.0037
+   ],
+   [
+    "libc.so:memset",
+    0.0028
+   ]
+  ],
+  "kernel": [],
+  "guest": [
+   [
+    "aot:4cfbcd:297f558",
+    0.0028
+   ],
+   [
+    "aot:4cfbcd:20e2194",
+    0.0021
+   ],
+   [
+    "jit:gb:44d3f10",
+    0.0021
+   ],
+   [
+    "jit:gb:47b8e9c",
+    0.0018
+   ],
+   [
+    "jit:jit:7ffc34b23dd8",
+    0.0018
+   ],
+   [
+    "aot:4cfbcd:20e4dac",
+    0.0017
+   ],
+   [
+    "jit:gb:2f25e6c",
+    0.0017
+   ],
+   [
+    "jit:gb:4ae4644",
+    0.0016
+   ],
+   [
+    "aot:4cfbcd:76f1ae0",
+    0.0015
+   ],
+   [
+    "aot:4cfbcd:20e4d68",
+    0.0014
+   ],
+   [
+    "aot:4cfbcd:512d820",
+    0.0014
+   ],
+   [
+    "aot:4cfbcd:20e2168",
+    0.0014
+   ]
+  ]
+ },
+ {
+  "section": "Multi-Core",
+  "workload": "Text Processing",
+  "result_seconds": 47.176466889000004,
+  "seconds": 60,
+  "samples": 314117,
+  "threads": 122,
+  "categories": {
+   "jit": 0.5721,
+   "aot": 0.321,
+   "bb": 0.0608,
+   "lib": 0.0386,
+   "other": 0.0074
+  },
+  "berberis": [
+   [
+    "berberis::RunHostCallFromGuest(berberis::ThreadState*)",
+    0.0134
+   ],
+   [
+    "berberis_entry_WrappedHostCall",
+    0.01
+   ],
+   [
+    "berberis_GetDispatchAddress",
+    0.0068
+   ],
+   [
+    "berberis::TranslationCache::NeedsCachedRegion(unsigned long)",
+    0.0041
+   ],
+   [
+    "berberis::TranslationCache::GetInstance()",
+    0.0039
+   ],
+   [
+    "?2aa240",
+    0.0037
+   ],
+   [
+    "?2a8570",
+    0.0031
+   ],
+   [
+    "?2a7f30",
+    0.003
+   ],
+   [
+    "berberis_HostCallSetjmp",
+    0.0023
+   ],
+   [
+    "berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)",
+    0.0023
+   ],
+   [
+    "std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...",
+    0.0021
+   ],
+   [
+    "berberis::PersistentCodeCache::Impl::Run()",
+    0.0015
+   ]
+  ],
+  "libs": [
+   [
+    "libc.so:[unknown]",
+    0.0133
+   ],
+   [
+    "libberberis_proxy_libc.so:[unknown]",
+    0.0077
+   ],
+   [
+    "libc.so:__tls_get_addr",
+    0.0059
+   ],
+   [
+    "libc.so:memset",
+    0.0035
+   ],
+   [
+    "libc.so:memcpy",
+    0.002
+   ],
+   [
+    "libc.so:memcmp",
+    0.001
+   ]
+  ],
+  "kernel": [],
+  "guest": [
+   [
+    "jit:jit:7ffc79f60080",
+    0.0356
+   ],
+   [
+    "jit:gb:1e9887c",
+    0.0196
+   ],
+   [
+    "jit:gb:1e98a7c",
+    0.0188
+   ],
+   [
+    "jit:gb:1e98c7c",
+    0.0147
+   ],
+   [
+    "jit:gb:1e9867c",
+    0.0126
+   ],
+   [
+    "jit:gb:6798528",
+    0.0117
+   ],
+   [
+    "jit:gb:6794a8c",
+    0.0087
+   ],
+   [
+    "jit:gb:688e664",
+    0.0082
+   ],
+   [
+    "jit:gb:679a6dc",
+    0.0081
+   ],
+   [
+    "jit:gb:6893ac4",
+    0.0079
+   ],
+   [
+    "jit:gb:688c2e4",
+    0.0079
+   ],
+   [
+    "jit:gb:6893d58",
+    0.007
+   ]
+  ]
+ },
+ {
+  "section": "Multi-Core",
+  "workload": "Asset Compression",
+  "result_seconds": 57.65161696,
+  "seconds": 58,
+  "samples": 440498,
+  "threads": 13,
+  "categories": {
+   "jit": 0.9774,
+   "bb": 0.0116,
+   "lib": 0.0053,
+   "aot": 0.0036,
+   "other": 0.0022
+  },
+  "berberis": [
+   [
+    "berberis_entry_WrappedHostCall",
+    0.0026
+   ],
+   [
+    "berberis::RunHostCallFromGuest(berberis::ThreadState*)",
+    0.0023
+   ],
+   [
+    "berberis_GetDispatchAddress",
+    0.0013
+   ],
+   [
+    "berberis_HostCallSetjmp",
+    0.0007
+   ],
+   [
+    "berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)",
+    0.0006
+   ],
+   [
+    "berberis::TranslationCache::GetInstance()",
+    0.0006
+   ],
+   [
+    "berberis::TranslationCache::NeedsCachedRegion(unsigned long)",
+    0.0005
+   ],
+   [
+    "?2aa240",
+    0.0005
+   ],
+   [
+    "?2a7f30",
+    0.0004
+   ],
+   [
+    "?2a8570",
+    0.0004
+   ],
+   [
+    "std::__1::__murmur2_or_cityhash<unsigned long, 64ul>::operator()[abi:nn210000](void const*, unsigned long) ...",
+    0.0003
+   ],
+   [
+    "std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...",
+    0.0003
+   ]
+  ],
+  "libs": [
+   [
+    "libberberis_proxy_libc.so:[unknown]",
+    0.0016
+   ],
+   [
+    "libc.so:__tls_get_addr",
+    0.001
+   ],
+   [
+    "libc.so:memcpy",
+    0.0008
+   ],
+   [
+    "libc.so:[unknown]",
+    0.0006
+   ],
+   [
+    "libc.so:memset",
+    0.0003
+   ],
+   [
+    "deleted):[unknown] (/memfd:exec",
+    0.0002
+   ]
+  ],
+  "kernel": [],
+  "guest": [
+   [
+    "jit:gb:619c6b4",
+    0.3241
+   ],
+   [
+    "jit:gb:6190af4",
+    0.0606
+   ],
+   [
+    "jit:gb:619c2a0",
+    0.0331
+   ],
+   [
+    "jit:gb:619b554",
+    0.0212
+   ],
+   [
+    "jit:gb:618d614",
+    0.0206
+   ],
+   [
+    "jit:gb:619c450",
+    0.0192
+   ],
+   [
+    "jit:gb:6190960",
+    0.0177
+   ],
+   [
+    "jit:gb:6190f04",
+    0.0162
+   ],
+   [
+    "jit:gb:61905b8",
+    0.0141
+   ],
+   [
+    "jit:gb:619bc00",
+    0.0126
+   ],
+   [
+    "jit:gb:619cdd0",
+    0.0125
+   ],
+   [
+    "jit:gb:618d604",
+    0.0123
+   ]
+  ]
+ },
+ {
+  "section": "Multi-Core",
+  "workload": "HDR",
+  "result_seconds": 15.407239751,
+  "seconds": 16,
+  "samples": 108328,
+  "threads": 13,
+  "categories": {
+   "jit": 0.9792,
+   "other": 0.0083,
+   "bb": 0.0069,
+   "lib": 0.0044,
+   "aot": 0.0012
+  },
+  "berberis": [
+   [
+    "berberis::TranslationCache::NeedsCachedRegion(unsigned long)",
+    0.0023
+   ],
+   [
+    "std::__1::__murmur2_or_cityhash<unsigned long, 64ul>::operator()[abi:nn210000](void const*, unsigned long) ...",
+    0.0007
+   ],
+   [
+    "std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...",
+    0.0007
+   ],
+   [
+    "berberis::PersistentCodeCache::Impl::Run()",
+    0.0005
+   ],
+   [
+    "berberis::RunHostCallFromGuest(berberis::ThreadState*)",
+    0.0004
+   ],
+   [
+    "berberis_GetDispatchAddress",
+    0.0003
+   ],
+   [
+    "berberis_entry_WrappedHostCall",
+    0.0002
+   ],
+   [
+    "berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)",
+    0.0002
+   ],
+   [
+    "berberis_HostCallSetjmp",
+    0.0002
+   ],
+   [
+    "berberis::ReconcileHostFpFlagsBeforeGeneratedCode(berberis::ThreadState*)",
+    0.0002
+   ],
+   [
+    "berberis_RunGeneratedCode",
+    0.0001
+   ],
+   [
+    "berberis::RuntimeImageIdentity::RuntimeImageIdentity()::{lambda(dl_phdr_info*, unsigned long, void*)#1}::op...",
+    0.0001
+   ]
+  ],
+  "libs": [
+   [
+    "libc.so:memset",
+    0.0017
+   ],
+   [
+    "libc.so:[unknown]",
+    0.0005
+   ],
+   [
+    "libc.so:memcmp",
+    0.0003
+   ],
+   [
+    "libberberis_proxy_libc.so:[unknown]",
+    0.0003
+   ],
+   [
+    "libart.so:[unknown]",
+    0.0002
+   ],
+   [
+    "libc.so:syscall",
+    0.0002
+   ]
+  ],
+  "kernel": [],
+  "guest": [
+   [
+    "jit:gb:1dc0828",
+    0.1777
+   ],
+   [
+    "jit:gb:1dc52c4",
+    0.1228
+   ],
+   [
+    "jit:gb:1dc0a28",
+    0.0967
+   ],
+   [
+    "jit:gb:1dc4ac4",
+    0.0788
+   ],
+   [
+    "jit:gb:1dc50c4",
+    0.0724
+   ],
+   [
+    "jit:gb:1dc0888",
+    0.0675
+   ],
+   [
+    "jit:gb:1dc4ec4",
+    0.0637
+   ],
+   [
+    "jit:gb:1dc4cc4",
+    0.0602
+   ],
+   [
+    "jit:gb:1dc48c4",
+    0.0453
+   ],
+   [
+    "jit:gb:1dcb2b0",
+    0.0301
+   ],
+   [
+    "jit:gb:21727f4",
+    0.0219
+   ],
+   [
+    "jit:gb:1ef15c0",
+    0.0206
+   ]
+  ]
+ },
+ {
+  "section": "Multi-Core",
+  "workload": "Photo Editor",
+  "result_seconds": 7.890848346,
+  "seconds": 12,
+  "samples": 61000,
+  "threads": 12,
+  "categories": {
+   "jit": 0.9552,
+   "other": 0.0169,
+   "lib": 0.0166,
+   "bb": 0.0082,
+   "aot": 0.0031
+  },
+  "berberis": [
+   [
+    "berberis::TranslationCache::NeedsCachedRegion(unsigned long)",
+    0.0018
+   ],
+   [
+    "std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>...",
+    0.0017
+   ],
+   [
+    "std::__1::__murmur2_or_cityhash<unsigned long, 64ul>::operator()[abi:nn210000](void const*, unsigned long) ...",
+    0.0015
+   ],
+   [
+    "berberis::PersistentCodeCache::Impl::Run()",
+    0.0009
+   ],
+   [
+    "berberis::RunHostCallFromGuest(berberis::ThreadState*)",
+    0.0003
+   ],
+   [
+    "berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)",
+    0.0002
+   ],
+   [
+    "berberis::RuntimeImageIdentity::RuntimeImageIdentity()::{lambda(dl_phdr_info*, unsigned long, void*)#1}::op...",
+    0.0002
+   ],
+   [
+    "berberis_entry_WrappedHostCall",
+    0.0001
+   ],
+   [
+    "berberis_HostCallSetjmp",
+    0.0001
+   ],
+   [
+    "void std::__1::__sift_down[abi:nn210000]<std::__1::_ClassicAlgPolicy, std::__1::__less<void, void>&, std::_...",
+    0.0001
+   ],
+   [
+    "berberis_GetDispatchAddress",
+    0.0001
+   ],
+   [
+    "?2a8470",
+    0.0001
+   ]
+  ],
+  "libs": [
+   [
+    "libc.so:memcpy",
+    0.0129
+   ],
+   [
+    "libc.so:memset",
+    0.0007
+   ],
+   [
+    "libc.so:[unknown]",
+    0.0006
+   ],
+   [
+    "libc.so:memcmp",
+    0.0005
+   ],
+   [
+    "libart.so:[unknown]",
+    0.0003
+   ],
+   [
+    "libart.so:NterpGetMethod",
+    0.0001
+   ]
+  ],
+  "kernel": [],
+  "guest": [
+   [
+    "jit:gb:1efb8c8",
+    0.1878
+   ],
+   [
+    "jit:gb:1eed9c8",
+    0.1595
+   ],
+   [
+    "jit:gb:1efc6a0",
+    0.0905
+   ],
+   [
+    "jit:gb:1efc9fc",
+    0.083
+   ],
+   [
+    "jit:gb:1eec2e0",
+    0.0804
+   ],
+   [
+    "jit:gb:1eecaf4",
+    0.0667
+   ],
+   [
+    "jit:gb:1ef6688",
+    0.0217
+   ],
+   [
+    "jit:gb:1ef0938",
+    0.0214
+   ],
+   [
+    "jit:gb:1eeab20",
+    0.0193
+   ],
+   [
+    "jit:gb:1ef5c84",
+    0.0146
+   ],
+   [
+    "jit:gb:1eed1b0",
+    0.0138
+   ],
+   [
+    "jit:gb:1efbee4",
+    0.0132
+   ]
+  ]
+ },
+ {
+  "section": "Multi-Core",
+  "workload": "Ray Tracer",
+  "result_seconds": 147.697393967,
+  "seconds": 154,
+  "samples": 1122870,
+  "threads": 14,
+  "categories": {
+   "jit": 0.9405,
+   "bb": 0.0357,
+   "lib": 0.0147,
+   "aot": 0.0076,
+   "other": 0.0016
+  },
+  "berberis": [
+   [
+    "berberis_entry_WrappedHostCall",
+    0.0129
+   ],
+   [
+    "berberis::RunHostCallFromGuest(berberis::ThreadState*)",
+    0.0087
+   ],
+   [
+    "berberis_GetDispatchAddress",
+    0.0036
+   ],
+   [
+    "berberis::TranslationCache::GetInstance()",
+    0.002
+   ],
+   [
+    "berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)",
+    0.0017
+   ],
+   [
+    "?2aa240",
+    0.0016
+   ],
+   [
+    "berberis_HostCallSetjmp",
+    0.0014
+   ],
+   [
+    "?2a7f30",
+    0.0012
+   ],
+   [
+    "?2a8570",
+    0.0011
+   ],
+   [
+    "?2aa248",
+    0.0005
+   ],
+   [
+    "berberis_RunHostCallFromGuest",
+    0.0005
+   ],
+   [
+    "?2aa244",
+    0.0001
+   ]
+  ],
+  "libs": [
+   [
+    "deleted):[unknown] (/memfd:exec",
+    0.0039
+   ],
+   [
+    "libc.so:__tls_get_addr",
+    0.0035
+   ],
+   [
+    "libberberis_proxy_libm.so:[unknown]",
+    0.002
+   ],
+   [
+    "libm.so:expf",
+    0.0019
+   ],
+   [
+    "libberberis_proxy_libc.so:[unknown]",
+    0.0011
+   ],
+   [
+    "libm.so:powf",
+    0.0007
+   ]
+  ],
+  "kernel": [],
+  "guest": [
+   [
+    "jit:gb:6f6a570",
+    0.0829
+   ],
+   [
+    "jit:gb:6f6a9b4",
+    0.0616
+   ],
+   [
+    "jit:gb:6f6a554",
+    0.0404
+   ],
+   [
+    "jit:gb:6f6a534",
+    0.0365
+   ],
+   [
+    "jit:gb:6f6abb4",
+    0.0317
+   ],
+   [
+    "jit:gb:6f6a9b0",
+    0.0312
+   ],
+   [
+    "jit:gb:6f6a55c",
+    0.0285
+   ],
+   [
+    "jit:gb:7526404",
+    0.0225
+   ],
+   [
+    "jit:gb:754765c",
+    0.0187
+   ],
+   [
+    "jit:gb:6f6a35c",
+    0.0172
+   ],
+   [
+    "jit:gb:6f6abb0",
+    0.0167
+   ],
+   [
+    "jit:gb:6f6a9d0",
+    0.0159
+   ]
+  ]
+ }
+]

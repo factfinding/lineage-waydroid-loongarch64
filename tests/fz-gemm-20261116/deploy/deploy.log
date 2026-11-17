@@ -1,0 +1,33 @@
+library 0402c206bbec3780740790d8a4228d6554b65dd3737cd99f56f854480ae956b5
+Session:	STOPPED
+Tue Nov 17 19:33:28 CST 2026
+DEPLOY_BACKUP=/var/lib/waydroid/deploy-backups/20261117-193328-fz-ignore
+44d466efc12b1f510e49c41a06b800b92a598d77ae8514795a264a67eae0c767  /var/lib/waydroid/deploy-backups/20261117-193328-fz-ignore/libberberis_arm64.so
+0402c206bbec3780740790d8a4228d6554b65dd3737cd99f56f854480ae956b5  /var/lib/waydroid/overlay_rw/system/system/lib64/libberberis_arm64.so
+boot_completed after 77 s
+7ffcafa62000-7ffcafaca000 r--p 00000000 00:45 13762775                   /system/lib64/libberberis_arm64.so
+7ffcafa62000-7ffcafaca000 r--p 00000000 00:45 13762775                   /system/lib64/libberberis_arm64.so
+
+(empty = default on)
+e8f8fd57c43b612661c3f77947bf78a3fe52561e0fec54e81543530f9f55dc15  /home/noctis/waydroid-desktop_0.4.0_aosc_loongarch64.deb
+Inst waydroid-desktop [0.3.0] (0.4.0 local-deb [loongarch64])
+Conf waydroid-desktop (0.4.0 local-deb [loongarch64])
+Processing triggers for gtk-update-icon-cache (4.22.1-2) ...
+Updating GTK icon cache ...
+gtk-update-icon-cache: Cache file created successfully.
+waydroid-desktop 0.4.0 loongarch64 install ok installed
+== helper status reports FZ settings
+aot mode selected fz {'global': None, 'apps': {}}
+== round trip on a dummy package leaves the configuration unchanged
+{"ok": true, "property": "berberis.fz_ignore.com.example.fzcheck", "value": "0", "live": true, "fz": {"global": null, "apps": {"com.example.fzcheck": "0"}}}
+0
+/var/lib/waydroid/waydroid.cfg:1
+/var/lib/waydroid/waydroid_base.prop:1
+{"ok": true, "property": "berberis.fz_ignore.com.example.fzcheck", "value": null, "live": true, "fz": {"global": null, "apps": {}}}
+before f6d943e8c0d37f1c 5a9bd445a5928f8c 
+after  f6d943e8c0d37f1c 5a9bd445a5928f8c 
+config unchanged
+== helper rejects free-form arguments
+{"error": "无效的 Android 包名"}
+exit=1
+done
