@@ -227,6 +227,25 @@ VARIANTS.update({
     'fz1': ('aarch64', PRODUCTION_20261115 + ['BERBERIS_NATIVE_FZ=1',
                                               'LD_LIBRARY_PATH=/data/local/tmp/tg-fz']),
 })
+# Production switches since 2026-11-17 23:01 (library 23986649): native FZ
+# (2026-11-15 16:13) and native FRECPS/FRSQRTS. fz_ignore, fast_nan and
+# fast_estimate are on by default; the kernels run with FZ and DN clear.
+PRODUCTION_20261117 = PRODUCTION_20261115 + ['BERBERIS_NATIVE_FZ=1', 'BERBERIS_NATIVE_FP_STEP=1']
+_CONVERT_SWITCHES = ['BERBERIS_NATIVE_FP_ROUND', 'BERBERIS_NATIVE_FP_FIXED',
+                     'BERBERIS_NATIVE_UCVTF64', 'BERBERIS_NATIVE_FP_VCONVERT']
+VARIANTS.update({
+    'cur8': ('aarch64', PRODUCTION_20261117),
+    # Second-tier P0 candidate in /data/local/tmp/tg-p0 (2026-11-18): Berberis
+    # a0b36c40 plus diagnostics-only statistics; conversion switches off/on.
+    'p0': ('aarch64', PRODUCTION_20261117 + [f'{name}=0' for name in _CONVERT_SWITCHES] +
+           ['LD_LIBRARY_PATH=/data/local/tmp/tg-p0']),
+    'p0conv': ('aarch64', PRODUCTION_20261117 + [f'{name}=1' for name in _CONVERT_SWITCHES] +
+               ['LD_LIBRARY_PATH=/data/local/tmp/tg-p0']),
+    # Same as p0 with runtime diagnostics, for compile statistics only (the
+    # perf map and log writes make its timings unrepresentative).
+    'p0prof': ('aarch64', PRODUCTION_20261117 + [f'{name}=0' for name in _CONVERT_SWITCHES] +
+               ['BERBERIS_PROFILING=1', 'LD_LIBRARY_PATH=/data/local/tmp/tg-p0']),
+})
 PERF_EVENTS = 'instructions,cycles,branch-misses'
 # Development screening set: FP-bound, memory-bound, call-heavy and integer
 # kernels, one round (~5 min for two translated variants). Use the full set

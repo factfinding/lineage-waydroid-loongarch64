@@ -70,7 +70,7 @@ def module_of(region_name):
     # ProfilerLogGeneratedCode names: <last 16 chars of guest path>_<suffix>_0xPC+N
     if region_name.startswith('shared_fp_helper') or 'shared_fp_helper' in region_name:
         return 'shared_fp_helper'
-    head = region_name.split('_lite_la64')[0].split('_cached_la64')[0]
+    head = region_name.split('_lite_la64')[0].split('_hot_la64')[0].split('_cached_la64')[0]
     return head.rstrip('_') or '?'
 
 
