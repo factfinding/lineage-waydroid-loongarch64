@@ -1,0 +1,6 @@
+vfcvt.s.d vd, vj={1.5,2.5}, vk={-3.25,1e300}: -3.25 inf 1.5 2.5 fcsr=05050000
+vpackev.d vd, vj={1.5,2.5}, vk={-3.25,1e300}: -3.25 1.5
+vfcvtl.d.s {1,2,3,4}: 1 2
+vfcvth.d.s {1,2,3,4}: 3 4
+vfcvt.s.d NaN: 7fe00000 ffc00001 7fe00000 ffc00001 fcsr=10100000
+vfcvtl.d.s NaN: 7ffc002460000000 fff8000020000000 fcsr=10100000

@@ -1,0 +1,18 @@
+== round 1: deployed
+ucvtf s, x (asm)      15.52 ns/elem  sum=f4076ab5
+ucvtf d, x (asm)      15.30 ns/elem  sum=a00b5c68
+== round 1: candidate off
+ucvtf s, x (asm)      15.97 ns/elem  sum=f4076ab5
+ucvtf d, x (asm)      15.92 ns/elem  sum=a00b5c68
+== round 1: candidate native_ucvtf64=1
+ucvtf s, x (asm)       4.86 ns/elem  sum=f4076ab5
+ucvtf d, x (asm)       2.53 ns/elem  sum=a00b5c68
+== round 2: deployed
+ucvtf s, x (asm)      15.40 ns/elem  sum=f4076ab5
+ucvtf d, x (asm)      15.42 ns/elem  sum=a00b5c68
+== round 2: candidate off
+ucvtf s, x (asm)      15.44 ns/elem  sum=f4076ab5
+ucvtf d, x (asm)      15.43 ns/elem  sum=a00b5c68
+== round 2: candidate native_ucvtf64=1
+ucvtf s, x (asm)       4.53 ns/elem  sum=f4076ab5
+ucvtf d, x (asm)       2.55 ns/elem  sum=a00b5c68

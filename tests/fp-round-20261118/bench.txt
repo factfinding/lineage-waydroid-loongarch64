@@ -1,0 +1,156 @@
+candidate 058c5a69; load 4.64 4.69 5.05 3/2259 162620
+== round 1: deployed library
+frintm 4s              7.46 ns/elem  sum=c6dec000
+frintn 4s              7.70 ns/elem  sum=141f8000
+frintz 4s              7.42 ns/elem  sum=b8f4c000
+floorf scalar          7.35 ns/elem  sum=c6dec000
+scvtf #8 4s            8.27 ns/elem  sum=2978f010
+fcvtzs #8 4s           6.92 ns/elem  sum=ceb30dc2
+ucvtf d, x             1.84 ns/elem  sum=a00b5c68
+ucvtf s, x            14.14 ns/elem  sum=f4076ab5
+fcvtn + fcvtn2        10.82 ns/elem  sum=13fcb2ab
+fcvtl + fcvtl2         9.23 ns/elem  sum=3cc44f50
+== round 1: candidate, all off
+frintm 4s              7.96 ns/elem  sum=c6dec000
+frintn 4s              7.71 ns/elem  sum=141f8000
+frintz 4s              7.12 ns/elem  sum=b8f4c000
+floorf scalar          7.21 ns/elem  sum=c6dec000
+scvtf #8 4s            8.99 ns/elem  sum=2978f010
+fcvtzs #8 4s           6.76 ns/elem  sum=ceb30dc2
+ucvtf d, x             1.59 ns/elem  sum=a00b5c68
+ucvtf s, x            13.77 ns/elem  sum=f4076ab5
+fcvtn + fcvtn2        11.04 ns/elem  sum=13fcb2ab
+fcvtl + fcvtl2         5.11 ns/elem  sum=3cc44f50
+== round 1: candidate, native_fp_round=1
+frintm 4s              1.22 ns/elem  sum=c6dec000
+frintn 4s              1.24 ns/elem  sum=141f8000
+frintz 4s              1.16 ns/elem  sum=b8f4c000
+floorf scalar          1.34 ns/elem  sum=c6dec000
+scvtf #8 4s            8.60 ns/elem  sum=2978f010
+fcvtzs #8 4s           7.32 ns/elem  sum=ceb30dc2
+ucvtf d, x             1.79 ns/elem  sum=a00b5c68
+ucvtf s, x            14.93 ns/elem  sum=f4076ab5
+fcvtn + fcvtn2        11.39 ns/elem  sum=13fcb2ab
+fcvtl + fcvtl2         6.10 ns/elem  sum=3cc44f50
+== round 1: candidate, native_fp_fixed=1
+frintm 4s              7.42 ns/elem  sum=c6dec000
+frintn 4s              7.72 ns/elem  sum=141f8000
+frintz 4s              7.40 ns/elem  sum=b8f4c000
+floorf scalar          7.32 ns/elem  sum=c6dec000
+scvtf #8 4s            1.12 ns/elem  sum=2978f010
+fcvtzs #8 4s           2.85 ns/elem  sum=ceb30dc2
+ucvtf d, x             2.21 ns/elem  sum=a00b5c68
+ucvtf s, x            14.34 ns/elem  sum=f4076ab5
+fcvtn + fcvtn2        10.72 ns/elem  sum=13fcb2ab
+fcvtl + fcvtl2         5.60 ns/elem  sum=3cc44f50
+== round 1: candidate, native_ucvtf64=1
+frintm 4s              7.41 ns/elem  sum=c6dec000
+frintn 4s              8.53 ns/elem  sum=141f8000
+frintz 4s              7.13 ns/elem  sum=b8f4c000
+floorf scalar          7.53 ns/elem  sum=c6dec000
+scvtf #8 4s            8.12 ns/elem  sum=2978f010
+fcvtzs #8 4s           7.24 ns/elem  sum=ceb30dc2
+ucvtf d, x             1.55 ns/elem  sum=a00b5c68
+ucvtf s, x            14.31 ns/elem  sum=f4076ab5
+fcvtn + fcvtn2        11.30 ns/elem  sum=13fcb2ab
+fcvtl + fcvtl2         5.46 ns/elem  sum=3cc44f50
+== round 1: candidate, native_fp_vconvert=1
+frintm 4s              8.15 ns/elem  sum=c6dec000
+frintn 4s              7.63 ns/elem  sum=141f8000
+frintz 4s              7.06 ns/elem  sum=b8f4c000
+floorf scalar          7.53 ns/elem  sum=c6dec000
+scvtf #8 4s            7.98 ns/elem  sum=2978f010
+fcvtzs #8 4s           6.43 ns/elem  sum=ceb30dc2
+ucvtf d, x             1.79 ns/elem  sum=a00b5c68
+ucvtf s, x             1.75 ns/elem  sum=f4076ab5
+fcvtn + fcvtn2         1.79 ns/elem  sum=13fcb2ab
+fcvtl + fcvtl2         1.21 ns/elem  sum=3cc44f50
+== round 1: candidate, all on
+frintm 4s              1.05 ns/elem  sum=c6dec000
+frintn 4s              1.13 ns/elem  sum=141f8000
+frintz 4s              1.08 ns/elem  sum=b8f4c000
+floorf scalar          1.29 ns/elem  sum=c6dec000
+scvtf #8 4s            1.09 ns/elem  sum=2978f010
+fcvtzs #8 4s           2.56 ns/elem  sum=ceb30dc2
+ucvtf d, x             1.50 ns/elem  sum=a00b5c68
+ucvtf s, x             1.93 ns/elem  sum=f4076ab5
+fcvtn + fcvtn2         1.28 ns/elem  sum=13fcb2ab
+fcvtl + fcvtl2         1.69 ns/elem  sum=3cc44f50
+== round 2: deployed library
+frintm 4s              7.90 ns/elem  sum=c6dec000
+frintn 4s              7.82 ns/elem  sum=141f8000
+frintz 4s              7.85 ns/elem  sum=b8f4c000
+floorf scalar          7.08 ns/elem  sum=c6dec000
+scvtf #8 4s            8.17 ns/elem  sum=2978f010
+fcvtzs #8 4s           6.41 ns/elem  sum=ceb30dc2
+ucvtf d, x             1.51 ns/elem  sum=a00b5c68
+ucvtf s, x            13.82 ns/elem  sum=f4076ab5
+fcvtn + fcvtn2        11.06 ns/elem  sum=13fcb2ab
+fcvtl + fcvtl2         5.26 ns/elem  sum=3cc44f50
+== round 2: candidate, all off
+frintm 4s              7.64 ns/elem  sum=c6dec000
+frintn 4s              8.04 ns/elem  sum=141f8000
+frintz 4s              7.24 ns/elem  sum=b8f4c000
+floorf scalar          7.63 ns/elem  sum=c6dec000
+scvtf #8 4s            8.12 ns/elem  sum=2978f010
+fcvtzs #8 4s           6.87 ns/elem  sum=ceb30dc2
+ucvtf d, x             1.70 ns/elem  sum=a00b5c68
+ucvtf s, x            13.94 ns/elem  sum=f4076ab5
+fcvtn + fcvtn2        11.31 ns/elem  sum=13fcb2ab
+fcvtl + fcvtl2         5.26 ns/elem  sum=3cc44f50
+== round 2: candidate, native_fp_round=1
+frintm 4s              1.16 ns/elem  sum=c6dec000
+frintn 4s              1.05 ns/elem  sum=141f8000
+frintz 4s              1.30 ns/elem  sum=b8f4c000
+floorf scalar          1.46 ns/elem  sum=c6dec000
+scvtf #8 4s            8.10 ns/elem  sum=2978f010
+fcvtzs #8 4s           6.88 ns/elem  sum=ceb30dc2
+ucvtf d, x             1.96 ns/elem  sum=a00b5c68
+ucvtf s, x            14.20 ns/elem  sum=f4076ab5
+fcvtn + fcvtn2        11.02 ns/elem  sum=13fcb2ab
+fcvtl + fcvtl2         9.75 ns/elem  sum=3cc44f50
+== round 2: candidate, native_fp_fixed=1
+frintm 4s             13.46 ns/elem  sum=c6dec000
+frintn 4s             13.91 ns/elem  sum=141f8000
+frintz 4s             12.89 ns/elem  sum=b8f4c000
+floorf scalar         13.32 ns/elem  sum=c6dec000
+scvtf #8 4s            1.66 ns/elem  sum=2978f010
+fcvtzs #8 4s           2.62 ns/elem  sum=ceb30dc2
+ucvtf d, x             2.63 ns/elem  sum=a00b5c68
+ucvtf s, x            14.92 ns/elem  sum=f4076ab5
+fcvtn + fcvtn2        12.15 ns/elem  sum=13fcb2ab
+fcvtl + fcvtl2         9.28 ns/elem  sum=3cc44f50
+== round 2: candidate, native_ucvtf64=1
+frintm 4s              7.48 ns/elem  sum=c6dec000
+frintn 4s              7.80 ns/elem  sum=141f8000
+frintz 4s              7.05 ns/elem  sum=b8f4c000
+floorf scalar          7.24 ns/elem  sum=c6dec000
+scvtf #8 4s            8.12 ns/elem  sum=2978f010
+fcvtzs #8 4s           6.45 ns/elem  sum=ceb30dc2
+ucvtf d, x             1.67 ns/elem  sum=a00b5c68
+ucvtf s, x            13.91 ns/elem  sum=f4076ab5
+fcvtn + fcvtn2        11.04 ns/elem  sum=13fcb2ab
+fcvtl + fcvtl2         5.17 ns/elem  sum=3cc44f50
+== round 2: candidate, native_fp_vconvert=1
+frintm 4s              8.44 ns/elem  sum=c6dec000
+frintn 4s              7.82 ns/elem  sum=141f8000
+frintz 4s              7.02 ns/elem  sum=b8f4c000
+floorf scalar          7.37 ns/elem  sum=c6dec000
+scvtf #8 4s            8.06 ns/elem  sum=2978f010
+fcvtzs #8 4s           6.91 ns/elem  sum=ceb30dc2
+ucvtf d, x             1.57 ns/elem  sum=a00b5c68
+ucvtf s, x             1.76 ns/elem  sum=f4076ab5
+fcvtn + fcvtn2         1.45 ns/elem  sum=13fcb2ab
+fcvtl + fcvtl2         1.45 ns/elem  sum=3cc44f50
+== round 2: candidate, all on
+frintm 4s              1.09 ns/elem  sum=c6dec000
+frintn 4s              1.18 ns/elem  sum=141f8000
+frintz 4s              1.06 ns/elem  sum=b8f4c000
+floorf scalar          1.17 ns/elem  sum=c6dec000
+scvtf #8 4s            0.98 ns/elem  sum=2978f010
+fcvtzs #8 4s           2.28 ns/elem  sum=ceb30dc2
+ucvtf d, x             1.62 ns/elem  sum=a00b5c68
+ucvtf s, x             1.89 ns/elem  sum=f4076ab5
+fcvtn + fcvtn2         1.26 ns/elem  sum=13fcb2ab
+fcvtl + fcvtl2         1.33 ns/elem  sum=3cc44f50
+load 4.60 4.67 5.04 2/2256 163030

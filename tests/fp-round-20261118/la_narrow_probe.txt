@@ -1,0 +1,4 @@
+in 7ff7ffffffffffff fe37e43c8800759c  vfcvt 7fffffff ff800000 7fffffff ff800000 (15)  fcvt 7fffffff ff800000 (15)
+in 7ff0000000000001 c7c6317e4b43aa51  vfcvt 7fc00000 fe318bf2 7fc00000 fe318bf2 (11)  fcvt 7fc00000 fe318bf2 (11)
+in 7ff8000000000001 47f074f8c4d3cd7b  vfcvt 7fc00000 7f800000 7fc00000 7f800000 (05)  fcvt 7fc00000 7f800000 (05)
+in fff7ffffe0000000 7ff4000000000123  vfcvt ffffffff 7fe00000 ffffffff 7fe00000 (10)  fcvt ffffffff 7fe00000 (10)
