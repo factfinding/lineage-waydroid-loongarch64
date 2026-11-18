@@ -1,0 +1,32 @@
+== com.miHoYo.ys.bilibili
+  shards 64/64, total 101.3 MiB, shard quota 1.98 MiB, fill min/median/max 0.75/0.80/0.86, shards >= 0.74 full: 64
+  records kept 33599, payload packed 92.4 MiB (raw 331.0 MiB), segments per shard max 61
+  history 16384/16384 keys (oldest first); missing from shards 507 (3.1%)
+    history   0- 25% (newer ->): missing 2.0%
+    history  25- 50% (newer ->): missing 0.3%
+    history  50- 75% (newer ->): missing 0.2%
+    history  75-100% (newer ->): missing 9.9%
+== com.tencent.jkchess
+  shards 64/64, total 102.7 MiB, shard quota 1.98 MiB, fill min/median/max 0.75/0.81/0.86, shards >= 0.74 full: 64
+  records kept 45308, payload packed 90.3 MiB (raw 288.5 MiB), segments per shard max 64
+  history 16384/16384 keys (oldest first); missing from shards 54 (0.3%)
+    history   0- 25% (newer ->): missing 0.0%
+    history  25- 50% (newer ->): missing 0.0%
+    history  50- 75% (newer ->): missing 0.0%
+    history  75-100% (newer ->): missing 1.3%
+== com.primatelabs.parkdale
+  shards 64/64, total 104.2 MiB, shard quota 1.98 MiB, fill min/median/max 0.75/0.83/0.88, shards >= 0.74 full: 64
+  records kept 43167, payload packed 92.8 MiB (raw 298.9 MiB), segments per shard max 64
+  history 16384/16384 keys (oldest first); missing from shards 0 (0.0%)
+    history   0- 25% (newer ->): missing 0.0%
+    history  25- 50% (newer ->): missing 0.0%
+    history  50- 75% (newer ->): missing 0.0%
+    history  75-100% (newer ->): missing 0.0%
+== tv.danmaku.bili
+  shards 64/64, total 15.6 MiB, shard quota 1.98 MiB, fill min/median/max 0.10/0.12/0.15, shards >= 0.74 full: 0
+  records kept 8568, payload packed 13.1 MiB (raw 35.3 MiB), segments per shard max 64
+  history 8427/16384 keys (oldest first); missing from shards 0 (0.0%)
+    history   0- 25% (newer ->): missing 0.0%
+    history  25- 50% (newer ->): missing 0.0%
+    history  50- 75% (newer ->): missing 0.0%
+    history  75-100% (newer ->): missing 0.0%
