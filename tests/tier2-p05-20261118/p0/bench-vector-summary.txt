@@ -1,0 +1,18 @@
+bench-vector: rounds=3 base=cur8 library=23986649d4303a42
+case                      native s   cur8 x              p0          p0conv
+fft                         0.1780     4.50     0.997 i1.00     1.000 i1.00
+sor                         0.1356     1.50     0.997 i1.00     0.996 i1.00
+lu                          0.0499     4.36     0.997 i1.00     1.014 i1.00
+sparse                      0.1114     3.68     1.010 i1.00     1.009 i1.00
+montecarlo                  0.0192     5.40     0.992 i1.00     0.992 i1.00
+ControlLoops-flt            0.3227     1.71     1.000 i1.00     0.993 i1.00
+ControlLoops-dbl            0.4250     1.71     1.003 i1.00     1.004 i1.00
+Reductions-flt              0.5769     2.73     1.003 i1.00     1.003 i1.00
+Reductions-dbl              0.5791     2.57     1.000 i1.00     0.998 i1.00
+IndirectAddressing-flt      0.0607     3.40     1.001 i1.00     0.988 i0.99
+IndirectAddressing-dbl      0.0649     3.17     0.992 i1.00     0.993 i1.00
+bullet-fall                 0.2568     4.00     1.011 i1.00     1.005 i1.00
+bullet-ragdolls             0.1512     4.34     0.989 i1.00     0.991 i1.00
+lzma                        0.1345     3.50     0.982 i1.00     0.988 i1.00
+p0       geomean 0.998  min 0.982  max 1.011  cases 14
+p0conv   geomean 0.998  min 0.988  max 1.014  cases 14

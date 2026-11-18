@@ -1,0 +1,18 @@
+bench-contract: rounds=3 base=cur8 library=23986649d4303a42
+case                      native s   cur8 x              p0          p0conv
+fft                         0.1610     4.96     0.950 i1.00     0.952 i1.00
+sor                         0.1052     1.56     0.999 i1.00     1.000 i1.00
+lu                          0.0491     4.29     0.994 i1.00     0.999 i1.00
+sparse                      0.1115     3.49     1.002 i1.00     0.999 i1.00
+montecarlo                  0.0193     5.47     0.977 i1.00     0.967 i1.00
+ControlLoops-flt            0.3881     1.42     1.019 i1.00     0.998 i1.00
+ControlLoops-dbl            0.4913     1.47     0.998 i1.00     0.999 i1.00
+Reductions-flt              0.6099     2.59     1.005 i1.00     1.002 i1.00
+Reductions-dbl              0.6128     2.43     0.997 i1.00     0.998 i1.00
+IndirectAddressing-flt      0.0698     2.81     1.007 i1.00     0.979 i0.99
+IndirectAddressing-dbl      0.0750     2.54     1.016 i1.00     1.001 i1.00
+bullet-fall                 0.2589     3.78     0.990 i1.00     0.999 i1.00
+bullet-ragdolls             0.1475     4.33     0.981 i1.00     0.994 i1.00
+lzma                        0.1343     3.42     1.017 i1.00     0.997 i1.00
+p0       geomean 0.996  min 0.950  max 1.019  cases 14
+p0conv   geomean 0.992  min 0.952  max 1.002  cases 14

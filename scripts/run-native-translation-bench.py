@@ -246,6 +246,20 @@ VARIANTS.update({
     'p0prof': ('aarch64', PRODUCTION_20261117 + [f'{name}=0' for name in _CONVERT_SWITCHES] +
                ['BERBERIS_PROFILING=1', 'LD_LIBRARY_PATH=/data/local/tmp/tg-p0']),
 })
+# P0.5 candidate in /data/local/tmp/tg-p05 (2026-11-18): wide hot regions off
+# and on, with the conversion switches on as they would be deployed; the prof
+# variants add diagnostics for compile statistics only.
+_P05 = PRODUCTION_20261117 + [f'{name}=1' for name in _CONVERT_SWITCHES]
+VARIANTS.update({
+    'w0': ('aarch64', _P05 + ['BERBERIS_WIDE_HOT_REGIONS=0',
+                              'LD_LIBRARY_PATH=/data/local/tmp/tg-p05']),
+    'w1': ('aarch64', _P05 + ['BERBERIS_WIDE_HOT_REGIONS=1',
+                              'LD_LIBRARY_PATH=/data/local/tmp/tg-p05']),
+    'w0prof': ('aarch64', _P05 + ['BERBERIS_WIDE_HOT_REGIONS=0', 'BERBERIS_PROFILING=1',
+                                  'LD_LIBRARY_PATH=/data/local/tmp/tg-p05']),
+    'w1prof': ('aarch64', _P05 + ['BERBERIS_WIDE_HOT_REGIONS=1', 'BERBERIS_PROFILING=1',
+                                  'LD_LIBRARY_PATH=/data/local/tmp/tg-p05']),
+})
 PERF_EVENTS = 'instructions,cycles,branch-misses'
 # Development screening set: FP-bound, memory-bound, call-heavy and integer
 # kernels, one round (~5 min for two translated variants). Use the full set
