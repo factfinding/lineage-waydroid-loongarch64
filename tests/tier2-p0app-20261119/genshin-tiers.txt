@@ -1,0 +1,56 @@
+213300 samples
+   41.7%  jit gear-up
+   16.1%  native host library
+   15.9%  aot
+    6.6%  jit other (anshen.so_preloaded_la64)
+    5.5%  jit from cache
+    5.4%  kernel
+    2.9%  runtime: host calls
+    2.5%  runtime: other
+    1.4%  runtime: compiler
+    1.0%  runtime: dispatch
+    0.7%  jit first gear
+    0.2%  runtime: cache/AOT
+    0.1%  runtime: interpreter
+    0.0%  runtime: signals
+
+native host libraries:
+    7.3%  libc.so
+    3.6%  vulkan.radeon.so
+    2.0%  libart.so
+    1.1%  libcrypto.so
+    0.8%  libdrm_amdgpu.so
+    0.6%  libberberis_proxy_libc.so
+    0.2%  libc++.so
+    0.1%  libberberis_proxy_libvulkan.so
+    0.1%  libutils.so
+    0.0%  libandroid_runtime.so
+
+libberberis symbols:
+    1.5%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+    0.9%  berberis_entry_WrappedHostCall
+    0.6%  berberis_GetDispatchAddress
+    0.5%  ?
+    0.4%  berberis::GuestMapShadow::GetExecutableRegionSize(unsigned long, unsigned long) const
+    0.4%  berberis::opt::Verify(berberis::opt::Region const&)
+    0.3%  berberis::opt::AllocateNative(berberis::opt::Region const&, std::__1::span<unsigned int const, 184467440737095
+    0.3%  berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)
+    0.2%  berberis_HostCallSetjmp
+    0.2%  berberis::TranslationCache::GetInstance()
+    0.2%  berberis::(anonymous namespace)::ReadCatalog(int, unsigned int, std::__1::basic_string<char, std::__1::char_tr
+    0.2%  berberis::TranslationCache::NeedsCachedRegion(unsigned long)
+    0.1%  std::__1::pair<std::__1::__hash_iterator<std::__1::__hash_node<std::__1::basic_string<char, std::__1::char_tra
+    0.1%  berberis::opt::Verify(berberis::opt::Region const&)::$_2::operator()(unsigned int, berberis::opt::Type) const
+    0.1%  berberis_RunHostCallFromGuest
+
+busiest threads:
+   23.3%  UnityMain: jit gear-up 49%, jit from cache 15%, aot 10%, jit other (anshen.so_preloaded_la64) 7%, native host library 5%
+   20.2%  Worker Thread: jit gear-up 57%, jit other (anshen.so_preloaded_la64) 17%, jit from cache 8%, aot 5%, native host library 3%
+   16.5%  UnityGfxDeviceW: native host library 39%, jit gear-up 36%, aot 8%, runtime: host calls 7%, jit other (anshen.so_preloaded_la64) 3%
+   14.7%  NativeThread: aot 57%, jit gear-up 37%, jit from cache 2%, kernel 2%, native host library 1%
+    7.6%  UnityMultiRende: jit gear-up 49%, aot 23%, jit other (anshen.so_preloaded_la64) 12%, runtime: host calls 6%, native host library 5%
+    6.0%  berberis-cache: native host library 67%, runtime: other 15%, kernel 13%, runtime: dispatch 3%, runtime: cache/AOT 2%
+    1.9%  oYo.ys.bilibili: native host library 81%, kernel 12%, jit gear-up 2%, aot 2%, runtime: other 1%
+    1.5%  MHYLoadThreadWo: jit gear-up 60%, aot 11%, native host library 8%, kernel 7%, runtime: host calls 4%
+    1.3%  Thread-135: jit gear-up 50%, aot 35%, native host library 10%, kernel 3%, runtime: host calls 1%
+    1.3%  pool-1-thread-1: jit gear-up 45%, kernel 25%, runtime: other 14%, native host library 10%, runtime: host calls 4%

@@ -1,0 +1,128 @@
+== pid 8286 genshin-first: 238 threads reporting
+  code pool 720.3 MiB; superseded 90.1 MiB, invalidated 0.0 MiB (12.5% of pool)
+  first gear: attempts 1215588 installs 114201 cache_hits 0 aot_hits 21572 total 16840 ms (lookup 2440, decode 0, allocate 0, emit 1767, install 1879) spills 0
+    compiled by guest size: le64 73650x avg 0.09 ms max 69.4 ms; le128 12652x avg 0.11 ms max 14.9 ms; le256 4121x avg 0.16 ms max 28.0 ms; le512 2206x avg 0.22 ms max 10.0 ms
+  gear-up: attempts 19912 installs 18231 cache_hits 3 aot_hits 1025 total 64122 ms (lookup 429, decode 4740, allocate 31680, emit 22871, install 1843) spills 72095
+    compiled by guest size: le64 8939x avg 2.16 ms max 163.7 ms; le128 3422x avg 3.47 ms max 104.3 ms; le256 2401x avg 4.64 ms max 107.3 ms; le512 2441x avg 8.73 ms max 130.8 ms
+== pid 8519 : 5 threads reporting
+  code pool 1.3 MiB; superseded 0.1 MiB, invalidated 0.0 MiB (10.6% of pool)
+  first gear: attempts 20980 installs 1525 cache_hits 0 aot_hits 218 total 761 ms (lookup 25, decode 0, allocate 0, emit 24, install 96) spills 0
+    compiled by guest size: le64 1031x avg 0.54 ms max 19.9 ms; le128 207x avg 0.48 ms max 5.6 ms; le256 58x avg 0.52 ms max 4.2 ms; le512 11x avg 0.86 ms max 7.8 ms
+  gear-up: attempts 83 installs 82 cache_hits 0 aot_hits 0 total 208 ms (lookup 0, decode 18, allocate 102, emit 50, install 12) spills 12
+    compiled by guest size: le64 43x avg 1.62 ms max 10.3 ms; le128 20x avg 2.90 ms max 7.0 ms; le256 16x avg 3.85 ms max 6.7 ms; le512 3x avg 6.16 ms max 6.9 ms
+== pid 8626 : 2 threads reporting
+  code pool 0.5 MiB; superseded 0.0 MiB, invalidated 0.0 MiB (6.9% of pool)
+  first gear: attempts 7745 installs 425 cache_hits 0 aot_hits 0 total 178 ms (lookup 6, decode 0, allocate 0, emit 10, install 16) spills 0
+    compiled by guest size: le64 319x avg 0.41 ms max 9.8 ms; le128 82x avg 0.40 ms max 2.9 ms; le256 20x avg 0.39 ms max 1.6 ms; le512 4x avg 0.17 ms max 0.2 ms
+  gear-up: attempts 20 installs 20 cache_hits 0 aot_hits 0 total 46 ms (lookup 0, decode 4, allocate 24, emit 11, install 1) spills 12
+    compiled by guest size: le64 9x avg 0.87 ms max 1.9 ms; le128 4x avg 2.76 ms max 4.3 ms; le256 6x avg 3.44 ms max 6.0 ms; le512 1x avg 6.14 ms max 6.1 ms
+== pid 8647 : 2 threads reporting
+  code pool 0.5 MiB; superseded 0.0 MiB, invalidated 0.0 MiB (6.8% of pool)
+  first gear: attempts 10240 installs 545 cache_hits 0 aot_hits 0 total 76 ms (lookup 7, decode 0, allocate 0, emit 9, install 27) spills 0
+    compiled by guest size: le64 414x avg 0.11 ms max 9.8 ms; le128 100x avg 0.10 ms max 0.9 ms; le256 24x avg 0.11 ms max 0.3 ms; le512 7x avg 1.65 ms max 10.5 ms
+  gear-up: attempts 20 installs 20 cache_hits 0 aot_hits 0 total 42 ms (lookup 0, decode 3, allocate 25, emit 10, install 1) spills 12
+    compiled by guest size: le64 9x avg 0.51 ms max 1.7 ms; le128 4x avg 2.13 ms max 2.4 ms; le256 6x avg 3.86 ms max 8.7 ms; le512 1x avg 5.75 ms max 5.8 ms
+== pid 9194 : 1 threads reporting
+  code pool 310.0 MiB; superseded 39.0 MiB, invalidated 0.0 MiB (12.6% of pool)
+  first gear: attempts 16 installs 0 cache_hits 0 aot_hits 0 total 0 ms (lookup 0, decode 0, allocate 0, emit 0, install 0) spills 0
+    compiled by guest size: 
+== pid 9197 : 1 threads reporting
+  code pool 310.4 MiB; superseded 39.1 MiB, invalidated 0.0 MiB (12.6% of pool)
+  first gear: attempts 16 installs 0 cache_hits 0 aot_hits 0 total 0 ms (lookup 0, decode 0, allocate 0, emit 0, install 0) spills 0
+    compiled by guest size: 
+== pid 9198 : 1 threads reporting
+  code pool 312.0 MiB; superseded 39.1 MiB, invalidated 0.0 MiB (12.5% of pool)
+  first gear: attempts 16 installs 1 cache_hits 0 aot_hits 0 total 0 ms (lookup 0, decode 0, allocate 0, emit 0, install 0) spills 0
+    compiled by guest size: le64 1x avg 0.19 ms max 0.2 ms
+== pid 9199 : 1 threads reporting
+  code pool 316.0 MiB; superseded 39.1 MiB, invalidated 0.0 MiB (12.4% of pool)
+  first gear: attempts 16 installs 0 cache_hits 0 aot_hits 0 total 0 ms (lookup 0, decode 0, allocate 0, emit 0, install 0) spills 0
+    compiled by guest size: 
+== pid 9557 : 1 threads reporting
+  code pool 700.0 MiB; superseded 90.0 MiB, invalidated 0.0 MiB (12.9% of pool)
+  first gear: attempts 16 installs 4 cache_hits 0 aot_hits 0 total 0 ms (lookup 0, decode 0, allocate 0, emit 0, install 0) spills 0
+    compiled by guest size: le64 4x avg 0.08 ms max 0.3 ms
+== pid 9558 : 1 threads reporting
+  code pool 708.0 MiB; superseded 90.0 MiB, invalidated 0.0 MiB (12.7% of pool)
+  first gear: attempts 16 installs 1 cache_hits 0 aot_hits 0 total 0 ms (lookup 0, decode 0, allocate 0, emit 0, install 0) spills 0
+    compiled by guest size: le64 1x avg 0.11 ms max 0.1 ms
+== pid 9559 : 1 threads reporting
+  code pool 716.0 MiB; superseded 90.0 MiB, invalidated 0.0 MiB (12.6% of pool)
+  first gear: attempts 16 installs 1 cache_hits 0 aot_hits 0 total 0 ms (lookup 0, decode 0, allocate 0, emit 0, install 0) spills 0
+    compiled by guest size: le64 1x avg 0.13 ms max 0.1 ms
+== pid 9567 bili: 854 threads reporting
+  code pool 76.0 MiB; superseded 10.8 MiB, invalidated 0.0 MiB (14.2% of pool)
+  first gear: attempts 773186 installs 91256 cache_hits 0 aot_hits 17267 total 27506 ms (lookup 3067, decode 0, allocate 0, emit 2065, install 3703) spills 0
+    compiled by guest size: le64 67450x avg 0.22 ms max 171.6 ms; le128 4931x avg 0.35 ms max 103.2 ms; le256 1199x avg 0.46 ms max 52.6 ms; le512 409x avg 0.50 ms max 23.6 ms
+  gear-up: attempts 12879 installs 12727 cache_hits 1 aot_hits 1529 total 38849 ms (lookup 232, decode 3343, allocate 19209, emit 9821, install 2181) spills 11537
+    compiled by guest size: le64 8523x avg 1.89 ms max 156.6 ms; le128 1444x avg 5.06 ms max 244.6 ms; le256 758x avg 9.01 ms max 196.8 ms; le512 472x avg 16.28 ms max 302.5 ms
+== pid 9847 : 412 threads reporting
+  code pool 42.3 MiB; superseded 6.2 MiB, invalidated 0.0 MiB (14.6% of pool)
+  first gear: attempts 416434 installs 47051 cache_hits 0 aot_hits 11549 total 12454 ms (lookup 1348, decode 0, allocate 0, emit 828, install 1220) spills 0
+    compiled by guest size: le64 31149x avg 0.23 ms max 38.1 ms; le128 2607x avg 0.42 ms max 36.6 ms; le256 1089x avg 0.36 ms max 12.7 ms; le512 657x avg 0.43 ms max 13.9 ms
+  gear-up: attempts 4963 installs 4855 cache_hits 0 aot_hits 589 total 18078 ms (lookup 95, decode 1335, allocate 9338, emit 5150, install 742) spills 23779
+    compiled by guest size: le64 2548x avg 2.20 ms max 78.5 ms; le128 650x avg 4.31 ms max 45.0 ms; le256 472x avg 5.83 ms max 45.4 ms; le512 596x avg 11.29 ms max 135.6 ms
+== pid 9953 : 1 threads reporting
+  code pool 14.1 MiB; superseded 1.4 MiB, invalidated 0.0 MiB (9.8% of pool)
+  first gear: attempts 16 installs 0 cache_hits 0 aot_hits 0 total 0 ms (lookup 0, decode 0, allocate 0, emit 0, install 0) spills 0
+    compiled by guest size: 
+== pid 9954 : 1 threads reporting
+  code pool 14.1 MiB; superseded 1.4 MiB, invalidated 0.0 MiB (9.8% of pool)
+  first gear: attempts 16 installs 0 cache_hits 0 aot_hits 0 total 0 ms (lookup 0, decode 0, allocate 0, emit 0, install 0) spills 0
+    compiled by guest size: 
+== pid 10194 : 62 threads reporting
+  code pool 5.3 MiB; superseded 0.4 MiB, invalidated 0.0 MiB (8.0% of pool)
+  first gear: attempts 120161 installs 9923 cache_hits 0 aot_hits 4131 total 5462 ms (lookup 290, decode 0, allocate 0, emit 158, install 472) spills 0
+    compiled by guest size: le64 5114x avg 0.71 ms max 92.3 ms; le128 492x avg 1.08 ms max 38.7 ms; le256 131x avg 0.90 ms max 14.6 ms; le512 55x avg 0.60 ms max 9.4 ms
+  gear-up: attempts 317 installs 300 cache_hits 0 aot_hits 8 total 2268 ms (lookup 1, decode 183, allocate 994, emit 583, install 98) spills 205
+    compiled by guest size: le64 156x avg 4.66 ms max 74.7 ms; le128 65x avg 7.45 ms max 55.7 ms; le256 50x avg 13.21 ms max 47.6 ms; le512 21x avg 18.85 ms max 66.9 ms
+== pid 10285 : 59 threads reporting
+  code pool 5.4 MiB; superseded 0.4 MiB, invalidated 0.0 MiB (7.7% of pool)
+  first gear: attempts 120502 installs 9943 cache_hits 0 aot_hits 4127 total 5010 ms (lookup 228, decode 0, allocate 0, emit 133, install 450) spills 0
+    compiled by guest size: le64 5140x avg 0.66 ms max 130.9 ms; le128 493x avg 0.89 ms max 56.9 ms; le256 130x avg 0.99 ms max 15.4 ms; le512 53x avg 0.99 ms max 11.4 ms
+  gear-up: attempts 288 installs 273 cache_hits 0 aot_hits 9 total 2481 ms (lookup 13, decode 127, allocate 955, emit 670, install 473) spills 220
+    compiled by guest size: le64 143x avg 3.91 ms max 62.9 ms; le128 55x avg 8.15 ms max 59.1 ms; le256 46x avg 15.55 ms max 214.8 ms; le512 20x avg 37.30 ms max 220.4 ms
+== pid 10473 : 1 threads reporting
+  code pool 20.0 MiB; superseded 2.0 MiB, invalidated 0.0 MiB (10.2% of pool)
+  first gear: attempts 16 installs 1 cache_hits 0 aot_hits 0 total 0 ms (lookup 0, decode 0, allocate 0, emit 0, install 0) spills 0
+    compiled by guest size: le64 1x avg 0.35 ms max 0.3 ms
+== pid 10636 : 101 threads reporting
+  code pool 31.3 MiB; superseded 3.1 MiB, invalidated 0.0 MiB (10.0% of pool)
+  first gear: attempts 364861 installs 30967 cache_hits 7 aot_hits 4597 total 9195 ms (lookup 637, decode 0, allocate 0, emit 644, install 828) spills 0
+    compiled by guest size: le64 21368x avg 0.27 ms max 34.1 ms; le128 3791x avg 0.34 ms max 82.7 ms; le256 1050x avg 0.27 ms max 9.7 ms; le512 154x avg 0.41 ms max 11.2 ms
+  gear-up: attempts 2815 installs 2760 cache_hits 0 aot_hits 26 total 10001 ms (lookup 31, decode 736, allocate 4771, emit 3039, install 404) spills 2814
+    compiled by guest size: le64 1615x avg 1.93 ms max 38.1 ms; le128 517x avg 4.04 ms max 54.7 ms; le256 384x avg 6.30 ms max 97.0 ms; le512 218x avg 10.85 ms max 46.2 ms
+== pid 10880 genshin-warm: 252 threads reporting
+  code pool 627.0 MiB; superseded 63.1 MiB, invalidated 0.0 MiB (10.1% of pool)
+  first gear: attempts 3126723 installs 293626 cache_hits 6501 aot_hits 26359 total 58709 ms (lookup 5231, decode 0, allocate 0, emit 4761, install 3461) spills 0
+    compiled by guest size: le64 204337x avg 0.18 ms max 89.0 ms; le128 42815x avg 0.18 ms max 39.3 ms; le256 9716x avg 0.22 ms max 27.5 ms; le512 3898x avg 0.26 ms max 18.7 ms
+  gear-up: attempts 30205 installs 28743 cache_hits 401 aot_hits 641 total 106978 ms (lookup 441, decode 8411, allocate 53662, emit 32895, install 2340) spills 73611
+    compiled by guest size: le64 14722x avg 2.55 ms max 58.6 ms; le128 6204x avg 3.71 ms max 49.1 ms; le256 3750x avg 4.96 ms max 36.8 ms; le512 3025x avg 9.01 ms max 209.8 ms
+== pid 12111 : 82 threads reporting
+  code pool 11.7 MiB; superseded 0.4 MiB, invalidated 0.0 MiB (3.3% of pool)
+  first gear: attempts 117332 installs 9483 cache_hits 40 aot_hits 4160 total 2953 ms (lookup 137, decode 0, allocate 0, emit 94, install 225) spills 0
+    compiled by guest size: le64 4624x avg 0.40 ms max 28.9 ms; le128 475x avg 0.59 ms max 28.2 ms; le256 134x avg 0.46 ms max 6.2 ms; le512 50x avg 0.81 ms max 16.2 ms
+  gear-up: attempts 261 installs 247 cache_hits 0 aot_hits 10 total 1236 ms (lookup 1, decode 86, allocate 565, emit 332, install 100) spills 135
+    compiled by guest size: le64 124x avg 3.75 ms max 60.6 ms; le128 54x avg 5.29 ms max 29.8 ms; le256 41x avg 6.43 ms max 23.5 ms; le512 18x avg 12.13 ms max 56.2 ms
+== pid 17475 : 5 threads reporting
+  code pool 1.3 MiB; superseded 0.1 MiB, invalidated 0.0 MiB (10.5% of pool)
+  first gear: attempts 18446 installs 1408 cache_hits 0 aot_hits 220 total 543 ms (lookup 18, decode 0, allocate 0, emit 27, install 60) spills 0
+    compiled by guest size: le64 939x avg 0.42 ms max 11.9 ms; le128 188x avg 0.40 ms max 10.6 ms; le256 53x avg 0.34 ms max 2.0 ms; le512 8x avg 0.16 ms max 0.2 ms
+  gear-up: attempts 84 installs 82 cache_hits 0 aot_hits 0 total 202 ms (lookup 0, decode 20, allocate 112, emit 48, install 4) spills 12
+    compiled by guest size: le64 43x avg 1.42 ms max 5.9 ms; le128 20x avg 2.74 ms max 6.3 ms; le256 16x avg 4.18 ms max 7.8 ms; le512 3x avg 6.41 ms max 7.1 ms
+== pid 18653 : 1 threads reporting
+  code pool 340.2 MiB; superseded 32.9 MiB, invalidated 0.0 MiB (9.7% of pool)
+  first gear: attempts 16 installs 0 cache_hits 0 aot_hits 0 total 0 ms (lookup 0, decode 0, allocate 0, emit 0, install 0) spills 0
+    compiled by guest size: 
+== pid 18655 : 1 threads reporting
+  code pool 341.0 MiB; superseded 32.9 MiB, invalidated 0.0 MiB (9.7% of pool)
+  first gear: attempts 16 installs 0 cache_hits 0 aot_hits 0 total 0 ms (lookup 0, decode 0, allocate 0, emit 0, install 0) spills 0
+    compiled by guest size: 
+== pid 18656 : 1 threads reporting
+  code pool 344.0 MiB; superseded 33.0 MiB, invalidated 0.0 MiB (9.6% of pool)
+  first gear: attempts 16 installs 1 cache_hits 0 aot_hits 0 total 0 ms (lookup 0, decode 0, allocate 0, emit 0, install 0) spills 0
+    compiled by guest size: le64 1x avg 0.15 ms max 0.1 ms
+== pid 18657 : 1 threads reporting
+  code pool 348.0 MiB; superseded 33.0 MiB, invalidated 0.0 MiB (9.5% of pool)
+  first gear: attempts 16 installs 0 cache_hits 0 aot_hits 0 total 0 ms (lookup 0, decode 0, allocate 0, emit 0, install 0) spills 0
+    compiled by guest size: 

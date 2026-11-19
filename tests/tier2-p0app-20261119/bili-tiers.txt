@@ -1,0 +1,52 @@
+145215 samples
+   72.4%  native host library
+   12.3%  kernel
+   10.9%  jit gear-up
+    1.3%  runtime: host calls
+    1.3%  aot
+    0.9%  runtime: other
+    0.4%  runtime: dispatch
+    0.2%  runtime: compiler
+    0.2%  jit first gear
+    0.0%  runtime: signals
+    0.0%  runtime: cache/AOT
+    0.0%  runtime: interpreter
+
+native host libraries:
+   56.6%  libart.so
+   11.9%  libc.so
+    0.7%  libc++.so
+    0.4%  libhwui.so
+    0.4%  libgallium_dri.so
+    0.3%  libberberis_proxy_libc.so
+    0.3%  perf-vdso.so-tnHbQv
+    0.3%  libandroidfw.so
+    0.2%  libcutils.so
+    0.2%  libcrypto.so
+
+libberberis symbols:
+    0.7%  berberis::RunHostCallFromGuest(berberis::ThreadState*)
+    0.4%  berberis_entry_WrappedHostCall
+    0.3%  berberis::GuestMapShadow::GetExecutableRegionSize(unsigned long, unsigned long) const
+    0.3%  berberis_GetDispatchAddress
+    0.2%  ?
+    0.1%  berberis::TranslationCache::GetInstance()
+    0.1%  berberis_HostCallSetjmp
+    0.1%  berberis::TableOfTables<unsigned long, unsigned long>::AllocateIfNecessary(unsigned int)
+    0.1%  berberis_RunHostCallFromGuest
+    0.1%  berberis::opt::Verify(berberis::opt::Region const&)
+    0.1%  berberis::opt::AllocateNative(berberis::opt::Region const&, std::__1::span<unsigned int const, 184467440737095
+    0.0%  berberis::RunGuestSyscall(berberis::ThreadState*)
+    0.0%  berberis::(anonymous namespace)::ReadCatalog(int, unsigned int, std::__1::basic_string<char, std::__1::char_tr
+    0.0%  build_tree(internal_state*, tree_desc_s*) [clone .__uniq.177060090991000879816580501745395732528]
+    0.0%  std::__1::pair<std::__1::__hash_iterator<std::__1::__hash_node<std::__1::basic_string<char, std::__1::char_tra
+
+busiest threads:
+   24.3%  tv.danmaku.bili: native host library 93%, kernel 6%, jit gear-up 0%, runtime: other 0%, runtime: host calls 0%
+   13.0%  DefaultDispatch: native host library 74%, kernel 15%, jit gear-up 7%, runtime: other 2%, runtime: host calls 1%
+   11.8%  pool-9-thread-1: native host library 88%, kernel 9%, jit gear-up 1%, aot 1%, runtime: other 0%
+   10.8%  CRON.Main: jit gear-up 71%, native host library 11%, runtime: host calls 8%, kernel 3%, runtime: dispatch 3%
+    6.7%  Jit thread pool: native host library 65%, kernel 35%
+    6.6%  OkHttpExecutor: native host library 89%, kernel 11%, aot 0%, jit gear-up 0%, runtime: other 0%
+    3.2%  ijk_ext_render: native host library 86%, kernel 14%, jit gear-up 0%, runtime: other 0%, aot 0%
+    2.6%  grpc-default-ex: native host library 90%, kernel 10%

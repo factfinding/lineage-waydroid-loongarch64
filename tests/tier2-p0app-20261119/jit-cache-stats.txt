@@ -1,0 +1,16 @@
+== com.miHoYo.ys.bilibili
+  shards 64/64, total 101.7 MiB, shard quota 1.98 MiB, fill min/median/max 0.75/0.80/0.87, shards >= 0.74 full: 64
+  records kept 34744, payload packed 92.5 MiB (raw 323.2 MiB), segments per shard max 64
+  history 16384/16384 keys (oldest first); missing from shards 3394 (20.7%)
+    history   0- 25% (newer ->): missing 17.1%
+    history  25- 50% (newer ->): missing 27.3%
+    history  50- 75% (newer ->): missing 19.9%
+    history  75-100% (newer ->): missing 18.6%
+== tv.danmaku.bili
+  shards 64/64, total 32.0 MiB, shard quota 1.98 MiB, fill min/median/max 0.22/0.25/0.30, shards >= 0.74 full: 0
+  records kept 17638, payload packed 27.2 MiB (raw 73.7 MiB), segments per shard max 64
+  history 16384/16384 keys (oldest first); missing from shards 0 (0.0%)
+    history   0- 25% (newer ->): missing 0.0%
+    history  25- 50% (newer ->): missing 0.0%
+    history  50- 75% (newer ->): missing 0.0%
+    history  75-100% (newer ->): missing 0.0%
