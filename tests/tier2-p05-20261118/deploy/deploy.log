@@ -1,0 +1,69 @@
+library 4a7506e48e5a4c3ae6f51697e739e7a1b8aecbb1d8c6a3113d2890e36d434636
+foreground before:       topResumedActivity=ActivityRecord{21930339 u0 com.android.launcher3/.uioverrides.QuickstepLauncher t26}
+Session:	STOPPED
+Thu Nov 19 21:45:21 CST 2026
+{
+  "time": "2026-11-19T21:45:21.607915+08:00",
+  "backup": "/var/lib/waydroid/deploy-backups/20261119-214521-conversion-switches",
+  "added": {
+    "berberis.native_fp_round": "1",
+    "berberis.native_fp_fixed": "1",
+    "berberis.native_ucvtf64": "1",
+    "berberis.native_fp_vconvert": "1"
+  },
+  "sha256": {
+    "waydroid.cfg.before": "4e3bea5bdc1e51ac25950c852b96c4be1b3ec2c6531d28a78eefe09e0366c4e8",
+    "waydroid.cfg.after": "67b3f4d104b5aa61d28c2f0018687ef4d38ac68e549eb28927847d536ec5f7a8",
+    "waydroid_base.prop.before": "977dd1ca5fa47e255962ce1a0467309764eb2a9cec3477dcdf51ea8751af4aaf",
+    "waydroid_base.prop.after": "f9d16bcaf7a3ab4f42555d1375bbffb7f2eeacced751dc2ce075bb7fdbc13499"
+  },
+  "stat_after": {
+    "/var/lib/waydroid/waydroid.cfg": "0o644 uid=0 gid=0",
+    "/var/lib/waydroid/waydroid_base.prop": "0o644 uid=0 gid=0"
+  },
+  "live_props": {
+    "berberis.native_fp_round": "",
+    "berberis.native_fp_fixed": "",
+    "berberis.native_ucvtf64": "",
+    "berberis.native_fp_vconvert": "",
+    "berberis.unified_native": ""
+  }
+}
+--- waydroid.cfg.before
++++ waydroid.cfg
+@@ -50,4 +50,8 @@
+ berberis.deferred_fpsr_flags = 1
+ berberis.native_fz = 1
+ berberis.native_fp_step = 1
++berberis.native_fp_round = 1
++berberis.native_fp_fixed = 1
++berberis.native_ucvtf64 = 1
++berberis.native_fp_vconvert = 1
+ 
+--- waydroid_base.prop.before
++++ waydroid_base.prop
+@@ -48,3 +48,7 @@
+ berberis.deferred_fpsr_flags=1
+ berberis.native_fz=1
+ berberis.native_fp_step=1
++berberis.native_fp_round=1
++berberis.native_fp_fixed=1
++berberis.native_ucvtf64=1
++berberis.native_fp_vconvert=1
+DEPLOY_BACKUP=/var/lib/waydroid/deploy-backups/20261119-214521-tier2-p0
+23986649d4303a4222db522b82b92f7d71c0be503b4925749f4b20fe43e19200  /var/lib/waydroid/deploy-backups/20261119-214521-tier2-p0/libberberis_arm64.so
+4a7506e48e5a4c3ae6f51697e739e7a1b8aecbb1d8c6a3113d2890e36d434636  /var/lib/waydroid/overlay_rw/system/system/lib64/libberberis_arm64.so
+boot_completed after 73 s
+7ffcc7cbb000-7ffcc7d23000 r--p 00000000 00:44 13762775                   /system/lib64/libberberis_arm64.so
+7ffcc7cbb000-7ffcc7d23000 r--p 00000000 00:44 13762775                   /system/lib64/libberberis_arm64.so
+berberis.native_fp_round=[1]
+berberis.native_fp_fixed=[1]
+berberis.native_ucvtf64=[1]
+berberis.native_fp_vconvert=[1]
+berberis.native_fp_step=[1]
+berberis.wide_hot_regions=[]
+com.miHoYo.ys.bilibili,tv.danmaku.bili
+13849
+13850
+13852
+done
