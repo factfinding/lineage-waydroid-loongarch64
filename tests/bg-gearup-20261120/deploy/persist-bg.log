@@ -1,0 +1,36 @@
+{
+  "time": "2026-11-20T22:05:17.715324+08:00",
+  "backup": "/var/lib/waydroid/deploy-backups/20261120-220517-background-gear-up-switch",
+  "added": {
+    "berberis.background_gear_up": "1"
+  },
+  "sha256": {
+    "waydroid.cfg.before": "699eef59d55ac87922b263b43e243680a5cb79ac9218cfa5e74d19111fac56fa",
+    "waydroid.cfg.after": "8fb55b4b109709a6116355f18f99466029471bbbb62680de1e7df6e14e367890",
+    "waydroid_base.prop.before": "19961d22060959d1f2a27b70f53419e566b54537b3149464d6f77e6e6b4b6a01",
+    "waydroid_base.prop.after": "fbb2e0e41352e61295a5ceeadd304358e6818d4ce6141cddc2cba4920fd3168c"
+  },
+  "stat_after": {
+    "/var/lib/waydroid/waydroid.cfg": "0o644 uid=0 gid=0",
+    "/var/lib/waydroid/waydroid_base.prop": "0o644 uid=0 gid=0"
+  },
+  "live_props": {
+    "berberis.background_gear_up": "1",
+    "berberis.code_cache_disk_mb": "0"
+  }
+}
+--- waydroid.cfg.before
++++ waydroid.cfg
+@@ -54,4 +54,5 @@
+ berberis.native_fp_fixed = 1
+ berberis.native_ucvtf64 = 1
+ berberis.native_fp_vconvert = 1
++berberis.background_gear_up = 1
+ 
+--- waydroid_base.prop.before
++++ waydroid_base.prop
+@@ -52,3 +52,4 @@
+ berberis.native_fp_fixed=1
+ berberis.native_ucvtf64=1
+ berberis.native_fp_vconvert=1
++berberis.background_gear_up=1
