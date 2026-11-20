@@ -27,7 +27,7 @@
 
 ## 部署（`deploy/`）
 
-部署的库改为 `f2c0aa7c`（Berberis `f52deeb2`）：它在本改动之上还带有可扩展的寄存器分配（`tests/alloc-scale-20261120/`），两项一次部署。
+部署的库改为 `ada77d75`（Berberis `e6eeb75a`）：在本改动之上还带有可扩展的寄存器分配（`tests/alloc-scale-20261120/`）和后台热升级（`tests/bg-gearup-20261120/`，默认关闭），一次部署。
 
 
 - `deploy-quota.sh`：在开发机上运行，执行顺序如下：

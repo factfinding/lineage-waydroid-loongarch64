@@ -1,0 +1,17 @@
+bench-scalar: rounds=3 base=bg0 library=4a7506e48e5a4c3a
+case                      native s    bg0 x             bg1
+fft                         0.1945     4.28     0.991 i1.01
+sor                         0.1392     1.50     0.998 i1.02
+lu                          0.0980     3.56     0.984 i1.01
+sparse                      0.1122     3.68     1.001 i1.01
+montecarlo                  0.0192     5.45     0.992 i1.04
+ControlLoops-flt            0.5330     2.98     1.005 i1.01
+ControlLoops-dbl            0.5608     2.85     1.006 i1.01
+Reductions-flt              0.5780     2.84     0.997 i1.01
+Reductions-dbl              0.5786     2.66     0.997 i1.01
+IndirectAddressing-flt      0.0607     3.22     0.996 i1.04
+IndirectAddressing-dbl      0.0649     3.12     0.984 i1.03
+bullet-fall                 0.2531     3.82     1.000 i1.04
+bullet-ragdolls             0.1493     4.10     0.972 i1.08
+lzma                        0.1357     3.34     0.977 i1.05
+bg1      geomean 0.993  min 0.972  max 1.006  cases 14

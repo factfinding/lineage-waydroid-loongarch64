@@ -1,0 +1,17 @@
+bench-contract: rounds=3 base=bg0 library=4a7506e48e5a4c3a
+case                      native s    bg0 x             bg1
+fft                         0.1612     4.69     1.000 i1.01
+sor                         0.1052     1.56     1.000 i1.02
+lu                          0.0500     4.22     1.008 i1.04
+sparse                      0.1124     3.49     0.993 i1.01
+montecarlo                  0.0192     5.35     0.987 i1.03
+ControlLoops-flt            0.3874     1.41     0.980 i1.12
+ControlLoops-dbl            0.4936     1.46     0.993 i1.09
+Reductions-flt              0.6070     2.59     0.996 i1.02
+Reductions-dbl              0.6144     2.47     0.969 i1.02
+IndirectAddressing-flt      0.0697     2.77     0.948 i1.19
+IndirectAddressing-dbl      0.0758     2.49     0.976 i1.14
+bullet-fall                 0.2560     3.80     1.011 i1.03
+bullet-ragdolls             0.1479     4.20     0.953 i1.08
+lzma                        0.1352     3.37     0.961 i1.05
+bg1      geomean 0.984  min 0.948  max 1.011  cases 14

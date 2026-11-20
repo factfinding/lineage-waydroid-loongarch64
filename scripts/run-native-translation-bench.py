@@ -260,6 +260,16 @@ VARIANTS.update({
     'w1prof': ('aarch64', _P05 + ['BERBERIS_WIDE_HOT_REGIONS=1', 'BERBERIS_PROFILING=1',
                                   'LD_LIBRARY_PATH=/data/local/tmp/tg-p05']),
 })
+# Background gear-up candidate in /data/local/tmp/tg-bg (2026-11-20): the
+# production switches with gear-up compiled on the executing thread (bg0) or
+# by one background worker (bg1). Run with --cpu-mask 5 (cpu0 and cpu2, two
+# cores) so that the worker does not share the core of the guest thread.
+_BG = _P05 + ['BERBERIS_WIDE_HOT_REGIONS=0', 'LD_LIBRARY_PATH=/data/local/tmp/tg-bg']
+VARIANTS.update({
+    'bg0': ('aarch64', _BG + ['BERBERIS_BACKGROUND_GEAR_UP=0']),
+    'bg1': ('aarch64', _BG + ['BERBERIS_BACKGROUND_GEAR_UP=1']),
+    'bg1prof': ('aarch64', _BG + ['BERBERIS_BACKGROUND_GEAR_UP=1', 'BERBERIS_PROFILING=1']),
+})
 PERF_EVENTS = 'instructions,cycles,branch-misses'
 # Development screening set: FP-bound, memory-bound, call-heavy and integer
 # kernels, one round (~5 min for two translated variants). Use the full set
