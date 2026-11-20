@@ -1,0 +1,57 @@
+library ada77d759990ffac9b4b80499d87a4d6ac3738a69d6a798e0f1e888ffbda6945
+foreground before:       topResumedActivity=ActivityRecord{49018226 u0 com.android.launcher3/.uioverrides.QuickstepLauncher t22}
+Session:	STOPPED
+Fri Nov 20 21:28:28 CST 2026
+{
+  "time": "2026-11-20T21:28:28.878555+08:00",
+  "backup": "/var/lib/waydroid/deploy-backups/20261120-212828-cache-quota-props",
+  "changed": {
+    "berberis.code_cache_disk_mb": [
+      "128",
+      "0"
+    ]
+  },
+  "sha256": {
+    "waydroid.cfg.before": "67b3f4d104b5aa61d28c2f0018687ef4d38ac68e549eb28927847d536ec5f7a8",
+    "waydroid.cfg.after": "699eef59d55ac87922b263b43e243680a5cb79ac9218cfa5e74d19111fac56fa",
+    "waydroid_base.prop.before": "f9d16bcaf7a3ab4f42555d1375bbffb7f2eeacced751dc2ce075bb7fdbc13499",
+    "waydroid_base.prop.after": "19961d22060959d1f2a27b70f53419e566b54537b3149464d6f77e6e6b4b6a01"
+  },
+  "stat_after": {
+    "/var/lib/waydroid/waydroid.cfg": "0o644 uid=0 gid=0",
+    "/var/lib/waydroid/waydroid_base.prop": "0o644 uid=0 gid=0"
+  },
+  "live_prop_before_restart": ""
+}
+--- waydroid.cfg.before
++++ waydroid.cfg
+@@ -25,7 +25,7 @@
+ berberis.mode = lite-translate-or-interpret
+ berberis.integer_ir = 1
+ berberis.code_cache = 1
+-berberis.code_cache_disk_mb = 128
++berberis.code_cache_disk_mb = 0
+ berberis.code_cache_memory_mb = 64
+ berberis.code_cache_prewarm = 1
+ berberis.code_cache_install_ahead = 1
+--- waydroid_base.prop.before
++++ waydroid_base.prop
+@@ -22,7 +22,7 @@
+ berberis.mode=lite-translate-or-interpret
+ berberis.integer_ir=1
+ berberis.code_cache=1
+-berberis.code_cache_disk_mb=128
++berberis.code_cache_disk_mb=0
+ berberis.code_cache_memory_mb=64
+ berberis.code_cache_prewarm=1
+ berberis.code_cache_install_ahead=1
+DEPLOY_BACKUP=/var/lib/waydroid/deploy-backups/20261120-212828-cache-quota
+4a7506e48e5a4c3ae6f51697e739e7a1b8aecbb1d8c6a3113d2890e36d434636  /var/lib/waydroid/deploy-backups/20261120-212828-cache-quota/libberberis_arm64.so
+ada77d759990ffac9b4b80499d87a4d6ac3738a69d6a798e0f1e888ffbda6945  /var/lib/waydroid/overlay_rw/system/system/lib64/libberberis_arm64.so
+boot_completed after 79 s
+7ffcb96c9000-7ffcb9732000 r--p 00000000 00:44 13762775                   /system/lib64/libberberis_arm64.so
+7ffcb96c9000-7ffcb9732000 r--p 00000000 00:44 13762775                   /system/lib64/libberberis_arm64.so
+berberis.code_cache_disk_mb=[0]
+berberis.native_fp_vconvert=[1]
+berberis.unified_native=[1]
+done
