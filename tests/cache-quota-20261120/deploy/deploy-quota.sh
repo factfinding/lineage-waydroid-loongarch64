@@ -1,5 +1,6 @@
 #!/bin/bash
-# Deploy library 1125ce00 (Berberis 194ae9cd: no per-app JIT disk cache
+# Deploy library f2c0aa7c (Berberis f52deeb2: scalable register allocation,
+# on top of 194ae9cd: no per-app JIT disk cache
 # quota) and set berberis.code_cache_disk_mb to 0. Runs on the dev box.
 cd ~/aosp-la64
 L=lineage-waydroid-loongarch64/tests/cache-quota-20261120/deploy
@@ -10,7 +11,7 @@ mkdir -p logs/cache-quota-20261120
 cp lineage-waydroid-23.2/out/target/product/waydroid_loongarch64/system/lib64/libberberis_arm64.so $LIB
 want=$(sha256sum $LIB | cut -c1-64)
 echo "library $want"
-case $want in 1125ce00*) ;; *) echo "unexpected library"; exit 1 ;; esac
+case $want in f2c0aa7c*) ;; *) echo "unexpected library"; exit 1 ;; esac
 for attempt in 1 2 3; do
     scp -q -o ServerAliveInterval=15 $LIB la64-root:/home/noctis/libberberis_arm64-candidate.so
     have=$($SSH la64-root "sha256sum /home/noctis/libberberis_arm64-candidate.so" | cut -c1-64)

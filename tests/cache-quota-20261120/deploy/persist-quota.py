@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Remove the per-app JIT disk cache quota (library 1125ce00, Berberis
-# 194ae9cd): change berberis.code_cache_disk_mb from 128 to 0 in
+# Remove the per-app JIT disk cache quota (library f2c0aa7c, Berberis
+# f52deeb2 with 194ae9cd): change berberis.code_cache_disk_mb from 128 to 0 in
 # /var/lib/waydroid/waydroid.cfg [properties] and waydroid_base.prop.
 # Older libraries read 0 as unset and keep their 128 MiB default, so a
 # library rollback needs no property change. Runs on the device as root.
