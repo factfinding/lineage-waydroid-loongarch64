@@ -1,0 +1,19 @@
+bench-vector: rounds=3 base=fj library=eeb96a293d367859
+case                      native s     fj x              fa         fj-home         fa-home
+fft                         0.1784     4.51     1.295 i1.19     0.985 i0.98     1.115 i1.12
+sor                         0.1354     1.50     1.009 i1.00     1.006 i1.00     1.004 i1.01
+lu                          0.0487     4.50     0.990 i0.98     0.925 i0.96     0.944 i0.94
+sparse                      0.1120     3.71     1.069 i1.09     1.002 i1.00     1.096 i1.09
+montecarlo                  0.0192     5.36     1.041 i1.04     0.972 i0.98     0.968 i0.99
+ControlLoops-flt            0.3229     1.69     1.021 i1.01     1.001 i1.00     1.034 i1.01
+ControlLoops-dbl            0.4231     1.73     1.011 i1.00     0.981 i1.00     0.994 i1.00
+Reductions-flt              0.5754     2.72     1.002 i0.99     0.986 i0.97     0.960 i0.95
+Reductions-dbl              0.5790     2.53     1.011 i1.01     0.993 i0.98     0.979 i0.97
+IndirectAddressing-flt      0.0606     3.21     1.001 i1.01     0.995 i1.00     1.007 i1.01
+IndirectAddressing-dbl      0.0648     3.07     1.018 i1.01     0.981 i1.00     1.005 i1.01
+bullet-fall                 0.2537     4.03     1.053 i0.99     0.978 i0.98     1.022 i0.97
+bullet-ragdolls             0.1534     4.07     1.085 i0.95     0.954 i0.98     1.032 i0.92
+lzma                        0.1352     3.23     0.975 i1.02     0.974 i0.96     0.986 i1.01
+fa       geomean 1.039  min 0.975  max 1.295  cases 14
+fj-home  geomean 0.981  min 0.925  max 1.006  cases 14
+fa-home  geomean 1.009  min 0.944  max 1.115  cases 14

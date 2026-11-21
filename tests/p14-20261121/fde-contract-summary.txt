@@ -1,0 +1,17 @@
+bench-contract: rounds=3 base=fj library=eeb96a293d367859
+case                      native s     fj x              fa
+fft                         0.1633     4.71     1.271 i1.21
+sor                         0.1049     1.56     1.009 i1.01
+lu                          0.0492     4.28     0.991 i0.99
+sparse                      0.1135     3.45     1.134 i1.12
+montecarlo                  0.0193     5.24     1.069 i1.04
+ControlLoops-flt            0.3886     1.39     1.022 i1.01
+ControlLoops-dbl            0.4927     1.45     1.025 i1.00
+Reductions-flt              0.6108     2.58     0.996 i0.99
+Reductions-dbl              0.6145     2.44     0.995 i1.01
+IndirectAddressing-flt      0.0701     2.62     1.007 i1.00
+IndirectAddressing-dbl      0.0746     2.46     1.016 i1.01
+bullet-fall                 0.2567     3.83     1.076 i0.99
+bullet-ragdolls             0.1501     3.98     1.074 i0.94
+lzma                        0.1368     3.22     0.983 i1.02
+fa       geomean 1.045  min 0.983  max 1.271  cases 14

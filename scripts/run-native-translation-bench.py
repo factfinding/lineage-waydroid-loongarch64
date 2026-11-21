@@ -279,6 +279,16 @@ VARIANTS.update({
     'dr0': ('aarch64', _DR + ['BERBERIS_DATA_RECOVERY=0']),
     'dr1': ('aarch64', _DR + ['BERBERIS_DATA_RECOVERY=1']),
 })
+# Second-tier P1.4 acceptance (2026-11-21): the same code generation as JIT
+# hot regions (fj, gear-up on the executing thread's worker) and as version 2
+# function units from a test AOT broker (fa; tests/p14-20261121/p14-broker.py
+# starts it, run with --remote-directory where it compiled the binaries). AOT
+# code is not tiered up, so fa measures function units in steady state.
+_P14 = _DR + ['BERBERIS_DATA_RECOVERY=1', 'BERBERIS_AOT_FUNCTION_UNITS=1']
+VARIANTS.update({
+    'fj': ('aarch64', _P14 + ['BERBERIS_AOT_SYSTEM_SOCKET=/data/local/tmp/p14-aot/none']),
+    'fa': ('aarch64', _P14 + ['BERBERIS_AOT_SYSTEM_SOCKET=/data/local/tmp/p14-aot/sock']),
+})
 PERF_EVENTS = 'instructions,cycles,branch-misses'
 # Development screening set: FP-bound, memory-bound, call-heavy and integer
 # kernels, one round (~5 min for two translated variants). Use the full set
@@ -338,12 +348,27 @@ def main():
     parser.add_argument('--cpu-mask', default='1')
     parser.add_argument('--root-host', default='la64-root')
     parser.add_argument('--timeout', type=int, default=240)
-    parser.add_argument('--variants', nargs='+', choices=VARIANTS, default=list(VARIANTS))
+    parser.add_argument('--variants', nargs='+', default=None)
+    parser.add_argument('--extra-variants', type=Path,
+                        help='JSON object of further variants, name -> [architecture, '
+                             '[environment...]], e.g. one per test AOT broker')
     parser.add_argument('--max-region-insns', type=int,
                         help='override BERBERIS_MAX_REGION_INSNS (default: runtime default)')
+    parser.add_argument('--remote-directory',
+                        help='stage into (or reuse) this container directory instead of a new '
+                             'one, e.g. where a test AOT broker compiled the binaries; it is '
+                             'kept afterwards')
     parser.add_argument('--perf-stat', action='store_true',
                         help='count host instructions/cycles for each process tree')
     args = parser.parse_args()
+    if args.extra_variants:
+        VARIANTS.update({name: (arch, env) for name, (arch, env) in
+                         json.loads(args.extra_variants.read_text()).items()})
+    if args.variants is None:
+        args.variants = list(VARIANTS)
+    unknown = [v for v in args.variants if v not in VARIANTS]
+    if unknown:
+        parser.error('unknown variants: ' + ' '.join(unknown))
     if args.cases is None:
         args.cases = list(QUICK_CASES) if args.quick else list(CASES)
     if args.quick and '--rounds' not in ' '.join(__import__('sys').argv):
@@ -370,7 +395,8 @@ def main():
     if read(['lxc-info', '-P', '/var/lib/waydroid/lxc', '-n', 'waydroid', '-sH']) != 'RUNNING':
         raise RuntimeError('Waydroid must be running')
     boot = read(['cat', '/proc/sys/kernel/random/boot_id'])
-    directory = '/data/local/tmp/native-translation-bench-' + str(time.time_ns())
+    directory = args.remote_directory or '/data/local/tmp/native-translation-bench-' + str(
+        time.time_ns())
     archive = args.output / 'executables.tar'
     with tarfile.open(archive, 'w') as tar:
         for name, digest in build['binaries'].items():
@@ -381,7 +407,17 @@ def main():
             tar.add(path, arcname=name, recursive=False)
     # Staging is idempotent (fresh directory, full archive), so an ssh failure
     # (exit 255) is retried; the staged hashes are verified below either way.
-    for attempt in range(3):
+    # A reused directory that already holds these binaries is not rewritten:
+    # their file identity is what a test AOT broker compiled.
+    staged = False
+    if args.remote_directory:
+        check = subprocess.run([*ssh, args.root_host, shlex.join(
+            [*LXC, '/system/bin/sha256sum', *[directory + '/' + name for name in build['binaries']]])],
+            text=True, capture_output=True, timeout=60)
+        present = dict(reversed(line.split(maxsplit=1)) for line in check.stdout.splitlines())
+        staged = check.returncode == 0 and all(
+            present.get(directory + '/' + name) == digest for name, digest in build['binaries'].items())
+    for attempt in range(0 if staged else 3):
         try:
             with archive.open('rb') as stream:
                 remote([*LXC, '/system/bin/sh', '-c', 'mkdir -p ' + shlex.quote(directory) +
