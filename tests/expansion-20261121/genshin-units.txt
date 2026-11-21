@@ -1,0 +1,14 @@
+Running main() from external/googletest/googletest/src/gtest_main.cc
+Note: Google Test filter = CompileTimeBenchmark.*
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from CompileTimeBenchmark
+[ RUN      ] CompileTimeBenchmark.RealLibraries
+{"file":"/data/app/~~VJRsDOHxXn8SKopAaNw3FA==/com.miHoYo.ys.bilibili-H4-XpOZpvxBICjlO6iWtWA==/lib/arm64/libyuanshen.so","mode":"units","functions":1000,"function_bytes":729616,"whole":997,"units":1004,"windows":1004,"entries":10705,"unsupported_words":23,"splits":0,"dropped_words":0,"unit_guest_bytes":729524,"host_bytes":20197948,"spills":138190,"cpu_ms":6862.9,"decode_ms":339.5,"allocate_ms":4941.4,"emit_ms":1410.7,"p50_us":1070.7,"p99_us":105472.3,"max_us":1140071.3,"hash":"a1767b69d586ca29"}
+{"file":"/data/app/~~VJRsDOHxXn8SKopAaNw3FA==/com.miHoYo.ys.bilibili-H4-XpOZpvxBICjlO6iWtWA==/lib/arm64/libyuanshen.so","mode":"units-code","guest_bytes":729524,"host_bytes":20197948,"attributed_bytes":20197948,"areas":{"entry":{"pieces":0,"other":3816,"fp_environment":2184},"body":{"pieces":0,"other":2195864,"state_access_and_moves":868864,"dispatch":47296},"fp_cold":{"pieces":6292,"other":1296816,"fp_environment":336148},"recovery":{"pieces":70719,"state_access_and_moves":8376216,"fp_environment":72112,"dispatch":1510028},"control":{"pieces":18044,"other":72176,"state_access_and_moves":472224,"dispatch":27712},"entry_stub":{"pieces":9701,"other":140360,"state_access_and_moves":1027692,"fp_environment":44536},"exit":{"pieces":17612,"state_access_and_moves":1700940,"fp_environment":15916,"dispatch":1034500},"signal_poll_exit":{"pieces":4688,"state_access_and_moves":483828,"fp_environment":5416,"dispatch":97028},"fp_shared":{"pieces":515,"other":366276}},"nodes":{"constant":[129917,0],"insert16":[3649,132732],"add":[79174,423796],"sub":[9417,19712],"and":[5707,33080],"or":[3541,35816],"xor":[1267,9128],"not":[1327,12752],"shl":[2902,14208],"lsr":[2877,14404],"asr":[28,248],"ror":[34,272],"mul":[3836,26328],"mul_high_unsigned":[2,8],"signed_divide":[62,3052],"unsigned_divide":[10,376],"count_leading_zeros":[1,4],"pc_address":[21417,265652],"sign_extend":[678,5680],"select":[1630,42288],"add_flags":[227,4140],"sub_flags":[8196,151224],"logical_flags":[348,10968],"condition":[8430,57276],"vector_load":[3265,45680],"vector_store":[2416,42376],"vector_insert":[89,736],"vector_extract":[1481,11408],"vector_splat":[1921,17668],"vector_broadcast":[69,340],"vector_alu":[703,12940],"float":[3169,105688],"barrier":[208,832],"store_exclusive":[7,784],"alignment_check":[7,112],"load":[45862,368844],"store":[18059,156148]}}
+[       OK ] CompileTimeBenchmark.RealLibraries (7139 ms)
+[----------] 1 test from CompileTimeBenchmark (7139 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (7139 ms total)
+[  PASSED  ] 1 test.

@@ -1,0 +1,17 @@
+Running main() from external/googletest/googletest/src/gtest_main.cc
+Note: Google Test filter = CompileTimeBenchmark.*
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from CompileTimeBenchmark
+[ RUN      ] CompileTimeBenchmark.RealLibraries
+{"file":"/system/lib64/arm64/libc.so","mode":"aot","version":1,"ok":1,"error":"","units":32382,"entries":0,"rejected":115,"guest_bytes":2296068,"code_bytes":30681076,"file_bytes":59550688,"cpu_s":7.3}
+{"file":"/system/lib64/arm64/libc.so","mode":"aot-file","version":1,"file_bytes":59550688,"guest_bytes":2296068,"unit_code":30681076,"code_alignment":952332,"source_copies":16572400,"references":385833,"reference_bytes":6173328,"recovery_records":191534,"recovery_bytes":1532272,"index":3626912,"header_and_padding":12368}
+{"file":"/system/lib64/arm64/libc.so","mode":"aot","version":2,"ok":1,"error":"","units":2339,"entries":10363,"rejected":0,"guest_bytes":546288,"code_bytes":11259468,"file_bytes":14194448,"cpu_s":4.0}
+{"file":"/system/lib64/arm64/libc.so","mode":"aot-file","version":2,"file_bytes":14194448,"guest_bytes":546288,"unit_code":11259468,"code_alignment":78260,"source_copies":546288,"references":91605,"reference_bytes":1465680,"recovery_records":50658,"recovery_bytes":405264,"index":427840,"header_and_padding":11648}
+{"file":"/system/lib64/arm64/libc.so","mode":"aot-v2-code","guest_bytes":546288,"host_bytes":11259468,"attributed_bytes":11259468,"areas":{"entry":{"pieces":0,"other":7880,"fp_environment":300},"body":{"pieces":0,"other":1513464,"state_access_and_moves":758680,"dispatch":26176},"fp_cold":{"pieces":488,"other":89640,"fp_environment":21128},"recovery":{"pieces":50646,"state_access_and_moves":4538184,"fp_environment":5312,"dispatch":1033648},"control":{"pieces":14853,"other":58372,"state_access_and_moves":408124,"dispatch":62140},"entry_stub":{"pieces":8024,"other":102912,"state_access_and_moves":565208,"fp_environment":4280},"exit":{"pieces":11499,"state_access_and_moves":762272,"fp_environment":1020,"dispatch":684192},"signal_poll_exit":{"pieces":4627,"state_access_and_moves":487516,"fp_environment":836,"dispatch":94948},"fp_shared":{"pieces":64,"other":33236}},"nodes":{"constant":[107315,0],"insert16":[651,22744],"add":[54618,234508],"sub":[12191,24816],"and":[5754,35144],"or":[3851,40012],"xor":[749,6412],"not":[140,1452],"shl":[2346,12100],"lsr":[3515,19988],"asr":[38,320],"mul":[692,4656],"crc32":[25,200],"mul_high_signed":[24,96],"mul_high_unsigned":[69,276],"signed_divide":[18,888],"unsigned_divide":[73,2380],"reverse_bits":[34,140],"reverse_bytes":[85,656],"count_leading_zeros":[73,296],"pc_address":[12433,136200],"sign_extend":[628,5348],"ult":[14,136],"equal":[28,464],"select":[2313,59028],"add_flags":[1446,26936],"sub_flags":[8564,179204],"logical_flags":[426,12468],"condition":[10923,62308],"vector_load":[1079,10164],"vector_store":[4085,96116],"vector_insert":[86,688],"vector_extract":[229,1464],"vector_splat":[632,5796],"vector_broadcast":[1,4],"vector_alu":[374,3852],"float":[246,9588],"barrier":[212,848],"atomic":[22,1656],"store_exclusive":[22,2444],"alignment_check":[22,352],"load":[24107,193868],"store":[17390,150200]}}
+[       OK ] CompileTimeBenchmark.RealLibraries (11339 ms)
+[----------] 1 test from CompileTimeBenchmark (11339 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (11339 ms total)
+[  PASSED  ] 1 test.

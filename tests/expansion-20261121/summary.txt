@@ -1,0 +1,103 @@
+
+== libc.so AOT v1 file: 56.79 MiB, guest 2.19 MiB, 25.9x
+  unit_code               29.26 MiB  51.5%  13.36x
+  code_alignment           0.91 MiB   1.6%   0.41x
+  source_copies           15.80 MiB  27.8%   7.22x
+  reference_bytes          5.89 MiB  10.4%   2.69x
+  recovery_bytes           1.46 MiB   2.6%   0.67x
+  index                    3.46 MiB   6.1%   1.58x
+  header_and_padding       0.01 MiB   0.0%   0.01x
+  references 385833, recovery records 191534
+
+== libc.so AOT v2 file: 13.54 MiB, guest 0.52 MiB, 26.0x
+  unit_code               10.74 MiB  79.3%  20.61x
+  code_alignment           0.07 MiB   0.6%   0.14x
+  source_copies            0.52 MiB   3.8%   1.00x
+  reference_bytes          1.40 MiB  10.3%   2.68x
+  recovery_bytes           0.39 MiB   2.9%   0.74x
+  index                    0.41 MiB   3.0%   0.78x
+  header_and_padding       0.01 MiB   0.1%   0.02x
+  references 91605, recovery records 50658
+
+== libc.so aot-v2-code: guest 0.52 MiB, host 10.74 MiB (20.6x), attributed 100.0%
+  area                    MiB  share x guest    pieces  B/piece  costs
+  entry                  0.01   0.1%    0.01         0        -  other 96%, fp_environment 4%
+  body                   2.19  20.4%    4.21         0        -  other 66%, state_access_and_moves 33%, dispatch 1%
+  fp_cold                0.11   1.0%    0.20       488      227  other 81%, fp_environment 19%
+  recovery               5.32  49.5%   10.21     50646      110  state_access_and_moves 81%, dispatch 19%, fp_environment 0%
+  control                0.50   4.7%    0.97     14853       36  state_access_and_moves 77%, dispatch 12%, other 11%
+  entry_stub             0.64   6.0%    1.23      8024       84  state_access_and_moves 84%, other 15%, fp_environment 1%
+  exit                   1.38  12.9%    2.65     11499      126  state_access_and_moves 53%, dispatch 47%, fp_environment 0%
+  signal_poll_exit       0.56   5.2%    1.07      4627      126  state_access_and_moves 84%, dispatch 16%, fp_environment 0%
+  fp_shared              0.03   0.3%    0.06        64      519  other 100%
+  costs over all areas: state_access_and_moves 66.8%, dispatch 16.9%, other 16.0%, fp_environment 0.3%
+  IR nodes: 277543 (2.03 per guest instruction), inline 1.30 MiB = 12.1% of host, 1.2 host insns per node
+    add                      54618 nodes    0.22 MiB   2.1%    1.1 insns/node
+    load                     24107 nodes    0.18 MiB   1.7%    2.0 insns/node
+    sub_flags                 8564 nodes    0.17 MiB   1.6%    5.2 insns/node
+    store                    17390 nodes    0.14 MiB   1.3%    2.2 insns/node
+    pc_address               12433 nodes    0.13 MiB   1.2%    2.7 insns/node
+    vector_store              4085 nodes    0.09 MiB   0.9%    5.9 insns/node
+    condition                10923 nodes    0.06 MiB   0.6%    1.4 insns/node
+    select                    2313 nodes    0.06 MiB   0.5%    6.4 insns/node
+    or                        3851 nodes    0.04 MiB   0.4%    2.6 insns/node
+    and                       5754 nodes    0.03 MiB   0.3%    1.5 insns/node
+    add_flags                 1446 nodes    0.03 MiB   0.2%    4.7 insns/node
+    sub                      12191 nodes    0.02 MiB   0.2%    0.5 insns/node
+    insert16                   651 nodes    0.02 MiB   0.2%    8.7 insns/node
+    lsr                       3515 nodes    0.02 MiB   0.2%    1.4 insns/node
+
+== libyuanshen.so units-code: guest 0.70 MiB, host 19.26 MiB (27.7x), attributed 100.0%
+  area                    MiB  share x guest    pieces  B/piece  costs
+  entry                  0.01   0.0%    0.01         0        -  other 64%, fp_environment 36%
+  body                   2.97  15.4%    4.27         0        -  other 71%, state_access_and_moves 28%, dispatch 2%
+  fp_cold                1.56   8.1%    2.24      6292      260  other 79%, fp_environment 21%
+  recovery               9.50  49.3%   13.65     70719      141  state_access_and_moves 84%, dispatch 15%, fp_environment 1%
+  control                0.55   2.8%    0.78     18044       32  state_access_and_moves 83%, other 13%, dispatch 5%
+  entry_stub             1.16   6.0%    1.66      9701      125  state_access_and_moves 85%, other 12%, fp_environment 4%
+  exit                   2.62  13.6%    3.77     17612      156  state_access_and_moves 62%, dispatch 38%, fp_environment 1%
+  signal_poll_exit       0.56   2.9%    0.80      4688      125  state_access_and_moves 83%, dispatch 17%, fp_environment 1%
+  fp_shared              0.35   1.8%    0.50       515      711  other 100%
+  costs over all areas: state_access_and_moves 64.0%, other 20.2%, dispatch 13.4%, fp_environment 2.4%
+  IR nodes: 361933 (1.98 per guest instruction), inline 1.93 MiB = 10.0% of host, 1.4 host insns per node
+    add                      79174 nodes    0.40 MiB   2.1%    1.3 insns/node
+    load                     45862 nodes    0.35 MiB   1.8%    2.0 insns/node
+    pc_address               21417 nodes    0.25 MiB   1.3%    3.1 insns/node
+    store                    18059 nodes    0.15 MiB   0.8%    2.2 insns/node
+    sub_flags                 8196 nodes    0.14 MiB   0.7%    4.6 insns/node
+    insert16                  3649 nodes    0.13 MiB   0.7%    9.1 insns/node
+    float                     3169 nodes    0.10 MiB   0.5%    8.3 insns/node
+    condition                 8430 nodes    0.05 MiB   0.3%    1.7 insns/node
+    vector_load               3265 nodes    0.04 MiB   0.2%    3.5 insns/node
+    vector_store              2416 nodes    0.04 MiB   0.2%    4.4 insns/node
+    select                    1630 nodes    0.04 MiB   0.2%    6.5 insns/node
+    or                        3541 nodes    0.03 MiB   0.2%    2.5 insns/node
+    and                       5707 nodes    0.03 MiB   0.2%    1.4 insns/node
+    mul                       3836 nodes    0.03 MiB   0.1%    1.7 insns/node
+
+== libyuanshen.so windows-code: guest 0.20 MiB, host 4.84 MiB (24.8x), attributed 100.0%
+  area                    MiB  share x guest    pieces  B/piece  costs
+  entry                  0.01   0.2%    0.05         0        -  other 68%, fp_environment 32%
+  body                   0.78  16.0%    3.98         0        -  other 83%, state_access_and_moves 16%, dispatch 0%
+  fp_cold                1.03  21.3%    5.29      4304      251  other 77%, fp_environment 23%
+  recovery               1.78  36.8%    9.13     23102       81  state_access_and_moves 74%, dispatch 25%, fp_environment 1%
+  control                0.47   9.8%    2.42      6776       73  state_access_and_moves 50%, dispatch 48%, other 2%, fp_environment 1%
+  exit                   0.34   7.0%    1.73      3254      109  dispatch 55%, state_access_and_moves 45%, fp_environment 0%
+  signal_poll_exit       0.03   0.6%    0.14       355       82  state_access_and_moves 75%, dispatch 24%, fp_environment 1%
+  fp_shared              0.41   8.4%    2.09       604      707  other 100%
+  costs over all areas: other 38.6%, state_access_and_moves 38.4%, dispatch 17.7%, fp_environment 5.4%
+  IR nodes: 112406 (2.20 per guest instruction), inline 0.59 MiB = 12.2% of host, 1.4 host insns per node
+    add                      24884 nodes    0.11 MiB   2.2%    1.1 insns/node
+    load                     12792 nodes    0.10 MiB   2.0%    2.0 insns/node
+    sub_flags                 3116 nodes    0.06 MiB   1.3%    5.2 insns/node
+    float                     2193 nodes    0.06 MiB   1.3%    7.4 insns/node
+    store                     6333 nodes    0.05 MiB   1.1%    2.2 insns/node
+    pc_address                4164 nodes    0.05 MiB   0.9%    2.9 insns/node
+    vector_load               1848 nodes    0.03 MiB   0.5%    3.7 insns/node
+    vector_store              1625 nodes    0.02 MiB   0.5%    3.9 insns/node
+    condition                 3689 nodes    0.02 MiB   0.5%    1.6 insns/node
+    select                     533 nodes    0.01 MiB   0.3%    6.3 insns/node
+    insert16                   318 nodes    0.01 MiB   0.2%    9.2 insns/node
+    and                       1963 nodes    0.01 MiB   0.2%    1.4 insns/node
+    or                         779 nodes    0.01 MiB   0.2%    2.5 insns/node
+    vector_splat               786 nodes    0.01 MiB   0.1%    2.4 insns/node
