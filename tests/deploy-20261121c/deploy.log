@@ -1,0 +1,15 @@
+library 409f66910bf277437eb4ea1b622dc6c6940b301e831acb51bae9a3108a267fe3
+foreground before:       topResumedActivity=ActivityRecord{248948908 u0 com.miHoYo.ys.bilibili/com.miHoYo.GetMobileInfo.MainActivity t23}
+Session:	STOPPED
+Sat Nov 21 18:29:19 CST 2026
+DEPLOY_BACKUP=/var/lib/waydroid/deploy-backups/20261121-182919-large-units
+5d66eb0e39a324e3681b380baf8e4eae540e00f0a338de3cfbae52b9726fbfc2  /var/lib/waydroid/deploy-backups/20261121-182919-large-units/libberberis_arm64.so
+409f66910bf277437eb4ea1b622dc6c6940b301e831acb51bae9a3108a267fe3  /var/lib/waydroid/overlay_rw/system/system/lib64/libberberis_arm64.so
+boot_completed after 78 s
+container library: 409f66910bf27743
+berberis.aot_function_units=[1]
+berberis.aot_profile_units=[1]
+berberis.background_gear_up=[1]
+berberis.unified_native=[1]
+berberis_aot: 200
+done
