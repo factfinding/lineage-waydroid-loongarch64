@@ -1,0 +1,7 @@
+library 6233c3b1
+== BERBERIS_DATA_RECOVERY=0
+runs 200 faults 200 failures 0
+exit 0
+== BERBERIS_DATA_RECOVERY=1
+runs 200 faults 200 failures 0
+exit 0
