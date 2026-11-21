@@ -45,3 +45,27 @@
 | `profiling-start.sh`、`profiling-stop.sh` | 打开、关闭统计，按 PID 停止抓取 |
 | `genshin-startup-logcat.txt` | 第二局的编译统计原始日志 |
 | `measurements.txt` | 两局的输出 |
+
+## 剩下的一档编译按库拆分（18:1x）
+
+数据来自 profiling 期间写下的 `perf-6673.map`。它只记录 JIT 安装，不包含 AOT 安装。脚本：`perfmap_by_library.py`、`yuanshen_misses.py`、`yuanshen_entry_timeline.py`、`yuanshen_unit_sizes.py`。
+
+- **按库**：一档 JIT 区域中，`libyuanshen.so` 有 193,366 个（占全部 JIT 区域的 74%）。其次是：
+  - `libMiHoYoMTRSDK.so`：6,128；
+  - `libMmoron.so`：4,216；
+  - `libtelemetry.so`：3,743；
+  - `libgmesdk.so`：1,930；
+  - `linker64`：1,577。
+- **`libyuanshen.so` 的一档区域起点**（196,120 个），对照它正在使用的产物 `edef021b`（48,614 个单元、553,540 个入口）分类：
+
+  | 起点位置 | 数量 | 占比 |
+  |---|---|---|
+  | 在单元中间，不是入口 | 106,111 | 54% |
+  | 正好是单元入口 | 60,696 | 31% |
+  | 不在任何单元里 | 29,313 | 15% |
+
+- **入口处仍然 JIT 的区域**：它们分布在整局游戏里，不只集中在启动阶段。60,821 个里有 53,929 个（89%）所在单元超过 1 KiB。
+- **原因**：AOT 装载单元时用 `CaptureCodeSourceRecord(pc, u.source_size)` 校验整个单元的字节，而这个函数会拒绝超过 `kMaxRegionBytes`（1024）的长度（`hot_profile.cc`）。
+  - v1 的单元最长 512 字节，所以以前没有暴露。
+  - 超过 1 KiB 的单元占单元数的 13%，却占代码量的 59.4%；这些单元的所有入口都查不中。
+- **对其余两类的影响**：执行一旦从未命中的入口落进 JIT，函数内后续的区域起点也都在单元中间，所以"在单元中间，不是入口"那一类有相当一部分是这个 bug 连带出来的。
