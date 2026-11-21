@@ -92,8 +92,9 @@ v2 的完整编译会编出 `.eh_frame_hdr` 里的所有函数，所以编译时
   - `devcheck3.sh` 显示，当前没有任何进程映射了 `.aot` 文件。
   - `FileIdentity` 失败意味着 `/system` 库的 JIT 记录大概也存不下来。这一点是推测，还没验证。
 - **不受影响**：`/data/app` 下的库在宿主的 ext4 上，没有这个问题。
-- **原因未查**：2026-11-19 的 perf 里还能看到 berberis-aot 映射的采样（15.9%），说明这个问题是后来才出现的。时间上可能和挂载方式或内核（现在是 7.1.13）有关。
-- **建议单独修**：在 overlayfs 上不比较设备号，只比较 inode 和源字节。`loader.cc` 本来就会逐字节比对源代码。
+- ~~原因未查：2026-11-19 的 perf 里还能看到 berberis-aot 映射的采样（15.9%），说明这个问题是后来才出现的。~~
+  **更正**（同日）：这个问题一直都存在。`/system/lib64` 下的客户库从来不在系统 AOT 清单里，11-19 的 AOT 采样应该来自原神放在 `/data/app` 下的 `libyuanshen.so`。
+- **已修**：修复在 Berberis `40fba234`，开关 `berberis.overlay_identity`。证据见 `tests/overlay-identity-20261121/`。
 
 ## 5. 设备测试
 

@@ -434,12 +434,20 @@ P1.1/P1.2 已提交（`3cd6f54e`、`290a2ca5`、`d96dca75`，另有线性时间�
   - `TryMappedAot`；
   - AOT 装载；
   - JIT 持久缓存的 `FileIdentity`。
-- 现在没有任何进程映射 `.aot`。11-19 时还有，什么时候开始的没查。
 - `/data/app` 下的库不受影响。
-- 修法：在 overlayfs 上不比较设备号，保留 inode 和源字节的比对。单独提交、单独开关。
+- **更正**（同日查清）：这个问题从 11-09 的代码起就一直存在，内核和挂载方式都没变过。
+  - 系统 AOT 的清单里只有包文件，`/system/lib64` 下的客户库本来就没有系统 AOT 产物。
+  - 11-19 的 AOT 命中应该来自原神放在 `/data/app` 下的 `libyuanshen.so`。
+  - 实际受影响的主要是 **JIT 持久缓存**：libc、libm、libc++、linker 的热区域从来没存进缓存，每个进程都要重新翻译。
+- **已修**（Berberis `40fba234`，开关 `berberis.overlay_identity`，默认开）：
+  - overlay 上的文件只比较 inode，字节比对仍然保留；
+  - key 和 JIT 身份对 overlay 文件不再包含每次挂载都会变的伪设备号。
+  - 端到端结果：libc 能命中 AOT 产物；JIT 缓存第一次运行的记录从 31 条增加到 126 条。证据见 `tests/overlay-identity-20261121/`。
 
 **下一步**
-1. 修 overlay 设备号；
+1. 部署 overlay 修复：需要批准，只换库，开关默认开；
 2. 部署 P1.3 和预算：需要批准，持久化 `aot_function_units=1` 和 `aot_profile_units=1`，系统 AOT 存储会按 v2 重建；
-3. 数据驱动的恢复；
-4. P1.4。
+3. 考虑把 `/system/lib64` 下的客户库加进系统 AOT 清单；
+4. 修退出时的 FORTIFY 销毁锁问题（`g_aot_mutex`）；
+5. 数据驱动的恢复；
+6. P1.4。

@@ -1,0 +1,18 @@
+== deployed
+/data/local/tmp/aot-identity-probe/3ef6702cda0d21e120bc330918e6ec1ac7ec026dbbc1329ba69c3ff320fbfdd5.aot opens      1 connects    1
+/data/local/tmp/libc_workout                       opens     64 connects    0
+/system/bin/arm64/linker64                         opens    409 connects    0
+/system/lib64/arm64/libc++.so                      opens      4 connects    0
+/system/lib64/arm64/libc.so                        opens    896 connects    0
+/system/lib64/arm64/libm.so                        opens     22 connects    0
+== candidate dadb8988
+/data/local/tmp/aot-identity-probe/37d0a9038d0e40def641d5617fd20acbbad1419d57d1157cb0d0b2f8b93942ae.aot opens      1 connects    1
+/data/local/tmp/aot-identity-probe/4eceb48e5396ea571a60fde413c839a625d834a9e71f61f40ef7d1a32dc978f5.aot opens      1 connects    1
+/data/local/tmp/aot-identity-probe/cdd2bbfde9c1052f146178a088290760f287f82fc2cce6c0255497b4c31dbfa0.aot opens      1 connects    1
+/data/local/tmp/aot-identity-probe/d8f27531993809fc590298628ab0ce0771b997cdf53cce55671132e3df2f3083.aot opens      1 connects    1
+/data/local/tmp/aot-identity-probe/ed082d62691c973d479f795bef114b66b9b996e7f5e88833d56e6e053da55dec.aot opens      1 connects    1
+/data/local/tmp/libc_workout                       opens     63 connects    0
+/system/bin/arm64/linker64                         opens    399 connects    0
+/system/lib64/arm64/libc++.so                      opens      5 connects    0
+/system/lib64/arm64/libc.so                        opens    902 connects    0
+/system/lib64/arm64/libm.so                        opens     22 connects    0

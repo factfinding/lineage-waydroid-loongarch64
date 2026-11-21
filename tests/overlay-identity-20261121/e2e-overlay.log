@@ -1,0 +1,31 @@
+== AOT
+PASS reconcile with an inventory of /system/lib64/arm64/libc.so only
+store: {'package': 'uid:0', 'uids': [0], 'policy': 'default', 'compile': True, 'sources': 1, 'jobs': 1, 'published': 1, 'bytes': 59550688, 'queued': 0, 'failed': 0, 'no_entry': 0, 'profile_offsets': 0, 'profile_compiled': 0, 'private_artifacts': 0, 'private_bytes': 0, 'failures': []}
+PASS the broker compiled and published libc
+overlay_identity=0: exit 0 output 742370 hits 0 0.37 s
+PASS the exact device comparison finds no artifact
+default: exit 0 output 742370 hits >= 20 0.39 s
+berberis-aot: hit=1 file_offset=0xabba0 mapped_code=8388608
+berberis-aot: hit=2 file_offset=0xabda0 mapped_code=8388608
+berberis-aot: hit=3 file_offset=0xabaa8 mapped_code=8388608
+berberis-aot: hit=4 file_offset=0xabca8 mapped_code=8388608
+berberis-aot: hit=5 file_offset=0x85b6c mapped_code=16777216
+berberis-aot: hit=6 file_offset=0x72a0c mapped_code=25165824
+berberis-aot: hit=7 file_offset=0xcc29
+PASS same result
+PASS the overlay library hits its artifact
+== persistent JIT cache
+overlay_identity=0 run 1: exit 0 output 248111720 2.24 s, cache records 31 (53792 bytes), cache hits >= 0
+overlay_identity=0 run 2: exit 0 output 248111720 2.70 s, cache records 33 (59087 bytes), cache hits >= 1
+default run 1: exit 0 output 248111720 2.26 s, cache records 126 (1370472 bytes), cache hits >= 0
+default run 2: exit 0 output 248111720 2.36 s, cache records 126 (1467949 bytes), cache hits >= 21
+PASS every run: same result
+PASS the first run stores the overlay library's regions (31 -> 126)
+PASS the second run loads more regions from the cache (1 -> 21)
+broker log:
+berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=broker detect_errno=0
+berberis-aotd: reconciled sources=1 priority=0 queued=1 retries=0
+berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+berberis-aotd: published key=d8f27531993809fc590298628ab0ce0771b997cdf53cce55671132e3df2f3083 verity=unsupported
+
+FAILURES: none

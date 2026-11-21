@@ -1,0 +1,2 @@
+pid 5155: text maps 00:44 ino 16706816 | PROCMAP_QUERY 00:44 ino 16706816 name /system/lib64/arm64/libc.so | stat 00:4b ino 16706816
+(969) [Thu, 19 Nov 2026 21:37:15] % mount -t overlay -o ro,lowerdir=/var/lib/waydroid/overlay/vendor:/var/lib/waydroid/rootfs/vendor,upperdir=/var/lib/waydroid/overlay_rw/vendor,workdir=/var/lib/waydroid/overlay_work/vendor,xino=off overlay /var/lib/waydroid/r

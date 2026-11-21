@@ -1,0 +1,21 @@
+== overlay_identity=0
+run 1: 2.224728814 s, output 248111720
+  cache: 31 records, 53792 bytes
+compile-hist tier=1 cache_hits=0 aot_hits=0
+compile-hist tier=2 cache_hits=0 aot_hits=0
+run 2: 2.706979498 s, output 248111720
+  cache: 33 records, 59087 bytes
+compile-hist tier=1 cache_hits=0 aot_hits=0
+compile-hist tier=1 cache_hits=1 aot_hits=0
+compile-hist tier=2 cache_hits=0 aot_hits=0
+== default
+run 1: 2.247613711 s, output 248111720
+  cache: 128 records, 1359102 bytes
+compile-hist tier=1 cache_hits=0 aot_hits=0
+compile-hist tier=2 cache_hits=0 aot_hits=0
+run 2: 2.304419343 s, output 248111720
+  cache: 128 records, 1447315 bytes
+compile-hist tier=2 cache_hits=12 aot_hits=0
+compile-hist tier=2 cache_hits=2 aot_hits=0
+compile-hist tier=2 cache_hits=3 aot_hits=0
+compile-hist tier=2 cache_hits=6 aot_hits=0

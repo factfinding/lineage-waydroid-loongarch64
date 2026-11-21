@@ -4,6 +4,7 @@
 - **诊断范围**：用临时属性 `berberis.profiling=com.miHoYo.ys.bilibili,tv.danmaku.bili` 只打开这两个 app 的诊断，宿主上用 `logcat | grep` 持续保存编译统计（`p0app_report.py` 汇总）。测量结束后已清空该属性、停掉抓取。
 - **测量场景**：部署后新库让 JIT 缓存作废，所以原神第一次运行（pid 8286）是从空缓存开始；第二次运行（pid 10880）缓存已有第一次的记录，进入开放世界后用 perf 采样 60 秒。B 站在正常使用中采样 60 秒。
 - **AOT 情况**：两个 app 都没有自己的 AOT 产物（selected 模式）。AOT 命中来自系统里的 ARM64 库。
+  - **更正（2026-11-21）**：原神有 `libyuanshen.so` 的 v1 产物（见计划 §8.2）。客户系统库不在 AOT 清单里，而且被 overlay 的设备号问题挡住了（见 `tests/overlay-identity-20261121/`）。所以这里的 AOT 命中应该来自 `libyuanshen.so`。
 
 ## 编译开销（`p0app-report.txt`）
 
