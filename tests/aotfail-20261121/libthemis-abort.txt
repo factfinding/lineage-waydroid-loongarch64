@@ -1,0 +1,12 @@
+11-21 16:04:11.359  4207  4207 F DEBUG   : Cmdline: /system/bin/berberis_aot_worker worker 5 6 17726167732824571775 122879 0 0 0 300 10 47 -
+11-21 16:04:11.359  4207  4207 F DEBUG   : Abort message: 'frameworks/libs/binary_translation/assembler/include/berberis/assembler/loongarch64.h:1563: CHECK failed: 2620 <= 2047'
+11-21 16:04:11.360  4207  4207 F DEBUG   :       #04 pc 0000000000210948  /system/lib64/libberberis_arm64.so (berberis::loongarch64::Assembler::AddiD(berberis::loongarch64::Register, berberis::loongarch64::Register, int)
+11-21 16:04:11.360  4207  4207 F DEBUG   :       #05 pc 000000000023a690  /system/lib64/libberberis_arm64.so (berberis::(anonymous namespace)::Emitter::Run()+4912) (BuildId: a63bc676237b56f8a95592eb34d7e65f)
+11-21 16:04:11.360  4207  4207 F DEBUG   :       #06 pc 000000000023703c  /system/lib64/libberberis_arm64.so (berberis::TryUnifiedNative(unsigned long, berberis::MachineCode*, berberis::LiteTranslateParams const&)+4188) 
+11-21 16:04:11.360  4207  4207 F DEBUG   :       #07 pc 00000000001d7120  /system/lib64/libberberis_arm64.so (berberis::TryLiteTranslateRegion(unsigned long, berberis::MachineCode*, berberis::LiteTranslateParams)+256) (B
+11-21 16:04:11.360  4207  4207 F DEBUG   :       #08 pc 000000000014d0fc  /system/lib64/libberberis_arm64.so (berberis::aot::CompileFunctionUnits(unsigned long, unsigned long, berberis::LiteTranslateParams const&, berber
+11-21 16:04:11.360  4207  4207 F DEBUG   :       #09 pc 0000000000146310  /system/lib64/libberberis_arm64.so (berberis::BuildMappedAot(int, int, berberis::AotBuildOptions const&, berberis::AotBuildStats*, std::__1::basic
+11-21 16:04:11.360  4207  4207 F DEBUG   :       #10 pc 0000000000157628  /system/lib64/libberberis_arm64.so (berberis::aot::SystemMain(int, char**)+4424) (BuildId: a63bc676237b56f8a95592eb34d7e65f)
+11-21 16:12:42.899  4668  4668 F DEBUG   : Cmdline: /system/bin/berberis_aot_worker worker 5 6 17726167732824571775 122879 0 0 0 300 10 47 -
+11-21 16:12:42.900  4668  4668 F DEBUG   : Abort message: 'frameworks/libs/binary_translation/assembler/include/berberis/assembler/loongarch64.h:1563: CHECK failed: 2620 <= 2047'
+11-21 16:12:42.900  4668  4668 F DEBUG   :       #04 pc 0000000000210948  /system/lib64/libberberis_arm64.so (berberis::loongarch64::Assembler::AddiD(berberis::loongarch64::Register, berberis::loongarch64::Register, int)

@@ -1,0 +1,16 @@
+== tests
+[  PASSED  ] 1 test.
+[  PASSED  ] 1 test.
+[  PASSED  ] 1 test.
+[  PASSED  ] 1 test.
+[  PASSED  ] 249 tests.
+== ijk-top1
+units 1 spills 195544 cpu_ms 4700.5 allocate_ms 3839.2 emit_ms 760.6 hash dd0b1bf49281884f
+== ijk-next39
+units 40 spills 20245 cpu_ms 1218.1 allocate_ms 949.3 emit_ms 186.1 hash f3a98ca6cbe3258f
+== ijk-rest
+units 3369 spills 15814 cpu_ms 2274.3 allocate_ms 1483.7 emit_ms 456.7 hash 4de50059fe4ae237
+== aot v2 /data/app/~~VJRsDOHxXn8SKopAaNw3FA==/com.miHoYo.ys.bilibili-H4-XpOZpvxBICjlO6iWtWA==/lib/arm64/libthemis.so
+{"file":"/data/app/~~VJRsDOHxXn8SKopAaNw3FA==/com.miHoYo.ys.bilibili-H4-XpOZpvxBICjlO6iWtWA==/lib/arm64/libthemis.so","mode":"aot","version":2,"ok":1,"error":"","units":272,"entries":5058,"rejected":0,"guest_bytes":612740,"code_bytes":15211864,"file_bytes":17818912,"cpu_s":4.1}
+== aot v2 /data/app/~~1URtVP0kd26hduAOGt7dig==/tv.danmaku.bili-y3xajgcdMjDd3u3zTOf8dg==/lib/arm64/libijkffext.so
+{"file":"/data/app/~~1URtVP0kd26hduAOGt7dig==/tv.danmaku.bili-y3xajgcdMjDd3u3zTOf8dg==/lib/arm64/libijkffext.so","mode":"aot","version":2,"ok":1,"error":"","units":3444,"entries":26039,"rejected":10,"guest_bytes":1640228,"code_bytes":77407436,"file_bytes":86905528,"cpu_s":57.0}

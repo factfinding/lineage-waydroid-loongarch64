@@ -1,0 +1,17 @@
+    69.77%  [.] berberis::(anonymous namespace)::Emitter::EmitColdPaths()                                                                   
+    15.11%  [.] berberis::opt::AllocateNative(berberis::opt::Region const&, std::__1::span<unsigned int const, 18446744073709551615ul>, std:
+     1.36%  [.] std::__1::vector<testing::internal::edit_distance::EditType, std::__1::allocator<testing::internal::edit_distance::EditType>
+     1.30%  [.] berberis::(anonymous namespace)::Emitter::ParallelCopy(std::__1::array<berberis::opt::ValueLocation, 71ul>, std::__1::array<
+     0.82%  [.] void std::__1::__sift_up[abi:nn210000]<std::__1::_ClassicAlgPolicy, berberis::opt::AllocateNative(berberis::opt::Region cons
+     0.58%  [.] 0x0000000000059df8                                                                                                          
+     0.52%  [k] 0x9000000000861aa8                                                                                                          
+     0.29%  [.] berberis::opt::Verify(berberis::opt::Region const&)                                                                         
+     0.25%  [.] 0x000000000005f0f8                                                                                                          
+     0.22%  [.] 0x000000000005f080                                                                                                          
+     0.21%  [k] 0x9000000002363f14                                                                                                          
+     0.17%  [.] berberis::opt::(anonymous namespace)::Decode(unsigned int, unsigned long)                                                   
+
+   46.32 vector.h:408
+   28.79 unified_native.cc:3041
+   15.40 unified_native.cc:3043
+    8.10 unified_native.cc:0

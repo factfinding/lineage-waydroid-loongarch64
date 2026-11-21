@@ -1,0 +1,7 @@
+== /data/app/~~VJRsDOHxXn8SKopAaNw3FA==/com.miHoYo.ys.bilibili-H4-XpOZpvxBICjlO6iWtWA==/lib/arm64/libthemis.so
+frameworks/libs/binary_translation/assembler/include/berberis/assembler/loongarch64.h:1563: CHECK failed: 2620 <= 2047
+Aborted (core dumped) 
+== /data/app/~~1URtVP0kd26hduAOGt7dig==/tv.danmaku.bili-y3xajgcdMjDd3u3zTOf8dg==/lib/arm64/libijkffext.so
+{"file":"/data/app/~~1URtVP0kd26hduAOGt7dig==/tv.danmaku.bili-y3xajgcdMjDd3u3zTOf8dg==/lib/arm64/libijkffext.so","mode":"aot","version":2,"ok":1,"error":"","units":3444,"entries":26039,"rejected":10,"guest_bytes":1640228,"code_bytes":77407436,"file_bytes":86905528,"cpu_s":237.0}
+[       OK ] CompileTimeBenchmark.RealLibraries (237353 ms)
+wall 238 s

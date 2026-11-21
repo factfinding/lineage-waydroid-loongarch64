@@ -1,0 +1,152 @@
+{
+ "aot": {
+  "version": 1,
+  "mode": "selected",
+  "paused": false,
+  "store": {
+   "bytes": 2709278208,
+   "artifacts": 117,
+   "private_bytes": 0,
+   "failure_records": 3,
+   "free": 194784157696
+  },
+  "queue": {
+   "priority": 0,
+   "jobs": 0,
+   "retries": 0
+  },
+  "workers": 4,
+  "max_workers": 4,
+  "running": [],
+  "active": null,
+  "private_active": null,
+  "apps": [
+   {
+    "package": "com.miHoYo.ys.bilibili",
+    "uids": [
+     10115
+    ],
+    "policy": "on",
+    "compile": true,
+    "sources": 38,
+    "jobs": 37,
+    "published": 35,
+    "bytes": 847420248,
+    "queued": 0,
+    "failed": 1,
+    "no_entry": 0,
+    "profile_offsets": 0,
+    "profile_compiled": 0,
+    "private_artifacts": 0,
+    "private_bytes": 0,
+    "failures": [
+     {
+      "path": "/data/app/~~VJRsDOHxXn8SKopAaNw3FA==/com.miHoYo.ys.bilibili-H4-XpOZpvxBICjlO6iWtWA==/lib/arm64/libthemis.so",
+      "offset": 0,
+      "reason": "signal 6",
+      "attempts": 1
+     }
+    ]
+   },
+   {
+    "package": "tv.danmaku.bili",
+    "uids": [
+     10113
+    ],
+    "policy": "on",
+    "compile": true,
+    "sources": 85,
+    "jobs": 84,
+    "published": 82,
+    "bytes": 1861857960,
+    "queued": 0,
+    "failed": 1,
+    "no_entry": 1,
+    "profile_offsets": 0,
+    "profile_compiled": 0,
+    "private_artifacts": 0,
+    "private_bytes": 0,
+    "failures": [
+     {
+      "path": "/data/app/~~1URtVP0kd26hduAOGt7dig==/tv.danmaku.bili-y3xajgcdMjDd3u3zTOf8dg==/lib/arm64/libijkffext.so",
+      "offset": 0,
+      "reason": "cpu-budget",
+      "attempts": 1
+     },
+     {
+      "path": "/data/app/~~1URtVP0kd26hduAOGt7dig==/tv.danmaku.bili-y3xajgcdMjDd3u3zTOf8dg==/lib/arm64/libshadowhook_nothing.so",
+      "offset": 0,
+      "reason": "no-entry-points",
+      "attempts": 1
+     }
+    ]
+   }
+  ]
+ },
+ "jit": {
+  "com.android.chrome": {
+   "bytes": 11508560,
+   "files": 67
+  },
+  "com.android.vending": {
+   "bytes": 346567,
+   "files": 67
+  },
+  "com.antutu.benchmark.full.lite": {
+   "bytes": 0,
+   "files": 1
+  },
+  "com.facebook.katana": {
+   "bytes": 1441814,
+   "files": 67
+  },
+  "com.google.android.apps.bard": {
+   "bytes": 17264,
+   "files": 2
+  },
+  "com.google.android.apps.wellbeing": {
+   "bytes": 120556,
+   "files": 36
+  },
+  "com.google.android.gm": {
+   "bytes": 450790,
+   "files": 67
+  },
+  "com.google.android.gms": {
+   "bytes": 6636353,
+   "files": 67
+  },
+  "com.google.android.googlequicksearchbox": {
+   "bytes": 513025,
+   "files": 67
+  },
+  "com.google.android.projection.gearhead": {
+   "bytes": 123745,
+   "files": 37
+  },
+  "com.google.android.setupwizard": {
+   "bytes": 109209,
+   "files": 34
+  },
+  "com.google.android.tts": {
+   "bytes": 1011660,
+   "files": 67
+  },
+  "com.google.android.verifier": {
+   "bytes": 19472,
+   "files": 2
+  },
+  "com.taptap": {
+   "bytes": 4183837,
+   "files": 67
+  },
+  "com.twitter.android": {
+   "bytes": 662138,
+   "files": 67
+  },
+  "com.xingin.xhs": {
+   "bytes": 36324687,
+   "files": 67
+  }
+ }
+}

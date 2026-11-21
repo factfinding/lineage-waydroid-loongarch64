@@ -1,0 +1,12 @@
+== ijk-top1 (1 functions)
+{"file":"/data/app/~~1URtVP0kd26hduAOGt7dig==/tv.danmaku.bili-y3xajgcdMjDd3u3zTOf8dg==/lib/arm64/libijkffext.so","mode":"units","functions":1,"function_bytes":131072,"whole":1,"units":1,"windows":1,"entries":1320,"unsupported_words":0,"splits":0,"dropped_words":0,"unit_guest_bytes":131072,"host_bytes":8828256,"spills":195544,"cpu_ms":14234.8,"decode_ms":70.8,"allocate_ms":3842.4,"emit_ms":10289.8,"p50_us":14234755.4,"p99_us":14234755.4,"max_us":14234755.4,"hash":"dd0b1bf49281884f"}
+[       OK ] CompileTimeBenchmark.RealLibraries (14257 ms)
+wall 14 s
+== ijk-next39 (39 functions)
+{"file":"/data/app/~~1URtVP0kd26hduAOGt7dig==/tv.danmaku.bili-y3xajgcdMjDd3u3zTOf8dg==/lib/arm64/libijkffext.so","mode":"units","functions":39,"function_bytes":108852,"whole":38,"units":40,"windows":40,"entries":2536,"unsupported_words":3,"splits":0,"dropped_words":0,"unit_guest_bytes":108840,"host_bytes":2554988,"spills":20245,"cpu_ms":1378.7,"decode_ms":57.5,"allocate_ms":941.3,"emit_ms":353.5,"p50_us":17932.7,"p99_us":417662.0,"max_us":417662.0,"hash":"f3a98ca6cbe3258f"}
+[       OK ] CompileTimeBenchmark.RealLibraries (1387 ms)
+wall 2 s
+== ijk-rest (3365 functions)
+{"file":"/data/app/~~1URtVP0kd26hduAOGt7dig==/tv.danmaku.bili-y3xajgcdMjDd3u3zTOf8dg==/lib/arm64/libijkffext.so","mode":"units","functions":3365,"function_bytes":503388,"whole":3356,"units":3369,"windows":3369,"entries":13564,"unsupported_words":24,"splits":0,"dropped_words":0,"unit_guest_bytes":503292,"host_bytes":9721224,"spills":15814,"cpu_ms":2488.8,"decode_ms":236.7,"allocate_ms":1660.9,"emit_ms":467.9,"p50_us":169.8,"p99_us":11648.9,"max_us":29183.7,"hash":"4de50059fe4ae237"}
+[       OK ] CompileTimeBenchmark.RealLibraries (2527 ms)
+wall 3 s
