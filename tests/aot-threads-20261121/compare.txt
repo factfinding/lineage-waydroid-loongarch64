@@ -1,0 +1,26 @@
+== libgmesdk.so (old: 409f6691 system store, sequential; new: batched, 4 threads)
+file_bytes       88483152       88528208       +45056  +0.0509%
+units               20586          20586           +0  +0.0000%
+entries             80763          80763           +0  +0.0000%
+chunks                  9              9           +0  +0.0000%
+code             67943064       67988976       +45912  +0.0676%
+units only in old 0, only in new 0, common 20586
+size grew 16 (+45912 bytes), shrank 0 (+0 bytes); same size, other hash 4195
+growth per unit: min 584, median 2552, max 7656 bytes
+== libMmoron.so (old: 409f6691 system store, sequential; new: batched, 4 threads)
+file_bytes       54864032       54914368       +50336  +0.0917%
+units               11185          11185           +0  +0.0000%
+entries             54166          54166           +0  +0.0000%
+chunks                  6              6           +0  +0.0000%
+code             43091320       43148072       +56752  +0.1317%
+units only in old 0, only in new 0, common 11185
+size grew 21 (+56752 bytes), shrank 0 (+0 bytes); same size, other hash 11164
+growth per unit: min 604, median 3240, max 4228 bytes
+== libcrypto.1.1.so (old: 409f6691 system store, sequential; new: batched, 4 threads)
+file_bytes       30968136       30968136           +0  +0.0000%
+units               14085          14085           +0  +0.0000%
+entries             38927          38927           +0  +0.0000%
+chunks                  3              3           +0  +0.0000%
+code             22308576       22308576           +0  +0.0000%
+units only in old 0, only in new 0, common 14085
+size grew 0 (+0 bytes), shrank 0 (+0 bytes); same size, other hash 0

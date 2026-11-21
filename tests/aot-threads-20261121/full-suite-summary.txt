@@ -1,0 +1,54 @@
+[  SKIPPED ] FpZeroFastPathTest.IndependentCostBenchmark (0 ms)
+[  SKIPPED ] HotProfileTest.SourceDiscoveryBenchmark (1 ms)
+[  SKIPPED ] PersistentCodeCacheTest.MaintenanceBatchBenchmark (0 ms)
+[  SKIPPED ] PersistentCodeCacheTest.ReadIndexDemandBenchmark (0 ms)
+[  SKIPPED ] PersistentCodeCacheTest.LargeModuleForegroundSchedulingBenchmark (0 ms)
+[  SKIPPED ] PersistentCodeRuntime.RegionBundleCallWorkload (0 ms)
+[  SKIPPED ] PersistentCodeRuntime.ReusesOptimizedCodeAcrossExec (0 ms)
+[  PASSED  ] 1 test.
+[  PASSED  ] 1 test.
+[  PASSED  ] 1 test.
+[  PASSED  ] 1 test.
+[  SKIPPED ] MappedAotTest.MoreThan64MiBOfCodeLoadsTheLastWindowOnDemand (0 ms)
+[  SKIPPED ] AotCrossExecTest.Child (0 ms)
+[  SKIPPED ] PersistentCacheOrderTest.IndependentBenchmark (0 ms)
+[  SKIPPED ] CompileTimeBenchmark.RealLibraries (0 ms)
+[  SKIPPED ] HostBridgeBoundaryTest.IndependentCostBenchmark (0 ms)
+[  SKIPPED ] HostBridgeBoundaryTest.MemoryLeafCostComparison (0 ms)
+[  SKIPPED ] UnifiedNativeTest.FpClassOnlyCostComparison (0 ms)
+[  SKIPPED ] UnifiedNativeTest.SharedFpAdaptiveCostComparison (0 ms)
+[  SKIPPED ] UnifiedNativeTest.SharedFpCostComparison (0 ms)
+[  SKIPPED ] UnifiedNativeTest.EmissionInspection (0 ms)
+[  SKIPPED ] UnifiedNativeTest.FloatingGuardPipelineCost (0 ms)
+[  SKIPPED ] UnifiedNativeTest.HotpathCostComparison (0 ms)
+[  SKIPPED ] UnifiedNativeTest.GenericOptimizationCostComparison (0 ms)
+[  SKIPPED ] UnifiedNativeTest.ExtendedRegionBoundaryCostComparison (0 ms)
+[  SKIPPED ] HotpathCostTest.FixedInputsAndRetiredInstructions (0 ms)
+[  SKIPPED ] Backends/ReturnCacheTest.PerformanceComparison/0 (0 ms)
+[  SKIPPED ] Backends/ReturnCacheTest.PerformanceComparison/1 (0 ms)
+[  PASSED  ] 4459 tests.
+[  SKIPPED ] 24 tests, listed below:
+[  SKIPPED ] FpZeroFastPathTest.IndependentCostBenchmark
+[  SKIPPED ] HotProfileTest.SourceDiscoveryBenchmark
+[  SKIPPED ] PersistentCodeCacheTest.MaintenanceBatchBenchmark
+[  SKIPPED ] PersistentCodeCacheTest.ReadIndexDemandBenchmark
+[  SKIPPED ] PersistentCodeCacheTest.LargeModuleForegroundSchedulingBenchmark
+[  SKIPPED ] PersistentCodeRuntime.RegionBundleCallWorkload
+[  SKIPPED ] PersistentCodeRuntime.ReusesOptimizedCodeAcrossExec
+[  SKIPPED ] MappedAotTest.MoreThan64MiBOfCodeLoadsTheLastWindowOnDemand
+[  SKIPPED ] AotCrossExecTest.Child
+[  SKIPPED ] PersistentCacheOrderTest.IndependentBenchmark
+[  SKIPPED ] CompileTimeBenchmark.RealLibraries
+[  SKIPPED ] HostBridgeBoundaryTest.IndependentCostBenchmark
+[  SKIPPED ] HostBridgeBoundaryTest.MemoryLeafCostComparison
+[  SKIPPED ] UnifiedNativeTest.FpClassOnlyCostComparison
+[  SKIPPED ] UnifiedNativeTest.SharedFpAdaptiveCostComparison
+[  SKIPPED ] UnifiedNativeTest.SharedFpCostComparison
+[  SKIPPED ] UnifiedNativeTest.EmissionInspection
+[  SKIPPED ] UnifiedNativeTest.FloatingGuardPipelineCost
+[  SKIPPED ] UnifiedNativeTest.HotpathCostComparison
+[  SKIPPED ] UnifiedNativeTest.GenericOptimizationCostComparison
+[  SKIPPED ] UnifiedNativeTest.ExtendedRegionBoundaryCostComparison
+[  SKIPPED ] HotpathCostTest.FixedInputsAndRetiredInstructions
+[  SKIPPED ] Backends/ReturnCacheTest.PerformanceComparison/0
+[  SKIPPED ] Backends/ReturnCacheTest.PerformanceComparison/1

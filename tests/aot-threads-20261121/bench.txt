@@ -1,0 +1,12 @@
+== libgmesdk.so threads 4
+{"file":"/data/app/~~VJRsDOHxXn8SKopAaNw3FA==/com.miHoYo.ys.bilibili-H4-XpOZpvxBICjlO6iWtWA==/lib/arm64/libgmesdk.so","mode":"aot","version":2,"ok":1,"error":"","units":20586,"entries":80763,"rejected":132,"guest_bytes":3179588,"code_bytes":67988976,"file_bytes":88528208,"threads":4,"cpu_s":21.7,"wall_s":7.8}
+== libMmoron.so threads 4
+{"file":"/data/app/~~VJRsDOHxXn8SKopAaNw3FA==/com.miHoYo.ys.bilibili-H4-XpOZpvxBICjlO6iWtWA==/lib/arm64/libMmoron.so","mode":"aot","version":2,"ok":1,"error":"","units":11185,"entries":54166,"rejected":1,"guest_bytes":1757856,"code_bytes":43148072,"file_bytes":54914368,"threads":4,"cpu_s":12.0,"wall_s":4.2}
+== libcrypto.1.1.so threads 4
+{"file":"/data/app/~~VJRsDOHxXn8SKopAaNw3FA==/com.miHoYo.ys.bilibili-H4-XpOZpvxBICjlO6iWtWA==/lib/arm64/libcrypto.1.1.so","mode":"aot","version":2,"ok":1,"error":"","units":14085,"entries":38927,"rejected":0,"guest_bytes":1270384,"code_bytes":22308576,"file_bytes":30968136,"threads":4,"cpu_s":8.1,"wall_s":3.4}
+== libgmesdk.so threads 2
+{"file":"/data/app/~~VJRsDOHxXn8SKopAaNw3FA==/com.miHoYo.ys.bilibili-H4-XpOZpvxBICjlO6iWtWA==/lib/arm64/libgmesdk.so","mode":"aot","version":2,"ok":1,"error":"","units":20586,"entries":80763,"rejected":132,"guest_bytes":3179588,"code_bytes":67988976,"file_bytes":88528208,"threads":2,"cpu_s":17.9,"wall_s":10.0}
+== libgmesdk.so threads 1
+{"file":"/data/app/~~VJRsDOHxXn8SKopAaNw3FA==/com.miHoYo.ys.bilibili-H4-XpOZpvxBICjlO6iWtWA==/lib/arm64/libgmesdk.so","mode":"aot","version":2,"ok":1,"error":"","units":20586,"entries":80763,"rejected":132,"guest_bytes":3179588,"code_bytes":67988976,"file_bytes":88528208,"threads":1,"cpu_s":17.3,"wall_s":17.4}
+libgmesdk.so: 4 and 2 threads identical
+libgmesdk.so: 4 and 1 threads identical
