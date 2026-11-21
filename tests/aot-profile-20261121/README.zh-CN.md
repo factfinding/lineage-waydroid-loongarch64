@@ -4,7 +4,7 @@ Berberis 提交：
 - `f8766bbc`：P1.3，开关 `berberis.aot_profile_units`；
 - `b0aabc7c`：v2 编译预算。
 
-两者都在 `c77ea352`（膨胀分布诊断）之上，**未部署**。开关默认关；`aot_profile_units` 需要同时打开 `berberis.aot_function_units`。
+两者都在 `c77ea352`（膨胀分布诊断）之上。2026-11-21 15:55 已随库 `dadb8988` 一起部署，两个开关都已持久化，见 `../deploy-20261121/`。开关默认关；`aot_profile_units` 需要同时打开 `berberis.aot_function_units`。
 
 测量用的候选库是 `5cc41302`（两个提交都包含在内），P1.3 单独构建的库是 `dae43423`。
 
@@ -83,7 +83,7 @@ v2 的完整编译会编出 `.eh_frame_hdr` 里的所有函数，所以编译时
 
 这些检查都是只读的。前两个在容器里运行，`devcheck4.sh` 在宿主上运行。
 
-- **现象**：客户 `/system/lib64/arm64/libc.so` 在每个进程的 `/proc/PID/maps` 里，设备号都是 `00:44`，也就是 overlay 下层的 erofs；而通过 overlay 路径做 `fstat`，得到的设备号是 `0x4b`。两者的 inode 相同（16706816）。
+- **现象**：客户 `/system/lib64/arm64/libc.so` 在每个进程的 `/proc/PID/maps` 里，设备号都是 `00:44`。这是 overlay 自己的设备号；最初误认为是下层 erofs 的，更正见 `../overlay-identity-20261121/`。而通过 overlay 路径做 `fstat`，得到的设备号是 `0x4b`。两者的 inode 相同（16706816）。
   - 在各个 app 自己的挂载命名空间里，`devcheck4.sh` 看到的也是这样。
 - **受影响的检查**：下面三处都要求 `fstat` 的 `st_dev` 等于映射的设备号，所以 `/system` 下的库全部失败：
   - `runtime/arm64/aot/runtime.cc` 的 `TryMappedAot`，AOT 查找；
@@ -105,7 +105,7 @@ v2 的完整编译会编出 `.eh_frame_hdr` 里的所有函数，所以编译时
 
 ## 6. 部署需要什么
 
-**本次没有部署。** 部署时需要做两件事：
+**写这份记录时还没有部署。** 部署已于 2026-11-21 15:55 完成，下面两件事都做了，系统库的问题也已修复（`40fba234`）。部署时需要做两件事：
 
 1. 把 `berberis.aot_function_units=1` 和 `berberis.aot_profile_units=1` 写进 `waydroid.cfg` 和 `waydroid_base.prop`；
 2. 系统 AOT 存储会按 v2 格式全部重建。

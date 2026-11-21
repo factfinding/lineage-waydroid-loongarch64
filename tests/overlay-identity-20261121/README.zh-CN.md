@@ -2,7 +2,7 @@
 
 Berberis 提交 `40fba234`，开关 `berberis.overlay_identity`：默认开，不进缓存键；设为 `0` 时恢复原来的精确设备号比较。
 
-候选库是 `dadb8988`，**未部署**。
+候选库是 `dadb8988`，**已于 2026-11-21 15:55 部署**，部署记录见 `../deploy-20261121/`。`0dca2ca0` 只更正了注释（见下表下方的说明）。
 
 ## 1. 问题
 
@@ -12,9 +12,14 @@ Waydroid 的 `/system` 和 `/vendor` 都是 overlay，下层是 erofs 镜像（`
 
 | 查询方式 | 设备号 | inode |
 |---|---|---|
-| `/proc/PID/maps` 文本 | `00:44`（erofs 层） | 16706816 |
+| `/proc/PID/maps` 文本 | `00:44`（overlay 自己的设备号） | 16706816 |
 | `PROCMAP_QUERY` ioctl | `00:44` | 16706816 |
-| 经 overlay 路径 `fstat` | `00:4b`（overlay 给该层分配的伪设备号） | 16706816 |
+| 经 overlay 路径 `fstat` | `00:4b`（overlay 给 erofs 层分配的伪设备号） | 16706816 |
+
+**更正（部署后核实）**：最初以为 `00:44` 是 erofs 层的设备号。`/proc/self/mountinfo` 显示 erofs 是 `0:67`（0x43），overlay 是 `0:68`（0x44）。所以映射报的是 overlay 自己的设备号。
+- 放在 ext4 上层的 `libberberis_arm64.so` 映射出来也是 `00:44`；`fstat` 得到的是上层的伪设备号 `0x45`。
+- 结论不变：两者都是挂载时分配的，修法也不变。
+- Berberis `0dca2ca0` 只更正了注释。
 
 见 `procmap_query.py` 和 `procmap_query.txt`。另外，`../aot-profile-20261121/overlay-evidence.txt` 显示，各个 app 进程看到的也都是这样。
 

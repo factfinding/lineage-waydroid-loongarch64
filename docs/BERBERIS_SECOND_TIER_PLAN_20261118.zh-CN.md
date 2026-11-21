@@ -429,7 +429,7 @@ P1.1/P1.2 已提交（`3cd6f54e`、`290a2ca5`、`d96dca75`，另有线性时间�
 - 这几个库完整编译出的 v2 产物有 0.46–0.82 GB，是可执行段的 17–33 倍。所以数据驱动的恢复对 v2 更重要。
 
 **发现：`/system` 下的库，AOT 和 JIT 持久缓存都失效**
-- overlay 上，客户库映射的设备号是下层 erofs 的 `00:44`，`fstat` 得到的却是 overlay 的 `0x4b`。inode 相同。
+- overlay 上，客户库映射报的是 overlay 自己的设备号 `00:44`（mountinfo 里的 0:68；erofs 是 0:67），`fstat` 得到的却是 overlay 给该层分配的伪设备号：erofs 层是 `0x4b`，ext4 上层是 `0x45`。inode 相同。
 - 以下三处都要求两个设备号相等，所以对系统库全部失败：
   - `TryMappedAot`；
   - AOT 装载；
@@ -444,10 +444,18 @@ P1.1/P1.2 已提交（`3cd6f54e`、`290a2ca5`、`d96dca75`，另有线性时间�
   - key 和 JIT 身份对 overlay 文件不再包含每次挂载都会变的伪设备号。
   - 端到端结果：libc 能命中 AOT 产物；JIT 缓存第一次运行的记录从 31 条增加到 126 条。证据见 `tests/overlay-identity-20261121/`。
 
+**已部署**（2026-11-21 15:55，用户批准）
+
+- 库 `dadb8988`（Berberis `40fba234`），一并带上了 P1.1/P1.2、线性校验 `bda2b945` 和诊断 `c77ea352`。
+- `berberis.aot_function_units=1` 和 `berberis.aot_profile_units=1` 已持久化，持久开关共 27 个。
+- 备份在 `deploy-backups/20261121-155513-aot-v2` 和 `-aot-v2-switches`。
+- 部署后系统 AOT 正在按 v2 重建（selected 模式，4 个 worker），3 分钟内已发布 34 个产物。
+- 原神的 `libyuanshen.so` 要等实际游玩、profile 攒到 1024 个偏移后才会编译。
+- 记录见 `tests/deploy-20261121/`。
+
 **下一步**
-1. 部署 overlay 修复：需要批准，只换库，开关默认开；
-2. 部署 P1.3 和预算：需要批准，持久化 `aot_function_units=1` 和 `aot_profile_units=1`，系统 AOT 存储会按 v2 重建；
+1. 看原神 profile 的收集和编译情况，以及 B 站、原神的启动表现，包括系统库能用上 JIT 持久缓存以后的效果；
+2. 修退出时的 FORTIFY 销毁锁问题（`g_aot_mutex`）；
 3. 考虑把 `/system/lib64` 下的客户库加进系统 AOT 清单；
-4. 修退出时的 FORTIFY 销毁锁问题（`g_aot_mutex`）；
-5. 数据驱动的恢复；
-6. P1.4。
+4. 数据驱动的恢复；
+5. P1.4。
