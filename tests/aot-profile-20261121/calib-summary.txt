@@ -1,0 +1,7 @@
+library                  exec MiB   v1 cpu   v2 cpu  v2 guest  v2 units s/MiB exec s/MiB func
+libc.so                       0.5      7.2      3.9      0.52      2339        7.3        7.5
+libcrypto.so                  1.0     10.4      6.1      0.99      4251        6.2        6.2
+arknights/libunity.so        18.7      0.2    119.6     11.97    247785        6.4       10.0
+mobileqq/libv8jni.so         22.6    133.8    109.6     14.59    301150        4.9        7.5
+clashroyale/libg.so          25.7      0.2     78.4      6.11   1129196        3.0       12.8
+sgame/libunity.so            23.4      4.1    220.4     18.49    208379        9.4       11.9

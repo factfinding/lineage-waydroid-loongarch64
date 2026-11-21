@@ -1,0 +1,25 @@
+PASS reconcile with an inventory of p13work only
+before: {'package': 'uid:0', 'uids': [0], 'policy': 'default', 'compile': True, 'sources': 1, 'jobs': 1, 'published': 0, 'bytes': 0, 'queued': 0, 'failed': 0, 'no_entry': 0, 'profile_offsets': 0, 'profile_compiled': 0, 'private_artifacts': 0, 'private_bytes': 0, 'failures': []}
+PASS a large range without a profile is not queued
+first run: exit 0 output 11616755642066240037 hits 0
+PASS first run: no artifact, no hits
+after the first run: {'package': 'uid:0', 'uids': [0], 'policy': 'default', 'compile': True, 'sources': 1, 'jobs': 1, 'published': 0, 'bytes': 0, 'queued': 0, 'failed': 0, 'no_entry': 0, 'profile_offsets': 294, 'profile_compiled': 0, 'private_artifacts': 0, 'private_bytes': 0, 'failures': []}
+PASS the run reported its translation starts (294)
+published: {'package': 'uid:0', 'uids': [0], 'policy': 'default', 'compile': True, 'sources': 1, 'jobs': 1, 'published': 1, 'bytes': 123296, 'queued': 0, 'failed': 0, 'no_entry': 0, 'profile_offsets': 294, 'profile_compiled': 294, 'private_artifacts': 0, 'private_bytes': 0, 'failures': []}
+PASS the profile was compiled and published
+artifact: 293 units; called functions covered 291/300, unused 0/100
+PASS a version 2 artifact
+PASS it covers the executed functions
+PASS it covers none of the functions never executed
+second run: exit 0 output 11616755642066240037 hits 20 ['berberis-aot: hit=1 file_offset=0x8b10 mapped_code=61440', 'berberis-aot: hit=2 file_offset=0x5a84 mapped_code=61440']
+PASS second run: same result
+PASS second run: AOT hits
+after the second run: {'package': 'uid:0', 'uids': [0], 'policy': 'default', 'compile': True, 'sources': 1, 'jobs': 1, 'published': 1, 'bytes': 123296, 'queued': 0, 'failed': 0, 'no_entry': 0, 'profile_offsets': 302, 'profile_compiled': 294, 'private_artifacts': 0, 'private_bytes': 0, 'failures': []}
+PASS the second run adds little to the profile (294 -> 302)
+broker log:
+berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=broker detect_errno=0
+berberis-aotd: reconciled sources=1 priority=0 queued=0 retries=0
+berberis-aot: selinux=disabled scope=global policy=follow-system mode_change=never role=worker detect_errno=0
+berberis-aotd: published key=f7279fa23529ef67cdd670d8f46007b9e39e0f4e27e429241032e8f3b2b98a31 verity=unsupported
+
+FAILURES: none

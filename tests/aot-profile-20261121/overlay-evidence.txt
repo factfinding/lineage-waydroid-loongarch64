@@ -1,0 +1,29 @@
+State:          RUNNING
+/home/noctis/.local/share/waydroid/data/local/tmp/devcheck.sh
+/home/noctis/.local/share/waydroid/data/local/tmp/devcheck2.sh
+/home/noctis/.local/share/waydroid/data/local/tmp/devcheck3.sh
+== devcheck2.sh
+stat: dev=75 (hex 4b) ino=16706816
+      1 com.android.vending                                | 00:44 16706816
+      1 com.android.vending:background                     | 00:44 16706816
+      1 com.android.vending:quick_launch                   | 00:44 16706816
+      1 com.google.android.apps.wellbeing                  | 00:44 16706816
+      1 com.google.android.gms                             | 00:44 16706816
+      1 com.google.android.gms.unstable                    | 00:44 16706816
+      1 com.google.android.googlequicksearchbox:googleapp  | 00:44 16706816
+      1 com.google.android.googlequicksearchbox:interactor | 00:44 16706816
+      1 com.google.android.googlequicksearchbox:search     | 00:44 16706816
+      1 com.google.android.projection.gearhead:car         | 00:44 16706816
+      1 com.google.android.projection.gearhead:shared      | 00:44 16706816
+      1 com.google.android.setupwizard                     | 00:44 16706816
+      1 com.google.android.tts                             | 00:44 16706816
+== devcheck3.sh
+overlay on / type overlay (ro,relatime,lowerdir=/var/lib/waydroid/overlay:/var/lib/waydroid/rootfs,upperdir=/var/lib/waydroid/overlay_rw/system,workdir=/var/lib/waydroid/overlay_work/system)
+overlay on /vendor type overlay (ro,relatime,lowerdir=/var/lib/waydroid/overlay/vendor:/var/lib/waydroid/rootfs/vendor,upperdir=/var/lib/waydroid/overlay_rw/vendor,workdir=/var/lib/waydroid/overlay_work/vendor)
+/dev/nvme0n1p2 on /vendor/waydroid.prop type ext4 (rw,relatime)
+== devcheck4.sh host
+3585 lxc-start -P /var/lib/waydroid/lxc -F -n | stat stat: cannot statx '/proc/3585/root/system/lib64/arm64/libc.so': No such file or directory | mapping  | mntns mnt:[4026531832]
+5155 com.google.android.gms                   | stat 4b:16706816 | mapping 00:44:16706816 | mntns mnt:[4026533279]
+5705 com.google.android.gms.unstable          | stat 4b:16706816 | mapping 00:44:16706816 | mntns mnt:[4026533281]
+6705 com.android.vending                      | stat 4b:16706816 | mapping 00:44:16706816 | mntns mnt:[4026533325]
+7.1.13-aosc-main-4k
