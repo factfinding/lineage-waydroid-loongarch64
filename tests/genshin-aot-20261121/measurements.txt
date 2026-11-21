@@ -1,0 +1,28 @@
+== first run (process 107389), 17:43-17:47
+store: 37/37 published, profile_offsets 331868, profile_compiled 135988 (refresh with 354529 running)
+perf 10 s by dso: memfd:exec (deleted) 59.24%, 8767181e.aot 12.19%, libc.so 9.70%, libberberis_arm64.so 7.04%
+AOT share of the samples: 12.9%
+ 12.2%  8767181e  units   11185    52 MB  libMmoron.so
+  0.6%  4f524133  units   20586    84 MB  libgmesdk.so
+  0.0%  edef021b (deleted)  units 349  libyuanshen.so   (perf: 0.04%)
+  (11 further artifacts at 0.0%)
+
+== refresh finished before the restart
+profile_offsets 385742, profile_compiled 331868, no job running
+
+== second run (process 113709, container pid 6673, started 17:56:34), measured 18:04
+AOT share of the samples: 27.7%
+ 18.5%  edef021b  units   48614   997 MB  libyuanshen.so
+  8.7%  8767181e  units   11185    52 MB  libMmoron.so
+  0.5%  4f524133  units   20586    84 MB  libgmesdk.so
+perf 10 s by dso: memfd:exec (deleted) 52.56%, edef021b.aot 18.49%, 8767181e.aot 8.67%, libberberis_arm64.so 5.78%
+
+p0app_report.py genshin-startup-logcat.txt (pid 6673, 222 threads):
+  code pool 482.1 MiB; superseded 44.5 MiB, invalidated 0.0 MiB (9.2% of pool)
+  first gear: attempts 3070937 installs 272381 cache_hits 7204 aot_hits 98454 total 53618 ms (lookup 5364, decode 0, allocate 0, emit 2932, install 2757) spills 0
+    compiled by guest size: le64 123635x avg 0.19 ms max 43.2 ms; le128 30340x avg 0.20 ms max 37.7 ms; le256 7726x avg 0.23 ms max 32.8 ms; le512 5022x avg 0.29 ms max 16.9 ms
+  gear-up: attempts 32768 installs 27373 cache_hits 6352 aot_hits 3535 total 44452 ms (lookup 0, decode 5200, allocate 19001, emit 8863, install 1682) spills 151697
+    compiled by guest size: le64 8527x avg 1.48 ms max 25.7 ms; le128 3033x avg 2.09 ms max 26.0 ms; le256 2313x avg 2.46 ms max 17.9 ms; le512 3613x avg 3.62 ms max 28.7 ms
+
+after the run: profile_offsets 404686, profile_compiled 331868, store 1.91 GB for Genshin
+11-19 first run for comparison (tests/tier2-p0app-20261119): first gear installs 114201, aot_hits 21572, code pool 720.3 MiB
