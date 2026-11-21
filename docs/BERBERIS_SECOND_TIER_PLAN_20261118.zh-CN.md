@@ -453,7 +453,8 @@ P1.1/P1.2 已提交（`3cd6f54e`、`290a2ca5`、`d96dca75`，另有线性时间�
 - 原神的 `libyuanshen.so` 要等实际游玩、profile 攒到 1024 个偏移后才会编译。
 - 记录见 `tests/deploy-20261121/`。
 
-**部署后发现的问题**（已修复，未部署，候选库 `58e6f161`，证据见 `tests/aotfail-20261121/`）
+**部署后发现的问题**（已修复，17:09 随库 `5d66eb0e` 部署，记录见 `tests/deploy-20261121b/`，证据见 `tests/aotfail-20261121/` 和 `tests/exit-teardown-20261121/`）
+- **退出时用到已销毁的锁**：`exit()` 的静态析构销毁了 `g_aot_mutex` 等全局状态，而后台热升级 worker 和 app 的其他线程还在翻译代码，于是触发 FORTIFY destroyed mutex。目标 SDK ≥ 28 的进程会因此 abort。修复在 `93cafb5e`：翻译路径上的全局状态改用 `NewForever`，永不析构。
 - **原神 `libthemis.so` 编译时 abort**：函数级单元里，运行时操作（SVC）离单元起点超过了 `addi.d` 12 位立即数的范围。修复在 Berberis `4e366e86`。
 - **B 站 `libijkffext.so` 超出 CPU 预算**：`PreserveRegister` 每次都扫描整个单元的所有值，使大单元的冷路径发射变成平方级。
   - 修复在 `8acb3807`，生成的代码逐位相同；
@@ -465,7 +466,6 @@ P1.1/P1.2 已提交（`3cd6f54e`、`290a2ca5`、`d96dca75`，另有线性时间�
 
 **下一步**
 1. 看原神 profile 的收集和编译情况，以及 B 站、原神的启动表现，包括系统库能用上 JIT 持久缓存以后的效果；
-2. 修退出时的 FORTIFY 销毁锁问题（`g_aot_mutex`）；
-3. 考虑把 `/system/lib64` 下的客户库加进系统 AOT 清单；
-4. 数据驱动的恢复；
-5. P1.4。
+2. 考虑把 `/system/lib64` 下的客户库加进系统 AOT 清单；
+3. 数据驱动的恢复；
+4. P1.4。

@@ -1,0 +1,25 @@
+library 5d66eb0e39a324e3681b380baf8e4eae540e00f0a338de3cfbae52b9726fbfc2
+desktop 71841671c87ff19428f053deb78ac9a5cdd4b20a999b7e527016e981870b5ea1
+foreground before:       topResumedActivity=ActivityRecord{164513017 u0 com.android.launcher3/.uioverrides.QuickstepLauncher t20}
+Session:	STOPPED
+Sat Nov 21 17:09:39 CST 2026
+DEPLOY_BACKUP=/var/lib/waydroid/deploy-backups/20261121-170939-aot-fixes
+dadb89889fe3e8c658915bd2738e223a2f125436361bacff4761434891ecc198  /var/lib/waydroid/deploy-backups/20261121-170939-aot-fixes/libberberis_arm64.so
+5d66eb0e39a324e3681b380baf8e4eae540e00f0a338de3cfbae52b9726fbfc2  /var/lib/waydroid/overlay_rw/system/system/lib64/libberberis_arm64.so
+boot_completed after 86 s
+container library: 5d66eb0e39a324e3
+berberis.aot_function_units=[1]
+berberis.aot_profile_units=[1]
+berberis.overlay_identity=[]
+berberis.background_gear_up=[1]
+berberis.unified_native=[1]
+apt=0
+Updating icon cache...
+Processing triggers for gtk-update-icon-cache (4.22.1-2) ...
+Updating GTK icon cache ...
+gtk-update-icon-cache: Cache file created successfully.
+Status: install ok installed
+Version: 0.6.1
+berberis_aot: 201
+done
+(crash buffer empty; tee could not open this file because the script creates its directory, so the log was saved from the terminal output)

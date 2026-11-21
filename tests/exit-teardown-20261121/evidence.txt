@@ -1,0 +1,39 @@
+== fortify-repro.sh (deployed library dadb8988), 16:40
+exit=0
+pid=6324
+FORTIFY: pthread_mutex_trylock called on a destroyed mutex (0x7fffaa7ade10)
+11-21 16:40:31.246  6324  6327 F libc    : FORTIFY: pthread_mutex_trylock called on a destroyed mutex (0x7fffaa7ade10)
+
+== fortify-threads.sh: 20000 rounds (no message) and 300 rounds
+threads of 6375 at 1 s: 6375 berberis_progra, 6377 berberis-gearup; exit=0, no message
+300 rounds: 11-21 16:41:58.685  6393  6395 F libc    : FORTIFY: pthread_mutex_trylock called on a destroyed mutex (0x7fffb9316e10)
+
+== fortify-maps.sh with the candidate library 58e6f161 (same bug)
+attempt 1: pid 10878 address 0x7fff9a15fdd0
+11-21 16:43:44.359 10878 10897 F libc    : FORTIFY: pthread_mutex_trylock called on a destroyed mutex (0x7fff9a15fdd0)
+10897 berberis-gearup
+in: 7fff9a15f000-7fff9a160000 rw-p 002c7000 /data/local/tmp/fortify-lib/libberberis_arm64.so (offset in mapping 3536)
+
+== symbolize (58e6f161, unstripped)
+LOAD 0x2c75f8 0x2e75f8 ... RW  -> file offset 0x2c7dd0 = vaddr 0x2e7dd0
+berberis::(anonymous namespace)::g_aot_mutex (.llvm.13528011331550535292)
+frameworks/libs/binary_translation/runtime/arm64/aot/runtime.cc:29
+nm: 00000000002e7dd0 0000000000000028 b berberis::(anonymous namespace)::g_aot_mutex
+
+== strace -f -e trace=exit_group,exit (deployed library)
+89315 --- SIGABRT {si_signo=SIGABRT, si_code=SI_QUEUE, ...} ---
+89308 exit_group(0) = ?
+89308 +++ exited with 0 +++
+
+== ExitTeardownTest before the fix (test only, a0bbe057)
+8 x FORTIFY: pthread_mutex_lock called on a destroyed mutex (0x55555a5007b8)
+[  FAILED  ] ExitTeardownTest.TranslationStateOutlivesStaticDestructors (169 ms)
+
+== ExitTeardownTest after the fix (93cafb5e), three runs
+[       OK ] ExitTeardownTest.TranslationStateOutlivesStaticDestructors (168 ms)
+[       OK ] ExitTeardownTest.TranslationStateOutlivesStaticDestructors (173 ms)
+[       OK ] ExitTeardownTest.TranslationStateOutlivesStaticDestructors (172 ms)
+
+== libc_workout 300 rounds, 10 runs each
+/system/lib64 (deployed dadb8988): FORTIFY in 10 of 10 runs
+/data/local/tmp/fortify-lib (5d66eb0e): FORTIFY in 0 of 10 runs

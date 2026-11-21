@@ -11,7 +11,7 @@
 - `8acb3807`：`PreserveRegister` 平方级开销；
 - `a0bbe057`：状态里新增 `profile_waiting`。
 
-waydroid-desktop 的修复是 `da095a6`，版本 0.6.1。候选库为 `58e6f161`，**未部署**。
+waydroid-desktop 的修复是 `da095a6`，版本 0.6.1。17:09 随库 `5d66eb0e`（含退出时销毁锁的修复 `93cafb5e`）和 waydroid-desktop 0.6.1 一起部署，见 `../deploy-20261121b/`。
 
 ## 1. 原神 `libthemis.so`：worker 因 signal 6 退出
 
