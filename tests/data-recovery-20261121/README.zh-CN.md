@@ -35,6 +35,18 @@ Berberis `634b90d7`，开关 `berberis.data_recovery`，默认关，进代码生
 - 完整设备套件：默认和 `BERBERIS_TEST_DATA_RECOVERY=1` 两种模式下各 4466 个通过。后一种模式会让已有的故障测试和 AOT 测试（包括跨 exec 加载）都改走表恢复。
 - 生产信号路径（`fault_probe.c`，`run-fault-probe.sh`，`fault-probe.txt`）：客户程序在热循环里访问 PROT_NONE 页，故障轮次取 10 个值，每个跑 20 遍；客户 SIGSEGV 处理函数把页改成可读后返回。开关关和开各 200 次故障，结果全部等于不出故障时的参考值。
 
+## 运行时性能（`dr-bench.sh`，`bench-*-summary.txt`）
+
+内核套件，三套构建各 3 轮，生产开关加后台升档，cpu0 和 cpu2，候选库 `6233c3b1`。`dr0` 用桩，`dr1` 用表，数值是 dr1 相对 dr0 的耗时比。开始前等系统 AOT 编完 libyuanshen 的重编，launcher 在前台。
+
+| 构建 | 几何平均 | 最快 | 最慢 |
+|---|---:|---:|---:|
+| contract | 0.998 | 0.954（sor） | 1.012（bullet-fall） |
+| vector | 0.999 | 0.970（lzma） | 1.008 |
+| scalar | 0.995 | 0.981 | 1.010 |
+
+执行的指令数不变（比值 1.00，bullet-ragdolls 0.99）：热路径没有变化，只是冷区变小，所以性能中性。收益在内存和产物体积上。
+
 ## 部署
 
 需要部署库，并把 `berberis.data_recovery=1` 写进 `waydroid.cfg` 和 `waydroid_base.prop`。这个开关进缓存键，所以系统 AOT 商店和各应用的 JIT 持久缓存都会按新键重建。

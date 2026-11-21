@@ -270,6 +270,15 @@ VARIANTS.update({
     'bg1': ('aarch64', _BG + ['BERBERIS_BACKGROUND_GEAR_UP=1']),
     'bg1prof': ('aarch64', _BG + ['BERBERIS_BACKGROUND_GEAR_UP=1', 'BERBERIS_PROFILING=1']),
 })
+# Data-driven recovery candidate in /data/local/tmp/tg-dr (2026-11-21): the
+# production switches (background gear-up persisted since 2026-11-20) with
+# cold recovery stubs (dr0) or recovery tables (dr1). Run with --cpu-mask 5.
+_DR = _P05 + ['BERBERIS_WIDE_HOT_REGIONS=0', 'BERBERIS_BACKGROUND_GEAR_UP=1',
+              'LD_LIBRARY_PATH=/data/local/tmp/tg-dr']
+VARIANTS.update({
+    'dr0': ('aarch64', _DR + ['BERBERIS_DATA_RECOVERY=0']),
+    'dr1': ('aarch64', _DR + ['BERBERIS_DATA_RECOVERY=1']),
+})
 PERF_EVENTS = 'instructions,cycles,branch-misses'
 # Development screening set: FP-bound, memory-bound, call-heavy and integer
 # kernels, one round (~5 min for two translated variants). Use the full set
