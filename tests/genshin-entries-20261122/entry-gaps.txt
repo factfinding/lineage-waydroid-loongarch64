@@ -1,0 +1,24 @@
+library /data/app/~~VJRsDOHxXn8SKopAaNw3FA==/com.miHoYo.ys.bilibili-H4-XpOZpvxBICjlO6iWtWA==/lib/arm64/libyuanshen.so 359989320
+artifact 997e24d970db9ee2 616629696
+profile 5d7a36b7ddd3f740
+artifact: 70360 units, 696793 entries, 38.3 MiB of guest code
+profile: 473106 offsets (470715 when last compiled)
+
+all 473106 profile offsets:
+    241394  51.0%  an entry (hits now)
+    231371  48.9%  inside a unit, not an entry (still misses)
+       341   0.1%  outside every unit
+
+the 231371 inside a unit, not an entry, by the instruction before them:
+     89982  38.9%  after an ordinary instruction (fall-through); 60539 of them also a direct branch target in the unit
+     58789  25.4%  after BR/RET/B (no fall-through); 58774 of them also a direct branch target in the unit
+     48531  21.0%  call return point (after BL/BLR); 48531 of them also a direct branch target in the unit
+     34069  14.7%  after a conditional branch (fall-through); 30766 of them also a direct branch target in the unit
+
+fixed by making every call return point and post-SVC offset an entry: 48531 (21.0%)
+needing the profile offsets as entries: 182840 (79.0%)
+units with offsets that still miss: 40416 of 70360; most in one unit: 898
+
+real	0m15.236s
+user	0m14.115s
+sys	0m1.043s
