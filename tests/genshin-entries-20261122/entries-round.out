@@ -1,0 +1,71 @@
+test binary d52f90cb
+suite default: [  PASSED  ] 1 test.
+[  PASSED  ] 4472 tests.
+suite production: [  PASSED  ] 1 test.
+[  PASSED  ] 4472 tests.
+candidate c66fb734 configs: base hrc:BERBERIS_HOME_VALUES=1,BERBERIS_HOME_RESIDENCY=1,BERBERIS_CALL_RETURN_FREQUENCY=1
+broker base exit=0 base {"sources": 27, "jobs": 27, "published": 27, "failed": 0, "no_entry": 0, "bytes": 99469288, "failures": []}
+broker hrc exit=0 hrc {"sources": 27, "jobs": 27, "published": 27, "failed": 0, "no_entry": 0, "bytes": 99469288, "failures": []}
+fa: 13 hit lines
+fa-hrc: 13 hit lines
+contract exit=0
+vector exit=0
+scalar exit=0
+bench-contract: rounds=3 base=fj library=808ffd113384226f
+case                      native s     fj x              fa          fj-hrc          fa-hrc
+fft                         0.1609     4.56     0.986 i0.99     1.008 i1.00     0.975 i0.99
+sor                         0.1056     1.55     1.015 i1.00     1.003 i1.00     1.012 i1.00
+lu                          0.0488     3.91     1.002 i0.97     0.997 i1.00     1.008 i0.97
+sparse                      0.1115     3.52     1.099 i1.09     1.002 i1.00     1.100 i1.09
+montecarlo                  0.0191     5.24     0.955 i0.99     1.000 i1.00     0.962 i0.99
+ControlLoops-flt            0.3855     1.42     1.004 i1.00     0.994 i1.00     1.009 i1.00
+ControlLoops-dbl            0.4879     1.45     1.020 i1.00     1.006 i1.00     1.017 i1.00
+Reductions-flt              0.6106     2.48     0.965 i0.95     1.004 i1.00     0.967 i0.95
+Reductions-dbl              0.6080     2.38     0.980 i0.96     1.002 i1.00     0.979 i0.96
+IndirectAddressing-flt      0.0697     2.64     0.992 i1.00     0.993 i1.00     1.004 i1.00
+IndirectAddressing-dbl      0.0751     2.44     0.997 i1.00     1.002 i1.00     0.996 i1.00
+bullet-fall                 0.2553     3.63     1.014 i0.94     1.011 i1.00     1.018 i0.94
+bullet-ragdolls             0.1486     3.76     1.015 i0.88     1.015 i1.00     1.017 i0.88
+lzma                        0.1338     3.03     0.968 i0.99     0.996 i1.00     0.982 i0.99
+fa       geomean 1.000  min 0.955  max 1.099  cases 14
+fj-hrc   geomean 1.002  min 0.993  max 1.015  cases 14
+fa-hrc   geomean 1.003  min 0.962  max 1.100  cases 14
+bench-vector: rounds=3 base=fj library=808ffd113384226f
+case                      native s     fj x              fa          fj-hrc          fa-hrc
+fft                         0.1778     4.38     0.973 i0.99     0.998 i1.00     0.982 i0.99
+sor                         0.1357     1.50     0.999 i1.00     0.998 i1.00     1.004 i1.00
+lu                          0.0494     4.01     1.006 i0.97     1.000 i1.00     1.010 i1.00
+sparse                      0.1115     3.76     1.062 i1.07     0.997 i1.00     1.072 i1.07
+montecarlo                  0.0191     5.17     0.982 i0.99     0.998 i0.99     0.973 i0.98
+ControlLoops-flt            0.3197     1.73     1.000 i1.00     1.000 i1.00     1.006 i1.00
+ControlLoops-dbl            0.4250     1.67     1.028 i1.00     1.005 i1.00     1.021 i1.00
+Reductions-flt              0.5739     2.64     0.962 i0.95     1.004 i1.00     0.957 i0.95
+Reductions-dbl              0.5748     2.52     0.977 i0.96     1.009 i1.00     0.981 i0.96
+IndirectAddressing-flt      0.0602     3.15     1.008 i1.00     1.008 i1.00     1.007 i1.00
+IndirectAddressing-dbl      0.0642     3.03     1.005 i1.01     1.001 i1.00     0.999 i1.01
+bullet-fall                 0.2520     3.90     0.984 i0.94     0.988 i1.00     0.995 i0.94
+bullet-ragdolls             0.1527     3.91     0.995 i0.89     0.996 i1.00     0.996 i0.89
+lzma                        0.1340     2.92     1.025 i0.99     0.993 i1.00     1.026 i0.99
+fa       geomean 1.000  min 0.962  max 1.062  cases 14
+fj-hrc   geomean 1.000  min 0.988  max 1.009  cases 14
+fa-hrc   geomean 1.002  min 0.957  max 1.072  cases 14
+bench-scalar: rounds=3 base=fj library=808ffd113384226f
+case                      native s     fj x              fa          fj-hrc          fa-hrc
+fft                         0.1945     4.17     0.982 i0.99     0.999 i1.00     0.986 i0.99
+sor                         0.1392     1.49     1.001 i1.00     0.994 i1.00     1.001 i1.00
+lu                          0.0975     3.49     1.021 i0.99     0.996 i1.00     1.020 i0.99
+sparse                      0.1113     3.77     1.082 i1.07     1.002 i1.00     1.065 i1.07
+montecarlo                  0.0191     5.30     0.998 i0.99     1.001 i1.00     1.009 i0.99
+ControlLoops-flt            0.5310     3.00     0.995 i1.00     0.997 i1.00     1.003 i1.00
+ControlLoops-dbl            0.5558     2.88     0.999 i1.00     0.994 i1.00     0.998 i1.00
+Reductions-flt              0.5781     2.76     0.979 i0.96     0.993 i1.00     0.979 i0.96
+Reductions-dbl              0.5794     2.63     0.969 i0.97     1.002 i1.00     0.969 i0.97
+IndirectAddressing-flt      0.0601     3.19     0.999 i1.00     1.002 i1.00     1.001 i1.00
+IndirectAddressing-dbl      0.0655     3.01     0.993 i1.00     0.996 i1.00     0.999 i1.00
+bullet-fall                 0.2520     3.64     1.077 i0.98     0.990 i1.00     1.082 i0.98
+bullet-ragdolls             0.1480     3.84     1.070 i0.90     0.996 i1.00     1.075 i0.90
+lzma                        0.1337     2.99     1.049 i1.03     1.018 i1.00     1.050 i1.03
+fa       geomean 1.015  min 0.969  max 1.082  cases 14
+fj-hrc   geomean 0.999  min 0.990  max 1.018  cases 14
+fa-hrc   geomean 1.016  min 0.969  max 1.082  cases 14
+done

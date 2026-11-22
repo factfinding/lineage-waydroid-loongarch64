@@ -43,7 +43,12 @@ ssh la64-root "$LXC /system/bin/sh -c 'mkdir -p /data/local/tmp/tg-dr && cat > /
 python3 - $B "$CONFIGS" $L <<'EOF'
 import json, runpy, sys
 m = runpy.run_path(sys.argv[1])
-base = m['VARIANTS']['fa'][1]
+# The switches persisted on the device on 2026-11-22 are pinned off unless a
+# configuration sets them (a later NAME=VALUE wins), so "base" stays the
+# configuration of the earlier rounds; berberis.data_recovery is on in fa.
+pinned = ['BERBERIS_HOME_VALUES=0', 'BERBERIS_HOME_RESIDENCY=0',
+          'BERBERIS_CALL_RETURN_FREQUENCY=0']
+base = pinned + m['VARIANTS']['fa'][1]
 with open(sys.argv[3] + '/p14-env.txt', 'w') as f:
     for e in m['ENV'] + base:
         if not e.startswith(('LD_LIBRARY_PATH=', 'BERBERIS_AOT_SYSTEM_SOCKET=')):
