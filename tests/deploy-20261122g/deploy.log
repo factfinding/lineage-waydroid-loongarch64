@@ -1,0 +1,27 @@
+library b8055929dbb606ce86a59af03d9ab6f66c6a5e62f7118ee5e13b7559c2c3502f
+foreground before:       topResumedActivity=ActivityRecord{15788480 u0 com.android.launcher3/.uioverrides.QuickstepLauncher t22}
+aot before: system 58/59 no_entry 1 failed 0; running []; on [('com.miHoYo.ys.bilibili', 37, 37), ('com.primatelabs.parkdale', 1, 2), ('com.tencent.jkchess', 55, 55)]
+inventory before: packages 2026-11-19 21:39:23 rows 1462 artifacts 151 profiles 2
+Session:	STOPPED
+Sun Nov 22 22:00:40 CST 2026
+DEPLOY_BACKUP=/var/lib/waydroid/deploy-backups/20261122-220040-legacy-reconcile
+c81671e85dee8c86669429e00c5a55120636660d5641fad61de16d0d1421839f  /var/lib/waydroid/deploy-backups/20261122-220040-legacy-reconcile/libberberis_arm64.so
+b8055929dbb606ce86a59af03d9ab6f66c6a5e62f7118ee5e13b7559c2c3502f  /var/lib/waydroid/overlay_rw/system/system/lib64/libberberis_arm64.so
+boot_completed after 90 s
+container library: b8055929dbb606ce
+berberis.data_recovery=[1]
+berberis.home_values=[1]
+berberis.home_residency=[1]
+berberis.call_return_frequency=[1]
+berberis.aot_function_units=[1]
+berberis.aot_profile_units=[1]
+berberis.background_gear_up=[1]
+berberis.unified_native=[1]
+reconcile: 11-22 22:02:10.407  7284  7510 I BerberisAotManager: Reconciled installed sources: 1462
+inventory after: packages 2026-11-22 22:02:10 rows 1462 artifacts 76 profiles 2
+berberis_aot: 201
+aot +30 s: system 58/59 no_entry 1 failed 0; running ['libtoyger.so', 'libMmoron.so', 'libunity.so', 'libHoYoNetworkSDK.so']; on [('com.miHoYo.ys.bilibili', 6, 37), ('com.primatelabs.parkdale', 0, 2), ('com.tencent.jkchess', 12, 55)]
+aot +60 s: system 58/59 no_entry 1 failed 0; running ['libtoyger.so', 'libMmoron.so', 'libunity.so', 'libtgpa.so']; on [('com.miHoYo.ys.bilibili', 7, 37), ('com.primatelabs.parkdale', 0, 2), ('com.tencent.jkchess', 14, 55)]
+aot +90 s: system 58/59 no_entry 1 failed 0; running ['libPixUI_Unity.so', 'libMmoron.so', 'libunity.so', 'libtgpa.so']; on [('com.miHoYo.ys.bilibili', 9, 37), ('com.primatelabs.parkdale', 0, 2), ('com.tencent.jkchess', 14, 55)]
+aot +120 s: system 58/59 no_entry 1 failed 0; running ['libPixUI_Unity.so', 'libil2cpp.so', 'libunity.so', 'libgcloud.so']; on [('com.miHoYo.ys.bilibili', 14, 37), ('com.primatelabs.parkdale', 0, 2), ('com.tencent.jkchess', 22, 55)]
+done
