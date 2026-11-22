@@ -1,0 +1,25 @@
+genshin pid 310273 started Sun Nov 22 17:22:41 2026
+largest artifact ab2f8e94 632 MB published 17:21:03
+system libraries published 17:13:54..17:14:27
+genshin maps 22 artifacts: 7 system, 15 own; largest mapped: True
+profile 5d7a36b7: 479832 offsets, 477256 when last compiled (+2576 since)
+
+process 310273 (ns 26170), artifact ab2f8e94: 70892 units, 1018721 entries
+libyuanshen.so JIT regions by tier: {'lite': 57042, 'hot': 4496} ; unique first-gear starts: 57039
+
+first-gear starts in libyuanshen.so: 57039
+    21990  38.6%  inside, cascade (another JIT region continues there)
+    17596  30.8%  at an entry (the lookup should have hit)
+    14607  25.6%  inside, other
+     1661   2.9%  outside every unit
+     1173   2.1%  inside, loop head (back-edge exit, e.g. a pending signal)
+       12   0.0%  inside, cross-unit branch target
+              12167  other: after an ordinary instruction
+               2086  other: after a conditional branch
+                354  other: after BR/RET/B
+
+units with a direct branch into another unit: targets 20293
+
+real	0m24.862s
+user	0m23.684s
+sys	0m0.920s

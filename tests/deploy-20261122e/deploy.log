@@ -1,0 +1,26 @@
+library c81f0cbf4cf03b86bd6951c948136441005c234a65033c041f5fc8f1a1a4db7e
+foreground before:       topResumedActivity=ActivityRecord{57664548 u0 com.android.launcher3/.uioverrides.QuickstepLauncher t26}
+aot before: system 58/59 no_entry 1 failed 0; running []; on [('com.miHoYo.ys.bilibili', 37, 37)]
+Session:	STOPPED
+Sun Nov 22 17:49:38 CST 2026
+DEPLOY_BACKUP=/var/lib/waydroid/deploy-backups/20261122-174938-aot-diagnostics
+58c9ac7b256612ed7ad6cef149fe113381a19f7ca707ccb5fb792eaee50c0b56  /var/lib/waydroid/deploy-backups/20261122-174938-aot-diagnostics/libberberis_arm64.so
+c81f0cbf4cf03b86bd6951c948136441005c234a65033c041f5fc8f1a1a4db7e  /var/lib/waydroid/overlay_rw/system/system/lib64/libberberis_arm64.so
+boot_completed after 90 s
+container library: c81f0cbf4cf03b86
+berberis.data_recovery=[1]
+berberis.home_values=[1]
+berberis.home_residency=[1]
+berberis.call_return_frequency=[1]
+berberis.aot_function_units=[1]
+berberis.aot_profile_units=[1]
+berberis.background_gear_up=[1]
+berberis.unified_native=[1]
+berberis_aot: 201
+aot +30 s: system 58/59 no_entry 1 failed 0; running ['libCtaApiLib.so', 'libMmoron.so', 'libssl.1.1.so', 'libzkfv_tj.so']; on [('com.miHoYo.ys.bilibili', 23, 37)]
+aot +60 s: system 58/59 no_entry 1 failed 0; running ['libMiHoYoMTRSDK.so', 'libMmoron.so', 'libgmesdk.so', 'libyuanshen.so']; on [('com.miHoYo.ys.bilibili', 29, 37)]
+aot +90 s: system 58/59 no_entry 1 failed 0; running ['libMiHoYoMTRSDK.so', 'libfacedevice.so', 'libgmesdk.so', 'libyuanshen.so']; on [('com.miHoYo.ys.bilibili', 31, 37)]
+aot +120 s: system 58/59 no_entry 1 failed 0; running ['libyuanshen.so']; on [('com.miHoYo.ys.bilibili', 36, 37)]
+aot +150 s: system 58/59 no_entry 1 failed 0; running ['libyuanshen.so']; on [('com.miHoYo.ys.bilibili', 36, 37)]
+aot +180 s: system 58/59 no_entry 1 failed 0; running ['libyuanshen.so']; on [('com.miHoYo.ys.bilibili', 36, 37)]
+done

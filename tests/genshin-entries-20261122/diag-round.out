@@ -1,0 +1,6 @@
+test binary e5f4ac77
+suite default: [  FAILED  ] 1 test, listed below:
+[  FAILED  ] CallInliningTest.CallerFollowsRewrittenCallee
+suite production: [  PASSED  ] 1 test.
+[  PASSED  ] 4473 tests.
+done
