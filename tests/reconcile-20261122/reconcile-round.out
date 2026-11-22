@@ -1,0 +1,6 @@
+test binary 96d172c2
+suite default: [  PASSED  ] 1 test.
+[  PASSED  ] 4474 tests.
+suite production: [  PASSED  ] 1 test.
+[  PASSED  ] 4474 tests.
+done
