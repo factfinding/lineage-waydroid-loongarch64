@@ -19,7 +19,9 @@ classified against the artifact the process maps:
                        code leaves at a back edge for a pending signal);
     other              by the instruction before it.
 
-usage: live_misses.py [HOST_PID]   (default: the running Genshin)"""
+usage: live_misses.py [HOST_PID]   (default: the running Genshin)
+       live_misses.py PERF_MAP MAPS ARTIFACT_KEY   (a saved session: its perf
+           map, a copy of its /proc/PID/maps lines and the artifact it mapped)"""
 import bisect
 import collections
 import os
@@ -31,14 +33,19 @@ import sys
 DATA = "/home/noctis/.local/share/waydroid/data"
 STORE = DATA + "/misc/berberis-aot"
 PKG = "com.miHoYo.ys.bilibili"
-pid = sys.argv[1] if len(sys.argv) > 1 else subprocess.run(
-    ["pgrep", "-f", "^%s$" % PKG], capture_output=True, text=True).stdout.split()[0]
-nspid = [l.split()[-1] for l in open("/proc/%s/status" % pid) if l.startswith("NSpid")][0]
-perf_map = "%s/data/%s/perf-%s.map" % (DATA, PKG, nspid)
+if len(sys.argv) == 4:
+    perf_map, maps_file, saved_artifact = sys.argv[1:4]
+    pid = nspid = "saved"
+else:
+    pid = sys.argv[1] if len(sys.argv) > 1 else subprocess.run(
+        ["pgrep", "-f", "^%s$" % PKG], capture_output=True, text=True).stdout.split()[0]
+    nspid = [l.split()[-1] for l in open("/proc/%s/status" % pid) if l.startswith("NSpid")][0]
+    perf_map = "%s/data/%s/perf-%s.map" % (DATA, PKG, nspid)
+    maps_file, saved_artifact = "/proc/%s/maps" % pid, None
 
 # libyuanshen.so mappings (guest address -> file offset) and the artifact.
 maps, guest_lib, aots = [], None, set()
-for line in open("/proc/%s/maps" % pid):
+for line in open(maps_file):
     f = line.split(None, 5)
     if len(f) < 6:
         continue
@@ -52,7 +59,7 @@ for line in open("/proc/%s/maps" % pid):
 maps.sort()
 host_lib = DATA + guest_lib[len("/data"):]
 code = open(host_lib, "rb").read()
-artifact = max(aots, key=lambda n: os.path.getsize(os.path.join(STORE, n)))
+artifact = saved_artifact or max(aots, key=lambda n: os.path.getsize(os.path.join(STORE, n)))
 blob = open(os.path.join(STORE, artifact), "rb").read()
 _, _, index, units, chunks_offset, chunks, _, entries = struct.unpack_from("<8Q", blob)
 unit_ranges = sorted((struct.unpack_from("<Q", blob, index + i * 112)[0],

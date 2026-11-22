@@ -1,0 +1,26 @@
+library 58c9ac7b256612ed7ad6cef149fe113381a19f7ca707ccb5fb792eaee50c0b56
+foreground before:       topResumedActivity=ActivityRecord{141313006 u0 com.android.launcher3/.uioverrides.QuickstepLauncher t22}
+aot before: system 58/59 no_entry 1 failed 0; running []; on [('com.miHoYo.ys.bilibili', 37, 37), ('tv.danmaku.bili', 83, 84)]
+Session:	STOPPED
+Sun Nov 22 17:13:49 CST 2026
+DEPLOY_BACKUP=/var/lib/waydroid/deploy-backups/20261122-171349-epoch
+c66fb734df0e78f89b4fde41b95bf24d5ad1db6fa41c469fe92a99ae40544de1  /var/lib/waydroid/deploy-backups/20261122-171349-epoch/libberberis_arm64.so
+58c9ac7b256612ed7ad6cef149fe113381a19f7ca707ccb5fb792eaee50c0b56  /var/lib/waydroid/overlay_rw/system/system/lib64/libberberis_arm64.so
+boot_completed after 92 s
+container library: 58c9ac7b256612ed
+berberis.data_recovery=[1]
+berberis.home_values=[1]
+berberis.home_residency=[1]
+berberis.call_return_frequency=[1]
+berberis.aot_function_units=[1]
+berberis.aot_profile_units=[1]
+berberis.background_gear_up=[1]
+berberis.unified_native=[1]
+berberis_aot: 201
+aot +30 s: system 58/59 no_entry 1 failed 0; running ['libijkffext.so', 'libtoyger.so', 'libMNN_Express.so', 'libmsaoaidauth.so']; on [('com.miHoYo.ys.bilibili', 6, 37), ('tv.danmaku.bili', 17, 84)]
+aot +60 s: system 58/59 no_entry 1 failed 0; running ['libijkffext.so', 'libijkDolbyVision.so', 'libcsgface.so', 'libAPSE_J.so']; on [('com.miHoYo.ys.bilibili', 7, 37), ('tv.danmaku.bili', 21, 84)]
+aot +90 s: system 58/59 no_entry 1 failed 0; running ['libijkffext.so', 'libxcrash.so', 'libMNN.so', 'libfacedevice.so']; on [('com.miHoYo.ys.bilibili', 7, 37), ('tv.danmaku.bili', 25, 84)]
+aot +120 s: system 58/59 no_entry 1 failed 0; running ['libijkffext.so', 'libblive_pandora.so', 'libapkpatch.so', 'libbilirtclibrary.so']; on [('com.miHoYo.ys.bilibili', 12, 37), ('tv.danmaku.bili', 36, 84)]
+aot +150 s: system 58/59 no_entry 1 failed 0; running ['libHoYoNetworkSDK.so', 'liblynx.so', 'libcrypto.1.1.so', 'libgifimage.so']; on [('com.miHoYo.ys.bilibili', 16, 37), ('tv.danmaku.bili', 52, 84)]
+aot +180 s: system 58/59 no_entry 1 failed 0; running ['libyuanshen.so', 'libc++_shared.so', 'libAPSE_7.0.1.so', 'libMiHoYoMTRSDK.so']; on [('com.miHoYo.ys.bilibili', 20, 37), ('tv.danmaku.bili', 61, 84)]
+done

@@ -1,0 +1,6 @@
+test binary 70eb0e2a
+suite default: [  PASSED  ] 1 test.
+[  PASSED  ] 4473 tests.
+suite production: [  PASSED  ] 1 test.
+[  PASSED  ] 4473 tests.
+done

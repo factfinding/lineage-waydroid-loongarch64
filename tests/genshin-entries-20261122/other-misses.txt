@@ -1,0 +1,32 @@
+process saved (ns saved), artifact 9b707408: 70512 units, 1015561 entries
+libyuanshen.so JIT regions by tier: {'lite': 51859, 'preloaded': 1727, 'hot': 3281} ; unique first-gear starts: 51726
+
+first-gear starts in libyuanshen.so: 51726
+    19992  38.6%  inside, cascade (another JIT region continues there)
+    16499  31.9%  at an entry (the lookup should have hit)
+    13719  26.5%  inside, other
+     1117   2.2%  inside, loop head (back-edge exit, e.g. a pending signal)
+      386   0.7%  outside every unit
+       13   0.0%  inside, cross-unit branch target
+              11393  other: after an ordinary instruction
+               1975  other: after a conditional branch
+                351  other: after BR/RET/B
+
+units with a direct branch into another unit: targets 20205
+
+'inside, other': 13719
+     6347  46.3%  no branch reaches it, not inside any JIT region
+     5135  37.4%  no branch reaches it, inside another JIT region
+     1775  12.9%  forward branch target, inside another JIT region
+      462   3.4%  forward branch target, not inside any JIT region
+  not a branch target, by the instruction before it:
+       5112  load/store
+       2429  data processing (register)
+       2374  data processing (immediate)
+       1203  conditional branch
+        307  SIMD/FP
+         26  MRS (system register read, e.g. CNTVCT)
+         18  hint (NOP/YIELD/BTI/PAC)
+         10  BR/RET/B
+          2  barrier (DMB/DSB/ISB)
+          1  SYS (cache maintenance)
