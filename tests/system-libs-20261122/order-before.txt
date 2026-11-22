@@ -1,0 +1,4 @@
+sync: 0 
+application source published at 11 s with system 6/59
+{"package": "com.google.android.youtube", "sources": 27, "system_done_s": 60.95079040527344, "first_application_s": 11.014393329620361, "system": {"policy": "on", "sources": 59, "jobs": 59, "published": 58, "bytes": 171546120, "queued": 0, "failed": 0, "no_entry": 1, "failures": [{"path": "/system/lib64/arm64/ld-android.so", "offset": 0, "reason": "no-entry-points", "attempts": 1}]}, "application_published": 27}
+order FAILED
