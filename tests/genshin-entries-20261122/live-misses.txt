@@ -1,0 +1,24 @@
+pid 266014
+Sun Nov 22 16:33:16 2026
+awk: cmd. line:1: {print \}
+awk: cmd. line:1:        ^ backslash not last character on line
+ls: cannot access '/home/noctis/.local/share/waydroid/data/data/com.miHoYo.ys.bilibili/perf-.map': No such file or directory
+process 266014 (ns 28076), artifact 9b707408: 70512 units, 1015561 entries
+libyuanshen.so JIT regions by tier: {'lite': 51557, 'preloaded': 1727, 'hot': 3235} ; unique first-gear starts: 51425
+
+first-gear starts in libyuanshen.so: 51425
+    19860  38.6%  inside, cascade (another JIT region continues there)
+    16496  32.1%  at an entry (the lookup should have hit)
+    13642  26.5%  inside, other
+     1108   2.2%  inside, loop head (back-edge exit, e.g. a pending signal)
+      306   0.6%  outside every unit
+       13   0.0%  inside, cross-unit branch target
+              11339  other: after an ordinary instruction
+               1968  other: after a conditional branch
+                335  other: after BR/RET/B
+
+units with a direct branch into another unit: targets 20205
+
+real	0m23.848s
+user	0m22.616s
+sys	0m0.975s

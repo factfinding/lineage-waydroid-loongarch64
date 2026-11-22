@@ -1,0 +1,21 @@
+tiers: {'la64': 70182, 'prefix': 3} unparsed lines: 0
+
+== la64: 70182 regions
+   51734  73.7%  unique starts   51601  guest   3269 KiB  4/libyuanshen.so_lite (unresolved)
+    4440   6.3%  unique starts    4428  guest    109 KiB  m64/libMmoron.so_lite (unresolved)
+    3264   4.7%  unique starts    3211  guest   1138 KiB  4/libyuanshen.so_hot (unresolved)
+    1927   2.7%  unique starts    1927  guest     65 KiB  /libtelemetry.so_lite (unresolved)
+    1838   2.6%  unique starts    1836  guest     62 KiB  m64/libgmesdk.so_lite (unresolved)
+    1727   2.5%  unique starts    1727  guest    368 KiB  4/libyuanshen.so_preloaded (unresolved)
+    1325   1.9%  unique starts    1324  guest     64 KiB  bMiHoYoMTRSDK.so_lite (unresolved)
+     806   1.1%  unique starts     796  guest     37 KiB  /libAstrolabe.so_lite (unresolved)
+     424   0.6%  unique starts     423  guest     22 KiB  64/arm64/libc.so_lite (unresolved)
+     408   0.6%  unique starts     408  guest     57 KiB  _lite (unresolved)
+     337   0.5%  unique starts     331  guest     74 KiB  m64/libMmoron.so_hot (unresolved)
+     280   0.4%  unique starts     280  guest     16 KiB  libcrypto.1.1.so_lite (unresolved)
+     261   0.4%  unique starts     261  guest     13 KiB  n/arm64/linker64_lite (unresolved)
+     182   0.3%  unique starts     182  guest     14 KiB  ibmsaoaidauth.so_lite (unresolved)
+    1229   1.8%  44 other libraries
+
+== prefix: 3 regions
+       3 100.0%  unique starts       3  guest      0 KiB  /libtelemetry.so_lite_la64 (unresolved)
