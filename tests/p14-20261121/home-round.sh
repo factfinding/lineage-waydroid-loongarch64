@@ -26,5 +26,5 @@ if [ $failed = 1 ]; then
     echo done
     exit 0
 fi
-NAME=home CONFIGS="base home:BERBERIS_HOME_VALUES=1" \
+NAME=${NAME:-home} CONFIGS="base home:BERBERIS_HOME_VALUES=1" \
     bash lineage-waydroid-loongarch64/tests/p14-20261121/p14-bench.sh
