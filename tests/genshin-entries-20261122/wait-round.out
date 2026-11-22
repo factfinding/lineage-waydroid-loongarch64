@@ -1,0 +1,6 @@
+test binary 766c4093
+suite default: [  PASSED  ] 1 test.
+[  PASSED  ] 4473 tests.
+suite production: [  PASSED  ] 1 test.
+[  PASSED  ] 4473 tests.
+done

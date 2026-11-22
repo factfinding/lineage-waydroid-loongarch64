@@ -1,0 +1,26 @@
+library c81671e85dee8c86669429e00c5a55120636660d5641fad61de16d0d1421839f
+foreground before:       topResumedActivity=ActivityRecord{74109905 u0 com.android.launcher3/.uioverrides.QuickstepLauncher t22}
+aot before: system 58/59 no_entry 1 failed 0; running []; on [('com.miHoYo.ys.bilibili', 37, 37)]
+Session:	STOPPED
+Sun Nov 22 18:18:38 CST 2026
+DEPLOY_BACKUP=/var/lib/waydroid/deploy-backups/20261122-181838-aot-wait
+c81f0cbf4cf03b86bd6951c948136441005c234a65033c041f5fc8f1a1a4db7e  /var/lib/waydroid/deploy-backups/20261122-181838-aot-wait/libberberis_arm64.so
+c81671e85dee8c86669429e00c5a55120636660d5641fad61de16d0d1421839f  /var/lib/waydroid/overlay_rw/system/system/lib64/libberberis_arm64.so
+boot_completed after 94 s
+container library: c81671e85dee8c86
+berberis.data_recovery=[1]
+berberis.home_values=[1]
+berberis.home_residency=[1]
+berberis.call_return_frequency=[1]
+berberis.aot_function_units=[1]
+berberis.aot_profile_units=[1]
+berberis.background_gear_up=[1]
+berberis.unified_native=[1]
+berberis_aot: 200
+aot +30 s: system 58/59 no_entry 1 failed 0; running ['libMiHoYoMTRSDK.so', 'libcrypto.1.1.so', 'libgmesdk.so', 'libc++_shared.so']; on [('com.miHoYo.ys.bilibili', 26, 37)]
+aot +60 s: system 58/59 no_entry 1 failed 0; running ['libAPSE_7.0.1.so', 'libcrypto.1.1.so', 'libgmesdk.so', 'libssl.1.1.so']; on [('com.miHoYo.ys.bilibili', 28, 37)]
+aot +90 s: system 58/59 no_entry 1 failed 0; running ['libAPSE_7.0.1.so', 'libcri_ware_unity.so', 'libAstrolabe.so', 'libyuanshen.so']; on [('com.miHoYo.ys.bilibili', 33, 37)]
+aot +120 s: system 58/59 no_entry 1 failed 0; running ['libyuanshen.so']; on [('com.miHoYo.ys.bilibili', 36, 37)]
+aot +150 s: system 58/59 no_entry 1 failed 0; running ['libyuanshen.so']; on [('com.miHoYo.ys.bilibili', 36, 37)]
+aot +180 s: system 58/59 no_entry 1 failed 0; running ['libyuanshen.so']; on [('com.miHoYo.ys.bilibili', 36, 37)]
+done

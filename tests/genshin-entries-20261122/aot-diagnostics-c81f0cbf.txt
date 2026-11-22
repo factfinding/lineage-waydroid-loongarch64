@@ -1,0 +1,16 @@
+11-22 18:04:22.248 I/berberis(15305): berberis-aot: lookups hit 248563; missed: busy 34908, fork 1, epoch changed 5, no file mapping 371, not an entry 38816
+11-22 18:04:32.254 I/berberis(15305): berberis-aot: lookups hit 251530; missed: busy 34950, fork 1, epoch changed 5, no file mapping 389, not an entry 39011
+11-22 18:04:42.278 I/berberis(15305): berberis-aot: lookups hit 252992; missed: busy 34964, fork 1, epoch changed 5, no file mapping 389, not an entry 39152
+11-22 18:04:52.330 I/berberis(15305): berberis-aot: lookups hit 254446; missed: busy 34977, fork 1, epoch changed 5, no file mapping 389, not an entry 39256
+11-22 18:05:02.396 I/berberis(15305): berberis-aot: lookups hit 255525; missed: busy 34984, fork 1, epoch changed 5, no file mapping 389, not an entry 39309
+11-22 18:05:12.396 I/berberis(15305): berberis-aot: lookups hit 255709; missed: busy 34985, fork 1, epoch changed 5, no file mapping 389, not an entry 39343
+11-22 18:05:22.462 I/berberis(15305): berberis-aot: lookups hit 255802; missed: busy 34985, fork 1, epoch changed 5, no file mapping 389, not an entry 39355
+11-22 18:05:32.880 I/berberis(15305): berberis-aot: lookups hit 255892; missed: busy 34985, fork 1, epoch changed 5, no file mapping 389, not an entry 39365
+11-22 18:05:42.884 I/berberis(15305): berberis-aot: lookups hit 256146; missed: busy 34986, fork 1, epoch changed 5, no file mapping 389, not an entry 39378
+11-22 18:05:53.939 I/berberis(15305): berberis-aot: lookups hit 256241; missed: busy 34988, fork 1, epoch changed 5, no file mapping 389, not an entry 39381
+11-22 18:06:04.289 I/berberis(15305): berberis-aot: lookups hit 256300; missed: busy 34988, fork 1, epoch changed 5, no file mapping 389, not an entry 39390
+11-22 18:06:14.452 I/berberis(15305): berberis-aot: lookups hit 256353; missed: busy 34988, fork 1, epoch changed 5, no file mapping 389, not an entry 39397
+11-22 18:06:24.487 I/berberis(15305): berberis-aot: lookups hit 256433; missed: busy 34988, fork 1, epoch changed 5, no file mapping 389, not an entry 39403
+11-22 18:06:34.494 I/berberis(15305): berberis-aot: lookups hit 256534; missed: busy 34988, fork 1, epoch changed 5, no file mapping 389, not an entry 39412
+11-22 18:06:44.643 I/berberis(15305): berberis-aot: lookups hit 256627; missed: busy 34988, fork 1, epoch changed 5, no file mapping 389, not an entry 39415
+11-22 18:06:54.668 I/berberis(15305): berberis-aot: lookups hit 256684; missed: busy 34988, fork 1, epoch changed 5, no file mapping 389, not an entry 39432
