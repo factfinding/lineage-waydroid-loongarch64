@@ -1,0 +1,21 @@
+bench-contract: rounds=3 base=fj library=eeb96a293d367859
+case                      native s     fj x              fa           fj-hr           fa-hr          fj-hrc          fa-hrc
+fft                         0.1616     4.69     1.297 i1.21     0.986 i0.96     0.941 i0.95     0.976 i0.96     0.952 i0.96
+sor                         0.1052     1.56     1.001 i1.01     1.001 i1.00     1.000 i1.00     0.997 i1.00     1.006 i1.00
+lu                          0.0491     4.30     0.996 i0.97     0.902 i0.94     0.906 i0.93     0.902 i0.94     0.906 i0.93
+sparse                      0.1111     3.48     1.147 i1.12     1.010 i1.00     1.123 i1.09     1.015 i1.00     1.121 i1.09
+montecarlo                  0.0192     5.28     1.007 i1.04     0.979 i0.96     0.941 i0.95     0.989 i0.97     0.947 i0.95
+ControlLoops-flt            0.3873     1.38     1.024 i1.01     1.020 i1.00     1.062 i1.03     1.022 i1.00     1.029 i1.00
+ControlLoops-dbl            0.4884     1.45     1.031 i1.00     0.992 i1.00     1.045 i1.03     0.997 i1.00     1.015 i1.00
+Reductions-flt              0.6091     2.56     0.999 i0.99     0.974 i0.98     0.939 i0.93     0.979 i0.98     0.934 i0.93
+Reductions-dbl              0.6079     2.42     0.999 i1.01     0.976 i0.98     0.954 i0.94     0.977 i0.98     0.962 i0.94
+IndirectAddressing-flt      0.0699     2.63     0.993 i1.00     0.992 i1.00     0.980 i1.02     0.993 i1.00     0.999 i1.00
+IndirectAddressing-dbl      0.0746     2.45     1.019 i1.01     1.011 i1.00     1.007 i1.02     0.999 i1.00     0.998 i1.00
+bullet-fall                 0.2537     3.80     1.073 i0.99     0.957 i0.97     0.979 i0.90     0.956 i0.97     0.964 i0.90
+bullet-ragdolls             0.1475     3.96     1.079 i0.94     0.967 i0.96     0.964 i0.84     0.954 i0.96     0.973 i0.84
+lzma                        0.1344     3.21     0.995 i1.03     0.912 i0.89     0.966 i0.93     0.899 i0.89     0.952 i0.92
+fa       geomean 1.044  min 0.993  max 1.297  cases 14
+fj-hr    geomean 0.977  min 0.902  max 1.020  cases 14
+fa-hr    geomean 0.985  min 0.906  max 1.123  cases 14
+fj-hrc   geomean 0.975  min 0.899  max 1.022  cases 14
+fa-hrc   geomean 0.981  min 0.906  max 1.121  cases 14
