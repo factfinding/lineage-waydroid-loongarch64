@@ -1,0 +1,26 @@
+library c66fb734df0e78f89b4fde41b95bf24d5ad1db6fa41c469fe92a99ae40544de1
+foreground before:       topResumedActivity=ActivityRecord{105313791 u0 com.android.launcher3/.uioverrides.QuickstepLauncher t24}
+aot before: system 58/59 no_entry 1 failed 0; running []; on [('com.miHoYo.ys.bilibili', 37, 37), ('tv.danmaku.bili', 83, 84)]
+Session:	STOPPED
+Sun Nov 22 16:00:20 CST 2026
+DEPLOY_BACKUP=/var/lib/waydroid/deploy-backups/20261122-160020-return-entries
+808ffd113384226f16022c3c09554078278f5d9f5efc97889e9f3fad015694e1  /var/lib/waydroid/deploy-backups/20261122-160020-return-entries/libberberis_arm64.so
+c66fb734df0e78f89b4fde41b95bf24d5ad1db6fa41c469fe92a99ae40544de1  /var/lib/waydroid/overlay_rw/system/system/lib64/libberberis_arm64.so
+boot_completed after 92 s
+container library: c66fb734df0e78f8
+berberis.data_recovery=[1]
+berberis.home_values=[1]
+berberis.home_residency=[1]
+berberis.call_return_frequency=[1]
+berberis.aot_function_units=[1]
+berberis.aot_profile_units=[1]
+berberis.background_gear_up=[1]
+berberis.unified_native=[1]
+berberis_aot: 202
+aot +30 s: system 58/59 no_entry 1 failed 0; running ['libijk.so', 'libMNN_CL.so', 'libgmesdk.so', 'libbilirtclibrary.so']; on [('com.miHoYo.ys.bilibili', 9, 37), ('tv.danmaku.bili', 15, 84)]
+aot +60 s: system 58/59 no_entry 1 failed 0; running ['libijk.so', 'liblynx.so', 'libgmesdk.so', 'libbilirtclibrary.so']; on [('com.miHoYo.ys.bilibili', 9, 37), ('tv.danmaku.bili', 16, 84)]
+aot +90 s: system 58/59 no_entry 1 failed 0; running ['libtencentloc.so', 'liblynx.so', 'libgmesdk.so', 'libMmoron.so']; on [('com.miHoYo.ys.bilibili', 11, 37), ('tv.danmaku.bili', 19, 84)]
+aot +120 s: system 58/59 no_entry 1 failed 0; running ['libcrypto.so', 'liblynx.so', 'libAPSE_7.0.1.so', 'libijksdl.so']; on [('com.miHoYo.ys.bilibili', 16, 37), ('tv.danmaku.bili', 30, 84)]
+aot +150 s: system 58/59 no_entry 1 failed 0; running ['libxcrash_dumper.so', 'libfacedevice.so', 'libAPSE_8.0.0.so', 'libMiHoYoMTRSDK.so']; on [('com.miHoYo.ys.bilibili', 25, 37), ('tv.danmaku.bili', 46, 84)]
+aot +180 s: system 58/59 no_entry 1 failed 0; running ['libfinauthlivenessv5Ex.so', 'libMNN.so', 'libdvvcd.so', 'libijkffext.so']; on [('com.miHoYo.ys.bilibili', 32, 37), ('tv.danmaku.bili', 67, 84)]
+done
