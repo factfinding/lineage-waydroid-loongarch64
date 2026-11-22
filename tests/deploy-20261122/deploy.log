@@ -1,0 +1,70 @@
+library 8968949d9d4e19cae90fa45394fe11d5f333c0fd7a8e382934c2ceab2a5edc40
+desktop 44db8f6561dcad6f3f265e8eb5d8b0a1a95bc58813afea962a1cf3c99656f3c0
+foreground before:       topResumedActivity=ActivityRecord{8338721 u0 com.android.launcher3/.uioverrides.QuickstepLauncher t24}
+aot running before: "running":[]
+Session:	STOPPED
+Sun Nov 22 13:30:45 CST 2026
+{
+  "time": "2026-11-22T13:30:46.055559+08:00",
+  "backup": "/var/lib/waydroid/deploy-backups/20261122-133046-p14-switches",
+  "added": {
+    "berberis.data_recovery": "1",
+    "berberis.home_values": "1",
+    "berberis.home_residency": "1",
+    "berberis.call_return_frequency": "1"
+  },
+  "sha256": {
+    "waydroid.cfg.before": "92eb7b335399375e25a759c92b62a32718a0d23f120899270d83166ae4dc0d84",
+    "waydroid.cfg.after": "fd5af616a323dea240d44b6a8d8823509d30ef6d64e1812d9bfa4484c8ea3859",
+    "waydroid_base.prop.before": "935e8b45cb46740db2684576633ee7375822ebaba96e298b6ce814b4493ebca4",
+    "waydroid_base.prop.after": "bcb95d108fc3869b2595aa7ce707b006be745ee45997dc1477e4faf0ab8f0b92"
+  },
+  "stat_after": {
+    "/var/lib/waydroid/waydroid.cfg": "0o644 uid=0 gid=0",
+    "/var/lib/waydroid/waydroid_base.prop": "0o644 uid=0 gid=0"
+  }
+}
+--- waydroid.cfg.before
++++ waydroid.cfg
+@@ -57,4 +57,8 @@
+ berberis.background_gear_up = 1
+ berberis.aot_function_units = 1
+ berberis.aot_profile_units = 1
++berberis.data_recovery = 1
++berberis.home_values = 1
++berberis.home_residency = 1
++berberis.call_return_frequency = 1
+ 
+--- waydroid_base.prop.before
++++ waydroid_base.prop
+@@ -55,3 +55,7 @@
+ berberis.background_gear_up=1
+ berberis.aot_function_units=1
+ berberis.aot_profile_units=1
++berberis.data_recovery=1
++berberis.home_values=1
++berberis.home_residency=1
++berberis.call_return_frequency=1
+DEPLOY_BACKUP=/var/lib/waydroid/deploy-backups/20261122-133045-p14-syslibs
+eeb96a293d3678595ea6702a1094d81be71e2c32253606070ff6cfa6a566979c  /var/lib/waydroid/deploy-backups/20261122-133045-p14-syslibs/libberberis_arm64.so
+8968949d9d4e19cae90fa45394fe11d5f333c0fd7a8e382934c2ceab2a5edc40  /var/lib/waydroid/overlay_rw/system/system/lib64/libberberis_arm64.so
+boot_completed after 89 s
+container library: 8968949d9d4e19ca
+berberis.data_recovery=[1]
+berberis.home_values=[1]
+berberis.home_residency=[1]
+berberis.call_return_frequency=[1]
+berberis.aot_function_units=[1]
+berberis.aot_profile_units=[1]
+berberis.background_gear_up=[1]
+berberis.unified_native=[1]
+apt=0
+Updating icon cache...
+Processing triggers for gtk-update-icon-cache (4.22.1-2) ...
+Updating GTK icon cache ...
+gtk-update-icon-cache: Cache file created successfully.
+Status: install ok installed
+Version: 0.7.0
+berberis_aot: 200
+system {"policy": "on", "sources": 59, "jobs": 59, "published": 14, "bytes": 68467576, "queued": 45, "failed": 0, "no_entry": 0, "failures": []} running 4 queue {'priority': 127, 'jobs': 0, 'retries': 0}
+done
