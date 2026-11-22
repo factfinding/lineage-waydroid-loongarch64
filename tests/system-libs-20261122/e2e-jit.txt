@@ -1,0 +1,9 @@
+scimark fft 1024:
+system-aot {"exit": 0, "artifacts": 4, "hits": 20, "jit_translations": 182}
+none {"exit": 0, "artifacts": 0, "hits": 0, "jit_translations": 590}
+scimark sparse 64:
+system-aot {"exit": 0, "artifacts": 3, "hits": 20, "jit_translations": 150}
+none {"exit": 0, "artifacts": 0, "hits": 0, "jit_translations": 549}
+scimark lu 64:
+system-aot {"exit": 0, "artifacts": 4, "hits": 20, "jit_translations": 161}
+none {"exit": 0, "artifacts": 0, "hits": 0, "jit_translations": 571}

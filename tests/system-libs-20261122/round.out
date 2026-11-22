@@ -1,0 +1,12 @@
+test binary ff057386 library 8968949d
+suite: [  PASSED  ] 1 test.
+[  PASSED  ] 4471 tests.
+sync: 0 
+compiled in 48 s: {"policy": "on", "sources": 59, "jobs": 59, "published": 58, "bytes": 216831568, "queued": 0, "failed": 0, "no_entry": 1, "failures": [{"path": "/system/lib64/arm64/ld-android.so", "offset": 0, "reason": "no-entry-points", "attempts": 1}]}
+uid 0:
+system-aot {"exit": 0, "artifacts": 4, "hits": 20, "jit_translations": 0}
+none {"exit": 0, "artifacts": 0, "hits": 0, "jit_translations": 0}
+uid 10100:
+system-aot {"exit": 0, "artifacts": 4, "hits": 20, "jit_translations": 0}
+none {"exit": 0, "artifacts": 0, "hits": 0, "jit_translations": 0}
+done

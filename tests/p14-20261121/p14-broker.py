@@ -75,8 +75,11 @@ def start(tag, extra):
     for path, mode in ((h, 0o755), (h + "/lib", 0o755), (h + "/lib/libberberis_arm64.so", 0o644),
                        (h + "/extra-env", 0o644)):
         os.chmod(path, mode)
+    # The kernels only, as in the rounds before the broker compiled the guest
+    # system libraries too (a library without that policy line falls back to
+    # the default policy, with one worker).
     with open(h + "/store/policy", "w") as f:
-        f.write("BERBERIS-AOT-POLICY-1\nmode all\nworkers 4\n")
+        f.write("BERBERIS-AOT-POLICY-1\nmode all\nworkers 4\nsystem off\n")
     with open(h + "/manifest", "w") as f:
         f.write("BERBERIS-PACKAGES-1\n" + "".join(f"0\t{s}\n" for s in sources))
     for path in (h, h + "/store", h + "/store/policy"):  # The broker (system) owns them.
