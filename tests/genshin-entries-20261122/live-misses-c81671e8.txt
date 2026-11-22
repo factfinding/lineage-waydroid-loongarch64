@@ -1,0 +1,11 @@
+libyuanshen.so JIT regions by tier: {'lite': 22987, 'hot': 1152} ; unique first-gear starts: 22986
+
+first-gear starts in libyuanshen.so: 22986
+    12123  52.7%  inside, other
+     9915  43.1%  inside, cascade (another JIT region continues there)
+      913   4.0%  inside, loop head (back-edge exit, e.g. a pending signal)
+       17   0.1%  inside, cross-unit branch target
+       11   0.0%  outside every unit
+        7   0.0%  at an entry (the lookup should have hit)
+              10252  other: after an ordinary instruction
+               1505  other: after a conditional branch
