@@ -1,0 +1,21 @@
+deb 3ed19a9c7bab076b0b9ad116b6afbdc99fce44f2f08f620e748bdcb1e72682cf
+installed before: 0.7.0
+Updating desktop entries database...
+Processing triggers for hicolor-icon-theme (0.18) ...
+Updating icon cache...
+Processing triggers for gtk-update-icon-cache (4.22.1-2) ...
+Updating GTK icon cache ...
+gtk-update-icon-cache: Cache file created successfully.
+installed after: 0.8.0
+2
+/usr/lib/waydroid-desktop/waydroid_desktop/app_props.py
+== status helper (as the desktop user, no password)
+status not JSON: Error executing command as another user: Not authorized
+
+This incident has been reported.
+
+== probe cleanup
+Success
+prop=[]
+removed
+done
