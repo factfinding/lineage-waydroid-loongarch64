@@ -1,0 +1,15 @@
+candidate 50d08ca750b4ec110863a71129eb410a4f512935d1f046b2fefa0e62634dc330
+foreground before:       topResumedActivity=ActivityRecord{104950921 u0 com.android.launcher3/.uioverrides.QuickstepLauncher t24}
+container jar before: 39fa5c78812cb04c
+Session:	STOPPED
+DEPLOY_BACKUP=/var/lib/waydroid/deploy-backups/20261123-230555-touch-mouse-only
+50d08ca750b4ec110863a71129eb410a4f512935d1f046b2fefa0e62634dc330  /var/lib/waydroid/overlay_rw/system/system/framework/framework.jar
+boot_completed after 59 s
+container jar: 50d08ca750b4ec11
+library: b8055929dbb606ce
+touch compat for the probe: [1]
+Complete
+probe events: 2
+      1 touch ACTION_DOWN src=0x1002 dev=
+      1 touch ACTION_UP src=0x1002 dev=
+done

@@ -1,0 +1,3 @@
+--------- beginning of main
+11-23 23:07:20.150  1695  1695 I TouchCompatProbe: touch ACTION_DOWN src=0x1002 tool=3 buttons=0x0 actionButton=0x0 n=1 hist=0 xy=(600.0,400.0) raw=(600.0,400.0) rel=(0.0,0.0) dev=-1 t=7675309
+11-23 23:07:20.175  1695  1695 I TouchCompatProbe: touch ACTION_UP src=0x1002 tool=3 buttons=0x0 actionButton=0x0 n=1 hist=0 xy=(600.0,400.0) raw=(600.0,400.0) rel=(0.0,0.0) dev=-1 t=7675309
