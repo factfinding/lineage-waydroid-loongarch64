@@ -1,0 +1,30 @@
+/aarch64/insnmix_hot_la64_0x7fffbdd86248+12: 1587 samples (37.7%), 116 bytes
+  342       0  ld.d	$a1, $s8, 0
+    1       4  ld.d	$a3, $s8, 8
+   28       8  ld.d	$a2, $s8, 240
+    1       c  slli.d	$a0, $a1, 1
+    6      10  add.d	$a0, $a1, $a0
+    2      14  add.d	$a1, $a0, $a3
+  350      18  move	$s7, $a2
+    0      1c  st.d	$a1, $s8, 0
+   32      20  st.d	$a0, $s8, 64
+    1      24  ld.bu	$t0, $s8, 864
+    8      28  addi.d	$t1, $zero, 2
+    1      2c  beq	$t0, $t1, 52 <_binary__tmp_tmpyp7bw04__code_bin_start+0x60>
+  336      30  ori	$zero, $zero, 0
+    2      34  lu12i.w	$t0, -214016
+   28      38  ori	$t0, $t0, 0
+    2      3c  lu32i.d	$t0, 32752
+    9      40  lu52i.d	$t0, $t0, 0
+    0      44  bstrpick.d	$t1, $s7, 47, 24
+  377      48  alsl.d	$t0, $t1, $t0, 3
+    3      4c  ld.d	$t0, $t0, 0
+   40      50  bstrpick.d	$t1, $s7, 23, 0
+    0      54  alsl.d	$t0, $t1, $t0, 3
+   18      58  ld.d	$t0, $t0, 0
+    0      5c  jr	$t0
+    0      60  lu12i.w	$t0, 470430
+    0      64  ori	$t0, $t0, 768
+    0      68  lu32i.d	$t0, 32767
+    0      6c  lu52i.d	$t0, $t0, 0
+    0      70  jr	$t0

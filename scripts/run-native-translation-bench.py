@@ -25,6 +25,12 @@ for group in ['ControlLoops', 'Reductions', 'IndirectAddressing']:
         CASES[group + '-' + kind] = [group + '-' + kind, '256', '17']
 CASES.update({'bullet-fall': ['bullet', '1', '20'],
               'bullet-ragdolls': ['bullet', '3', '20'], 'lzma': ['lzma', '4']})
+# Instruction-class microbenchmarks (insnmix_driver.c), one case per kernel.
+INSNMIX = ['int_alu', 'int_mul', 'int_div', 'bitfield', 'branch', 'select', 'constants',
+           'load_store', 'load_indexed', 'load_pair', 'fp_add_mul', 'fp_fma', 'fp_div_sqrt',
+           'fp_compare', 'fp_convert', 'vec_float', 'vec_int', 'atomic', 'call',
+           'call_recursive', 'call_indirect', 'switch', 'libc_memcpy', 'libm', 'syscall']
+CASES.update({'mix-' + k: ['insnmix', k, '1'] for k in INSNMIX})
 ENV = ['BERBERIS_MODE=lite-translate-or-interpret', 'BERBERIS_INTEGER_IR=1',
        'BERBERIS_PROFILING=0', 'BERBERIS_HOT_PROFILE_DIR=',
        'BERBERIS_FALLBACK_MONITOR=0', 'BERBERIS_CODE_CACHE=0',

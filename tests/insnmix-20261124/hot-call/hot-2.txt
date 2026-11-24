@@ -1,0 +1,114 @@
+/aarch64/insnmix_hot_la64_0x7fffbdd85ee0+32: 732 samples (17.4%), 452 bytes
+    4       0  addi.d	$sp, $sp, -32
+   43       4  addi.d	$a0, $s7, 8
+    0       8  ld.d	$t0, $s8, 160
+   10       c  st.d	$t0, $s8, 8
+    0      10  st.d	$a0, $s8, 240
+  316      14  addi.d	$s7, $s7, 872
+    0      18  addi.d	$sp, $sp, 32
+   34      1c  ld.bu	$t0, $s8, 864
+    0      20  addi.d	$t1, $zero, 2
+   14      24  beq	$t0, $t1, 32 <_binary__tmp_tmp48mktu78_code_bin_start+0x44>
+    3      28  ori	$zero, $zero, 0
+  272      2c  lu12i.w	$t0, -120783
+    2      30  ori	$t0, $t0, 576
+   23      34  lu32i.d	$t0, 32754
+    1      38  lu52i.d	$t0, $t0, 0
+    9      3c  ld.d	$t0, $t0, 0
+    1      40  jr	$t0
+    0      44  lu12i.w	$t0, 470430
+    0      48  ori	$t0, $t0, 768
+    0      4c  lu32i.d	$t0, 32767
+    0      50  lu52i.d	$t0, $t0, 0
+    0      54  jr	$t0
+    0      58  addi.d	$sp, $sp, -32
+    0      5c  ld.d	$a4, $s8, 152
+    0      60  ld.d	$a2, $s8, 160
+    0      64  ld.d	$a0, $s8, 264
+    0      68  addi.d	$a2, $a2, 1
+    0      6c  x86sub.d	$a4, $a2
+    0      70  armmfflag	$a3, 57
+    0      74  bstrpick.d	$a3, $a3, 31, 28
+    0      78  xori	$a3, $a3, 2
+    0      7c  setarmj	$a1, 1
+    0      80  bne	$a1, $zero, 168 <_binary__tmp_tmp48mktu78_code_bin_start+0x128>
+    0      84  ori	$zero, $zero, 0
+    0      88  addi.d	$a1, $a0, 16
+    0      8c  bstrpick.d	$t0, $a1, 55, 0
+    0      90  ld.d	$a5, $t0, 0
+    0      94  addi.d	$a1, $a1, 8
+    0      98  bstrpick.d	$t0, $a1, 55, 0
+    0      9c  ld.d	$a1, $t0, 0
+    0      a0  bstrpick.d	$t0, $a0, 55, 0
+    0      a4  ld.d	$a4, $t0, 0
+    0      a8  addi.d	$a2, $a0, 8
+    0      ac  bstrpick.d	$t0, $a2, 55, 0
+    0      b0  ld.d	$a2, $t0, 0
+    0      b4  addi.d	$a0, $a0, 32
+    0      b8  move	$s7, $a2
+    0      bc  st.d	$a1, $s8, 152
+    0      c0  st.d	$a5, $s8, 160
+    0      c4  st.d	$a4, $s8, 232
+    0      c8  st.d	$a2, $s8, 240
+    0      cc  st.d	$a0, $s8, 264
+    0      d0  st.h	$a3, $s8, 248
+    0      d4  addi.d	$sp, $sp, 32
+    0      d8  ld.bu	$t0, $s8, 864
+    0      dc  addi.d	$t1, $zero, 2
+    0      e0  beq	$t0, $t1, 52 <_binary__tmp_tmp48mktu78_code_bin_start+0x114>
+    0      e4  ori	$zero, $zero, 0
+    0      e8  lu12i.w	$t0, -214016
+    0      ec  ori	$t0, $t0, 0
+    0      f0  lu32i.d	$t0, 32752
+    0      f4  lu52i.d	$t0, $t0, 0
+    0      f8  bstrpick.d	$t1, $s7, 47, 24
+    0      fc  alsl.d	$t0, $t1, $t0, 3
+    0     100  ld.d	$t0, $t0, 0
+    0     104  bstrpick.d	$t1, $s7, 23, 0
+    0     108  alsl.d	$t0, $t1, $t0, 3
+    0     10c  ld.d	$t0, $t0, 0
+    0     110  jr	$t0
+    0     114  lu12i.w	$t0, 470430
+    0     118  ori	$t0, $t0, 768
+    0     11c  lu32i.d	$t0, 32767
+    0     120  lu52i.d	$t0, $t0, 0
+    0     124  jr	$t0
+    0     128  st.d	$a2, $s8, 160
+    0     12c  st.h	$a3, $s8, 248
+    0     130  addi.d	$s7, $s7, -8
+    0     134  addi.d	$sp, $sp, 32
+    0     138  ld.bu	$t0, $s8, 864
+    0     13c  addi.d	$t1, $zero, 2
+    0     140  beq	$t0, $t1, 32 <_binary__tmp_tmp48mktu78_code_bin_start+0x160>
+    0     144  ori	$zero, $zero, 0
+    0     148  lu12i.w	$t0, -120785
+    0     14c  ori	$t0, $t0, 1792
+    0     150  lu32i.d	$t0, 32754
+    0     154  lu52i.d	$t0, $t0, 0
+    0     158  ld.d	$t0, $t0, 0
+    0     15c  jr	$t0
+    0     160  lu12i.w	$t0, 470430
+    0     164  ori	$t0, $t0, 768
+    0     168  lu32i.d	$t0, 32767
+    0     16c  lu52i.d	$t0, $t0, 0
+    0     170  jr	$t0
+    0     174  vstelm.h	$vr2, $t6, 40, 5
+    0     178  <unknown>
+    0     17c  <unknown>
+    0     180  <unknown>
+    0     184  <unknown>
+    0     188  <unknown>
+    0     18c  lu12i.w	$s1, 4289
+    0     190  <unknown>
+    0     194  <unknown>
+    0     198  lu12i.w	$tp, 141464
+    0     19c  movscr2gr	$a5, $scr2
+    0     1a0  <unknown>
+    0     1a4  <unknown>
+    0     1a8  <unknown>
+    0     1ac  addi.d	$sp, $sp, 32
+    0     1b0  lu12i.w	$t0, 470430
+    0     1b4  ori	$t0, $t0, 768
+    0     1b8  lu32i.d	$t0, 32767
+    0     1bc  lu52i.d	$t0, $t0, 0
+    0     1c0  jr	$t0

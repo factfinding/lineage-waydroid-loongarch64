@@ -57,3 +57,7 @@ add_executable(lzma lzma_driver.c repeat_main.c ${LZMA}/LzmaEnc.c ${LZMA}/LzmaDe
 target_include_directories(lzma PRIVATE ${LZMA})
 target_compile_definitions(lzma PRIVATE _7ZIP_ST)
 target_link_options(lzma PRIVATE -Wl,--wrap=main)
+# Instruction-class microbenchmarks (tests/insnmix-20261124/).
+add_executable(insnmix insnmix_driver.c repeat_main.c)
+target_link_libraries(insnmix PRIVATE m)
+target_link_options(insnmix PRIVATE -Wl,--wrap=main)
