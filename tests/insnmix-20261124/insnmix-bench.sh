@@ -10,7 +10,7 @@ set -u
 cd ~/aosp-la64
 T=lineage-waydroid-loongarch64/tests/p14-20261121
 L=logs/insnmix-20261124/${NAME:-baseline}
-CONFIGS="prod:BERBERIS_HOME_VALUES=1,BERBERIS_HOME_RESIDENCY=1,BERBERIS_CALL_RETURN_FREQUENCY=1"
+CONFIGS=${CONFIGS:-"prod:BERBERIS_HOME_VALUES=1,BERBERIS_HOME_RESIDENCY=1,BERBERIS_CALL_RETURN_FREQUENCY=1"}
 BUILDS=${BUILDS:-vector}
 CASES=${CASES:-$(python3 -c "import runpy; print(' '.join(k for k in runpy.run_path('lineage-waydroid-loongarch64/scripts/run-native-translation-bench.py')['CASES'] if k.startswith('mix-')))")}
 mkdir -p $L
