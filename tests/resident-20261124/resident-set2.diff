@@ -1,0 +1,745 @@
+diff --git a/lite_translator/arm64_to_loongarch64/lite_translate_region.cc b/lite_translator/arm64_to_loongarch64/lite_translate_region.cc
+index 33812f24..c78822da 100644
+--- a/lite_translator/arm64_to_loongarch64/lite_translate_region.cc
++++ b/lite_translator/arm64_to_loongarch64/lite_translate_region.cc
+@@ -977,6 +977,9 @@ class LiteTranslator {
+     native_fz_ = context && NativeFz(*context);
+     fz_ignore_ = context && context->enable_fz_ignore;
+     fast_nan_ = context && context->enable_fast_nan;
++    resident_ = context && context->enable_resident_registers;
++    // Lite works on ThreadState: publish the resident registers first.
++    if (resident_) MoveResident(/*store=*/true);
+     if (enable_lbt) {
+       // HWCAP includes kernel support for saving/restoring LBT state. Do not
+       // infer support from the CPU model or emit LBT on an unsupported host.
+@@ -2706,9 +2709,26 @@ class LiteTranslator {
+     as_.Bind(label);
+   }
+ 
++  // enable_resident_registers: guest x19-x24, x29, x30 and SP between
++  // ThreadState and host a0-a6, fp, s5. Every way out of a Lite region reloads them.
++  void MoveResident(bool store) {
++    if (!resident_) return;
++    static constexpr Register kHomes[] = {Assembler::a0, Assembler::a1, Assembler::a2,
++                                          Assembler::a3, Assembler::a4, Assembler::a5, Assembler::a6};
++    static constexpr int kSlots[] = {19, 20, 21, 22, 23, 24, 29};
++    const int x = static_cast<int>(offsetof(ThreadState, cpu.x));
++    for (int i = 0; i < 7; ++i)
++      store ? as_.StD(kHomes[i], Assembler::s8, x + 8 * kSlots[i])
++            : as_.LdD(kHomes[i], Assembler::s8, x + 8 * kSlots[i]);
++    store ? as_.StD(Assembler::fp, Assembler::s8, x + 240) : as_.LdD(Assembler::fp, Assembler::s8, x + 240);
++    const int sp = static_cast<int>(offsetof(ThreadState, cpu.sp));
++    store ? as_.StD(Assembler::s5, Assembler::s8, sp) : as_.LdD(Assembler::s5, Assembler::s8, sp);
++  }
++
+   void Exit(GuestAddr pc) {
+     FlushDeferredWrites();
+     SetGuestPc(pc);
++    MoveResident(/*store=*/false);
+     if (allow_dispatch_ && config::kLinkJumpsBetweenRegions) {
+       Assembler::Label* pending_signal = as_.MakeLabel();
+       as_.LdBU(Assembler::t0,
+@@ -2733,6 +2753,7 @@ class LiteTranslator {
+   }
+ 
+   void ExitGeneratedCode() {
++    MoveResident(/*store=*/false);
+     LiHost(Assembler::t0, kEntryExitGeneratedCode);
+     as_.Jirl(Assembler::zero, Assembler::t0, 0);
+   }
+@@ -2744,6 +2765,7 @@ class LiteTranslator {
+     if (target != Assembler::s7) {
+       as_.Move(Assembler::s7, target);
+     }
++    MoveResident(/*store=*/false);
+     if (!allow_dispatch_ || !config::kLinkJumpsBetweenRegions) {
+       ExitGeneratedCode();
+       return;
+@@ -2973,6 +2995,7 @@ class LiteTranslator {
+     }
+     if (profile_hot_exit_) {
+       as_.Bind(profile_hot_exit_);
++      MoveResident(/*store=*/false);
+       LiHost(Assembler::t0, reinterpret_cast<uint64_t>(profile_threshold_callback_));
+       as_.Jirl(Assembler::zero, Assembler::t0, 0);
+     }
+@@ -2986,7 +3009,14 @@ class LiteTranslator {
+     // a1 already holds the operand; a2 describes the operation. Tail-enter a
+     // static ABI stub, never call C++ with live guest register caches.
+     SetGuestPc(pc);
+-    as_.LiOptimized(Assembler::a2, static_cast<uint64_t>(operation));
++    if (resident_) {
++      // a1/a2 become guest x1/x2 again; the trampoline takes t6/t7.
++      as_.Move(Assembler::t6, Assembler::a1);
++      as_.LiOptimized(Assembler::t7, static_cast<uint64_t>(operation));
++      MoveResident(/*store=*/false);
++    } else {
++      as_.LiOptimized(Assembler::a2, static_cast<uint64_t>(operation));
++    }
+     auto* entry = allow_dispatch_ && config::kLinkJumpsBetweenRegions
+                       ? berberis_entry_LiteRuntime
+                       : berberis_entry_LiteRuntimeAndExit;
+@@ -11078,6 +11108,7 @@ class LiteTranslator {
+   uint32_t* profile_counter_location_ = nullptr;
+   uint32_t profile_counter_threshold_ = 0;
+   Assembler::Label* profile_hot_exit_ = nullptr;
++  bool resident_ = false;
+   HostCode profile_threshold_callback_ = nullptr;
+   bool region_end_reached_ = false;
+ };
+diff --git a/lite_translator/arm64_to_loongarch64/unified_native.cc b/lite_translator/arm64_to_loongarch64/unified_native.cc
+index 0d0e9eba..a19c0718 100644
+--- a/lite_translator/arm64_to_loongarch64/unified_native.cc
++++ b/lite_translator/arm64_to_loongarch64/unified_native.cc
+@@ -62,6 +62,22 @@ constexpr std::array<R, 15> kRegisters = {A::a0,
+ // and Lite regions reload their own $s0..$s6 caches at entry, so values in
+ // them never need saving around calls and never outlive the region.
+ constexpr std::array<R, 6> kCalleeSavedRegisters = {A::s0, A::s1, A::s2, A::s3, A::s4, A::s5};
++// enable_resident_registers: the host register that is the home of a
++// resident guest slot, none for other slots. The guest callee-saved x19-x24
++// and x29 hold values live across calls; a0-a6 survive the FP leaves.
++std::optional<R> ResidentRegister(unsigned slot) {
++  constexpr std::array<R, 6> kCalleeSaved = {A::a0, A::a1, A::a2, A::a3, A::a4, A::a5};
++  if (slot >= 19 && slot <= 24) return kCalleeSaved[slot - 19];
++  if (slot == 29) return A::a6;
++  if (slot == 30) return A::fp;
++  if (slot == 31) return A::s5;
++  return std::nullopt;
++}
++bool IsResident(R reg) {
++  for (unsigned slot : {19u, 20u, 21u, 22u, 23u, 24u, 29u, 30u, 31u})
++    if (ResidentRegister(slot)->GetPhysicalIndex() == reg.GetPhysicalIndex()) return true;
++  return false;
++}
+ R Physical(unsigned index) {
+   for (auto r : kRegisters)
+     if (r.GetPhysicalIndex() == index) return r;
+@@ -784,13 +800,17 @@ class Emitter {
+         Read(*plan_.locations[block.runtime_operand], A::t0);
+         as_.StD(A::t0, A::sp, plan_.spill_bytes + 24);
+         Materialize(ExitLocations(block.successors[0].arguments));
+-        as_.LdD(A::a1, A::sp, plan_.spill_bytes + 24);
++        // With resident registers a1/a2 hold guest x1/x2: the trampoline
++        // publishes them and takes the arguments from t6/t7.
++        const R operand = params_.enable_resident_registers ? A::t6 : A::a1;
++        const R kind = params_.enable_resident_registers ? A::t7 : A::a2;
++        as_.LdD(operand, A::sp, plan_.spill_bytes + 24);
+         LiteRuntimeOperation operation = LiteRuntimeOperation::kSyscall;
+         if (block.runtime == RuntimeOperation::kReadCounter)
+           operation = LiteRuntimeOperation::kReadCounter;
+         if (block.runtime == RuntimeOperation::kInvalidateInstructionLine)
+           operation = LiteRuntimeOperation::kInvalidateInstructionLine;
+-        as_.LiOptimized(A::a2, static_cast<uint64_t>(operation));
++        as_.LiOptimized(kind, static_cast<uint64_t>(operation));
+         // A function-level unit can place the operation beyond addi.d's
+         // 12-bit immediate from its start.
+         const int64_t runtime_delta = static_cast<int64_t>(block.runtime_pc - region_.source_begin);
+@@ -926,6 +946,11 @@ class Emitter {
+     RecoveryRecord record;
+   };
+   void LoadHome(unsigned slot, R dst) {
++    if (params_.enable_resident_registers)
++      if (auto home = ResidentRegister(slot)) {
++        if (home->GetPhysicalIndex() != dst.GetPhysicalIndex()) as_.Move(dst, *home);
++        return;
++      }
+     if (slot == kFpcrSlot || slot == kFpsrSlot)
+       as_.LdWU(dst, A::s8, Home(slot));
+     else if (slot == kNzcvSlot)
+@@ -934,6 +959,11 @@ class Emitter {
+       as_.LdD(dst, A::s8, Home(slot));
+   }
+   void StoreHome(unsigned slot, R src) {
++    if (params_.enable_resident_registers)
++      if (auto home = ResidentRegister(slot)) {
++        if (home->GetPhysicalIndex() != src.GetPhysicalIndex()) as_.Move(*home, src);
++        return;
++      }
+     if (slot == kFpcrSlot || slot == kFpsrSlot)
+       as_.StW(src, A::s8, Home(slot));
+     else if (slot == kNzcvSlot)
+@@ -5614,9 +5644,16 @@ std::tuple<bool, GuestAddr> TryUnifiedNative(GuestAddr start,
+       p.enable_machine_ir ? opt::LowerLoongArch(*built.region) : std::optional<opt::MachineIR>{};
+   if (machine && opt::VerifyMachineIR(*built.region, *machine)) return {false, start};
+   std::vector<unsigned> registers;
+-  for (auto reg : kRegisters) registers.push_back(reg.GetPhysicalIndex());
++  // Resident homes are no allocatable registers: values reach them only
++  // through home copies.
++  const auto allocatable = [&](R reg) { return !p.enable_resident_registers || !IsResident(reg); };
++  for (auto reg : kRegisters)
++    if (allocatable(reg)) registers.push_back(reg.GetPhysicalIndex());
+   if (p.enable_callee_saved_gprs)
+-    for (auto reg : kCalleeSavedRegisters) registers.push_back(reg.GetPhysicalIndex());
++    for (auto reg : kCalleeSavedRegisters)
++      if (allocatable(reg)) registers.push_back(reg.GetPhysicalIndex());
++  // Machine IR scratch registers are not checked against resident homes.
++  if (machine && p.enable_resident_registers) return {false, start};
+   const opt::NativeAllocationOptions allocation_options{
+       .coalesce_spill_slots = p.enable_spill_slot_coalescing,
+       .loop_frequency = p.enable_loop_frequency_allocation,
+@@ -5740,13 +5777,19 @@ uintptr_t RecoverFromTable(uintptr_t tail, uintptr_t fault, void* context, Threa
+   }
+   std::array<Bits, kStateSlots> values;
+   const auto* homes = reinterpret_cast<uint8_t*>(state);
++  // The tail leaves through a trampoline that stores the resident registers
++  // over their homes: the recovered values go into the registers as well.
++  const bool resident = berberis_resident_registers != 0;
+   for (unsigned slot = 0; slot < kStateSlots; ++slot) {
+     const auto& loc = entry.slots[slot];
+     const bool vector = loc.type == Type::kV128;
+     Bits value{};
+     switch (loc.kind) {
+       case LocationKind::kHome:
+-        memcpy(&value, homes + Home(loc.index), HomeBytes(loc.index));
++        if (resident && ResidentRegister(loc.index))
++          value.low = machine.sc_regs[ResidentRegister(loc.index)->GetPhysicalIndex()];
++        else
++          memcpy(&value, homes + Home(loc.index), HomeBytes(loc.index));
+         break;
+       case LocationKind::kGpr:
+         value.low = machine.sc_regs[loc.index];
+@@ -5768,6 +5811,10 @@ uintptr_t RecoverFromTable(uintptr_t tail, uintptr_t fault, void* context, Threa
+   }
+   for (unsigned slot = 0; slot < kStateSlots; ++slot)
+     memcpy(reinterpret_cast<uint8_t*>(state) + Home(slot), &values[slot], HomeBytes(slot));
++  if (resident)
++    for (unsigned slot = 0; slot < kStateSlots; ++slot)
++      if (auto reg = ResidentRegister(slot))
++        machine.sc_regs[reg->GetPhysicalIndex()] = values[slot].low;
+   machine.sc_regs[30] += entry.guest_offset;  // s7
+   return tail;
+ }
+diff --git a/lite_translator/include/berberis/lite_translator/lite_codegen_options.h b/lite_translator/include/berberis/lite_translator/lite_codegen_options.h
+index 95e44c97..9b155c1e 100644
+--- a/lite_translator/include/berberis/lite_translator/lite_codegen_options.h
++++ b/lite_translator/include/berberis/lite_translator/lite_codegen_options.h
+@@ -88,6 +88,7 @@ inline constexpr auto kLiteCodegenOptions2 = std::to_array<bool LiteTranslatePar
+     &LiteTranslateParams::enable_home_residency,
+     &LiteTranslateParams::enable_call_return_frequency,
+     &LiteTranslateParams::enable_forward_exit_no_poll,
++    &LiteTranslateParams::enable_resident_registers,
+ });
+ static_assert(kLiteCodegenOptions2.size() <= 64);
+ }  // namespace berberis
+diff --git a/lite_translator/include/berberis/lite_translator/lite_translate_region.h b/lite_translator/include/berberis/lite_translator/lite_translate_region.h
+index 1a4acd9a..130ed1fe 100644
+--- a/lite_translator/include/berberis/lite_translator/lite_translate_region.h
++++ b/lite_translator/include/berberis/lite_translator/lite_translate_region.h
+@@ -248,6 +248,13 @@ struct LiteTranslateParams {
+   // forward edges inside a region do. Every cycle of executed blocks contains
+   // an edge to a start at or below its own, and those still check.
+   bool enable_forward_exit_no_poll = false;
++  // berberis.resident_registers (second-tier P3, docs/BERBERIS_RESIDENT_
++  // REGISTERS_20261124): guest x19-x24, x29, x30 and SP live in host a0-a6,
++  // fp and s5 between regions instead of in ThreadState; the trampolines convert
++  // when generated code is entered or left (berberis_resident_registers must
++  // agree with all running code). Lite regions store them at entry and
++  // reload them before leaving.
++  bool enable_resident_registers = false;
+   // Not serialized. Receives the [begin, end) guest ranges that were inlined;
+   // the caller publishes them as code dependencies of the translation, so
+   // invalidating them also invalidates it. Set only on the foreground JIT
+diff --git a/runtime/arm64/aot/mapped_aot_test.cc b/runtime/arm64/aot/mapped_aot_test.cc
+index b9782306..5d7763b7 100644
+--- a/runtime/arm64/aot/mapped_aot_test.cc
++++ b/runtime/arm64/aot/mapped_aot_test.cc
+@@ -19,6 +19,7 @@
+ #include "berberis/lite_translator/unified_native.h"
+ #include "berberis/runtime_primitives/code_pool.h"
+ #include "berberis/runtime_primitives/recovery_code.h"
++#include "berberis/runtime_primitives/runtime_library.h"
+ #include "berberis/runtime_primitives/translation_cache.h"
+ #include "format.h"
+ #include "function_units.h"
+@@ -73,6 +74,8 @@ class MappedAotTest : public ::testing::Test {
+     params_.enable_home_residency = getenv("BERBERIS_TEST_HOME_RESIDENCY") != nullptr;
+     params_.enable_call_return_frequency = getenv("BERBERIS_TEST_CALL_RETURN_FREQUENCY") != nullptr;
+     params_.enable_forward_exit_no_poll = getenv("BERBERIS_TEST_FORWARD_EXIT_NO_POLL") != nullptr;
++    params_.enable_resident_registers = getenv("BERBERIS_TEST_RESIDENT_REGISTERS") != nullptr;
++    berberis_resident_registers = params_.enable_resident_registers;
+     if (const char* shared = getenv("BERBERIS_TEST_SHARED_FP_HELPERS")) {
+       params_.enable_shared_fp_helpers = strcmp(shared, "0") != 0;
+       params_.enable_fp_helper_cost_model = false;
+@@ -1808,6 +1811,8 @@ TEST(AotCrossExecTest, Child) {
+   params.enable_home_residency = getenv("BERBERIS_TEST_HOME_RESIDENCY") != nullptr;
+   params.enable_call_return_frequency = getenv("BERBERIS_TEST_CALL_RETURN_FREQUENCY") != nullptr;
+   params.enable_forward_exit_no_poll = getenv("BERBERIS_TEST_FORWARD_EXIT_NO_POLL") != nullptr;
++  params.enable_resident_registers = getenv("BERBERIS_TEST_RESIDENT_REGISTERS") != nullptr;
++  berberis_resident_registers = params.enable_resident_registers;
+   if (const char* shared = getenv("BERBERIS_TEST_SHARED_FP_HELPERS")) {
+     params.enable_shared_fp_helpers = strcmp(shared, "0") != 0;
+     params.enable_fp_helper_cost_model = false;
+diff --git a/runtime/arm64/aot/source.cc b/runtime/arm64/aot/source.cc
+index 80f21104..18c539d7 100644
+--- a/runtime/arm64/aot/source.cc
++++ b/runtime/arm64/aot/source.cc
+@@ -138,6 +138,8 @@ LiteTranslateParams SystemCompileParams() {
+       enabled("BERBERIS_LIVE_RANGE_SPLITTING", "berberis.live_range_splitting", false);
+   p.enable_home_values = enabled("BERBERIS_HOME_VALUES", "berberis.home_values", false);
+   p.enable_home_residency = enabled("BERBERIS_HOME_RESIDENCY", "berberis.home_residency", false);
++  p.enable_resident_registers =
++      enabled("BERBERIS_RESIDENT_REGISTERS", "berberis.resident_registers", false);
+   p.enable_forward_exit_no_poll =
+       enabled("BERBERIS_FORWARD_EXIT_NO_POLL", "berberis.forward_exit_no_poll", false);
+   p.enable_call_return_frequency =
+diff --git a/runtime/arm64/fpsr_flags_loongarch64_test.cc b/runtime/arm64/fpsr_flags_loongarch64_test.cc
+index 6238a3a9..08963c20 100644
+--- a/runtime/arm64/fpsr_flags_loongarch64_test.cc
++++ b/runtime/arm64/fpsr_flags_loongarch64_test.cc
+@@ -59,6 +59,8 @@ TEST(FpsrFlagsTest, SurviveRegionTransitions) {
+   // the trampolines that configuration chose (test listeners reset them).
+   const uint8_t saved_mode = berberis_chained_fp_mode;
+   berberis_chained_fp_mode = berberis_configured_chained_fp_mode;
++  const uint8_t saved_resident = berberis_resident_registers;
++  berberis_resident_registers = berberis_configured_resident_registers;
+   const GuestAddr code = ToGuestAddr(&kCode[0]);
+   auto* shadow = GuestMapShadow::GetInstance();
+   shadow->SetExecutable(code, sizeof(kCode));
+@@ -121,6 +123,7 @@ TEST(FpsrFlagsTest, SurviveRegionTransitions) {
+   state->cpu = saved;
+   shadow->ClearExecutable(code, sizeof(kCode));
+   berberis_chained_fp_mode = saved_mode;
++  berberis_resident_registers = saved_resident;
+ }
+ 
+ }  // namespace
+diff --git a/runtime/arm64/hot_profile_test.cc b/runtime/arm64/hot_profile_test.cc
+index b74d879a..8ebfb66d 100644
+--- a/runtime/arm64/hot_profile_test.cc
++++ b/runtime/arm64/hot_profile_test.cc
+@@ -24,6 +24,7 @@
+ #include <thread>
+ #include <vector>
+ 
++#include "berberis/runtime_primitives/runtime_library.h"
+ #include "berberis/guest_os_primitives/guest_map_shadow.h"
+ #include "berberis/guest_os_primitives/guest_thread_manager.h"
+ #include "berberis/guest_state/guest_state.h"
+@@ -328,12 +329,17 @@ TEST_F(HotProfileTest, RuntimeCompilesAndUpgradesFileBackedRegion) {
+   ThreadState* state = GetCurrentGuestThread()->state();
+   CPUState saved = state->cpu;
+   state->cpu.x[0] = 0;
++  // The dispatcher translates with the process configuration; run it with
++  // the trampolines that configuration chose (test listeners reset them).
++  const uint8_t saved_resident = berberis_resident_registers;
++  berberis_resident_registers = berberis_configured_resident_registers;
+   for (unsigned i = 0; i < 1200; ++i) {
+     state->cpu.insn_addr = start;
+     ExecuteGuest(state);
+   }
+   EXPECT_EQ(state->cpu.x[0], 1200u * 64);
+   EXPECT_EQ(state->cpu.insn_addr, end);
++  berberis_resident_registers = saved_resident;
+   // Also run this case alone with profiling/IR enabled to inspect real runtime
+   // tier-1/tier-2 logs and the resulting file-relative journal.
+   HotProfileRecord record;
+diff --git a/runtime/arm64/native_fp_loongarch64_test.cc b/runtime/arm64/native_fp_loongarch64_test.cc
+index 313ba234..cc07a648 100644
+--- a/runtime/arm64/native_fp_loongarch64_test.cc
++++ b/runtime/arm64/native_fp_loongarch64_test.cc
+@@ -1686,6 +1686,10 @@ class HostFcsrModeListener : public ::testing::EmptyTestEventListener {
+   void OnTestStart(const ::testing::TestInfo&) override {
+     saved_mode_ = berberis_chained_fp_mode;
+     berberis_chained_fp_mode = 0;
++    // Likewise resident registers: helpers that build resident code (with
++    // BERBERIS_TEST_RESIDENT_REGISTERS) switch the trampolines on themselves.
++    saved_resident_ = berberis_resident_registers;
++    berberis_resident_registers = 0;
+     // Likewise berberis.fz_ignore and fast_nan, which C++ FPCR writers (the
+     // interpreter, signal return) follow: tests expect architectural FZ/DN.
+     saved_fz_ignore_ = g_fz_ignore;
+@@ -1694,10 +1698,12 @@ class HostFcsrModeListener : public ::testing::EmptyTestEventListener {
+     g_fast_nan = false;
+   }
+   uint8_t saved_mode_ = 0;
++  uint8_t saved_resident_ = 0;
+   bool saved_fz_ignore_ = false;
+   bool saved_fast_nan_ = false;
+   void OnTestEnd(const ::testing::TestInfo& info) override {
+     berberis_chained_fp_mode = saved_mode_;
++    berberis_resident_registers = saved_resident_;
+     g_fz_ignore = saved_fz_ignore_;
+     g_fast_nan = saved_fast_nan_;
+     uint32_t fcsr;
+diff --git a/runtime/arm64/translator_loongarch64.cc b/runtime/arm64/translator_loongarch64.cc
+index dcfca9de..7ea86763 100644
+--- a/runtime/arm64/translator_loongarch64.cc
++++ b/runtime/arm64/translator_loongarch64.cc
+@@ -129,6 +129,7 @@ bool g_home_values_enabled = false;
+ bool g_home_residency_enabled = false;
+ bool g_call_return_frequency_enabled = false;
+ bool g_forward_exit_no_poll_enabled = false;
++bool g_resident_registers_enabled = false;
+ bool g_fast_estimate = false;
+ bool g_memory_ir_enabled = true;
+ bool g_address_folding_enabled = true;
+@@ -591,6 +592,8 @@ void UpdateIntegerIRMode() {
+       on("BERBERIS_CALL_RETURN_FREQUENCY", "berberis.call_return_frequency");
+   g_forward_exit_no_poll_enabled =
+       on("BERBERIS_FORWARD_EXIT_NO_POLL", "berberis.forward_exit_no_poll");
++  g_resident_registers_enabled =
++      on("BERBERIS_RESIDENT_REGISTERS", "berberis.resident_registers");
+   // berberis.fast_estimate: inexact like fz_ignore and fast_nan, with the same
+   // default (unset or empty means on) and per-app lookup.
+   static ConfigStr estimate_config("BERBERIS_FAST_ESTIMATE", "berberis.fast_estimate");
+@@ -609,6 +612,8 @@ void UpdateIntegerIRMode() {
+                                        (g_native_fz_enabled ? kNativeFzOn : 0)
+                                  : 0;
+   berberis_configured_chained_fp_mode = berberis_chained_fp_mode;
++  berberis_resident_registers = g_resident_registers_enabled;
++  berberis_configured_resident_registers = berberis_resident_registers;
+   static ConfigStr config("BERBERIS_INTEGER_IR", "berberis.integer_ir");
+   const char* value = config.get();
+   g_integer_ir_enabled = value && strcmp(value, "1") == 0;
+@@ -690,6 +695,7 @@ LiteTranslateParams OptimizedCodegenParams() {
+   params.enable_home_residency = g_home_residency_enabled;
+   params.enable_call_return_frequency = g_call_return_frequency_enabled;
+   params.enable_forward_exit_no_poll = g_forward_exit_no_poll_enabled;
++  params.enable_resident_registers = g_resident_registers_enabled;
+   params.enable_fast_estimate = g_fast_estimate;
+   params.enable_memory_ir = g_memory_ir_enabled;
+   params.enable_address_folding = g_address_folding_enabled;
+diff --git a/runtime/arm64/unified_lifecycle_test.cc b/runtime/arm64/unified_lifecycle_test.cc
+index a57f335f..18657537 100644
+--- a/runtime/arm64/unified_lifecycle_test.cc
++++ b/runtime/arm64/unified_lifecycle_test.cc
+@@ -55,6 +55,8 @@ class NativeGuest {
+     p.enable_unified_native = true;
+     p.enable_integer_ir = true;
+     p.allow_dispatch = true;
++    // The code runs through ExecuteGuest, with the configured trampolines.
++    p.enable_resident_registers = berberis_configured_resident_registers;
+     p.end_pc = pc + words.size() * 4;
+     GuestAddr cursor = pc;
+     while (cursor < p.end_pc) {
+diff --git a/runtime/arm64/unified_native_test.cc b/runtime/arm64/unified_native_test.cc
+index 1bb98e5e..5890876f 100644
+--- a/runtime/arm64/unified_native_test.cc
++++ b/runtime/arm64/unified_native_test.cc
+@@ -93,6 +93,9 @@ void Compile(const std::vector<uint32_t>& words,
+   p.enable_home_residency = getenv("BERBERIS_TEST_HOME_RESIDENCY") != nullptr;
+   p.enable_call_return_frequency = getenv("BERBERIS_TEST_CALL_RETURN_FREQUENCY") != nullptr;
+   p.enable_forward_exit_no_poll = getenv("BERBERIS_TEST_FORWARD_EXIT_NO_POLL") != nullptr;
++  p.enable_resident_registers = getenv("BERBERIS_TEST_RESIDENT_REGISTERS") != nullptr;
++  // The trampolines must agree with the code (the listener resets them).
++  berberis_resident_registers = p.enable_resident_registers;
+   p.allow_dispatch = false;
+   p.enable_integer_ir = true;
+   p.enable_unified_native = true;
+@@ -1468,6 +1471,7 @@ TEST(UnifiedNativeTest, IndirectDispatchUsesLiveCacheAndHonorsPendingSignals) {
+   const auto pc = ToGuestAddr(target.data());
+   cache->InvalidateGuestRange(pc, pc + target.size() * 4);
+   LiteTranslateParams p;
++  p.enable_resident_registers = getenv("BERBERIS_TEST_RESIDENT_REGISTERS") != nullptr;
+   p.enable_unified_native = true;
+   p.enable_integer_ir = true;
+   p.allow_dispatch = true;
+@@ -1572,6 +1576,65 @@ TEST(UnifiedNativeTest, ForwardExitsSkipThePendingSignalPoll) {
+     }
+   EXPECT_TRUE(cache->InvalidateGuestRange(base, base + words.size() * 4));
+ }
++// berberis.resident_registers: x19, x24, x29, x30 and SP pass from a Lite region to
++// a unified region and on to another Lite region through dispatch slots, with
++// the conventions on and off (the trampolines follow).
++TEST(UnifiedNativeTest, ResidentRegistersPassBetweenLiteAndUnifiedRegions) {
++  InitHostEntries();
++  static std::vector<uint32_t> words = {
++      0x91000673, 0x91000bde, 0x910043ff, 0x14000001,  // Lite: x19+=1 x30+=2 sp+=16, b
++      0x91001273, 0x8b130318, 0xd10007bd, 0x14000001,  // unified: x19+=4 x24+=x19 x29-=1, b
++      0x91002273, 0x910083ff, 0xd503201f, 0xd503201f,  // Lite: x19+=8 sp+=32, nop, nop
++      0xd503201f};                                     // stop here
++  auto* cache = TranslationCache::GetInstance();
++  const GuestAddr base = ToGuestAddr(words.data());
++  const GuestAddr stop = base + 48;
++  const uint8_t saved = berberis_resident_registers;
++  for (bool resident : {false, true}) {
++    SCOPED_TRACE(resident);
++    cache->InvalidateGuestRange(base, base + words.size() * 4);
++    berberis_resident_registers = resident;
++    std::vector<MachineCode> codes(3);
++    std::vector<std::unique_ptr<ScopedExecRegion>> regions;
++    for (unsigned r = 0; r < 3; ++r) {
++      LiteTranslateParams p;
++      p.allow_dispatch = true;
++      p.enable_integer_ir = true;
++      p.enable_unified_native = r == 1;
++      p.enable_resident_registers = resident;
++      p.end_pc = base + 16 * (r + 1);
++      ASSERT_TRUE(std::get<0>(TryLiteTranslateRegion(base + 16 * r, &codes[r], p)));
++      regions.push_back(std::make_unique<ScopedExecRegion>(&codes[r]));
++      if (r == 0) continue;
++      auto* entry = cache->AddAndLockForTranslation(base + 16 * r, 0);
++      ASSERT_NE(entry, nullptr);
++      cache->SetTranslatedAndUnlock(
++          base + 16 * r,
++          entry,
++          16,
++          GuestCodeEntry::Kind::kLiteOptimized,
++          {regions.back()->GetHostCodeAddr(), static_cast<uint32_t>(codes[r].install_size())});
++    }
++    ASSERT_TRUE(cache->SetStop(stop));
++    ThreadState state{};
++    state.cpu.x[24] = 5;
++    state.cpu.x[29] = 100;
++    state.cpu.x[30] = 100;
++    state.cpu.sp = 1000;
++    state.cpu.insn_addr = base;
++    SetResidence(state, kOutsideGeneratedCode);
++    berberis_RunGeneratedCode(&state, AsHostCode(regions[0]->GetHostCodeAddr()));
++    EXPECT_EQ(state.cpu.x[19], 13u);
++    EXPECT_EQ(state.cpu.x[24], 10u);
++    EXPECT_EQ(state.cpu.x[29], 99u);
++    EXPECT_EQ(state.cpu.x[30], 102u);
++    EXPECT_EQ(state.cpu.sp, 1048u);
++    EXPECT_EQ(state.cpu.insn_addr, stop);
++    cache->TestingClearStop(stop);
++  }
++  cache->InvalidateGuestRange(base, base + words.size() * 4);
++  berberis_resident_registers = saved;
++}
+ TEST(UnifiedNativeTest, BarriersAndNzcvSystemAccessPreserveExactState) {
+   for (unsigned option = 0; option < 16; ++option) {
+     Differential({0x91000400,
+@@ -2674,6 +2737,7 @@ TEST(UnifiedNativeTest, FaultAfterIndirectNativeChainUsesCalleeActivationAndPc)
+                                 GuestCodeEntry::Kind::kLiteOptimized,
+                                 {child_code, static_cast<uint32_t>(child.install_size())});
+   LiteTranslateParams p;
++  p.enable_resident_registers = getenv("BERBERIS_TEST_RESIDENT_REGISTERS") != nullptr;
+   p.enable_unified_native = true;
+   p.enable_integer_ir = true;
+   p.allow_dispatch = true;
+@@ -3133,6 +3197,7 @@ TEST(UnifiedNativeTest, ReusedVectorClassificationsSurviveSlowPathsAndLoopReentr
+   TranslationMetrics metrics;
+   Compile(words, native, metrics);
+   LiteTranslateParams p;
++  p.enable_resident_registers = getenv("BERBERIS_TEST_RESIDENT_REGISTERS") != nullptr;
+   p.end_pc = ToGuestAddr(words.data() + words.size());
+   p.allow_dispatch = false;
+   p.enable_unified_native = false;
+@@ -3695,6 +3760,7 @@ TEST(UnifiedNativeTest, StaticFpClassGuardsMatchBaselineForExceptionalAndNormalB
+       MachineCode baseline, optimized;
+       TranslationMetrics metrics;
+       LiteTranslateParams params;
++      params.enable_resident_registers = getenv("BERBERIS_TEST_RESIDENT_REGISTERS") != nullptr;
+       params.allow_dispatch = false;
+       params.enable_fp_class_analysis = false;
+       params.enable_integer_ir = params.enable_unified_native = true;
+diff --git a/runtime/execute_guest.cc b/runtime/execute_guest.cc
+index f0002e86..78b709be 100644
+--- a/runtime/execute_guest.cc
++++ b/runtime/execute_guest.cc
+@@ -39,6 +39,13 @@ void ExecuteGuest(ThreadState* state) {
+ 
+   TranslationCache* cache = TranslationCache::GetInstance();
+ 
++#if defined(__loongarch__)
++  // The configured translator produces the code run here: the trampolines
++  // follow its register convention. A no-op in a process; tests that ran
++  // code built with explicit parameters may have switched them.
++  berberis_resident_registers = berberis_configured_resident_registers;
++#endif
++
+   for (;;) {
+     auto pc = GetInsnAddr(GetCPUState(*state));
+ 
+diff --git a/runtime/runtime_library_loongarch64.cc b/runtime/runtime_library_loongarch64.cc
+index 3ef54f2b..5ed97501 100644
+--- a/runtime/runtime_library_loongarch64.cc
++++ b/runtime/runtime_library_loongarch64.cc
+@@ -44,7 +44,7 @@ __attribute__((used, __visibility__("hidden"))) extern "C" void berberis_RunHost
+ // berberis_RunGeneratedCode's frame; its slot 88 holds the host FCSR while
+ // berberis_chained_fp_mode is set.
+ // clang-format off
+-// Uses only $t2-$t4: $a1/$a2 (LiteRuntimeAndExit) and $t1 stay intact. Like
++// Uses only $t2-$t4: $a1/$a2 (LiteRuntimeAndExit), $t1 and $t6/$t7 stay intact. Like
+ // the per-region restore it replaces, a differing mode restores the saved
+ // FCSR exactly, Flags and Cause included. With kDeferredFpsrFlagsOn, pending
+ // host Flags (I U O Z V, bits 16..20) are first ORed into guest FPSR (IOC DZC
+@@ -113,8 +113,48 @@ __attribute__((used, __visibility__("hidden"))) extern "C" void berberis_RunHost
+       "or $t4, $t4, $t3\n"                                             \
+       "movgr2fcsr $fcsr0, $t4\n"                                       \
+       "4:\n"
+-#define END_GENERATED_CODE(EXIT_INSN)                                   \
++// berberis_resident_registers: guest x19-x24, x29, x30 and SP live in a0-a6,
++// fp and s5 inside generated code. STORE_RESIDENT (uses t0) publishes them before
++// C++ or the host frame takes over; ARGS then moves runtime-operation
++// arguments, passed in t6/t7 there, to a1/a2. LOAD_RESIDENT (uses t0;
++// t1 stays intact) loads them before generated code resumes.
++#define STORE_RESIDENT(ARGS)                                            \
++      "la.local $t0, berberis_resident_registers\n"                    \
++      "ld.bu $t0, $t0, 0\n"                                            \
++      "beqz $t0, 7f\n"                                                 \
++      "st.d $a0, $s8, %[X0] + 152\n"                                  \
++      "st.d $a1, $s8, %[X0] + 160\n"                                  \
++      "st.d $a2, $s8, %[X0] + 168\n"                                  \
++      "st.d $a3, $s8, %[X0] + 176\n"                                  \
++      "st.d $a4, $s8, %[X0] + 184\n"                                  \
++      "st.d $a5, $s8, %[X0] + 192\n"                                  \
++      "st.d $a6, $s8, %[X0] + 232\n"                                  \
++      "st.d $fp, $s8, %[X0] + 240\n"                                   \
++      "st.d $s5, $s8, %[Sp]\n"                                         \
++      ARGS                                                            \
++      "7:\n"
++#define RESIDENT_ARGS "move $a1, $t6\n" "move $a2, $t7\n"
++#define LOAD_RESIDENT                                                   \
++      "la.local $t0, berberis_resident_registers\n"                    \
++      "ld.bu $t0, $t0, 0\n"                                            \
++      "beqz $t0, 8f\n"                                                 \
++      "ld.d $a0, $s8, %[X0] + 152\n"                                  \
++      "ld.d $a1, $s8, %[X0] + 160\n"                                  \
++      "ld.d $a2, $s8, %[X0] + 168\n"                                  \
++      "ld.d $a3, $s8, %[X0] + 176\n"                                  \
++      "ld.d $a4, $s8, %[X0] + 184\n"                                  \
++      "ld.d $a5, $s8, %[X0] + 192\n"                                  \
++      "ld.d $a6, $s8, %[X0] + 232\n"                                  \
++      "ld.d $fp, $s8, %[X0] + 240\n"                                   \
++      "ld.d $s5, $s8, %[Sp]\n"                                         \
++      "8:\n"
++#define RESIDENT_OPERANDS                                               \
++      [X0] "I"(offsetof(berberis::ThreadState, cpu.x)),                \
++      [Sp] "I"(offsetof(berberis::ThreadState, cpu.sp))
++#define END_GENERATED_CODE(EXIT_INSN) END_GENERATED_CODE_WITH("", EXIT_INSN)
++#define END_GENERATED_CODE_WITH(ARGS, EXIT_INSN)                        \
+   asm(                                                                  \
++      STORE_RESIDENT(ARGS)                                              \
+       RESTORE_HOST_FP_MODE                                              \
+       "st.d $s7, $s8, %[InsnAddr]\n"                                   \
+       "addi.w $t0, $zero, %[OutsideGeneratedCode]\n"                   \
+@@ -137,7 +177,8 @@ __attribute__((used, __visibility__("hidden"))) extern "C" void berberis_RunHost
+       [Residence] "I"(offsetof(berberis::ThreadState, residence)),      \
+       [OutsideGeneratedCode] "I"(berberis::kOutsideGeneratedCode),      \
+       [Fpcr] "I"(offsetof(berberis::ThreadState, cpu.cached_fpcr)),     \
+-      [Fpsr] "I"(offsetof(berberis::ThreadState, cpu.emulated_fpsr)))
++      [Fpsr] "I"(offsetof(berberis::ThreadState, cpu.emulated_fpsr)),   \
++      RESIDENT_OPERANDS)
+ // clang-format on
+ 
+ namespace berberis {
+@@ -146,6 +187,8 @@ extern "C" {
+ 
+ // Referenced from the trampolines' inline assembly, which LTO cannot see.
+ [[gnu::used]] uint8_t berberis_chained_fp_mode = kChainedFpModeDefault;
++[[gnu::used]] uint8_t berberis_resident_registers = 0;
++uint8_t berberis_configured_resident_registers = 0;
+ uint8_t berberis_configured_chained_fp_mode = kChainedFpModeDefault;
+ 
+ [[gnu::naked]] [[gnu::noinline]] void berberis_RunGeneratedCode(ThreadState* state, HostCode code) {
+@@ -169,18 +212,22 @@ uint8_t berberis_configured_chained_fp_mode = kChainedFpModeDefault;
+       "ld.d $s7, $s8, %[InsnAddr]\n"
+       "addi.w $t0, $zero, %[InsideGeneratedCode]\n"
+       "st.b $t0, $s8, %[Residence]\n"
+-      "jr $a1\n"
++      "move $t1, $a1\n"
++      LOAD_RESIDENT
++      "jr $t1\n"
+       ::[InsnAddr] "I"(offsetof(ThreadState, cpu.insn_addr)),
+       [Residence] "I"(offsetof(ThreadState, residence)),
+       [InsideGeneratedCode] "I"(kInsideGeneratedCode),
+       [Fpcr] "I"(offsetof(ThreadState, cpu.cached_fpcr)),
+-      [Fpsr] "I"(offsetof(ThreadState, cpu.emulated_fpsr)));
++      [Fpsr] "I"(offsetof(ThreadState, cpu.emulated_fpsr)),
++      RESIDENT_OPERANDS);
+   // clang-format on
+ }
+ 
+ [[gnu::naked]] [[gnu::noinline]] void berberis_entry_Interpret() {
+   // clang-format off
+   asm(
++      STORE_RESIDENT("")
+       RESTORE_HOST_FP_MODE
+       "st.d $s7, $s8, %[InsnAddr]\n"
+       "addi.w $t0, $zero, %[OutsideGeneratedCode]\n"
+@@ -195,13 +242,15 @@ uint8_t berberis_configured_chained_fp_mode = kChainedFpModeDefault;
+       "ld.d $s7, $s8, %[InsnAddr]\n"
+       "addi.w $t0, $zero, %[InsideGeneratedCode]\n"
+       "st.b $t0, $s8, %[Residence]\n"
++      LOAD_RESIDENT
+       "jr $t1\n"
+       ::[InsnAddr] "I"(offsetof(ThreadState, cpu.insn_addr)),
+       [Residence] "I"(offsetof(ThreadState, residence)),
+       [OutsideGeneratedCode] "I"(kOutsideGeneratedCode),
+       [InsideGeneratedCode] "I"(kInsideGeneratedCode),
+       [Fpcr] "I"(offsetof(ThreadState, cpu.cached_fpcr)),
+-      [Fpsr] "I"(offsetof(ThreadState, cpu.emulated_fpsr)));
++      [Fpsr] "I"(offsetof(ThreadState, cpu.emulated_fpsr)),
++      RESIDENT_OPERANDS);
+   // clang-format on
+ }
+ 
+@@ -212,7 +261,7 @@ uint8_t berberis_configured_chained_fp_mode = kChainedFpModeDefault;
+ [[gnu::naked]] [[gnu::noinline]] void berberis_entry_LiteRuntimeAndExit() {
+   // a1/a2 carry the operand and predecoded operation. END_GENERATED_CODE
+   // preserves them while restoring the caller's frame and residence.
+-  END_GENERATED_CODE("b berberis_HandleLiteRuntime\n");
++  END_GENERATED_CODE_WITH(RESIDENT_ARGS, "b berberis_HandleLiteRuntime\n");
+ }
+ 
+ [[gnu::naked]] [[gnu::noinline]] void berberis_entry_LiteRuntime() {
+@@ -220,6 +269,7 @@ uint8_t berberis_configured_chained_fp_mode = kChainedFpModeDefault;
+   // change architectural registers, deliver a signal, or create a thread.
+   // clang-format off
+   asm(
++      STORE_RESIDENT(RESIDENT_ARGS)
+       RESTORE_HOST_FP_MODE
+       "st.d $s7, $s8, %[InsnAddr]\n"
+       "addi.w $t0, $zero, %[OutsideGeneratedCode]\n"
+@@ -234,13 +284,15 @@ uint8_t berberis_configured_chained_fp_mode = kChainedFpModeDefault;
+       "ld.d $s7, $s8, %[InsnAddr]\n"
+       "addi.w $t0, $zero, %[InsideGeneratedCode]\n"
+       "st.b $t0, $s8, %[Residence]\n"
++      LOAD_RESIDENT
+       "jr $t1\n"
+       ::[InsnAddr] "I"(offsetof(ThreadState, cpu.insn_addr)),
+       [Residence] "I"(offsetof(ThreadState, residence)),
+       [OutsideGeneratedCode] "I"(kOutsideGeneratedCode),
+       [InsideGeneratedCode] "I"(kInsideGeneratedCode),
+       [Fpcr] "I"(offsetof(ThreadState, cpu.cached_fpcr)),
+-      [Fpsr] "I"(offsetof(ThreadState, cpu.emulated_fpsr)));
++      [Fpsr] "I"(offsetof(ThreadState, cpu.emulated_fpsr)),
++      RESIDENT_OPERANDS);
+   // clang-format on
+ }
+ 
+@@ -275,6 +327,7 @@ uint8_t berberis_configured_chained_fp_mode = kChainedFpModeDefault;
+ [[gnu::naked]] [[gnu::noinline]] void berberis_entry_WrappedHostCall() {
+   // clang-format off
+   asm(
++      STORE_RESIDENT("")
+       RESTORE_HOST_FP_MODE
+       "st.d $s7, $s8, %[InsnAddr]\n"
+       "addi.w $t0, $zero, %[OutsideGeneratedCode]\n"
+@@ -289,13 +342,15 @@ uint8_t berberis_configured_chained_fp_mode = kChainedFpModeDefault;
+       "ld.d $s7, $s8, %[InsnAddr]\n"
+       "addi.w $t0, $zero, %[InsideGeneratedCode]\n"
+       "st.b $t0, $s8, %[Residence]\n"
++      LOAD_RESIDENT
+       "jr $t1\n"
+       ::[InsnAddr] "I"(offsetof(ThreadState, cpu.insn_addr)),
+       [Residence] "I"(offsetof(ThreadState, residence)),
+       [OutsideGeneratedCode] "I"(kOutsideGeneratedCode),
+       [InsideGeneratedCode] "I"(kInsideGeneratedCode),
+       [Fpcr] "I"(offsetof(ThreadState, cpu.cached_fpcr)),
+-      [Fpsr] "I"(offsetof(ThreadState, cpu.emulated_fpsr)));
++      [Fpsr] "I"(offsetof(ThreadState, cpu.emulated_fpsr)),
++      RESIDENT_OPERANDS);
+   // clang-format on
+ }
+ 
+diff --git a/runtime_primitives/include/berberis/runtime_primitives/runtime_library.h b/runtime_primitives/include/berberis/runtime_primitives/runtime_library.h
+index 0e996a56..83239b3e 100644
+--- a/runtime_primitives/include/berberis/runtime_primitives/runtime_library.h
++++ b/runtime_primitives/include/berberis/runtime_primitives/runtime_library.h
+@@ -54,6 +54,13 @@ __attribute__((__visibility__("hidden"))) extern uint8_t berberis_chained_fp_mod
+ // The value the process configuration gave berberis_chained_fp_mode. Tests
+ // that run code built with explicit parameters pin the live flag instead.
+ __attribute__((__visibility__("hidden"))) extern uint8_t berberis_configured_chained_fp_mode;
++// Nonzero while generated code keeps guest x19-x24, x29, x30 and SP in host
++// a0-a6, fp and s5 (LiteTranslateParams::enable_resident_registers): the
++// trampolines load them when entering generated code and store them when
++// leaving it, and runtime operations pass their operand and operation in t6
++// and t7. It must agree with all running code.
++__attribute__((__visibility__("hidden"))) extern uint8_t berberis_resident_registers;
++__attribute__((__visibility__("hidden"))) extern uint8_t berberis_configured_resident_registers;
+ #endif
+ 
+ // TODO(b/232598137): use status variable instead?

@@ -1,0 +1,8 @@
+test binary 2c15fba2
+suite default: [  PASSED  ] 1 test.
+[  PASSED  ] 4476 tests.
+suite production: [  PASSED  ] 1 test.
+[  PASSED  ] 4476 tests.
+suite resident: [  PASSED  ] 1 test.
+[  PASSED  ] 4476 tests.
+done
