@@ -9,7 +9,8 @@
 #define VARIANTS(X) \
   X(base) X(noslot) X(nopoll) X(nostate) X(noframe) X(nolbt) X(nogmem) \
   X(onlyslot) X(onlystate) X(onlylbt) X(onlygmem) X(min) \
-  X(slotload) X(slotreg) X(onlyslotload) X(onlyslotreg) X(foldgmem) X(slotload_foldgmem)
+  X(slotload) X(slotreg) X(onlyslotload) X(onlyslotreg) X(foldgmem) X(slotload_foldgmem) \
+  X(hot) X(hot_noslot) X(hot_slotreg) X(hot_slotload) X(hot_indep) X(hot_literal)
 #define DECLARE(n) uint64_t replica_##n(uint64_t*, uint64_t, uint64_t*, uint64_t*);
 VARIANTS(DECLARE)
 #define ENTRY(n) {#n, replica_##n},

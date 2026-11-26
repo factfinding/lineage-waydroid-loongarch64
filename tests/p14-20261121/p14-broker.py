@@ -105,7 +105,12 @@ def start(tag, extra):
         time.sleep(10)
     print(tag, json.dumps({k: app[k] for k in ("sources", "jobs", "published", "failed",
                                                "no_entry", "bytes", "failures")}))
-    return app["published"] == app["jobs"] == len(sources)
+    # The broker's own inventory count decides; a manifest that differs (it
+    # counted 27 of 28 staged files after insnmix joined the vector build) is
+    # reported, not hidden.
+    if app["sources"] != len(sources):
+        print(tag, "manifest", len(sources), "broker sources", app["sources"])
+    return app["published"] == app["jobs"] == app["sources"]
 
 
 if len(sys.argv) >= 3 and sys.argv[1] == "start":

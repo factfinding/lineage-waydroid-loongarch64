@@ -65,6 +65,11 @@
     la.local $s3, 2f
     la.local $s4, 3f
     la.local $s5, 1f
+    la.local $t0, \name\()_lit0
+    st.d $s1, $t0, 0
+    addi.d $t1, $s1, 8
+    la.local $t0, \name\()_lit1
+    st.d $t1, $t0, 0
     lu12i.w $s7, 0x1000        // call-site guest PC 0x1000000
     .p2align 4
 1:  // Call site: BL leaf.
@@ -94,6 +99,19 @@
     jr $t0
 .elseif \slot == 3
     jr $s3
+.elseif \slot == 4
+    addi.d $t3, $zero, 0
+    addi.d $t4, $zero, 0
+    addi.d $t5, $zero, 0
+    addi.d $t6, $zero, 0
+    add.d $t0, $s1, $t3
+    ld.d $t0, $t0, 0
+    jr $t0
+.elseif \slot == 5
+    pcalau12i $t0, %pc_hi20(\name\()_lit0)
+    ld.d $t0, $t0, %pc_lo12(\name\()_lit0)
+    ld.d $t0, $t0, 0
+    jr $t0
 .else
     b 2f
 .endif
@@ -131,6 +149,17 @@
     jr $t0
 .elseif \slot == 3
     jr $s4
+.elseif \slot >= 4
+    LI0 $t0
+    add.d $t0, $t0, $s1
+    addi.d $t0, $t0, 16
+    bstrpick.d $t1, $s7, 47, 24
+    alsl.d $t0, $t1, $t0, 3
+    ld.d $t0, $t0, 0
+    bstrpick.d $t1, $s7, 23, 0
+    alsl.d $t0, $t1, $t0, 3
+    ld.d $t0, $t0, 0
+    jr $t0
 .else
     b 3f
 .endif
@@ -204,6 +233,19 @@
     jr $t0
 .elseif \slot == 3
     jr $s5
+.elseif \slot == 4
+    addi.d $t3, $zero, 0
+    addi.d $t4, $zero, 0
+    addi.d $t5, $zero, 0
+    addi.d $t6, $zero, 0
+    add.d $t0, $s1, $t3
+    ld.d $t0, $t0, 8
+    jr $t0
+.elseif \slot == 5
+    pcalau12i $t0, %pc_hi20(\name\()_lit1)
+    ld.d $t0, $t0, %pc_lo12(\name\()_lit1)
+    ld.d $t0, $t0, 0
+    jr $t0
 .else
     b 1b
 .endif
@@ -220,6 +262,11 @@
     addi.d $sp, $sp, 64
     jr $ra
     .size \name, .-\name
+    .pushsection .data
+    .p2align 3
+\name\()_lit0: .dword 0
+\name\()_lit1: .dword 0
+    .popsection
 .endm
 
     REPLICA replica_base,     1, 1, 1, 1, 1, 1
@@ -240,3 +287,9 @@
     REPLICA replica_onlyslotreg,  3, 0, 0, 0, 0, 0
     REPLICA replica_foldgmem, 1, 1, 1, 1, 1, 2
     REPLICA replica_slotload_foldgmem, 2, 1, 1, 1, 1, 2
+    REPLICA replica_hot, 1, 1, 1, 1, 1, 0
+    REPLICA replica_hot_noslot, 0, 1, 1, 1, 1, 0
+    REPLICA replica_hot_slotreg, 3, 1, 1, 1, 1, 0
+    REPLICA replica_hot_slotload, 2, 1, 1, 1, 1, 0
+    REPLICA replica_hot_indep, 4, 1, 1, 1, 1, 0
+    REPLICA replica_hot_literal, 5, 1, 1, 1, 1, 0

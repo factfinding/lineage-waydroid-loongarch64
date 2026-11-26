@@ -1,0 +1,8 @@
+      topResumedActivity=ActivityRecord{171397360 u0 com.android.launcher3/.uioverrides.QuickstepLauncher t24}
+variant      cyc/it   ins/it    ld/it    br/it      IPC
+hot           12.90    76.36    25.79     8.05     5.92
+hot_noslot    10.20    52.35    23.23     8.05     5.13
+hot_slotreg     9.38    52.35    24.38     8.05     5.58
+hot_slotload    10.21    55.35    25.68     8.05     5.42
+hot_indep     12.87    76.36    25.68     8.05     5.93
+hot_literal    12.21    70.35    27.29     8.05     5.76

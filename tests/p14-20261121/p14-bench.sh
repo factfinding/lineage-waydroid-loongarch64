@@ -7,7 +7,8 @@
 # Each gets a test AOT broker with its extra settings and the variants
 # fj-TAG and fa-TAG (just fj and fa for base); the summaries are relative
 # to fj. NAME (default baseline) names the output directory; LIB (default
-# the current build) is the candidate library; ROUNDS defaults to 3.
+# the current build) is the candidate library; ROUNDS defaults to 3. CASES
+# (default every case except mix-) selects the kernels.
 #
 # Runs on the dev box from ~/aosp-la64 only while the device is idle; the
 # deployed library, broker and store are not touched.
@@ -16,6 +17,9 @@ cd ~/aosp-la64
 T=lineage-waydroid-loongarch64/tests/p14-20261121
 L=logs/p14-20261121/${NAME:-baseline}
 CONFIGS=${CONFIGS:-base}
+# The kernels only: the mix- cases need insnmix, which only the vector build
+# has; tests/insnmix-20261124/insnmix-bench.sh runs them.
+CASES=${CASES:-$(python3 -c "import runpy; print(' '.join(k for k in runpy.run_path('lineage-waydroid-loongarch64/scripts/run-native-translation-bench.py')['CASES'] if not k.startswith('mix-')))")}
 mkdir -p $L
 LXC="lxc-attach -P /var/lib/waydroid/lxc -n waydroid --"
 B=lineage-waydroid-loongarch64/scripts/run-native-translation-bench.py
@@ -96,7 +100,7 @@ for b in contract vector scalar; do
     python3 $B --build benchmark-workspace/build-$b --output $L/bench-$b --rounds ${ROUNDS:-3} \
         --perf-stat --cpu-mask 5 --remote-directory /data/app/p14-bench/$b \
         --extra-variants $L/variants.json --variants native $(cat $L/variant-names.txt) \
-        > $L/bench-$b.log 2>&1
+        --cases $CASES > $L/bench-$b.log 2>&1
     echo "$b exit=$?"
     python3 logs/fp-overhead-20261113/summarize_bench.py $L/bench-$b fj > $L/bench-$b-summary.txt 2>&1
 done
