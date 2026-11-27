@@ -1,0 +1,111 @@
+hot region 0x67e0+144: 22266 samples, 3568 bytes
+    0     140  b	88 <_binary__tmp_tmpo9_vdgy5_code_bin_start+0x198>
+    2     144  x86sub.d	$s4, $t2
+   89     148  armmfflag	$a2, 57
+    0     14c  bstrpick.d	$a2, $a2, 31, 28
+    1     150  xori	$a2, $a2, 2
+    4     154  slli.d	$a0, $a1, 3
+  349     158  add.d	$a0, $t7, $a0
+    1     15c  bstrpick.d	$t0, $a0, 55, 0
+  100     160  movfr2gr.d	$t1, $ft1
+    0     164  st.d	$t1, $t0, 0
+    0     168  addi.d	$t0, $zero, 0
+    0     16c  or	$a1, $t0, $s1
+  400     170  bstrpick.d	$a1, $a1, 31, 0
+    4     174  setarmj	$a0, 0
+   98     178  bne	$a0, $zero, 688 <_binary__tmp_tmpo9_vdgy5_code_bin_start+0x428>
+    0     17c  ori	$zero, $zero, 0
+    5     180  move	$s5, $s4
+    1     184  st.d	$s4, $s8, 96
+  423     188  vst	$vr9, $s8, 272
+    0     18c  st.d	$a6, $sp, 0
+   97     190  move	$a6, $s1
+    1     194  ld.d	$s1, $sp, 0
+    2     198  addi.d	$s4, $s5, 1
+    1     19c  addi.d	$t0, $zero, 0
+  382     1a0  vreplgr2vr.d	$vr9, $t0
+   93     1a4  vinsgr2vr.d	$vr9, $zero, 1
+    0     1a8  slli.d	$a0, $s4, 2
+    3     1ac  add.d	$a0, $t6, $a0
+    1     1b0  bstrpick.d	$t0, $a0, 55, 0
+  375     1b4  ld.wu	$a0, $t0, 0
+  109     1b8  armsub.w	$a1, $a0, 14
+    0     1bc  armmfflag	$a6, 57
+    2     1c0  bstrpick.d	$a6, $a6, 31, 28
+    1     1c4  xori	$a6, $a6, 2
+    1     1c8  bstrpick.d	$a6, $a6, 31, 0
+  383     1cc  setarmj	$a2, 10
+   86     1d0  bne	$a2, $zero, 652 <_binary__tmp_tmpo9_vdgy5_code_bin_start+0x45c>
+    0     1d4  ori	$zero, $zero, 0
+    2     1d8  st.d	$a7, $s8, 112
+    3     1dc  st.d	$a4, $s8, 120
+    1     1e0  st.d	$a3, $s8, 136
+  427     1e4  move	$a7, $s1
+   92     1e8  move	$s1, $a0
+    0     1ec  move	$a0, $a1
+    0     1f0  srli.d	$a4, $s1, 0
+    2     1f4  slli.d	$a4, $a4, 32
+    3     1f8  srai.d	$a4, $a4, 32
+  764     1fc  slli.d	$a2, $a0, 32
+   89     200  srai.d	$a2, $a2, 32
+    0     204  slli.d	$a2, $a2, 2
+    1     208  add.d	$a2, $s2, $a2
+    3     20c  slli.d	$a1, $a0, 32
+    0     210  srai.d	$a1, $a1, 32
+  723     214  slli.d	$a1, $a1, 3
+  217     218  add.d	$a1, $s3, $a1
+    0     21c  slli.d	$a0, $a0, 32
+    2     220  srai.d	$a0, $a0, 32
+    1     224  sub.d	$a0, $a4, $a0
+   13     228  bstrpick.d	$t0, $a2, 55, 0
+ 1243     22c  ld.w	$a4, $t0, 0
+  635     230  addi.d	$a2, $a2, 4
+    0     234  addi.d	$t1, $zero, 1
+  478     238  x86sub.d	$a0, $t1
+  512     23c  armmfflag	$a6, 57
+   14     240  bstrpick.d	$a6, $a6, 31, 28
+ 1229     244  xori	$a6, $a6, 2
+ 1031     248  addi.d	$a0, $a0, -1
+    1     24c  bstrpick.d	$t0, $a1, 55, 0
+  500     250  ld.d	$t1, $t0, 0
+  607     254  vxor.v	$vr17, $vr17, $vr17
+  868     258  vinsgr2vr.d	$vr17, $t1, 0
+  664     25c  addi.d	$a1, $a1, 8
+    5     260  slli.d	$a3, $a4, 3
+  479     264  add.d	$a3, $s0, $a3
+  463     268  bstrpick.d	$t0, $a3, 55, 0
+ 1245     26c  ld.d	$t1, $t0, 0
+    0     270  vxor.v	$vr18, $vr18, $vr18
+  612     274  vinsgr2vr.d	$vr18, $t1, 0
+  478     278  bnez	$s6, 916 <_binary__tmp_tmpo9_vdgy5_code_bin_start+0x60c>
+  534     27c  ori	$zero, $zero, 0
+  879     280  fmadd.d	$fa3, $ft10, $ft9, $ft1
+    0     284  vxor.v	$vr9, $vr9, $vr9
+  567     288  vextrins.d	$vr9, $vr3, 0
+    0     28c  setarmj	$a3, 1
+  467     290  bne	$a3, $zero, 504 <_binary__tmp_tmpo9_vdgy5_code_bin_start+0x488>
+    0     294  ori	$zero, $zero, 0
+  375     298  move	$a3, $a4
+    0     29c  move	$a4, $a1
+   96     2a0  move	$a1, $s5
+    0     2a4  move	$s5, $a0
+    1     2a8  move	$a0, $a6
+    2     2ac  move	$a6, $a7
+  376     2b0  move	$a7, $a2
+    0     2b4  ld.bu	$t0, $s8, 864
+  113     2b8  addi.d	$t1, $zero, 2
+    0     2bc  beq	$t0, $t1, 480 <_binary__tmp_tmpo9_vdgy5_code_bin_start+0x49c>
+    4     2c0  ori	$zero, $zero, 0
+    1     2c4  st.h	$a0, $s8, 248
+  387     2c8  b	-388 <_binary__tmp_tmpo9_vdgy5_code_bin_start+0x144>
+    0     2cc  st.d	$t4, $s8, 88
+    0     2d0  st.d	$a0, $s8, 96
+    0     480  ld.d	$s5, $sp, 0
+    0     484  b	-832 <_binary__tmp_tmpo9_vdgy5_code_bin_start+0x144>
+  487     488  ld.bu	$t0, $s8, 864
+  472     48c  addi.d	$t1, $zero, 2
+    0     490  beq	$t0, $t1, 288 <_binary__tmp_tmpo9_vdgy5_code_bin_start+0x5b0>
+  502     494  ori	$zero, $zero, 0
+  576     498  b	-624 <_binary__tmp_tmpo9_vdgy5_code_bin_start+0x228>
+    0     49c  st.d	$t4, $s8, 64
+    0     4a0  st.d	$t3, $s8, 72

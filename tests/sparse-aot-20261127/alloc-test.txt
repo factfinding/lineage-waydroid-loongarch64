@@ -1,0 +1,124 @@
+REGALLOC sparse region                    weighted=1727 spilled=0 spill_bytes=0  entry mem-mem=0 reg-mem=19 reg-reg=0  forward mem-mem=0 reg-mem=12 reg-reg=23  back mem-mem=0 reg-mem=3 reg-reg=11
+REGEDGE sparse region 6->7 f=64: s11:r27->r28 s12:r27->home12 s13:r24->r10 s32:v9->home32 s65:r10->r24
+REGEDGE sparse region 7->8 f=64: s13:r4->r24 s14:r11->home14 s15:r8->home15 s16:r5->r4 s17:r7->home17 s65:r24->r11
+REGEDGE sparse region 7->6 f=64: s11:r28->r5 s13:r4->r24 s16:r5->r28 s64:r10->home64 s65:r24->r10
+REGEDGE sparse region 8->9 f=64:
+REGEDGE sparse region 9->10 f=64: s11:r28->r5 s14:r6->r11 s15:r5->r8 s16:r4->r28 s17:r8->r7 s64:r10->r4 s65:r11->r10
+REGEDGE sparse region 9->9 f=512:
+REGEDGE sparse region 10->6 f=64: s64:r4->home64
+REGPARAM sparse region b0 pc=67e0 f=1 succ 1 | s0:home0 s1:home1 s2:home2 s3:home3 s4:home4 s5:home5 s6:home6 s8:home8 s9:home9 s10:home10 s11:home11 s12:home12 s13:home13 s14:home14 s15:home15 s16:home16 s17:home17 s30:home30 s64:home64
+REGPARAM sparse region b1 pc=67e0 f=1 succ 2 -1 | s0:r20 s1:r19 s2:r26 s3:r18 s4:r25 s5:r23 s6:r17 s8:home8 s9:home9 s10:home10 s11:r16 s12:r4 s13:r10 s14:r11 s15:r8 s16:r5 s17:r7 s30:home30 s64:home64
+REGPARAM sparse region b2 pc=67e8 f=1 succ 3 -1 | s0:r20 s1:r19 s2:r26 s3:r18 s4:r25 s5:r23 s6:r17 s8:home8 s9:home9 s10:home10 s11:r16 s12:r4 s13:r10 s14:r11 s15:r8 s16:r5 s17:r7 s30:home30 s64:home64
+REGPARAM sparse region b3 pc=67f0 f=1 succ 5 | s0:r20 s1:r19 s2:r26 s3:r18 s4:r25 s5:r23 s6:r17 s8:home8 s9:home9 s10:home10 s11:r16 s12:r4 s13:r10 s14:r11 s15:r8 s16:r5 s17:r7 s30:home30 s64:r6
+REGPARAM sparse region b4 pc=6800 f=8 succ 5 -1 | s0:r20 s1:r19 s2:r26 s3:r18 s4:r25 s5:r23 s6:r17 s8:r4 s9:r28 s10:r16 s11:r15 s12:r27 s13:r24 s14:r14 s15:r11 s16:r8 s17:r7 s30:home30 s64:home64
+REGPARAM sparse region b5 pc=680c f=8 succ 7 | s0:r20 s1:r19 s2:r26 s3:r18 s4:r25 s5:r23 s6:r17 s8:r16 s9:r15 s10:r14 s11:home11 s12:r4 s13:r10 s14:r11 s15:r8 s16:home16 s17:r7 s30:home30 s64:r6
+REGPARAM sparse region b6 pc=6818 f=64 succ 7 4 | s0:r20 s1:r19 s2:r26 s3:r18 s4:r25 s5:r23 s6:r17 s8:r16 s9:r15 s10:r14 s11:r5 s12:r27 s13:r24 s14:r11 s15:r8 s16:r28 s17:r7 s30:home30 s64:home64
+REGPARAM sparse region b7 pc=682c f=64 succ 8 6 | s0:r20 s1:r19 s2:r26 s3:r18 s4:r25 s5:r23 s6:r17 s8:r16 s9:r15 s10:r14 s11:r28 s12:home12 s13:r10 s14:r11 s15:r8 s16:r5 s17:r7 s30:home30 s64:r6
+REGPARAM sparse region b8 pc=6840 f=64 succ 9 | s0:r20 s1:r19 s2:r26 s3:r18 s4:r25 s5:r23 s6:r17 s8:r16 s9:r15 s10:r14 s11:r28 s12:r27 s13:r24 s14:home14 s15:home15 s16:r4 s17:home17 s30:home30 s64:r10
+REGPARAM sparse region b9 pc=6850 f=512 succ 10 9 | s0:r20 s1:r19 s2:r26 s3:r18 s4:r25 s5:r23 s6:r17 s8:r16 s9:r15 s10:r14 s11:r28 s12:r27 s13:r24 s14:r6 s15:r5 s16:r4 s17:r8 s30:home30 s64:r10
+REGPARAM sparse region b10 pc=6868 f=64 succ 6 | s0:r20 s1:r19 s2:r26 s3:r18 s4:r25 s5:r23 s6:r17 s8:r16 s9:r15 s10:r14 s11:r5 s12:r27 s13:r24 s14:r11 s15:r8 s16:r28 s17:r7 s30:home30 s64:r4
+REGALLOC sparse region hottest_back_edge_copies=0
+REGALLOC sparse region on                 weighted=3064 spilled=0 spill_bytes=0  entry mem-mem=0 reg-mem=19 reg-reg=0  forward mem-mem=0 reg-mem=13 reg-reg=39  back mem-mem=0 reg-mem=3 reg-reg=15
+REGEDGE sparse region on 6->7 f=64: s1:r15->r25 s2:r14->r24 s3:r19->r9 s6:r17->r20 s8:r16->r17 s11:r25->r8 s12:r25->home12 s13:r24->r6 s14:r6->r16 s15:r5->r15 s16:r20->r5 s17:r8->r14 s32:v9->home32 s65:r11->r19 s66:r9->r11
+REGEDGE sparse region on 7->8 f=64: s1:r25->r15 s2:r24->r14 s3:r9->r19 s6:r20->r17 s8:r17->r16 s11:r8->r27 s12:r7->r25 s13:r4->r24 s14:r16->home14 s15:r15->home15 s16:r5->r4 s17:r14->home17 s65:r19->r11 s66:r11->r9
+REGEDGE sparse region on 7->6 f=64: s1:r25->r15 s2:r24->r14 s3:r9->r19 s6:r20->r17 s8:r17->r16 s11:r8->r27 s12:r7->r25 s13:r4->r24 s14:r16->r6 s15:r15->r5 s16:r5->r4 s17:r14->r8 s64:r10->home64 s65:r19->r11 s66:r11->r9
+REGEDGE sparse region on 8->9 f=64:
+REGEDGE sparse region on 9->10 f=64:
+REGEDGE sparse region on 9->9 f=512:
+REGEDGE sparse region on 10->6 f=64: s64:r10->home64
+REGPARAM sparse region on b0 pc=67e0 f=1 succ 1 | s0:home0 s1:home1 s2:home2 s3:home3 s4:home4 s5:home5 s6:home6 s8:home8 s9:home9 s10:home10 s11:home11 s12:home12 s13:home13 s14:home14 s15:home15 s16:home16 s17:home17 s30:home30 s64:home64
+REGPARAM sparse region on b1 pc=67e0 f=1 succ 2 -1 | s0:r17 s1:r25 s2:r24 s3:r9 s4:r28 s5:r23 s6:r20 s8:home8 s9:home9 s10:home10 s11:r8 s12:r7 s13:r6 s14:r16 s15:r15 s16:r5 s17:r14 s30:home30 s64:home64
+REGPARAM sparse region on b2 pc=67e8 f=1 succ 3 -1 | s0:r17 s1:r25 s2:r24 s3:r9 s4:r28 s5:r23 s6:r20 s8:home8 s9:home9 s10:home10 s11:r8 s12:r7 s13:r6 s14:r16 s15:r15 s16:r5 s17:r14 s30:home30 s64:home64
+REGPARAM sparse region on b3 pc=67f0 f=1 succ 5 | s0:r17 s1:r25 s2:r24 s3:r9 s4:r28 s5:r23 s6:r20 s8:home8 s9:home9 s10:home10 s11:r8 s12:r7 s13:r6 s14:r16 s15:r15 s16:r5 s17:r14 s30:home30 s64:r4
+REGPARAM sparse region on b4 pc=6800 f=8 succ 5 -1 | s0:home0 s1:r15 s2:r14 s3:r19 s4:r28 s5:r23 s6:r17 s8:r16 s9:r18 s10:r26 s11:r10 s12:r25 s13:r24 s14:r6 s15:r5 s16:r20 s17:r8 s30:home30 s64:home64
+REGPARAM sparse region on b5 pc=680c f=8 succ 7 | s0:home0 s1:r25 s2:r24 s3:r9 s4:r28 s5:r23 s6:r20 s8:r17 s9:r18 s10:r26 s11:home11 s12:r7 s13:r6 s14:r16 s15:r15 s16:home16 s17:r14 s30:home30 s64:r4
+REGPARAM sparse region on b6 pc=6818 f=64 succ 7 4 | s0:home0 s1:r15 s2:r14 s3:r19 s4:r28 s5:r23 s6:r17 s8:r16 s9:r18 s10:r26 s11:r27 s12:r25 s13:r24 s14:r6 s15:r5 s16:r4 s17:r8 s30:home30 s64:home64
+REGPARAM sparse region on b7 pc=682c f=64 succ 8 6 | s0:home0 s1:r25 s2:r24 s3:r9 s4:r28 s5:r23 s6:r20 s8:r17 s9:r18 s10:r26 s11:r8 s12:home12 s13:r6 s14:r16 s15:r15 s16:r5 s17:r14 s30:home30 s64:r10
+REGPARAM sparse region on b8 pc=6840 f=64 succ 9 | s0:home0 s1:r15 s2:r14 s3:r19 s4:r28 s5:r23 s6:r17 s8:r16 s9:r18 s10:r26 s11:r27 s12:r25 s13:r24 s14:home14 s15:home15 s16:r4 s17:home17 s30:home30 s64:r10
+REGPARAM sparse region on b9 pc=6850 f=512 succ 10 9 | s0:home0 s1:r15 s2:r14 s3:r19 s4:r28 s5:r23 s6:r17 s8:r16 s9:r18 s10:r26 s11:r27 s12:r25 s13:r24 s14:r6 s15:r5 s16:r4 s17:r8 s30:home30 s64:r10
+REGPARAM sparse region on b10 pc=6868 f=64 succ 6 | s0:home0 s1:r15 s2:r14 s3:r19 s4:r28 s5:r23 s6:r17 s8:r16 s9:r18 s10:r26 s11:r27 s12:r25 s13:r24 s14:r6 s15:r5 s16:r4 s17:r8 s30:home30 s64:r10
+REGALLOC sparse region on hottest_back_edge_copies=0
+REGALLOC sparse unit                      weighted=3051 spilled=0 spill_bytes=0  entry mem-mem=0 reg-mem=22 reg-reg=0  forward mem-mem=0 reg-mem=14 reg-reg=52  back mem-mem=0 reg-mem=3 reg-reg=6
+REGEDGE sparse unit 6->7 f=64: s11:r6->r7 s12:r6->home12 s13:r5->r9 s32:v9->home32 s64:r9->r5
+REGEDGE sparse unit 7->8 f=64: s14:r17->home14 s15:r16->home15 s17:r14->home17 s64:r9->r16
+REGEDGE sparse unit 7->6 f=64: s64:r9->home64
+REGEDGE sparse unit 8->9 f=64: s1:r10->r18 s2:r28->r17 s3:r27->r16 s4:r26->r15 s6:r24->r14 s9:r18->r28 s10:r8->r27 s11:r7->r26 s12:r6->r24 s13:r5->r11 s14:r9->r7 s15:r4->r6 s16:r15->r5 s17:r14->r9 s64:r16->r8 s65:r20->r10 s66:r11->r20
+REGEDGE sparse unit 9->10 f=64: s1:r18->r10 s2:r17->r28 s3:r16->r27 s4:r15->r26 s6:r14->r24 s9:r28->r18 s10:r27->r8 s11:r26->r7 s12:r24->r6 s13:r11->r5 s14:r7->r17 s15:r6->r16 s16:r5->r15 s17:r9->r14 s64:r8->r4 s65:r10->r20 s66:r20->r11
+REGEDGE sparse unit 9->9 f=512:
+REGEDGE sparse unit 10->6 f=64: s64:r4->home64
+REGPARAM sparse unit b0 pc=67e0 f=1 succ 1 | s0:home0 s1:home1 s2:home2 s3:home3 s4:home4 s5:home5 s6:home6 s8:home8 s9:home9 s10:home10 s11:home11 s12:home12 s13:home13 s14:home14 s15:home15 s16:home16 s17:home17 s30:home30 s64:home64
+REGPARAM sparse unit b1 pc=67e0 f=1 succ 2 11 | s0:home0 s1:r15 s2:r28 s3:r27 s4:r26 s5:r25 s6:r24 s8:r19 s9:r18 s10:r10 s11:r9 s12:r8 s13:r7 s14:r17 s15:r16 s16:r6 s17:r14 s30:r23 s64:home64
+REGPARAM sparse unit b2 pc=67e8 f=1 succ 3 11 | s0:home0 s1:r15 s2:r28 s3:r27 s4:r26 s5:r25 s6:r24 s8:r19 s9:r18 s10:r10 s11:r9 s12:r8 s13:r7 s14:r17 s15:r16 s16:r6 s17:r14 s30:r23 s64:home64
+REGPARAM sparse unit b3 pc=67f0 f=1 succ 5 | s0:r19 s1:r15 s2:r28 s3:r27 s4:r26 s5:r25 s6:r24 s8:r8 s9:r18 s10:r10 s11:r9 s12:r4 s13:r7 s14:r17 s15:r16 s16:r6 s17:r14 s30:r23 s64:r5
+REGPARAM sparse unit b4 pc=6800 f=8 succ 5 11 | s0:home0 s1:r15 s2:r28 s3:r27 s4:r26 s5:r25 s6:r24 s8:r19 s9:r18 s10:r10 s11:r9 s12:r8 s13:r7 s14:r17 s15:r16 s16:r6 s17:r14 s30:r23 s64:home64
+REGPARAM sparse unit b5 pc=680c f=8 succ 7 | s0:home0 s1:r10 s2:r28 s3:r27 s4:r26 s5:r25 s6:r24 s8:r19 s9:r18 s10:r8 s11:home11 s12:r4 s13:r9 s14:r17 s15:r16 s16:home16 s17:r14 s30:r23 s64:r5
+REGPARAM sparse unit b6 pc=6818 f=64 succ 7 4 | s0:home0 s1:r10 s2:r28 s3:r27 s4:r26 s5:r25 s6:r24 s8:r19 s9:r18 s10:r8 s11:r7 s12:r6 s13:r5 s14:r17 s15:r16 s16:r15 s17:r14 s30:r23 s64:home64
+REGPARAM sparse unit b7 pc=682c f=64 succ 8 6 | s0:home0 s1:r10 s2:r28 s3:r27 s4:r26 s5:r25 s6:r24 s8:r19 s9:r18 s10:r8 s11:r7 s12:home12 s13:r9 s14:r17 s15:r16 s16:r15 s17:r14 s30:r23 s64:r5
+REGPARAM sparse unit b8 pc=6840 f=64 succ 9 | s0:home0 s1:r10 s2:r28 s3:r27 s4:r26 s5:r25 s6:r24 s8:r19 s9:r18 s10:r8 s11:r7 s12:r6 s13:r5 s14:home14 s15:home15 s16:r15 s17:home17 s30:r23 s64:r16
+REGPARAM sparse unit b9 pc=6850 f=512 succ 10 9 | s0:home0 s1:r18 s2:r17 s3:r16 s4:r15 s5:r25 s6:r14 s8:r19 s9:r28 s10:r27 s11:r26 s12:r24 s13:r11 s14:r7 s15:r6 s16:r5 s17:r9 s30:r23 s64:r8
+REGPARAM sparse unit b10 pc=6868 f=64 succ 6 | s0:home0 s1:r10 s2:r28 s3:r27 s4:r26 s5:r25 s6:r24 s8:r19 s9:r18 s10:r8 s11:r7 s12:r6 s13:r5 s14:r17 s15:r16 s16:r15 s17:r14 s30:r23 s64:r4
+REGPARAM sparse unit b11 pc=686c f=1 succ -1 | s0:home0 s1:r15 s2:r28 s3:r27 s4:r26 s5:r25 s6:r24 s8:r19 s9:r18 s10:r10 s11:r9 s12:r8 s13:r7 s14:r17 s15:r16 s16:r6 s17:r14 s30:r23 s64:r4
+REGALLOC sparse unit hottest_back_edge_copies=0
+REGALLOC sparse unit join                 weighted=3117 spilled=0 spill_bytes=0  entry mem-mem=0 reg-mem=22 reg-reg=0  forward mem-mem=0 reg-mem=71 reg-reg=61  back mem-mem=0 reg-mem=3 reg-reg=6
+REGEDGE sparse unit join 6->7 f=64: s11:r6->r7 s12:r6->home12 s13:r5->r9 s32:v9->home32 s64:r9->r5
+REGEDGE sparse unit join 7->8 f=64: s14:r17->home14 s15:r16->home15 s17:r14->home17 s64:r9->r16
+REGEDGE sparse unit join 7->6 f=64: s64:r9->home64
+REGEDGE sparse unit join 8->9 f=64: s1:r10->r18 s2:r28->r17 s3:r27->r16 s4:r26->r15 s6:r24->r14 s9:r18->r28 s10:r8->r27 s11:r7->r26 s12:r6->r24 s13:r5->r11 s14:r9->r7 s15:r4->r6 s16:r15->r5 s17:r14->r9 s64:r16->r8 s65:r20->r10 s66:r11->r20
+REGEDGE sparse unit join 9->10 f=64: s1:r18->r10 s2:r17->r28 s3:r16->r27 s4:r15->r26 s6:r14->r24 s9:r28->r18 s10:r27->r8 s11:r26->r7 s12:r24->r6 s13:r11->r5 s14:r7->r17 s15:r6->r16 s16:r5->r15 s17:r9->r14 s64:r8->r4 s65:r10->r20 s66:r20->r11
+REGEDGE sparse unit join 9->9 f=512:
+REGEDGE sparse unit join 10->6 f=64: s64:r4->home64
+REGPARAM sparse unit join b0 pc=67e0 f=1 succ 1 | s0:home0 s1:home1 s2:home2 s3:home3 s4:home4 s5:home5 s6:home6 s8:home8 s9:home9 s10:home10 s11:home11 s12:home12 s13:home13 s14:home14 s15:home15 s16:home16 s17:home17 s30:home30 s64:home64
+REGPARAM sparse unit join b1 pc=67e0 f=1 succ 2 11 | s0:home0 s1:r28 s2:r27 s3:r26 s4:r25 s5:r24 s6:r19 s8:r18 s9:r17 s10:r16 s11:r15 s12:r14 s13:r10 s14:r9 s15:r8 s16:r7 s17:r6 s30:r23 s64:home64
+REGPARAM sparse unit join b2 pc=67e8 f=1 succ 3 11 | s0:home0 s1:r28 s2:r27 s3:r26 s4:r25 s5:r24 s6:r19 s8:r18 s9:r17 s10:r16 s11:r15 s12:r14 s13:r10 s14:r9 s15:r8 s16:r7 s17:r6 s30:r23 s64:home64
+REGPARAM sparse unit join b3 pc=67f0 f=1 succ 5 | s0:r18 s1:r28 s2:r27 s3:r26 s4:r25 s5:r24 s6:r19 s8:r8 s9:r17 s10:r16 s11:r15 s12:r14 s13:r10 s14:r9 s15:r4 s16:r7 s17:r6 s30:r23 s64:r5
+REGPARAM sparse unit join b4 pc=6800 f=8 succ 5 11 | s0:home0 s1:r15 s2:r28 s3:r27 s4:r26 s5:r25 s6:r24 s8:r19 s9:r18 s10:r10 s11:r9 s12:r8 s13:r7 s14:r17 s15:r16 s16:r6 s17:r14 s30:r23 s64:home64
+REGPARAM sparse unit join b5 pc=680c f=8 succ 7 | s0:home0 s1:r10 s2:r28 s3:r27 s4:r26 s5:r25 s6:r24 s8:r19 s9:r18 s10:r8 s11:home11 s12:r4 s13:r9 s14:r17 s15:r16 s16:home16 s17:r14 s30:r23 s64:r5
+REGPARAM sparse unit join b6 pc=6818 f=64 succ 7 4 | s0:home0 s1:r10 s2:r28 s3:r27 s4:r26 s5:r25 s6:r24 s8:r19 s9:r18 s10:r8 s11:r7 s12:r6 s13:r5 s14:r17 s15:r16 s16:r15 s17:r14 s30:r23 s64:home64
+REGPARAM sparse unit join b7 pc=682c f=64 succ 8 6 | s0:home0 s1:r10 s2:r28 s3:r27 s4:r26 s5:r25 s6:r24 s8:r19 s9:r18 s10:r8 s11:r7 s12:home12 s13:r9 s14:r17 s15:r16 s16:r15 s17:r14 s30:r23 s64:r5
+REGPARAM sparse unit join b8 pc=6840 f=64 succ 9 | s0:home0 s1:r10 s2:r28 s3:r27 s4:r26 s5:r25 s6:r24 s8:r19 s9:r18 s10:r8 s11:r7 s12:r6 s13:r5 s14:home14 s15:home15 s16:r15 s17:home17 s30:r23 s64:r16
+REGPARAM sparse unit join b9 pc=6850 f=512 succ 10 9 | s0:home0 s1:r18 s2:r17 s3:r16 s4:r15 s5:r25 s6:r14 s8:r19 s9:r28 s10:r27 s11:r26 s12:r24 s13:r11 s14:r7 s15:r6 s16:r5 s17:r9 s30:r23 s64:r8
+REGPARAM sparse unit join b10 pc=6868 f=64 succ 6 | s0:home0 s1:r10 s2:r28 s3:r27 s4:r26 s5:r25 s6:r24 s8:r19 s9:r18 s10:r8 s11:r7 s12:r6 s13:r5 s14:r17 s15:r16 s16:r15 s17:r14 s30:r23 s64:r4
+REGPARAM sparse unit join b11 pc=686c f=1 succ -1 | s0:home0 s1:home1 s2:home2 s3:home3 s4:home4 s5:home5 s6:home6 s8:home8 s9:home9 s10:home10 s11:home11 s12:home12 s13:home13 s14:home14 s15:home15 s16:home16 s17:home17 s30:r23 s64:r4
+REGALLOC sparse unit join hottest_back_edge_copies=0
+REGALLOC sparse unit cold                 weighted=2891 spilled=0 spill_bytes=0  entry mem-mem=0 reg-mem=21 reg-reg=0  forward mem-mem=0 reg-mem=18 reg-reg=56  back mem-mem=0 reg-mem=3 reg-reg=14
+REGEDGE sparse unit cold 6->7 f=64: s1:r15->r20 s2:r14->r19 s3:r19->r9 s8:r16->r24 s11:r25->r8 s12:r25->home12 s13:r24->r6 s14:r6->r16 s15:r5->r15 s16:r20->r5 s17:r8->r14 s32:v9->home32 s65:r11->r25 s66:r9->r11
+REGEDGE sparse unit cold 7->8 f=64: s1:r20->r15 s2:r19->r14 s3:r9->r19 s8:r24->r16 s11:r8->r27 s12:r7->r25 s13:r4->r24 s14:r16->home14 s15:r15->home15 s16:r5->r4 s17:r14->home17 s65:r25->r11 s66:r11->r9
+REGEDGE sparse unit cold 7->6 f=64: s1:r20->r15 s2:r19->r14 s3:r9->r19 s8:r24->r16 s11:r8->r27 s12:r7->r25 s13:r4->r24 s14:r16->r6 s15:r15->r5 s16:r5->r4 s17:r14->r8 s64:r10->home64 s65:r25->r11 s66:r11->r9
+REGEDGE sparse unit cold 8->9 f=64:
+REGEDGE sparse unit cold 9->10 f=64:
+REGEDGE sparse unit cold 9->9 f=512:
+REGEDGE sparse unit cold 10->6 f=64: s64:r10->home64
+REGPARAM sparse unit cold b0 pc=67e0 f=1 succ 1 | s0:home0 s1:home1 s2:home2 s3:home3 s4:home4 s5:home5 s6:home6 s8:home8 s9:home9 s10:home10 s11:home11 s12:home12 s13:home13 s14:home14 s15:home15 s16:home16 s17:home17 s30:home30 s64:home64
+REGPARAM sparse unit cold b1 pc=67e0 f=1 succ 2 11 | s0:home0 s1:r15 s2:r14 s3:r19 s4:r28 s5:r23 s6:r17 s8:r16 s9:r18 s10:r26 s11:r10 s12:r25 s13:r24 s14:r6 s15:r5 s16:r20 s17:r8 s30:home30 s64:home64
+REGPARAM sparse unit cold b2 pc=67e8 f=1 succ 3 11 | s0:r27 s1:r15 s2:r14 s3:r19 s4:r28 s5:r23 s6:r17 s8:r16 s9:r18 s10:r26 s11:r10 s12:r25 s13:r24 s14:r6 s15:r5 s16:r20 s17:r8 s30:home30 s64:home64
+REGPARAM sparse unit cold b3 pc=67f0 f=1 succ 5 | s0:r26 s1:r20 s2:r19 s3:r9 s4:r28 s5:r23 s6:r17 s8:r16 s9:r4 s10:r18 s11:r14 s12:r10 s13:r24 s14:r7 s15:r15 s16:r6 s17:r8 s30:home30 s64:r5
+REGPARAM sparse unit cold b4 pc=6800 f=8 succ 5 11 | s0:home0 s1:r15 s2:r14 s3:r19 s4:r28 s5:r23 s6:r17 s8:r16 s9:r18 s10:r26 s11:r10 s12:r25 s13:r24 s14:r6 s15:r5 s16:r20 s17:r8 s30:home30 s64:home64
+REGPARAM sparse unit cold b5 pc=680c f=8 succ 7 | s0:home0 s1:r20 s2:r19 s3:r9 s4:r28 s5:r23 s6:r17 s8:r24 s9:r18 s10:r26 s11:home11 s12:r7 s13:r6 s14:r16 s15:r15 s16:home16 s17:r14 s30:home30 s64:r4
+REGPARAM sparse unit cold b6 pc=6818 f=64 succ 7 4 | s0:home0 s1:r15 s2:r14 s3:r19 s4:r28 s5:r23 s6:r17 s8:r16 s9:r18 s10:r26 s11:r27 s12:r25 s13:r24 s14:r6 s15:r5 s16:r4 s17:r8 s30:home30 s64:home64
+REGPARAM sparse unit cold b7 pc=682c f=64 succ 8 6 | s0:home0 s1:r20 s2:r19 s3:r9 s4:r28 s5:r23 s6:r17 s8:r24 s9:r18 s10:r26 s11:r8 s12:home12 s13:r6 s14:r16 s15:r15 s16:r5 s17:r14 s30:home30 s64:r10
+REGPARAM sparse unit cold b8 pc=6840 f=64 succ 9 | s0:home0 s1:r15 s2:r14 s3:r19 s4:r28 s5:r23 s6:r17 s8:r16 s9:r18 s10:r26 s11:r27 s12:r25 s13:r24 s14:home14 s15:home15 s16:r4 s17:home17 s30:home30 s64:r10
+REGPARAM sparse unit cold b9 pc=6850 f=512 succ 10 9 | s0:home0 s1:r15 s2:r14 s3:r19 s4:r28 s5:r23 s6:r17 s8:r16 s9:r18 s10:r26 s11:r27 s12:r25 s13:r24 s14:r6 s15:r5 s16:r4 s17:r8 s30:home30 s64:r10
+REGPARAM sparse unit cold b10 pc=6868 f=64 succ 6 | s0:home0 s1:r15 s2:r14 s3:r19 s4:r28 s5:r23 s6:r17 s8:r16 s9:r18 s10:r26 s11:r27 s12:r25 s13:r24 s14:r6 s15:r5 s16:r4 s17:r8 s30:home30 s64:r10
+REGPARAM sparse unit cold b11 pc=686c f=1 succ -1 | s0:home0 s1:r15 s2:r14 s3:r19 s4:r28 s5:r23 s6:r17 s8:r16 s9:r18 s10:r26 s11:r10 s12:r25 s13:r24 s14:r6 s15:r5 s16:r20 s17:r8 s30:r7 s64:r4
+REGALLOC sparse unit cold hottest_back_edge_copies=0
+REGALLOC sparse unit both                 weighted=3141 spilled=0 spill_bytes=0  entry mem-mem=0 reg-mem=21 reg-reg=0  forward mem-mem=0 reg-mem=75 reg-reg=52  back mem-mem=0 reg-mem=3 reg-reg=15
+REGEDGE sparse unit both 6->7 f=64: s1:r15->r16 s2:r14->r15 s3:r19->r9 s5:r11->r14 s8:r16->r24 s11:r25->r8 s12:r25->home12 s13:r24->r6 s14:r6->r23 s15:r5->r20 s16:r20->r5 s17:r8->r19 s32:v9->home32 s65:r23->r25 s66:r9->r11
+REGEDGE sparse unit both 7->8 f=64: s1:r16->r15 s2:r15->r14 s3:r9->r19 s5:r14->r11 s8:r24->r16 s11:r8->r27 s12:r7->r25 s13:r4->r24 s14:r23->home14 s15:r20->home15 s16:r5->r4 s17:r19->home17 s65:r25->r23 s66:r11->r9
+REGEDGE sparse unit both 7->6 f=64: s1:r16->r15 s2:r15->r14 s3:r9->r19 s5:r14->r11 s8:r24->r16 s11:r8->r27 s12:r7->r25 s13:r4->r24 s14:r23->r6 s15:r20->r5 s16:r5->r4 s17:r19->r8 s64:r10->home64 s65:r25->r23 s66:r11->r9
+REGEDGE sparse unit both 8->9 f=64:
+REGEDGE sparse unit both 9->10 f=64:
+REGEDGE sparse unit both 9->9 f=512:
+REGEDGE sparse unit both 10->6 f=64: s64:r10->home64
+REGPARAM sparse unit both b0 pc=67e0 f=1 succ 1 | s0:home0 s1:home1 s2:home2 s3:home3 s4:home4 s5:home5 s6:home6 s8:home8 s9:home9 s10:home10 s11:home11 s12:home12 s13:home13 s14:home14 s15:home15 s16:home16 s17:home17 s30:home30 s64:home64
+REGPARAM sparse unit both b1 pc=67e0 f=1 succ 2 11 | s0:home0 s1:r27 s2:r26 s3:r16 s4:r28 s5:r15 s6:r17 s8:r25 s9:r24 s10:r18 s11:r11 s12:r10 s13:r20 s14:r8 s15:r7 s16:r6 s17:r5 s30:home30 s64:home64
+REGPARAM sparse unit both b2 pc=67e8 f=1 succ 3 11 | s0:r19 s1:r27 s2:r26 s3:r16 s4:r28 s5:r15 s6:r17 s8:r25 s9:r24 s10:r18 s11:r11 s12:r10 s13:r20 s14:r8 s15:r7 s16:r6 s17:r5 s30:home30 s64:home64
+REGPARAM sparse unit both b3 pc=67f0 f=1 succ 5 | s0:r19 s1:r16 s2:r15 s3:r9 s4:r28 s5:r14 s6:r17 s8:r25 s9:r24 s10:r18 s11:r11 s12:r10 s13:r20 s14:r8 s15:r7 s16:r6 s17:r5 s30:home30 s64:r27
+REGPARAM sparse unit both b4 pc=6800 f=8 succ 5 11 | s0:home0 s1:r15 s2:r14 s3:r19 s4:r28 s5:r11 s6:r17 s8:r16 s9:r18 s10:r26 s11:r10 s12:r25 s13:r24 s14:r6 s15:r5 s16:r20 s17:r8 s30:home30 s64:home64
+REGPARAM sparse unit both b5 pc=680c f=8 succ 7 | s0:home0 s1:r16 s2:r15 s3:r9 s4:r28 s5:r14 s6:r17 s8:r24 s9:r18 s10:r26 s11:home11 s12:r10 s13:r6 s14:r23 s15:r20 s16:home16 s17:r19 s30:home30 s64:r4
+REGPARAM sparse unit both b6 pc=6818 f=64 succ 7 4 | s0:home0 s1:r15 s2:r14 s3:r19 s4:r28 s5:r11 s6:r17 s8:r16 s9:r18 s10:r26 s11:r27 s12:r25 s13:r24 s14:r6 s15:r5 s16:r4 s17:r8 s30:home30 s64:home64
+REGPARAM sparse unit both b7 pc=682c f=64 succ 8 6 | s0:home0 s1:r16 s2:r15 s3:r9 s4:r28 s5:r14 s6:r17 s8:r24 s9:r18 s10:r26 s11:r8 s12:home12 s13:r6 s14:r23 s15:r20 s16:r5 s17:r19 s30:home30 s64:r10
+REGPARAM sparse unit both b8 pc=6840 f=64 succ 9 | s0:home0 s1:r15 s2:r14 s3:r19 s4:r28 s5:r11 s6:r17 s8:r16 s9:r18 s10:r26 s11:r27 s12:r25 s13:r24 s14:home14 s15:home15 s16:r4 s17:home17 s30:home30 s64:r10
+REGPARAM sparse unit both b9 pc=6850 f=512 succ 10 9 | s0:home0 s1:r15 s2:r14 s3:r19 s4:r28 s5:r11 s6:r17 s8:r16 s9:r18 s10:r26 s11:r27 s12:r25 s13:r24 s14:r6 s15:r5 s16:r4 s17:r8 s30:home30 s64:r10
+REGPARAM sparse unit both b10 pc=6868 f=64 succ 6 | s0:home0 s1:r15 s2:r14 s3:r19 s4:r28 s5:r11 s6:r17 s8:r16 s9:r18 s10:r26 s11:r27 s12:r25 s13:r24 s14:r6 s15:r5 s16:r4 s17:r8 s30:home30 s64:r10
+REGPARAM sparse unit both b11 pc=686c f=1 succ -1 | s0:home0 s1:home1 s2:home2 s3:home3 s4:home4 s5:home5 s6:home6 s8:home8 s9:home9 s10:home10 s11:home11 s12:home12 s13:home13 s14:home14 s15:home15 s16:home16 s17:home17 s30:r5 s64:r4
+REGALLOC sparse unit both hottest_back_edge_copies=0
