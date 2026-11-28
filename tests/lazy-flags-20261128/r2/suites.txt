@@ -1,0 +1,11 @@
+test binary 60f9eebe
+suite default: [  PASSED  ] 1 test.
+[  PASSED  ] 4486 tests.
+suite production: [  PASSED  ] 1 test.
+[  PASSED  ] 4486 tests.
+suite lazy: [  PASSED  ] 1 test.
+[  PASSED  ] 4486 tests.
+suite lazy-stub: [  PASSED  ] 1 test.
+[  PASSED  ] 4486 tests.
+suite lazy-lean: [  PASSED  ] 1 test.
+[  PASSED  ] 4486 tests.

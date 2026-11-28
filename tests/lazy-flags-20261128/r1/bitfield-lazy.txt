@@ -1,0 +1,96 @@
+hot region 0x57e0+52: 551 samples, 380 bytes
+    0       0  addi.d	$sp, $sp, -32
+    0       4  ld.d	$t2, $s8, 0
+    0       8  ld.d	$a5, $s8, 64
+    0       c  ld.d	$a2, $s8, 72
+    0      10  ld.d	$a7, $s8, 80
+    0      14  ld.d	$a1, $s8, 88
+    0      18  ld.d	$t3, $s8, 240
+    1      1c  srli.d	$a0, $a1, 13
+   21      20  bstrpick.d	$a0, $a0, 50, 0
+    0      24  srli.d	$a3, $a1, 40
+   30      28  bstrpick.d	$a3, $a3, 23, 0
+    0      2c  add.d	$a1, $a1, $a2
+   22      30  addi.d	$a2, $a2, 1
+    0      34  bstrpick.d	$a0, $a0, 9, 0
+   33      38  slli.d	$a0, $a0, 22
+    0      3c  lu12i.w	$t1, 1023
+   23      40  ori	$t1, $t1, 4095
+    0      44  lu32i.d	$t1, -1
+   23      48  and	$a4, $a7, $t1
+    0      4c  or	$a4, $a0, $a4
+   25      50  bstrpick.d	$a0, $a3, 7, 0
+    0      54  add.d	$a5, $a5, $a0
+   30      58  revb.d	$a0, $a1
+    0      5c  xor	$a1, $a4, $a0
+   42      60  sub.d	$a6, $t2, $a2
+    0      64  sltui	$a6, $a6, 1
+   47      68  xori	$a6, $a6, 1
+    0      6c  bne	$a6, $zero, 148 <_binary__tmp_tmp3j98p7u1_code_bin_start+0x100>
+    0      70  ori	$zero, $zero, 0
+    0      74  xor	$a6, $a5, $a0
+    0      78  move	$s7, $t3
+    0      7c  x86sub.d	$t2, $a2
+    0      80  armmfflag	$t0, 57
+    0      84  bstrpick.d	$t0, $t0, 31, 28
+    0      88  xori	$t0, $t0, 2
+    0      8c  st.h	$t0, $s8, 248
+    0      90  st.d	$a6, $s8, 0
+    0      94  st.d	$a5, $s8, 64
+    0      98  st.d	$a2, $s8, 72
+    0      9c  st.d	$a1, $s8, 88
+    0      a0  st.d	$a0, $s8, 96
+    0      a4  st.d	$a4, $s8, 104
+    0      a8  st.d	$a3, $s8, 112
+    0      ac  addi.d	$sp, $sp, 32
+    0      b0  ld.bu	$t0, $s8, 864
+    0      b4  addi.d	$t1, $zero, 2
+    0      b8  beq	$t0, $t1, 52 <_binary__tmp_tmp3j98p7u1_code_bin_start+0xec>
+    0      bc  ori	$zero, $zero, 0
+    0      c0  lu12i.w	$t0, 8704
+    0      c4  ori	$t0, $t0, 0
+    0      c8  lu32i.d	$t0, 32753
+    0      cc  lu52i.d	$t0, $t0, 0
+    0      d0  bstrpick.d	$t1, $s7, 47, 24
+    0      d4  alsl.d	$t0, $t1, $t0, 3
+    0      d8  ld.d	$t0, $t0, 0
+    0      dc  bstrpick.d	$t1, $s7, 23, 0
+    0      e0  alsl.d	$t0, $t1, $t0, 3
+    0      e4  ld.d	$t0, $t0, 0
+    0      e8  jr	$t0
+    0      ec  lu12i.w	$t0, -151759
+    0      f0  ori	$t0, $t0, 1056
+    0      f4  lu32i.d	$t0, 32767
+    0      f8  lu52i.d	$t0, $t0, 0
+    0      fc  jr	$t0
+   55     100  ld.bu	$t0, $s8, 864
+    0     104  addi.d	$t1, $zero, 2
+   34     108  beq	$t0, $t1, 44 <_binary__tmp_tmp3j98p7u1_code_bin_start+0x134>
+    0     10c  ori	$zero, $zero, 0
+   37     110  x86sub.d	$t2, $a2
+    0     114  armmfflag	$t0, 57
+   28     118  bstrpick.d	$t0, $t0, 31, 28
+    0     11c  xori	$t0, $t0, 2
+   43     120  st.h	$t0, $s8, 248
+    0     124  st.d	$a0, $s8, 96
+   20     128  st.d	$a4, $s8, 104
+    0     12c  st.d	$a3, $s8, 112
+   37     130  b	-276 <_binary__tmp_tmp3j98p7u1_code_bin_start+0x1c>
+    0     134  x86sub.d	$t2, $a2
+    0     138  armmfflag	$t0, 57
+    0     13c  bstrpick.d	$t0, $t0, 31, 28
+    0     140  xori	$t0, $t0, 2
+    0     144  st.h	$t0, $s8, 248
+    0     148  st.d	$a5, $s8, 64
+    0     14c  st.d	$a2, $s8, 72
+    0     150  st.d	$a1, $s8, 88
+    0     154  st.d	$a0, $s8, 96
+    0     158  st.d	$a4, $s8, 104
+    0     15c  st.d	$a3, $s8, 112
+    0     160  addi.d	$s7, $s7, 0
+    0     164  addi.d	$sp, $sp, 32
+    0     168  lu12i.w	$t0, -151759
+    0     16c  ori	$t0, $t0, 1056
+    0     170  lu32i.d	$t0, 32767
+    0     174  lu52i.d	$t0, $t0, 0
+    0     178  jr	$t0

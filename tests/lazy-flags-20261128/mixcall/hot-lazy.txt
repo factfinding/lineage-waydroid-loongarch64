@@ -1,0 +1,153 @@
+total samples 1411, in generated code 1366
+== aot unit 0x5ec0+72: 920 samples, 768 bytes
+          80  st.d         $a4, $s8, 152
+          84  addi.d       $a0, $zero, 0
+          88  st.d         $a1, $s8, 232
+          8c  st.d         $a1, $s8, 264
+   103    90  addi.d       $a1, $s7, 40
+          94  st.d         $a0, $s8, 8
+          98  st.d         $a0, $s8, 160
+          9c  st.d         $a1, $s8, 240
+   114    a0  st.h         $a6, $s8, 248
+          a4  addi.d       $s7, $s7, 904
+          a8  addi.d       $sp, $sp, 32
+          ac  ld.bu        $t0, $s8, 864
+          b0  addi.d       $t1, $zero, 2
+          b4  beq          $t0, $t1, 24
+   108    b8  ori          $zero, $zero, 0
+          bc  pcalau12i    $t0, 10
+     1    c0  ld.d         $t0, $t0, 1848
+          c4  ld.d         $t0, $t0, 0
+          c8  jr           $t0
+          cc  pcalau12i    $t0, 10
+          d0  ld.d         $t0, $t0, 1856
+          d4  jr           $t0
+    94    d8  addi.d       $a0, $a0, 1
+          dc  sub.d        $a2, $a1, $a0
+    84    e0  sltui        $a2, $a2, 1
+     2    e4  xori         $a2, $a2, 1
+     2    e8  bne          $a2, $zero, 332
+          ec  ori          $zero, $zero, 0
+          f0  x86sub.d     $a1, $a0
+          f4  armmfflag    $t0, 57
+          f8  bstrpick.d   $t0, $t0, 31, 28
+          fc  xori         $t0, $t0, 2
+         100  st.d         $t0, $sp, 16
+         104  ld.d         $a3, $s8, 264
+         108  ld.d         $a5, $sp, 16
+         10c  addi.d       $a2, $a3, 16
+         110  bstrpick.d   $t0, $a2, 55, 0
+         114  ld.d         $a4, $t0, 0
+         118  addi.d       $a2, $a2, 8
+         11c  bstrpick.d   $t0, $a2, 55, 0
+         120  ld.d         $a2, $t0, 0
+         124  bstrpick.d   $t0, $a3, 55, 0
+         128  ld.d         $a1, $t0, 0
+         12c  addi.d       $a0, $a3, 8
+         130  bstrpick.d   $t0, $a0, 55, 0
+         134  ld.d         $a0, $t0, 0
+         138  addi.d       $a3, $a3, 32
+         13c  move         $s7, $a0
+         140  st.d         $a2, $s8, 152
+         144  st.d         $a4, $s8, 160
+         148  st.d         $a1, $s8, 232
+         14c  st.d         $a0, $s8, 240
+         150  st.d         $a3, $s8, 264
+         154  st.h         $a5, $s8, 248
+         158  addi.d       $sp, $sp, 32
+         15c  ld.bu        $t0, $s8, 864
+         160  addi.d       $t1, $zero, 2
+         164  beq          $t0, $t1, 44
+         168  ori          $zero, $zero, 0
+         16c  pcalau12i    $t0, 9
+         170  ld.d         $t0, $t0, 1864
+         174  bstrpick.d   $t1, $s7, 47, 24
+         178  alsl.d       $t0, $t1, $t0, 3
+         17c  ld.d         $t0, $t0, 0
+         180  bstrpick.d   $t1, $s7, 23, 0
+         184  alsl.d       $t0, $t1, $t0, 3
+         188  ld.d         $t0, $t0, 0
+         18c  jr           $t0
+         190  pcalau12i    $t0, 9
+         194  ld.d         $t0, $t0, 1872
+         198  jr           $t0
+         19c  move         $s7, $a7
+         1a0  addi.d       $t0, $zero, 1
+         1a4  st.d         $t0, $s8, 0
+         1a8  st.d         $a3, $s8, 152
+         1ac  st.d         $a2, $s8, 232
+         1b0  st.d         $a0, $s8, 264
+         1b4  st.h         $a1, $s8, 248
+         1b8  addi.d       $sp, $sp, 32
+         1bc  ld.bu        $t0, $s8, 864
+         1c0  addi.d       $t1, $zero, 2
+         1c4  beq          $t0, $t1, 44
+         1c8  ori          $zero, $zero, 0
+         1cc  pcalau12i    $t0, 9
+         1d0  ld.d         $t0, $t0, 1880
+         1d4  bstrpick.d   $t1, $s7, 47, 24
+         1d8  alsl.d       $t0, $t1, $t0, 3
+         1dc  ld.d         $t0, $t0, 0
+         1e0  bstrpick.d   $t1, $s7, 23, 0
+         1e4  alsl.d       $t0, $t1, $t0, 3
+         1e8  ld.d         $t0, $t0, 0
+         1ec  jr           $t0
+         1f0  pcalau12i    $t0, 9
+         1f4  ld.d         $t0, $t0, 1888
+         1f8  jr           $t0
+     1   1fc  addi.d       $s7, $s7, -40
+   107   200  addi.d       $sp, $sp, -32
+         204  ld.d         $a1, $s8, 152
+         208  ld.d         $a0, $s8, 160
+         20c  b            -308
+         210  addi.d       $t0, $zero, 1
+         214  x86sub.d     $a4, $t0
+         218  armmfflag    $t0, 57
+         21c  bstrpick.d   $t0, $t0, 31, 28
+         220  xori         $t0, $t0, 2
+         224  st.d         $t0, $sp, 16
+         228  st.d         $a4, $s8, 0
+         22c  ld.d         $a1, $sp, 16
+         230  b            -148
+   101   234  ld.bu        $t0, $s8, 864
+         238  addi.d       $t1, $zero, 2
+         23c  beq          $t0, $t1, 40
+    99   240  ori          $zero, $zero, 0
+         244  x86sub.d     $a1, $a0
+     1   248  armmfflag    $t0, 57
+     1   24c  bstrpick.d   $t0, $t0, 31, 28
+         250  xori         $t0, $t0, 2
+         254  st.d         $t0, $sp, 16
+   101   258  st.d         $a1, $s8, 152
+         25c  ld.d         $a6, $sp, 16
+     1   260  b            -464
+         264  x86sub.d     $a1, $a0
+         268  armmfflag    $t0, 57
+         26c  bstrpick.d   $t0, $t0, 31, 28
+         270  xori         $t0, $t0, 2
+== aot unit 0x6248+12: 446 samples, 100 bytes
+   117     0  ld.d         $a1, $s8, 0
+     1     4  ld.d         $a3, $s8, 8
+           8  ld.d         $a2, $s8, 240
+           c  slli.d       $a0, $a1, 1
+          10  add.d        $a0, $a1, $a0
+          14  add.d        $a1, $a0, $a3
+   105    18  move         $s7, $a2
+     1    1c  st.d         $a1, $s8, 0
+     1    20  st.d         $a0, $s8, 64
+          24  ld.bu        $t0, $s8, 864
+          28  addi.d       $t1, $zero, 2
+          2c  beq          $t0, $t1, 44
+   105    30  ori          $zero, $zero, 0
+          34  pcalau12i    $t0, 7
+          38  ld.d         $t0, $t0, -1704
+          3c  bstrpick.d   $t1, $s7, 47, 24
+     1    40  alsl.d       $t0, $t1, $t0, 3
+          44  ld.d         $t0, $t0, 0
+   114    48  bstrpick.d   $t1, $s7, 23, 0
+          4c  alsl.d       $t0, $t1, $t0, 3
+     1    50  ld.d         $t0, $t0, 0
+          54  jr           $t0
+          58  pcalau12i    $t0, 7
+          5c  ld.d         $t0, $t0, -1696
+          60  jr           $t0

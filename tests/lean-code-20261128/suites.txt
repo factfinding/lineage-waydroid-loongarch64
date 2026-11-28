@@ -1,0 +1,12 @@
+suite default: [  PASSED  ] 1 test.
+[  PASSED  ] 4478 tests.
+suite production: [  PASSED  ] 1 test.
+[  PASSED  ] 4478 tests.
+suite compact: [  PASSED  ] 1 test.
+[  PASSED  ] 4478 tests.
+suite narrow: [  PASSED  ] 1 test.
+[  PASSED  ] 4478 tests.
+suite direct: [  PASSED  ] 1 test.
+[  PASSED  ] 4478 tests.
+suite all: [  PASSED  ] 1 test.
+[  PASSED  ] 4478 tests.

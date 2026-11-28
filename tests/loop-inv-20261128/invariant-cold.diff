@@ -1,0 +1,367 @@
+diff --git a/lite_translator/arm64_to_loongarch64/unified_native.cc b/lite_translator/arm64_to_loongarch64/unified_native.cc
+index 0b485c8f..a504755f 100644
+--- a/lite_translator/arm64_to_loongarch64/unified_native.cc
++++ b/lite_translator/arm64_to_loongarch64/unified_native.cc
+@@ -5627,7 +5627,9 @@ std::tuple<bool, GuestAddr> TryUnifiedNative(GuestAddr start,
+       .home_values = p.enable_home_values,
+       .home_residency = p.enable_home_residency,
+       .call_return_frequency = p.enable_call_return_frequency,
+-      .trivial_parameters = p.enable_trivial_parameters};
++      .trivial_parameters = p.enable_trivial_parameters,
++      .invariant_parameters = p.enable_invariant_parameters,
++      .cold_home_values = p.enable_cold_home_values};
+   if (machine)
+     for (const auto& block : machine->blocks)
+       for (const auto& instruction : block)
+diff --git a/lite_translator/include/berberis/lite_translator/lite_codegen_options.h b/lite_translator/include/berberis/lite_translator/lite_codegen_options.h
+index 5f12bcd9..438ad900 100644
+--- a/lite_translator/include/berberis/lite_translator/lite_codegen_options.h
++++ b/lite_translator/include/berberis/lite_translator/lite_codegen_options.h
+@@ -89,6 +89,8 @@ inline constexpr auto kLiteCodegenOptions2 = std::to_array<bool LiteTranslatePar
+     &LiteTranslateParams::enable_call_return_frequency,
+     &LiteTranslateParams::enable_forward_exit_no_poll,
+     &LiteTranslateParams::enable_trivial_parameters,
++    &LiteTranslateParams::enable_invariant_parameters,
++    &LiteTranslateParams::enable_cold_home_values,
+ });
+ static_assert(kLiteCodegenOptions2.size() <= 64);
+ }  // namespace berberis
+diff --git a/lite_translator/include/berberis/lite_translator/lite_translate_region.h b/lite_translator/include/berberis/lite_translator/lite_translate_region.h
+index 2c12c911..b1a616cc 100644
+--- a/lite_translator/include/berberis/lite_translator/lite_translate_region.h
++++ b/lite_translator/include/berberis/lite_translator/lite_translate_region.h
+@@ -252,6 +252,15 @@ struct LiteTranslateParams {
+   // block entered by one edge share their arguments' locations
+   // (NativeAllocationOptions::trivial_parameters).
+   bool enable_trivial_parameters = false;
++  // berberis.invariant_parameters (second-tier allocation): a parameter equal
++  // to one value on every edge into its block, apart from itself (a loop
++  // invariant at its loop header), shares that value's location like a
++  // trivial parameter (NativeAllocationOptions::invariant_parameters).
++  bool enable_invariant_parameters = false;
++  // berberis.cold_home_values (second-tier allocation): with home_values, a
++  // value equal to its home that passes a loop and is read only outside loops
++  // stays in its home (NativeAllocationOptions::cold_home_values).
++  bool enable_cold_home_values = false;
+   // Not serialized. Receives the [begin, end) guest ranges that were inlined;
+   // the caller publishes them as code dependencies of the translation, so
+   // invalidating them also invalidates it. Set only on the foreground JIT
+diff --git a/optimizing_translator/include/berberis/optimizing_translator/native_allocation.h b/optimizing_translator/include/berberis/optimizing_translator/native_allocation.h
+index 7b10b87b..b122d6f3 100644
+--- a/optimizing_translator/include/berberis/optimizing_translator/native_allocation.h
++++ b/optimizing_translator/include/berberis/optimizing_translator/native_allocation.h
+@@ -76,6 +76,15 @@ struct NativeAllocationOptions {
+   // both edges. Merged ahead of the other copies instead, the larger groups
+   // made the tests refuse the copies of hotter back edges (sor).
+   bool trivial_parameters = false;
++  // Like trivial_parameters, for every parameter that Braun et al.'s trivial
++  // phi test finds equal to one value: its incoming edges pass that value or
++  // the parameter itself, also through other such parameters (a loop
++  // invariant at its loop's header).
++  bool invariant_parameters = false;
++  // With home_values: a chain of forwarding parameters that all equal their
++  // slot's home stays in the home when it passes a loop and leaves for a
++  // computation only outside loops (estimated frequency 1), or never.
++  bool cold_home_values = false;
+   // With scalable: candidates up to which interference is a bit matrix
+   // (2 MiB at 4096); a larger region keeps sorted adjacency vectors.
+   uint32_t matrix_limit = 4096;
+diff --git a/optimizing_translator/native_allocation.cc b/optimizing_translator/native_allocation.cc
+index 42e4e119..ffbcd529 100644
+--- a/optimizing_translator/native_allocation.cc
++++ b/optimizing_translator/native_allocation.cc
+@@ -189,7 +189,7 @@ std::optional<NativeAllocation> AllocateNative(const Region& r,
+   // the FP control and status words have special lowerings, and the exclusive
+   // monitor is rarely live.
+   std::vector<bool> resident(count);
+-  if (options.home_residency) {
++  if (options.home_residency || options.cold_home_values) {
+     const auto freq =
+         frequency.empty() ? EstimateBlockFrequencies(r, options.call_return_frequency) : frequency;
+     const auto homes = HomeSlots(r);
+@@ -227,6 +227,12 @@ std::optional<NativeAllocation> AllocateNative(const Region& r,
+     // another value enters the chain, loads where the chain's value leaves it
+     // for a candidate), each at its block's estimated frequency.
+     std::vector<uint64_t> gain(count), cost(count);
++    // cold_home_values, per chain: whether every member equals the slot's
++    // home, its hottest block, and the hottest edge where it leaves for a
++    // candidate (an edge runs as often as the colder of its blocks).
++    const bool cold = options.cold_home_values && options.home_values;
++    std::vector<bool> home_chain(cold ? count : 0, true);
++    std::vector<unsigned> hottest(cold ? count : 0), used_at(cold ? count : 0);
+     std::vector<bool> entered(r.blocks.size());
+     for (unsigned e = 0; e < r.entry_count; ++e) entered[r.blocks[e].successors[0].target] = true;
+     for (unsigned bi = r.entry_count; bi < r.blocks.size(); ++bi) {
+@@ -241,8 +247,14 @@ std::optional<NativeAllocation> AllocateNative(const Region& r,
+           if (homes[p] != int(s) || !options.home_values) gain[root] += uint64_t(exits) * freq[bi];
+           if (entered[bi]) gain[root] += freq[bi];
+           for (const auto& e : b.successors)
+-            if (e.target != kInvalid && e.arguments[s] == p && !forwarding(e.target, s))
++            if (e.target != kInvalid && e.arguments[s] == p && !forwarding(e.target, s)) {
+               cost[root] += freq[bi];
++              if (cold) used_at[root] = std::max(used_at[root], std::min(freq[bi], freq[e.target]));
++            }
++          if (cold) {
++            home_chain[root] = home_chain[root] && homes[p] == int(s);
++            hottest[root] = std::max(hottest[root], freq[bi]);
++          }
+         }
+         for (const auto& e : b.successors) {
+           if (e.target == kInvalid || !forwarding(e.target, s)) continue;
+@@ -257,7 +269,12 @@ std::optional<NativeAllocation> AllocateNative(const Region& r,
+       for (unsigned s = 0; s < kNzcvSlot; ++s)
+         if (forwarding(bi, s)) {
+           const auto root = find(r.blocks[bi].parameters[s]);
+-          resident[r.blocks[bi].parameters[s]] = gain[root] > cost[root];
++          bool home = options.home_residency && gain[root] > cost[root];
++          // A home value used only outside loops (LR read by the RET of a
++          // function unit) costs one load there; in a register it holds one
++          // through every loop it passes.
++          if (cold && home_chain[root] && hottest[root] > 1 && used_at[root] <= 1) home = true;
++          resident[r.blocks[bi].parameters[s]] = home;
+         }
+   }
+   // Dying-operand reuse inside a block, weighted like a forward edge copy of
+@@ -656,7 +673,54 @@ std::optional<NativeAllocation> AllocateNative(const Region& r,
+   // trivial_parameters (NativeAllocationOptions): these copies keep their
+   // place in the order but skip the conservative tests.
+   std::vector<std::pair<ValueId, ValueId>> trivial;
+-  if (options.trivial_parameters) {
++  if (options.invariant_parameters) {
++    // invariant_parameters: classes of equal values, as union-find.
++    std::vector<std::vector<const Edge*>> into(r.blocks.size());
++    for (const auto& b : r.blocks)
++      for (const auto& e : b.successors)
++        if (e.target != kInvalid) into[e.target].push_back(&e);
++    std::vector<ValueId> same(count);
++    std::iota(same.begin(), same.end(), 0);
++    auto find = [&](ValueId v) {
++      while (same[v] != v) {
++        same[v] = same[same[v]];
++        v = same[v];
++      }
++      return v;
++    };
++    for (bool changed = true; changed;) {
++      changed = false;
++      for (unsigned t = 0; t < r.blocks.size(); ++t)
++        for (unsigned s = 0; s < kStateSlots && !into[t].empty(); ++s) {
++          const auto p = find(r.blocks[t].parameters[s]);
++          ValueId only = kInvalid;
++          bool one = true;
++          for (const Edge* e : into[t]) {
++            const auto a = find(e->arguments[s]);
++            if (a == p) continue;
++            if (only == kInvalid) {
++              only = a;
++            } else if (a != only) {
++              one = false;
++              break;
++            }
++          }
++          if (one && only != kInvalid) {
++            same[p] = only;
++            changed = true;
++          }
++        }
++    }
++    for (const auto& b : r.blocks)
++      for (const auto& e : b.successors)
++        if (e.target != kInvalid)
++          for (unsigned s = 0; s < kStateSlots; ++s) {
++            const auto a = e.arguments[s], z = r.blocks[e.target].parameters[s];
++            if (a != z && candidate[a] && candidate[z] && find(a) == find(z))
++              trivial.push_back(std::minmax(a, z));
++          }
++    std::sort(trivial.begin(), trivial.end());
++  } else if (options.trivial_parameters) {
+     std::vector<unsigned> incoming(r.blocks.size());
+     for (const auto& b : r.blocks)
+       for (const auto& e : b.successors)
+diff --git a/runtime/arm64/aot/mapped_aot_test.cc b/runtime/arm64/aot/mapped_aot_test.cc
+index 7fe1a8fc..99fc7890 100644
+--- a/runtime/arm64/aot/mapped_aot_test.cc
++++ b/runtime/arm64/aot/mapped_aot_test.cc
+@@ -74,6 +74,8 @@ class MappedAotTest : public ::testing::Test {
+     params_.enable_call_return_frequency = getenv("BERBERIS_TEST_CALL_RETURN_FREQUENCY") != nullptr;
+     params_.enable_forward_exit_no_poll = getenv("BERBERIS_TEST_FORWARD_EXIT_NO_POLL") != nullptr;
+     params_.enable_trivial_parameters = getenv("BERBERIS_TEST_TRIVIAL_PARAMETERS") != nullptr;
++    params_.enable_invariant_parameters = getenv("BERBERIS_TEST_INVARIANT_PARAMETERS") != nullptr;
++    params_.enable_cold_home_values = getenv("BERBERIS_TEST_COLD_HOME_VALUES") != nullptr;
+     if (const char* shared = getenv("BERBERIS_TEST_SHARED_FP_HELPERS")) {
+       params_.enable_shared_fp_helpers = strcmp(shared, "0") != 0;
+       params_.enable_fp_helper_cost_model = false;
+@@ -1810,6 +1812,8 @@ TEST(AotCrossExecTest, Child) {
+   params.enable_call_return_frequency = getenv("BERBERIS_TEST_CALL_RETURN_FREQUENCY") != nullptr;
+   params.enable_forward_exit_no_poll = getenv("BERBERIS_TEST_FORWARD_EXIT_NO_POLL") != nullptr;
+   params.enable_trivial_parameters = getenv("BERBERIS_TEST_TRIVIAL_PARAMETERS") != nullptr;
++  params.enable_invariant_parameters = getenv("BERBERIS_TEST_INVARIANT_PARAMETERS") != nullptr;
++  params.enable_cold_home_values = getenv("BERBERIS_TEST_COLD_HOME_VALUES") != nullptr;
+   if (const char* shared = getenv("BERBERIS_TEST_SHARED_FP_HELPERS")) {
+     params.enable_shared_fp_helpers = strcmp(shared, "0") != 0;
+     params.enable_fp_helper_cost_model = false;
+diff --git a/runtime/arm64/aot/source.cc b/runtime/arm64/aot/source.cc
+index 6ab4de13..3aac5bd6 100644
+--- a/runtime/arm64/aot/source.cc
++++ b/runtime/arm64/aot/source.cc
+@@ -144,6 +144,10 @@ LiteTranslateParams SystemCompileParams() {
+       enabled("BERBERIS_CALL_RETURN_FREQUENCY", "berberis.call_return_frequency", false);
+   p.enable_trivial_parameters =
+       enabled("BERBERIS_TRIVIAL_PARAMETERS", "berberis.trivial_parameters", false);
++  p.enable_invariant_parameters =
++      enabled("BERBERIS_INVARIANT_PARAMETERS", "berberis.invariant_parameters", false);
++  p.enable_cold_home_values =
++      enabled("BERBERIS_COLD_HOME_VALUES", "berberis.cold_home_values", false);
+   {
+     ConfigStr config("BERBERIS_FAST_ESTIMATE", "berberis.fast_estimate");
+     const char* value = config.get();
+diff --git a/runtime/arm64/register_allocation_loongarch64_test.cc b/runtime/arm64/register_allocation_loongarch64_test.cc
+index f361e38a..31eb9c9a 100644
+--- a/runtime/arm64/register_allocation_loongarch64_test.cc
++++ b/runtime/arm64/register_allocation_loongarch64_test.cc
+@@ -714,6 +714,100 @@ TEST(RegisterAllocationQuality, TrivialParametersKeepTheirArgumentsLocations) {
+   }
+ }
+ 
++// Prototype comparison (2026-11-28): the production switches, then with
++// invariant_parameters, cold_home_values and both.
++TEST(RegisterAllocationQuality, PrototypeLoopInvariants) {
++  struct Kernel {
++    const char* name;
++    std::span<const uint32_t> words;
++    uint64_t pc;
++    std::span<const uint64_t> entries;
++  };
++  static const uint64_t kLzmaEntries[]{0x124bc};
++  // SparseCompRow_matmult of the vector and scalar builds (0x6840): FMUL and
++  // FADD instead of FMADD.
++  static const uint32_t kSparseVector[] = {
++      0x710004df, 0x5400046b, 0x7100041f, 0x5400042b, 0xb9400069, 0x2a1f03e8, 0x2a0003ea,
++      0x14000004, 0x11000508, 0x6b06011f, 0x54000340, 0xaa1f03eb, 0x2a0903f0, 0x14000006,
++      0xeb0a019f, 0xfc2b7820, 0x2a0d03f0, 0xaa0c03eb, 0x54fffec0, 0x9100056c, 0x2f00e400,
++      0xb86c786d, 0x6b0d021f, 0x54fffeea, 0x93407db1, 0x8b30c88e, 0x8b30cc4f, 0xcb30c230,
++      0xb88045d1, 0xf1000610, 0xfc4085e2, 0xfc7178a1, 0x1e620821, 0x1e612800, 0x54ffff41,
++      0x17ffffeb, 0xd65f03c0,
++  };
++  // Block-local memory accesses of the plan, at block frequency: inputs read
++  // from spill slots or homes, outputs stored to spill slots.
++  auto accesses = [](const opt::Region& r, const opt::NativeAllocation& plan) {
++    const auto frequency = opt::EstimateBlockFrequencies(r);
++    auto memory = [&](opt::ValueId v) {
++      return v != opt::kInvalid && plan.locations[v] && InMemory(*plan.locations[v]);
++    };
++    uint64_t cost = 0;
++    for (unsigned bi = 0; bi < r.blocks.size(); ++bi) {
++      const auto& b = r.blocks[bi];
++      for (const auto& n : b.nodes) {
++        for (auto v : opt::Inputs(n)) cost += memory(v) * frequency[bi];
++        if (n.output != opt::kInvalid && plan.locations[n.output] &&
++            plan.locations[n.output]->kind == LocationKind::kSpill)
++          cost += frequency[bi];
++      }
++      for (auto v : {b.condition, b.dynamic_target, b.runtime_operand})
++        cost += memory(v) * frequency[bi];
++    }
++    return cost;
++  };
++  const Kernel kernels[] = {
++      {"lu", kLuFactor, 0x6504, {}},
++      {"fft", kFft, 0x608c, {}},
++      {"fft-accumulate", kFftAccumulate, 0x5470, {}},
++      {"sor", kSor, 0x6710, {}},
++      {"montecarlo", kMonteCarlo, 0x6ae4, {}},
++      {"sparse-unit", kSparse, 0x67e0, {}},
++      {"sparse-jit", std::span(kSparse).first(std::size(kSparse) - 1), 0x67e0, {}},
++      {"sparse-v-unit", kSparseVector, 0x6840, {}},
++      {"sparse-v-jit", std::span(kSparseVector).first(std::size(kSparseVector) - 1), 0x6840, {}},
++      {"lzma-skip", kLzmaSkip, 0x122e0, kLzmaEntries},
++  };
++  for (const auto& kernel : kernels) {
++    auto built = opt::BuildArm64Region(kernel.words, kernel.pc, 256, {}, kernel.entries);
++    ASSERT_TRUE(built.region) << kernel.name;
++    opt::Region region = *built.region;
++    std::string error;
++    ASSERT_TRUE(opt::SinkPureNodes(region, &error)) << error;
++    for (unsigned variant = 0; variant < 4; ++variant) {
++      const opt::NativeAllocationOptions options{.coalesce_spill_slots = true,
++                                                 .loop_frequency = true,
++                                                 .george_coalescing = true,
++                                                 .home_values = true,
++                                                 .home_residency = true,
++                                                 .call_return_frequency = true,
++                                                 .trivial_parameters = true,
++                                                 .invariant_parameters = (variant & 1) != 0,
++                                                 .cold_home_values = (variant & 2) != 0};
++      auto plan = opt::AllocateNative(region, kGprsWithS, kVectors, options);
++      ASSERT_TRUE(plan) << kernel.name << " " << variant;
++      for (unsigned snap = 0; snap < region.snapshots.size(); ++snap)
++        EXPECT_TRUE(
++            opt::LowerRecovery(region, snap, plan->locations, 1, 0, 4, {32, 32, plan->spill_bytes}))
++            << kernel.name << " " << variant << " snapshot " << snap;
++      static const char* kVariant[] = {"prod", "inv", "cold", "inv+cold"};
++      char label[64];
++      snprintf(label, sizeof(label), "%s %s", kernel.name, kVariant[variant]);
++      ExpectSameAllocation(region, kGprsWithS, kVectors, options, label);
++      const auto copies = CountEdgeCopies(region, *plan);
++      const uint64_t memory = accesses(region, *plan);
++      printf("REGPROTO %-24s weighted=%llu accesses=%llu total=%llu spilled=%u spill_bytes=%u\n",
++             label,
++             static_cast<unsigned long long>(copies.weighted),
++             static_cast<unsigned long long>(memory),
++             static_cast<unsigned long long>(copies.weighted + memory),
++             copies.spilled,
++             copies.spill_bytes);
++      Print(label, copies);
++      PrintHotEdges(label, region, *plan);
++    }
++  }
++}
++
+ TEST(RegisterAllocationQuality, SwitchesDisabledByDefaultAndKeyedSeparately) {
+   LiteTranslateParams p;
+   EXPECT_FALSE(p.enable_spill_slot_coalescing);
+diff --git a/runtime/arm64/translator_loongarch64.cc b/runtime/arm64/translator_loongarch64.cc
+index 39c48d84..912703e0 100644
+--- a/runtime/arm64/translator_loongarch64.cc
++++ b/runtime/arm64/translator_loongarch64.cc
+@@ -129,6 +129,8 @@ bool g_home_values_enabled = false;
+ bool g_home_residency_enabled = false;
+ bool g_call_return_frequency_enabled = false;
+ bool g_trivial_parameters_enabled = false;
++bool g_invariant_parameters_enabled = false;
++bool g_cold_home_values_enabled = false;
+ bool g_forward_exit_no_poll_enabled = false;
+ bool g_fast_estimate = false;
+ bool g_memory_ir_enabled = true;
+@@ -593,6 +595,9 @@ void UpdateIntegerIRMode() {
+   g_forward_exit_no_poll_enabled =
+       on("BERBERIS_FORWARD_EXIT_NO_POLL", "berberis.forward_exit_no_poll");
+   g_trivial_parameters_enabled = on("BERBERIS_TRIVIAL_PARAMETERS", "berberis.trivial_parameters");
++  g_invariant_parameters_enabled =
++      on("BERBERIS_INVARIANT_PARAMETERS", "berberis.invariant_parameters");
++  g_cold_home_values_enabled = on("BERBERIS_COLD_HOME_VALUES", "berberis.cold_home_values");
+   // berberis.short_dispatch: install-time only, so not part of the codegen key.
+   MachineCode::EnableShortDispatch(on("BERBERIS_SHORT_DISPATCH", "berberis.short_dispatch"));
+   // berberis.fast_estimate: inexact like fz_ignore and fast_nan, with the same
+@@ -694,6 +699,8 @@ LiteTranslateParams OptimizedCodegenParams() {
+   params.enable_home_residency = g_home_residency_enabled;
+   params.enable_call_return_frequency = g_call_return_frequency_enabled;
+   params.enable_trivial_parameters = g_trivial_parameters_enabled;
++  params.enable_invariant_parameters = g_invariant_parameters_enabled;
++  params.enable_cold_home_values = g_cold_home_values_enabled;
+   params.enable_forward_exit_no_poll = g_forward_exit_no_poll_enabled;
+   params.enable_fast_estimate = g_fast_estimate;
+   params.enable_memory_ir = g_memory_ir_enabled;
+diff --git a/runtime/arm64/unified_native_test.cc b/runtime/arm64/unified_native_test.cc
+index 019a54e6..f9f7a78f 100644
+--- a/runtime/arm64/unified_native_test.cc
++++ b/runtime/arm64/unified_native_test.cc
+@@ -94,6 +94,8 @@ void Compile(const std::vector<uint32_t>& words,
+   p.enable_call_return_frequency = getenv("BERBERIS_TEST_CALL_RETURN_FREQUENCY") != nullptr;
+   p.enable_forward_exit_no_poll = getenv("BERBERIS_TEST_FORWARD_EXIT_NO_POLL") != nullptr;
+   p.enable_trivial_parameters = getenv("BERBERIS_TEST_TRIVIAL_PARAMETERS") != nullptr;
++  p.enable_invariant_parameters = getenv("BERBERIS_TEST_INVARIANT_PARAMETERS") != nullptr;
++  p.enable_cold_home_values = getenv("BERBERIS_TEST_COLD_HOME_VALUES") != nullptr;
+   p.allow_dispatch = false;
+   p.enable_integer_ir = true;
+   p.enable_unified_native = true;

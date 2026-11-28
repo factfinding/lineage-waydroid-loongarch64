@@ -1,0 +1,458 @@
+diff --git a/assembler/include/berberis/assembler/loongarch64.h b/assembler/include/berberis/assembler/loongarch64.h
+index ad7d8c70..e7706c24 100644
+--- a/assembler/include/berberis/assembler/loongarch64.h
++++ b/assembler/include/berberis/assembler/loongarch64.h
+@@ -345,6 +345,24 @@ class Assembler : public AssemblerBase {
+   void Vst(SimdRegister vd, Register rj, int32_t imm12) {
+     Emit32(0x2c40'0000 | (EncodeSigned(imm12, 12) << 10) | EncodeRj(rj) | EncodeVd(vd));
+   }
++  // Scalar FP accesses of the low 32 or 64 bits of a vector register (FLD.D
++  // leaves its upper 64 bits unspecified).
++  void FldD(SimdRegister fd, Register rj, int32_t imm12) {
++    Emit32(0x2b80'0000 | (EncodeSigned(imm12, 12) << 10) | EncodeRj(rj) | EncodeVd(fd));
++  }
++  void FstD(SimdRegister fd, Register rj, int32_t imm12) {
++    Emit32(0x2bc0'0000 | (EncodeSigned(imm12, 12) << 10) | EncodeRj(rj) | EncodeVd(fd));
++  }
++  void FstS(SimdRegister fd, Register rj, int32_t imm12) {
++    Emit32(0x2b40'0000 | (EncodeSigned(imm12, 12) << 10) | EncodeRj(rj) | EncodeVd(fd));
++  }
++  // Stores doubleword `lane` of vd at rj + offset (a multiple of 8).
++  void VstelmD(SimdRegister vd, Register rj, int32_t offset, uint32_t lane) {
++    CHECK_EQ(offset % 8, 0);
++    CHECK_LT(lane, 2u);
++    Emit32(0x3110'0000 | (lane << 18) | (EncodeSigned(offset / 8, 8) << 10) | EncodeRj(rj) |
++           EncodeVd(vd));
++  }
+   void VfclassS(SimdRegister vd, SimdRegister vj) {
+     Emit32(0x729cd400 | EncodeVj(vj) | EncodeVd(vd));
+   }
+@@ -1501,6 +1519,13 @@ class Assembler : public AssemblerBase {
+   void Move(Register rd, Register rj) { Or(rd, rj, zero); }
+   void Ret() { Jirl(zero, ra, 0); }
+ 
++  // Forward conditional branches reserve a second word for relaxation. With
++  // this off, Finalize leaves a branch that does not reach its target
++  // unpatched and out_of_range() returns true: the caller must discard the
++  // code and emit it again with slots.
++  void set_relaxation_slots(bool enable) { relaxation_slots_ = enable; }
++  [[nodiscard]] bool out_of_range() const { return out_of_range_; }
++
+   void Finalize() {
+     for (const Fixup& fixup : fixups_) {
+       CHECK(fixup.label->IsBound());
+@@ -1510,6 +1535,10 @@ class Assembler : public AssemblerBase {
+       int32_t offset = static_cast<int32_t>(offset64);
+       if (fixup.kind != FixupKind::kOffset26 &&
+           !FitsBranchOffset(offset, fixup.kind == FixupKind::kOffset16 ? 16 : 21)) {
++        if (!fixup.slot) {
++          out_of_range_ = true;
++          continue;
++        }
+         // The second word was reserved when the forward branch was emitted.
+         // Relax in place: neither labels nor recovery/relocation PCs move.
+         auto* branch = AddrAs<uint32_t>(fixup.pc);
+@@ -1546,6 +1575,7 @@ class Assembler : public AssemblerBase {
+     const Label* label;
+     uint32_t pc;
+     FixupKind kind;
++    bool slot = false;  // Followed by a reserved word.
+   };
+ 
+   static uint32_t EncodeRd(Register rd) { return rd.num_; }
+@@ -1629,14 +1659,18 @@ class Assembler : public AssemblerBase {
+     }
+     AddFixup(label, kind);
+     Emit32(opcode);
++    if (!relaxation_slots_) return;
+     // Forward targets have unknown distance. Keep a slot for a long B so
+     // finalization cannot invalidate published offsets or recovery points.
++    fixups_.back().slot = true;
+     Ori(zero, zero, 0);
+   }
+ 
+   void AddFixup(const Label& label, FixupKind kind) { fixups_.push_back({&label, pc(), kind}); }
+ 
+   ArenaVector<Fixup> fixups_;
++  bool relaxation_slots_ = true;
++  bool out_of_range_ = false;
+ 
+   DISALLOW_COPY_AND_ASSIGN(Assembler);
+ };
+diff --git a/assembler/include/berberis/assembler/machine_code.h b/assembler/include/berberis/assembler/machine_code.h
+index bcad89ae..02c030d7 100644
+--- a/assembler/include/berberis/assembler/machine_code.h
++++ b/assembler/include/berberis/assembler/machine_code.h
+@@ -132,6 +132,26 @@ class MachineCode {
+ 
+   Arena* arena() { return &arena_; }
+ 
++  // What an emitter has added since mark() can be discarded with Rewind().
++  struct Mark {
++    uint32_t code, relocations, references, slot_loads, entries;
++  };
++  [[nodiscard]] Mark mark() const {
++    return {uint32_t(code_.size()),
++            uint32_t(relocations_.size()),
++            uint32_t(code_references_.size()),
++            uint32_t(dispatch_slot_loads_.size()),
++            uint32_t(entry_points_.size())};
++  }
++  void Rewind(const Mark& mark) {
++    code_.erase(code_.begin() + mark.code, code_.end());
++    relocations_.erase(relocations_.begin() + mark.relocations, relocations_.end());
++    code_references_.erase(code_references_.begin() + mark.references, code_references_.end());
++    dispatch_slot_loads_.erase(dispatch_slot_loads_.begin() + mark.slot_loads,
++                               dispatch_slot_loads_.end());
++    entry_points_.erase(entry_points_.begin() + mark.entries, entry_points_.end());
++  }
++
+   // TODO(eaeltsin): this will include const pool size when supported.
+   [[nodiscard]] uint32_t install_size() const { return code_.size(); }
+ 
+diff --git a/assembler/loongarch64_test.cc b/assembler/loongarch64_test.cc
+index 98771bc0..4e9d0115 100644
+--- a/assembler/loongarch64_test.cc
++++ b/assembler/loongarch64_test.cc
+@@ -676,6 +676,39 @@ TEST(LoongArch64AssemblerTest, RelaxesConditionalLabelsWithoutMovingCode) {
+   }
+ }
+ 
++// Without relaxation slots a forward branch is one word; one that does not
++// reach its target is reported, and Rewind discards the code.
++TEST(LoongArch64AssemblerTest, CompactConditionalLabelsReportOutOfRange) {
++  for (unsigned form = 0; form < 2; ++form) {
++    const unsigned width = form == 0 ? 16 : 21;
++    const int limit = 1 << (width + 1);
++    for (int distance : {8, limit - 4, limit}) {
++      SCOPED_TRACE(testing::Message() << "form=" << form << " distance=" << distance);
++      MachineCode code;
++      code.Add(uint32_t{0x03400000});
++      const auto mark = code.mark();
++      Assembler as(&code);
++      as.set_relaxation_slots(false);
++      auto* target = as.MakeLabel();
++      const unsigned pc = as.pc();
++      if (form == 0)
++        as.Bne(Assembler::t0, Assembler::t1, *target);
++      else
++        as.Bnez(Assembler::t0, *target);
++      EXPECT_EQ(as.pc(), pc + 4);
++      while (as.pc() < pc + static_cast<unsigned>(distance))
++        as.Ori(Assembler::zero, Assembler::zero, 0);
++      as.Bind(target);
++      as.Finalize();
++      const bool far = distance >= limit;
++      EXPECT_EQ(as.out_of_range(), far);
++      if (!far) EXPECT_EQ(BranchDistance(*code.AddrAs<const uint32_t>(pc), width), distance);
++      code.Rewind(mark);
++      EXPECT_EQ(code.install_size(), 4u);
++    }
++  }
++}
++
+ TEST(LoongArch64AssemblerTest, EncodesVectorLogical) {
+   MachineCode code;
+   Assembler assembler(&code);
+@@ -856,6 +889,23 @@ TEST(LoongArch64AssemblerTest, EncodesStoreConditionalQuadword) {
+   EXPECT_EQ(*code.AddrAs<const uint32_t>(0), kExpected);
+ }
+ 
++TEST(LoongArch64AssemblerTest, EncodesScalarFpMemoryAccesses) {
++  MachineCode code;
++  Assembler assembler(&code);
++  assembler.FldD(Assembler::vr1, Assembler::t0, 0);
++  assembler.FstD(Assembler::vr1, Assembler::t0, 8);
++  assembler.FstS(Assembler::vr1, Assembler::t0, -4);
++  assembler.VstelmD(Assembler::vr1, Assembler::t0, 8, 1);
++  assembler.VstelmD(Assembler::vr1, Assembler::t0, 0, 0);
++  assembler.VstelmD(Assembler::vr2, Assembler::t1, -8, 1);
++  // GNU as 2.47 (AOSC OS, 2026-11-28).
++  constexpr uint32_t kExpected[] = {
++      0x2b800181, 0x2bc02181, 0x2b7ff181, 0x31140581, 0x31100181, 0x3117fda2};
++  ASSERT_EQ(code.install_size(), sizeof(kExpected));
++  for (size_t i = 0; i < std::size(kExpected); ++i)
++    EXPECT_EQ(*code.AddrAs<const uint32_t>(4 * i), kExpected[i]) << i;
++}
++
+ TEST(LoongArch64AssemblerTest, EncodesLsxFloatingPointInstructions) {
+   MachineCode code;
+   Assembler assembler(&code);
+diff --git a/lite_translator/arm64_to_loongarch64/unified_native.cc b/lite_translator/arm64_to_loongarch64/unified_native.cc
+index 0b485c8f..784bfbd0 100644
+--- a/lite_translator/arm64_to_loongarch64/unified_native.cc
++++ b/lite_translator/arm64_to_loongarch64/unified_native.cc
+@@ -671,6 +671,7 @@ class Emitter {
+         costs_(p.diagnostics, code, r.source_begin),
+         frame_(FrameBytes(r, plan)) {
+     const unsigned long hwcap = p.target_hwcap ? *p.target_hwcap : getauxval(AT_HWCAP);
++    as_.set_relaxation_slots(!p.enable_compact_branches);
+     cache_fp_pair_ = HasRepeatedFpPair(r);
+     if (p.enable_fp_class_analysis && HasFloatingPoint(r)) {
+       // Avoid a whole-region dataflow pass for integer-only code and ordinary
+@@ -712,7 +713,9 @@ class Emitter {
+     data_recovery_ = p.enable_data_recovery;
+     if (data_recovery_) EnableDataRecovery();
+   }
+-  void Run() {
++  // False when, with compact_branches, a forward conditional branch does not
++  // reach its target: the caller rewinds the code and emits it again.
++  [[nodiscard]] bool Run() {
+     for (unsigned i = 0; i < region_.blocks.size(); ++i) labels_.push_back(as_.MakeLabel());
+     EmitPrologue();
+     costs_.Area(CodeArea::kBody);
+@@ -723,7 +726,7 @@ class Emitter {
+     CHECK_EQ(region_.blocks[0].successors[0].target, first);
+     Transfer(Locations(region_.blocks[0].successors[0].arguments), first);
+     EmitBlocks();
+-    EmitColdPaths();
++    return EmitColdPaths();
+   }
+ 
+  private:
+@@ -844,7 +847,7 @@ class Emitter {
+         EdgeExit(block, block.successors[0], block.successors[0].target == b + 1);
+     }
+   }
+-  void EmitColdPaths() {
++  [[nodiscard]] bool EmitColdPaths() {
+     // Keep normal fallthrough contiguous. Side edges retain their own parallel
+     // copies, while pending-signal materialization is always out of the hot path.
+     costs_.Area(CodeArea::kEntryStub);
+@@ -908,6 +911,7 @@ class Emitter {
+     }
+     EmitFaultPoints();
+     as_.Finalize();
++    if (as_.out_of_range()) return false;
+     costs_.Finish();
+     if (region_.entry_count > 1) {
+       // Each entry covers the rest of the window. Code entered there can also
+@@ -919,6 +923,7 @@ class Emitter {
+                               .host_offset = entry_hosts[e],
+                               .host_size = code_->install_size() - entry_hosts[e]});
+     }
++    return true;
+   }
+ 
+   struct Recovery {
+@@ -1514,11 +1519,33 @@ class Emitter {
+                                  ? VectorPhysical(output->index)
+                                  : A::vr0)
+                           : VectorInput(n.inputs[1], A::vr0);
++    // fp_memory_direct (UAL hosts only, like VLD above): a D load goes into the
++    // vector register itself and clears its upper half; S, D and Q stores
++    // write from it. Each access still faults before writing anything, and Q
++    // stores keep their two recovery points.
++    const bool direct = params_.enable_fp_memory_direct && unaligned_vector_load_;
+     // Use two individually recoverable scalar accesses for Q. The memory
+     // contract, including partial stores across a fault, matches the IR oracle.
+     // A coalesced Q destination is committed only after BOTH accesses finish;
+     // the dedicated scratch vector preserves its pre-access recovery source.
+     for (unsigned offset = 0; offset < n.access_bytes; offset += 8) {
++      const unsigned bytes = std::min(8u, unsigned(n.access_bytes));
++      if (direct && load && n.access_bytes == 8) {
++        RecoveryPoint(n);
++        as_.FldD(vector, A::t0, 0);
++        as_.Vinsgr2vrD(vector, A::zero, 1);
++        continue;
++      }
++      if (direct && !load && (bytes == 4 || bytes == 8)) {
++        RecoveryPoint(n);
++        if (bytes == 4)
++          as_.FstS(vector, A::t0, 0);
++        else if (offset)
++          as_.VstelmD(vector, A::t0, offset, 1);
++        else
++          as_.FstD(vector, A::t0, 0);
++        continue;
++      }
+       if (!load) {
+         if (offset) {
+           as_.VbsrlV(A::vr1, vector, 8);
+@@ -5220,7 +5247,12 @@ class Emitter {
+       }
+     }
+     if (output) {
+-      if (n.width == 32) as_.BstrpickD(dst, dst, 31, 0);
++      // narrow_results: NZCV and Booleans are below 2^32 already.
++      const bool narrow =
++          params_.enable_narrow_results &&
++          (n.op == Op::kAddFlags || n.op == Op::kSubFlags || n.op == Op::kLogicalFlags ||
++           n.op == Op::kCondition || n.op == Op::kEqual || n.op == Op::kUlt);
++      if (n.width == 32 && !narrow) as_.BstrpickD(dst, dst, 31, 0);
+       if (output->kind == LocationKind::kSpill) as_.StD(dst, A::sp, output->index);
+     }
+     if (n.op == Op::kWriteFpcr && eager_fp_environment_) {
+@@ -5689,7 +5721,18 @@ std::tuple<bool, GuestAddr> TryUnifiedNative(GuestAddr start,
+   }
+   allocate.End();
+   TranslationStageTimer emit(p.metrics ? &p.metrics->emit_ns : nullptr);
+-  Emitter(*built.region, *allocation, code, p, machine ? &*machine : nullptr).Run();
++  const auto mark = code->mark();
++  std::optional<TranslationDiagnostics> diagnostics;
++  if (p.enable_compact_branches && p.diagnostics) diagnostics = *p.diagnostics;
++  if (!Emitter(*built.region, *allocation, code, p, machine ? &*machine : nullptr).Run()) {
++    // compact_branches: a forward branch was out of range without its
++    // relaxation slot (code above 128 KiB). Emit the region again with slots.
++    code->Rewind(mark);
++    if (diagnostics) *p.diagnostics = std::move(*diagnostics);
++    auto slots = p;
++    slots.enable_compact_branches = false;
++    CHECK(Emitter(*built.region, *allocation, code, slots, machine ? &*machine : nullptr).Run());
++  }
+   if (p.metrics) {
+     ++p.metrics->unified_native_regions;
+     p.metrics->unified_native_instructions += words.size();
+diff --git a/lite_translator/include/berberis/lite_translator/lite_codegen_options.h b/lite_translator/include/berberis/lite_translator/lite_codegen_options.h
+index 5f12bcd9..9f403781 100644
+--- a/lite_translator/include/berberis/lite_translator/lite_codegen_options.h
++++ b/lite_translator/include/berberis/lite_translator/lite_codegen_options.h
+@@ -89,6 +89,9 @@ inline constexpr auto kLiteCodegenOptions2 = std::to_array<bool LiteTranslatePar
+     &LiteTranslateParams::enable_call_return_frequency,
+     &LiteTranslateParams::enable_forward_exit_no_poll,
+     &LiteTranslateParams::enable_trivial_parameters,
++    &LiteTranslateParams::enable_compact_branches,
++    &LiteTranslateParams::enable_narrow_results,
++    &LiteTranslateParams::enable_fp_memory_direct,
+ });
+ static_assert(kLiteCodegenOptions2.size() <= 64);
+ }  // namespace berberis
+diff --git a/lite_translator/include/berberis/lite_translator/lite_translate_region.h b/lite_translator/include/berberis/lite_translator/lite_translate_region.h
+index 2c12c911..3f484fed 100644
+--- a/lite_translator/include/berberis/lite_translator/lite_translate_region.h
++++ b/lite_translator/include/berberis/lite_translator/lite_translate_region.h
+@@ -252,6 +252,20 @@ struct LiteTranslateParams {
+   // block entered by one edge share their arguments' locations
+   // (NativeAllocationOptions::trivial_parameters).
+   bool enable_trivial_parameters = false;
++  // berberis.compact_branches: a forward conditional branch of the unified
++  // backend reserves no second word for relaxation (an ori $zero, $zero, 0
++  // after every side exit and forward branch). Code in which a branch then
++  // misses its target is emitted again with the slots.
++  bool enable_compact_branches = false;
++  // berberis.narrow_results: the unified backend does not zero-extend the
++  // 32-bit results of flag, condition and comparison nodes (NZCV, 0 or 1).
++  bool enable_narrow_results = false;
++  // berberis.fp_memory_direct: on hosts with unaligned access (UAL), the
++  // unified backend loads D registers with FLD.D and clears the upper half
++  // with VINSGR2VR.D, and stores S, D and Q registers with FST.S, FST.D and
++  // VSTELM.D, instead of moving each doubleword through a GPR (a GPR-to-vector
++  // move takes 3 cycles on 3A6000, FLD.D plus the clear one less).
++  bool enable_fp_memory_direct = false;
+   // Not serialized. Receives the [begin, end) guest ranges that were inlined;
+   // the caller publishes them as code dependencies of the translation, so
+   // invalidating them also invalidates it. Set only on the foreground JIT
+diff --git a/runtime/arm64/aot/mapped_aot_test.cc b/runtime/arm64/aot/mapped_aot_test.cc
+index 7fe1a8fc..62c46b2b 100644
+--- a/runtime/arm64/aot/mapped_aot_test.cc
++++ b/runtime/arm64/aot/mapped_aot_test.cc
+@@ -74,6 +74,9 @@ class MappedAotTest : public ::testing::Test {
+     params_.enable_call_return_frequency = getenv("BERBERIS_TEST_CALL_RETURN_FREQUENCY") != nullptr;
+     params_.enable_forward_exit_no_poll = getenv("BERBERIS_TEST_FORWARD_EXIT_NO_POLL") != nullptr;
+     params_.enable_trivial_parameters = getenv("BERBERIS_TEST_TRIVIAL_PARAMETERS") != nullptr;
++    params_.enable_compact_branches = getenv("BERBERIS_TEST_COMPACT_BRANCHES") != nullptr;
++    params_.enable_narrow_results = getenv("BERBERIS_TEST_NARROW_RESULTS") != nullptr;
++    params_.enable_fp_memory_direct = getenv("BERBERIS_TEST_FP_MEMORY_DIRECT") != nullptr;
+     if (const char* shared = getenv("BERBERIS_TEST_SHARED_FP_HELPERS")) {
+       params_.enable_shared_fp_helpers = strcmp(shared, "0") != 0;
+       params_.enable_fp_helper_cost_model = false;
+@@ -1810,6 +1813,9 @@ TEST(AotCrossExecTest, Child) {
+   params.enable_call_return_frequency = getenv("BERBERIS_TEST_CALL_RETURN_FREQUENCY") != nullptr;
+   params.enable_forward_exit_no_poll = getenv("BERBERIS_TEST_FORWARD_EXIT_NO_POLL") != nullptr;
+   params.enable_trivial_parameters = getenv("BERBERIS_TEST_TRIVIAL_PARAMETERS") != nullptr;
++  params.enable_compact_branches = getenv("BERBERIS_TEST_COMPACT_BRANCHES") != nullptr;
++  params.enable_narrow_results = getenv("BERBERIS_TEST_NARROW_RESULTS") != nullptr;
++  params.enable_fp_memory_direct = getenv("BERBERIS_TEST_FP_MEMORY_DIRECT") != nullptr;
+   if (const char* shared = getenv("BERBERIS_TEST_SHARED_FP_HELPERS")) {
+     params.enable_shared_fp_helpers = strcmp(shared, "0") != 0;
+     params.enable_fp_helper_cost_model = false;
+diff --git a/runtime/arm64/aot/source.cc b/runtime/arm64/aot/source.cc
+index 6ab4de13..6af33c68 100644
+--- a/runtime/arm64/aot/source.cc
++++ b/runtime/arm64/aot/source.cc
+@@ -144,6 +144,11 @@ LiteTranslateParams SystemCompileParams() {
+       enabled("BERBERIS_CALL_RETURN_FREQUENCY", "berberis.call_return_frequency", false);
+   p.enable_trivial_parameters =
+       enabled("BERBERIS_TRIVIAL_PARAMETERS", "berberis.trivial_parameters", false);
++  p.enable_compact_branches =
++      enabled("BERBERIS_COMPACT_BRANCHES", "berberis.compact_branches", false);
++  p.enable_narrow_results = enabled("BERBERIS_NARROW_RESULTS", "berberis.narrow_results", false);
++  p.enable_fp_memory_direct =
++      enabled("BERBERIS_FP_MEMORY_DIRECT", "berberis.fp_memory_direct", false);
+   {
+     ConfigStr config("BERBERIS_FAST_ESTIMATE", "berberis.fast_estimate");
+     const char* value = config.get();
+diff --git a/runtime/arm64/register_allocation_loongarch64_test.cc b/runtime/arm64/register_allocation_loongarch64_test.cc
+index f361e38a..8e7c0837 100644
+--- a/runtime/arm64/register_allocation_loongarch64_test.cc
++++ b/runtime/arm64/register_allocation_loongarch64_test.cc
+@@ -723,10 +723,17 @@ TEST(RegisterAllocationQuality, SwitchesDisabledByDefaultAndKeyedSeparately) {
+   EXPECT_FALSE(p.enable_sink_pure_nodes);
+   EXPECT_FALSE(p.enable_trivial_parameters);
+   EXPECT_FALSE(opt::NativeAllocationOptions{}.trivial_parameters);
+-  bool trivial_keyed = false;
+-  for (auto option : kLiteCodegenOptions2)
+-    trivial_keyed |= option == &LiteTranslateParams::enable_trivial_parameters;
+-  EXPECT_TRUE(trivial_keyed);
++  EXPECT_FALSE(p.enable_compact_branches);
++  EXPECT_FALSE(p.enable_narrow_results);
++  EXPECT_FALSE(p.enable_fp_memory_direct);
++  for (auto member : {&LiteTranslateParams::enable_trivial_parameters,
++                      &LiteTranslateParams::enable_compact_branches,
++                      &LiteTranslateParams::enable_narrow_results,
++                      &LiteTranslateParams::enable_fp_memory_direct}) {
++    bool keyed = false;
++    for (auto option : kLiteCodegenOptions2) keyed |= option == member;
++    EXPECT_TRUE(keyed);
++  }
+   const std::array<bool LiteTranslateParams::*, 5> switches = {
+       &LiteTranslateParams::enable_spill_slot_coalescing,
+       &LiteTranslateParams::enable_callee_saved_gprs,
+diff --git a/runtime/arm64/translator_loongarch64.cc b/runtime/arm64/translator_loongarch64.cc
+index 39c48d84..220c93d2 100644
+--- a/runtime/arm64/translator_loongarch64.cc
++++ b/runtime/arm64/translator_loongarch64.cc
+@@ -129,6 +129,9 @@ bool g_home_values_enabled = false;
+ bool g_home_residency_enabled = false;
+ bool g_call_return_frequency_enabled = false;
+ bool g_trivial_parameters_enabled = false;
++bool g_compact_branches_enabled = false;
++bool g_narrow_results_enabled = false;
++bool g_fp_memory_direct_enabled = false;
+ bool g_forward_exit_no_poll_enabled = false;
+ bool g_fast_estimate = false;
+ bool g_memory_ir_enabled = true;
+@@ -593,6 +596,9 @@ void UpdateIntegerIRMode() {
+   g_forward_exit_no_poll_enabled =
+       on("BERBERIS_FORWARD_EXIT_NO_POLL", "berberis.forward_exit_no_poll");
+   g_trivial_parameters_enabled = on("BERBERIS_TRIVIAL_PARAMETERS", "berberis.trivial_parameters");
++  g_compact_branches_enabled = on("BERBERIS_COMPACT_BRANCHES", "berberis.compact_branches");
++  g_narrow_results_enabled = on("BERBERIS_NARROW_RESULTS", "berberis.narrow_results");
++  g_fp_memory_direct_enabled = on("BERBERIS_FP_MEMORY_DIRECT", "berberis.fp_memory_direct");
+   // berberis.short_dispatch: install-time only, so not part of the codegen key.
+   MachineCode::EnableShortDispatch(on("BERBERIS_SHORT_DISPATCH", "berberis.short_dispatch"));
+   // berberis.fast_estimate: inexact like fz_ignore and fast_nan, with the same
+@@ -694,6 +700,9 @@ LiteTranslateParams OptimizedCodegenParams() {
+   params.enable_home_residency = g_home_residency_enabled;
+   params.enable_call_return_frequency = g_call_return_frequency_enabled;
+   params.enable_trivial_parameters = g_trivial_parameters_enabled;
++  params.enable_compact_branches = g_compact_branches_enabled;
++  params.enable_narrow_results = g_narrow_results_enabled;
++  params.enable_fp_memory_direct = g_fp_memory_direct_enabled;
+   params.enable_forward_exit_no_poll = g_forward_exit_no_poll_enabled;
+   params.enable_fast_estimate = g_fast_estimate;
+   params.enable_memory_ir = g_memory_ir_enabled;
+diff --git a/runtime/arm64/unified_native_test.cc b/runtime/arm64/unified_native_test.cc
+index 019a54e6..07a8798f 100644
+--- a/runtime/arm64/unified_native_test.cc
++++ b/runtime/arm64/unified_native_test.cc
+@@ -94,6 +94,9 @@ void Compile(const std::vector<uint32_t>& words,
+   p.enable_call_return_frequency = getenv("BERBERIS_TEST_CALL_RETURN_FREQUENCY") != nullptr;
+   p.enable_forward_exit_no_poll = getenv("BERBERIS_TEST_FORWARD_EXIT_NO_POLL") != nullptr;
+   p.enable_trivial_parameters = getenv("BERBERIS_TEST_TRIVIAL_PARAMETERS") != nullptr;
++  p.enable_compact_branches = getenv("BERBERIS_TEST_COMPACT_BRANCHES") != nullptr;
++  p.enable_narrow_results = getenv("BERBERIS_TEST_NARROW_RESULTS") != nullptr;
++  p.enable_fp_memory_direct = getenv("BERBERIS_TEST_FP_MEMORY_DIRECT") != nullptr;
+   p.allow_dispatch = false;
+   p.enable_integer_ir = true;
+   p.enable_unified_native = true;

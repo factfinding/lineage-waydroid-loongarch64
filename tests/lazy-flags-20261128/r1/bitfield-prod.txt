@@ -1,0 +1,86 @@
+hot region 0x57e0+52: 443 samples, 340 bytes
+    0       0  addi.d	$sp, $sp, -32
+    0       4  ld.d	$t3, $s8, 0
+    0       8  ld.d	$a6, $s8, 64
+    0       c  ld.d	$a2, $s8, 72
+    0      10  ld.d	$t2, $s8, 80
+    0      14  ld.d	$a1, $s8, 88
+    0      18  ld.d	$t4, $s8, 240
+    0      1c  srli.d	$a0, $a1, 13
+   65      20  bstrpick.d	$a0, $a0, 50, 0
+    0      24  srli.d	$a3, $a1, 40
+   12      28  bstrpick.d	$a3, $a3, 23, 0
+    0      2c  add.d	$a1, $a1, $a2
+    6      30  addi.d	$a2, $a2, 1
+    0      34  bstrpick.d	$a0, $a0, 9, 0
+   54      38  slli.d	$a0, $a0, 22
+    0      3c  lu12i.w	$t1, 1023
+   22      40  ori	$t1, $t1, 4095
+    0      44  lu32i.d	$t1, -1
+    4      48  and	$a4, $t2, $t1
+    0      4c  or	$a4, $a0, $a4
+   48      50  bstrpick.d	$a0, $a3, 7, 0
+    0      54  add.d	$a6, $a6, $a0
+    8      58  revb.d	$a0, $a1
+    0      5c  x86sub.d	$t3, $a2
+   15      60  armmfflag	$a5, 57
+    0      64  bstrpick.d	$a5, $a5, 31, 28
+   55      68  xori	$a5, $a5, 2
+    0      6c  xor	$a1, $a4, $a0
+   21      70  setarmj	$a7, 1
+    0      74  bne	$a7, $zero, 132 <_binary__tmp_tmpqmgqonw1_code_bin_start+0xf8>
+    0      78  ori	$zero, $zero, 0
+    0      7c  xor	$a7, $a6, $a0
+    0      80  move	$s7, $t4
+    0      84  st.d	$a7, $s8, 0
+    0      88  st.d	$a6, $s8, 64
+    0      8c  st.d	$a2, $s8, 72
+    0      90  st.d	$a1, $s8, 88
+    0      94  st.d	$a0, $s8, 96
+    0      98  st.d	$a4, $s8, 104
+    0      9c  st.d	$a3, $s8, 112
+    0      a0  st.h	$a5, $s8, 248
+    0      a4  addi.d	$sp, $sp, 32
+    0      a8  ld.bu	$t0, $s8, 864
+    0      ac  addi.d	$t1, $zero, 2
+    0      b0  beq	$t0, $t1, 52 <_binary__tmp_tmpqmgqonw1_code_bin_start+0xe4>
+    0      b4  ori	$zero, $zero, 0
+    0      b8  lu12i.w	$t0, -123904
+    0      bc  ori	$t0, $t0, 0
+    0      c0  lu32i.d	$t0, 32752
+    0      c4  lu52i.d	$t0, $t0, 0
+    0      c8  bstrpick.d	$t1, $s7, 47, 24
+    0      cc  alsl.d	$t0, $t1, $t0, 3
+    0      d0  ld.d	$t0, $t0, 0
+    0      d4  bstrpick.d	$t1, $s7, 23, 0
+    0      d8  alsl.d	$t0, $t1, $t0, 3
+    0      dc  ld.d	$t0, $t0, 0
+    0      e0  jr	$t0
+    0      e4  lu12i.w	$t0, -461892
+    0      e8  ori	$t0, $t0, 1056
+    0      ec  lu32i.d	$t0, 32767
+    0      f0  lu52i.d	$t0, $t0, 0
+    0      f4  jr	$t0
+   24      f8  ld.bu	$t0, $s8, 864
+    0      fc  addi.d	$t1, $zero, 2
+   49     100  beq	$t0, $t1, 28 <_binary__tmp_tmpqmgqonw1_code_bin_start+0x11c>
+    0     104  ori	$zero, $zero, 0
+    8     108  st.d	$a0, $s8, 96
+    0     10c  st.d	$a4, $s8, 104
+   12     110  st.d	$a3, $s8, 112
+    0     114  st.h	$a5, $s8, 248
+   40     118  b	-252 <_binary__tmp_tmpqmgqonw1_code_bin_start+0x1c>
+    0     11c  st.d	$a6, $s8, 64
+    0     120  st.d	$a2, $s8, 72
+    0     124  st.d	$a1, $s8, 88
+    0     128  st.d	$a0, $s8, 96
+    0     12c  st.d	$a4, $s8, 104
+    0     130  st.d	$a3, $s8, 112
+    0     134  st.h	$a5, $s8, 248
+    0     138  addi.d	$s7, $s7, 0
+    0     13c  addi.d	$sp, $sp, 32
+    0     140  lu12i.w	$t0, -461892
+    0     144  ori	$t0, $t0, 1056
+    0     148  lu32i.d	$t0, 32767
+    0     14c  lu52i.d	$t0, $t0, 0
+    0     150  jr	$t0

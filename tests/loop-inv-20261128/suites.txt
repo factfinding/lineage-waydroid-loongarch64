@@ -1,0 +1,10 @@
+suite default: [  PASSED  ] 1 test.
+[  PASSED  ] 4479 tests.
+suite production: [  PASSED  ] 1 test.
+[  PASSED  ] 4479 tests.
+suite inv: [  PASSED  ] 1 test.
+[  PASSED  ] 4479 tests.
+suite cold: [  PASSED  ] 1 test.
+[  PASSED  ] 4479 tests.
+suite both: [  PASSED  ] 1 test.
+[  PASSED  ] 4479 tests.

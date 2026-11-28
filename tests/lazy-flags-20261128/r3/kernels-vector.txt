@@ -1,0 +1,21 @@
+bench-vector: rounds=3 base=fj-prod library=95e1d85aa9d86aec
+case                      native s fj-prod x         fa-prod         fj-lazy         fa-lazy          fj-all          fa-all
+fft                         0.1782     4.38     0.973 i1.00     0.969 i0.99     0.951 i0.99     0.887 i0.86     0.855 i0.86
+sor                         0.1354     1.49     1.010 i1.00     1.063 i0.97     1.071 i0.97     1.052 i0.84     1.060 i0.84
+lu                          0.0493     3.94     1.013 i0.98     0.934 i0.95     0.975 i0.96     0.816 i0.84     0.865 i0.85
+sparse                      0.1112     3.49     1.120 i1.07     0.909 i0.97     0.986 i1.03     0.814 i0.84     0.876 i0.91
+montecarlo                  0.0191     5.23     0.969 i1.00     1.027 i1.02     0.981 i1.02     1.000 i0.99     0.962 i0.99
+ControlLoops-flt            0.3223     1.70     1.022 i1.00     0.965 i0.96     0.986 i0.96     0.913 i0.83     0.916 i0.83
+ControlLoops-dbl            0.4240     1.69     1.016 i1.00     0.970 i0.95     0.992 i0.95     0.886 i0.80     0.905 i0.79
+Reductions-flt              0.5749     2.62     0.968 i0.96     0.972 i0.96     0.934 i0.92     0.975 i0.90     0.949 i0.86
+Reductions-dbl              0.5822     2.46     0.985 i0.97     0.976 i0.96     0.957 i0.94     0.961 i0.88     0.925 i0.86
+IndirectAddressing-flt      0.0608     3.15     1.001 i1.00     0.928 i0.95     0.935 i0.95     0.874 i0.88     0.862 i0.88
+IndirectAddressing-dbl      0.0648     2.99     1.010 i1.00     0.974 i0.97     0.980 i0.97     0.878 i0.86     0.858 i0.86
+bullet-fall                 0.2521     3.75     0.986 i0.93     0.940 i0.97     0.934 i0.89     0.925 i0.93     0.912 i0.85
+bullet-ragdolls             0.1530     3.82     1.012 i0.88     0.956 i1.00     0.995 i0.87     0.934 i0.95     0.957 i0.82
+lzma                        0.1346     2.88     0.948 i0.89     0.884 i0.95     0.851 i0.82     0.887 i0.91     0.810 i0.78
+fa-prod  geomean 1.002  min 0.948  max 1.120  cases 14
+fj-lazy  geomean 0.961  min 0.884  max 1.063  cases 14
+fa-lazy  geomean 0.965  min 0.851  max 1.071  cases 14
+fj-all   geomean 0.912  min 0.814  max 1.052  cases 14
+fa-all   geomean 0.906  min 0.810  max 1.060  cases 14
