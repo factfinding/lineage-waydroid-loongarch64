@@ -1,0 +1,4 @@
+suite default: [  FAILED  ] 1 test, listed below:
+[  FAILED  ] CallInliningTest.CallerFollowsRewrittenCallee
+suite leaf: [  PASSED  ] 1 test.
+[  PASSED  ] 4492 tests.

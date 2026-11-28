@@ -1,0 +1,9 @@
+libberberis_arm64.so: 0.1% of all samples
+    0.1%  InterpretBatchImpl
+    0.1%  GetPointer
+AOT units: 81.9% of all samples (guest symbols from libm.so)
+   35.5%  exp                          fp_upper 4%, fpcr_check 3%, move 5%, stack 3%, state 2%, const 10%, other 68%
+   35.0%  sin                          sanitize 13%, state 17%, zext32 13%, const 14%, other 38%
+    5.4%  __kernel_cos                 fp_upper 16%, fpcr_check 21%, poll 4%, state 5%, const 7%, other 46%
+    4.3%  __kernel_sin                 sanitize 6%, fp_upper 25%, fpcr_check 6%, poll 4%, stack 2%, state 5%, other 52%
+    1.7%  powf                         sanitize 3%, poll 21%, move 6%, state 6%, const 3%, other 61%

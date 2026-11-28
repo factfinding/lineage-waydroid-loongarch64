@@ -1,0 +1,18 @@
+# libwhere.py on the libc_memcpy capture of the deployed library 775af043,
+# symbolized on 2026-11-28 with the symbols of that same build (out/ has since
+# been rebuilt, so rerunning libwhere.py now resolves wrong host names).
+libberberis_arm64.so: 23.9% of all samples
+    6.4%  RunHostCallFromGuest
+    4.3%  berberis_entry_WrappedHostCall
+    4.0%  ??
+    3.0%  berberis_GetDispatchAddress
+    2.2%  AllocateIfNecessary
+    1.6%  ReconcileHostFpFlagsBeforeGeneratedCode
+    0.8%  GetInstance
+    0.5%  GetPointer
+    0.5%  SetInsnAddr
+    0.4%  __cxx_atomic_load
+    0.1%  operator[]
+    0.0%  berberis_RunHostCallFromGuest
+libberberis_proxy_libc.so: 5.1% of all samples
+    5.1%  ??

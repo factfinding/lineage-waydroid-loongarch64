@@ -1,0 +1,5 @@
+null strlen=0
+null memcpy-ret-is-dst=1
+null memset-ret-is-null=1
+guest SIGSEGV handler reached
+exit 4

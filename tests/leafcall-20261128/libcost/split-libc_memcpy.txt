@@ -1,0 +1,12 @@
+samples 3686
+   35.6%  (generated code)
+   35.2%  libc.so
+   23.9%  libberberis_arm64.so
+    5.1%  libberberis_proxy_libc.so
+    0.2%  [unknown]
+    0.0%  libinput.so
+generated code by class: flag_set 0%, flag_mat 8%, poll 31%, state 13%, const 3%, other 45%
+hottest regions:
+   26.0%    716 B  ch64/bin/insnmix_hot_la64_0x7fffbb8c60ec+80
+    6.5%    512 B  ch64/bin/insnmix_hot_la64_0x7fffbb8c6110+44
+    3.2%    172 B  ch64/bin/insnmix_hot_la64_0x7fffbb8c6550+16

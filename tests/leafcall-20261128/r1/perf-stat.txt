@@ -1,0 +1,16 @@
+libc_memcpy leaf=0 scale=1 runs=3 cycles=7059888415 instructions=16201763794 branches=2311900081 branch-misses=2630068 
+libc_memcpy leaf=0 scale=3 runs=3 cycles=19462092621 instructions=45980235719 branches=6543198266 branch-misses=2514389 
+libc_memcpy leaf=1 scale=1 runs=3 cycles=1979215051 instructions=7578307739 branches=1018867716 branch-misses=2456479 
+libc_memcpy leaf=1 scale=3 runs=3 cycles=4351733200 instructions=20078321917 branches=2670556738 branch-misses=2474487 
+libm leaf=0 scale=1 runs=3 cycles=5701820251 instructions=18236881561 branches=2087643193 branch-misses=6672199 
+libm leaf=0 scale=3 runs=3 cycles=15514121602 instructions=52056330928 branches=5872407319 branch-misses=14800102 
+libm leaf=1 scale=1 runs=3 cycles=5722086480 instructions=18242449603 branches=2088270367 branch-misses=6701888 
+libm leaf=1 scale=3 runs=3 cycles=15475161738 instructions=52043108555 branches=5870547708 branch-misses=14694331 
+call leaf=0 scale=1 runs=3 cycles=2454301279 instructions=10111385811 branches=1249997081 branch-misses=2450941 
+call leaf=0 scale=3 runs=3 cycles=5764606459 instructions=27537583432 branches=3353936360 branch-misses=2567256 
+call leaf=1 scale=1 runs=3 cycles=2479006086 instructions=10121544341 branches=1251378463 branch-misses=2489291 
+call leaf=1 scale=3 runs=3 cycles=5778598473 instructions=27523239864 branches=3351954977 branch-misses=2477083 
+int_alu leaf=0 scale=1 runs=3 cycles=2262421523 instructions=6790250619 branches=1093160884 branch-misses=2514643 
+int_alu leaf=0 scale=3 runs=3 cycles=4997850139 instructions=17612783570 branches=2895343463 branch-misses=2558568 
+int_alu leaf=1 scale=1 runs=3 cycles=2202253465 instructions=6779194387 branches=1091379595 branch-misses=2445677 
+int_alu leaf=1 scale=3 runs=3 cycles=4945024055 instructions=17604668582 branches=2895471467 branch-misses=2514019 

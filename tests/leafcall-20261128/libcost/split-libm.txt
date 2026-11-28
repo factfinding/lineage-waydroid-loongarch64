@@ -1,0 +1,13 @@
+samples 1959
+   81.9%  b335bfc28484a891e98be0cfefaaf03c316c04cba3da5ebfba3530eef1ebb50f.aot
+   17.3%  (generated code)
+    0.6%  [unknown]
+    0.1%  libberberis_arm64.so
+    0.1%  libc++.so
+    0.1%  libc.so
+generated code by class: flag_set 1%, flag_mat 3%, sanitize 0%, fp_upper 4%, fpcr_check 2%, poll 5%, move 1%, state 12%, const 14%, fp_gpr 2%, other 55%
+hottest regions:
+   12.4%   4648 B  ch64/bin/insnmix_hot_la64_0x7fffc43461a0+84
+    2.3%    172 B  ch64/bin/insnmix_hot_la64_0x7fffc4346560+16
+    1.4%    172 B  ch64/bin/insnmix_hot_la64_0x7fffc4346570+16
+    1.2%   4736 B  ch64/bin/insnmix_hot_la64_0x7fffc4346198+92

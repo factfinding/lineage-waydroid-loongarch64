@@ -1,0 +1,23 @@
+#!/bin/bash
+# Runs the leaf round once the device has been idle (container RUNNING, the
+# launcher in front) for IDLE_MIN consecutive minutes; gives up after MAX_MIN.
+# Dev box, from ~/aosp-la64.
+cd ~/aosp-la64
+LXC="lxc-attach -P /var/lib/waydroid/lxc -n waydroid --"
+idle=0
+for minute in $(seq 1 ${MAX_MIN:-180}); do
+    state=$(ssh la64-root "lxc-info -P /var/lib/waydroid/lxc -n waydroid -s" 2>/dev/null | awk '{print $2}')
+    top=""
+    [ "$state" = RUNNING ] && top=$(ssh la64-root "timeout 20 $LXC /system/bin/dumpsys activity activities" 2>/dev/null | grep -m1 topResumedActivity)
+    case "$top" in
+    *launcher3*) idle=$((idle + 1)) ;;
+    *) idle=0 ;;
+    esac
+    echo "$(date +%H:%M) state=$state idle=$idle $(echo $top | grep -oE 'u0 [^ ]+')"
+    if [ $idle -ge ${IDLE_MIN:-10} ]; then
+        ROUND=${ROUND:-r1} bash logs/leafcall-20261128/leaf-round.sh
+        exit 0
+    fi
+    sleep 60
+done
+echo "gave up waiting"

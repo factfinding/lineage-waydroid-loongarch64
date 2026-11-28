@@ -1,0 +1,2 @@
+interrupted: 248832 calls, failures 0, signals>0 1
+exit 0

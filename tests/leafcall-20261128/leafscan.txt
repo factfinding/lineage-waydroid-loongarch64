@@ -1,0 +1,8 @@
+memcmp: 15 insns, fp/fcsr 0, $sp uses 0, callee-saved/ra/tp uses: [], branches out: []
+memcpy: 55 insns, fp/fcsr 0, $sp uses 0, callee-saved/ra/tp uses: [], branches out: []
+memmove: 87 insns, fp/fcsr 0, $sp uses 0, callee-saved/ra/tp uses: [], branches out: []
+memset: 61 insns, fp/fcsr 0, $sp uses 0, callee-saved/ra/tp uses: [], branches out: []
+strcmp: 17 insns, fp/fcsr 0, $sp uses 0, callee-saved/ra/tp uses: [], branches out: []
+strlen: 9 insns, fp/fcsr 0, $sp uses 0, callee-saved/ra/tp uses: [], branches out: []
+strncmp: 21 insns, fp/fcsr 0, $sp uses 0, callee-saved/ra/tp uses: [], branches out: []
+strnlen: 12 insns, fp/fcsr 0, $sp uses 0, callee-saved/ra/tp uses: [], branches out: []

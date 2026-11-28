@@ -1,0 +1,6 @@
+null strlen=0
+null memcpy-ret-is-dst=1
+null memset-ret-is-null=1
+null memcmp=0
+null probes done
+exit 0

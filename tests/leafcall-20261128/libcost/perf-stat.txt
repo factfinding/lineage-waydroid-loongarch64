@@ -1,0 +1,8 @@
+libc_memcpy loongarch64 1 3 cycles=727661117 instructions=3097751133 branches=599428955 branch-misses=299563 L1-dcache-load-misses=1486107 
+libc_memcpy loongarch64 3 3 cycles=2061376617 instructions=9112948689 branches=1769679852 branch-misses=289507 L1-dcache-load-misses=1381506 
+libc_memcpy aarch64 1 3 cycles=6906226684 instructions=16116526125 branches=2269180960 branch-misses=1736511 L1-dcache-load-misses=56371904 
+libc_memcpy aarch64 3 3 cycles=19470185090 instructions=45990948184 branches=6517035276 branch-misses=2111893 L1-dcache-load-misses=59989259 
+libm loongarch64 1 3 cycles=540603939 instructions=2251269080 branches=285201018 branch-misses=318636 L1-dcache-load-misses=1499641 
+libm loongarch64 3 3 cycles=1504610608 instructions=6550076403 branches=831133754 branch-misses=340652 L1-dcache-load-misses=1678649 
+libm aarch64 1 3 cycles=5450766361 instructions=17517507029 branches=2033165074 branch-misses=5684659 L1-dcache-load-misses=57005892 
+libm aarch64 3 3 cycles=14899669872 instructions=50135578731 branches=5818012487 branch-misses=13767707 L1-dcache-load-misses=59270521 

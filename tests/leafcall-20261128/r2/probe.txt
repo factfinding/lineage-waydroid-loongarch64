@@ -1,0 +1,9 @@
+== c leaf=0: checked 248832 calls, failures 0;exit 0; []
+== c leaf=1: checked 248832 calls, failures 0;exit 0; []
+   c: identical
+== n leaf=0: null strlen=0;null memcpy-ret-is-dst=1;null memset-ret-is-null=1;null memcmp=0;null probes done;exit 0; []
+== n leaf=1: null strlen=0;null memcpy-ret-is-dst=1;null memset-ret-is-null=1;null memcmp=0;null probes done;exit 0; []
+   n: identical
+== sl leaf=0: interrupted: 1244160 calls, failures 0, signals>0 1;exit 0; [signals 19943 ]
+== sl leaf=1: interrupted: 1244160 calls, failures 0, signals>0 1;exit 0; [signals 17651 ]
+   sl: identical
