@@ -1,0 +1,67 @@
+$ bash lineage-waydroid-loongarch64/tests/deploy-20261128/deploy.sh 95e1d85a
+library 95e1d85aa9d86aec15a8fda99e5199314ddfaa31ba427fa46580f53c61c93c98
+foreground before:       topResumedActivity=ActivityRecord{218558301 u0 com.android.launcher3/.uioverrides.QuickstepLauncher t24}
+aot before: system 58/59 no_entry 1 failed 0; running []; on [('com.miHoYo.ys.bilibili', 37, 37), ('com.primatelabs.parkdale', 1, 2), ('com.tencent.jkchess', 55, 55)]
+inventory before: packages 2026-11-28 09:49:30 rows 1462 artifacts 151 profiles 3
+Session:	STOPPED
+Sat Nov 28 09:52:19 CST 2026
+{
+  "time": "2026-11-28T09:52:19.399306+08:00",
+  "backup": "/var/lib/waydroid/deploy-backups/20261128-095219-short-trivial-switches",
+  "added": {
+    "berberis.short_dispatch": "1",
+    "berberis.trivial_parameters": "1"
+  },
+  "sha256": {
+    "waydroid.cfg.before": "fd5af616a323dea240d44b6a8d8823509d30ef6d64e1812d9bfa4484c8ea3859",
+    "waydroid.cfg.after": "354a64c5c4aa14e2642eaf1af407502d936a60ee7a12961d05ab461ab77af30e",
+    "waydroid_base.prop.before": "bcb95d108fc3869b2595aa7ce707b006be745ee45997dc1477e4faf0ab8f0b92",
+    "waydroid_base.prop.after": "795af292f33b809f3dc971503a025a55f2d50d39986e42169d1d73c1ead5a3df"
+  },
+  "stat_after": {
+    "/var/lib/waydroid/waydroid.cfg": "0o644 uid=0 gid=0",
+    "/var/lib/waydroid/waydroid_base.prop": "0o644 uid=0 gid=0"
+  }
+}
+--- waydroid.cfg.before
++++ waydroid.cfg
+@@ -61,4 +61,6 @@
+ berberis.home_values = 1
+ berberis.home_residency = 1
+ berberis.call_return_frequency = 1
++berberis.short_dispatch = 1
++berberis.trivial_parameters = 1
+
+--- waydroid_base.prop.before
++++ waydroid_base.prop
+@@ -59,3 +59,5 @@
+ berberis.home_values=1
+ berberis.home_residency=1
+ berberis.call_return_frequency=1
++berberis.short_dispatch=1
++berberis.trivial_parameters=1
+DEPLOY_BACKUP=/var/lib/waydroid/deploy-backups/20261128-095219-short-trivial
+b8055929dbb606ce86a59af03d9ab6f66c6a5e62f7118ee5e13b7559c2c3502f  /var/lib/waydroid/deploy-backups/20261128-095219-short-trivial/libberberis_arm64.so
+95e1d85aa9d86aec15a8fda99e5199314ddfaa31ba427fa46580f53c61c93c98  /var/lib/waydroid/overlay_rw/system/system/lib64/libberberis_arm64.so
+boot_completed after 92 s
+container library: 95e1d85aa9d86aec
+berberis.short_dispatch=[1]
+berberis.trivial_parameters=[1]
+berberis.data_recovery=[1]
+berberis.home_values=[1]
+berberis.home_residency=[1]
+berberis.call_return_frequency=[1]
+berberis.aot_function_units=[1]
+berberis.aot_profile_units=[1]
+berberis.background_gear_up=[1]
+berberis.unified_native=[1]
+berberis lines in waydroid_base.prop: 42
+reconcile: 11-28 09:53:46.836  6928  7145 I BerberisAotManager: Reconciled installed sources: 1462
+inventory after: packages 2026-11-28 09:53:46 rows 1462 artifacts 81 profiles 3
+berberis_aot: 202
+aot +30 s: system 58/59 no_entry 1 failed 0; running ['libVideoEditUtil.so', 'libcrosCurl.so', 'libunity.so', 'libHttpDnsPlugin.so']; on [('com.miHoYo.ys.bilibili', 11, 37), ('com.primatelabs.parkdale', 0, 2), ('com.tencent.jkchess', 12, 55)]
+aot +60 s: system 58/59 no_entry 1 failed 0; running ['libVideoEditUtil.so', 'libcrosCurl.so', 'libunity.so', 'libTDataMaster.so']; on [('com.miHoYo.ys.bilibili', 11, 37), ('com.primatelabs.parkdale', 0, 2), ('com.tencent.jkchess', 13, 55)]
+aot +90 s: system 58/59 no_entry 1 failed 0; running ['libVideoEditUtil.so', 'libtelemetry.so', 'libunity.so', 'libRoosterNN.so']; on [('com.miHoYo.ys.bilibili', 11, 37), ('com.primatelabs.parkdale', 0, 2), ('com.tencent.jkchess', 15, 55)]
+aot +120 s: system 58/59 no_entry 1 failed 0; running ['libVideoEditUtil.so', 'libgcloudcore.so', 'libunity.so', 'libil2cpp.so']; on [('com.miHoYo.ys.bilibili', 16, 37), ('com.primatelabs.parkdale', 0, 2), ('com.tencent.jkchess', 19, 55)]
+(crash buffer: empty)
+done
