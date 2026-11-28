@@ -1,0 +1,3 @@
+device ok=5 fail=5
+old-five ok=8 fail=2
+no-bg ok=10 fail=0

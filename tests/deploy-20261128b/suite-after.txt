@@ -1,0 +1,4 @@
+test binary 5d8e1b52
+suite default: [  FAILED  ] 1 test, listed below:
+[  FAILED  ] CallInliningTest.CallerFollowsRewrittenCallee
+done
