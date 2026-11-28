@@ -1,0 +1,88 @@
+# lzma Bt4_MatchFinder_Skip byte loop (guest 0x12418 header, 0x12420 body), contract
+# build, lib bfb32aa0, lz-fa-*-1 captures: samples, host offset, instruction.
+# fa-prod: the whole function is one unit.
+aot unit 0x122e0+496: 3062 samples, 5852 bytes
+   36   6d4  armsub.w	$a2, $a1, 14
+   32   6d8  armmfflag	$a4, 57
+   31   6dc  bstrpick.d	$a4, $a4, 31, 28
+   38   6e0  xori	$a4, $a4, 2
+   28   6e4  bstrpick.d	$a4, $a4, 31, 0
+   38   6e8  setarmj	$a0, 0
+   69   6ec  bne	$a0, $zero, 1844 <_binary__tmp_tmptl4jj4zq_code_bin_start+0xe20>
+   32   6f0  ori	$zero, $zero, 0
+   43   6f4  ld.d	$t0, $sp, 0
+   44   6f8  st.d	$t0, $sp, 48
+   38   6fc  st.d	$a2, $sp, 0
+   31   700  move	$a2, $s4
+   25   704  move	$s4, $a4
+   53   708  ld.d	$a4, $sp, 48
+   35   70c  addi.d	$a1, $a1, 1
+   66   710  bstrpick.d	$a1, $a1, 31, 0
+   39   714  add.d	$a0, $s5, $a1
+   31   718  bstrpick.d	$t0, $a0, 55, 0
+   44   71c  ld.bu	$a4, $t0, 0
+   25   720  add.d	$a0, $s1, $a1
+   58   724  bstrpick.d	$t0, $a0, 55, 0
+   54   728  ld.bu	$s4, $t0, 0
+   37   72c  armsub.w	$a4, $s4, 14
+   59   730  armmfflag	$a2, 57
+   51   734  bstrpick.d	$a2, $a2, 31, 28
+   54   738  xori	$a2, $a2, 2
+   68   73c  bstrpick.d	$a2, $a2, 31, 0
+   69   740  setarmj	$a0, 0
+   65   744  bne	$a0, $zero, 1796 <_binary__tmp_tmptl4jj4zq_code_bin_start+0xe48>
+  110   748  ori	$zero, $zero, 0
+   ...
+   71   e48  ld.bu	$t0, $s8, 864
+   30   e4c  addi.d	$t1, $zero, 2
+   35   e50  beq	$t0, $t1, 812 <_binary__tmp_tmptl4jj4zq_code_bin_start+0x117c>
+   38   e54  ori	$zero, $zero, 0
+   39   e58  st.h	$a2, $s8, 248
+   38   e5c  ld.d	$a2, $sp, 0
+   43   e60  st.d	$a4, $sp, 0
+   28   e64  b	-1936 <_binary__tmp_tmptl4jj4zq_code_bin_start+0x6d4>
+   ...
+
+# fa-split: unit without the epilogue; a2 and [sp+16] swap through [sp+32] on both
+# edges between header and body.
+aot unit 0x122e0+480: 4536 samples, 5128 bytes
+   46   658  armsub.w	$a2, $s4, 14
+   38   65c  armmfflag	$a1, 57
+   47   660  bstrpick.d	$a1, $a1, 31, 28
+   55   664  xori	$a1, $a1, 2
+   65   668  bstrpick.d	$a1, $a1, 31, 0
+  102   66c  setarmj	$a0, 0
+  130   670  bne	$a0, $zero, 1412 <_binary__tmp_tmppvhv5ubl_code_bin_start+0xbf4>
+  130   674  ori	$zero, $zero, 0
+  112   678  ld.d	$t0, $sp, 16
+   83   67c  st.d	$t0, $sp, 32
+   61   680  st.d	$a2, $sp, 16
+   57   684  ld.d	$a2, $sp, 32
+   52   688  addi.d	$s4, $s4, 1
+   52   68c  bstrpick.d	$s4, $s4, 31, 0
+   73   690  add.d	$a0, $s3, $s4
+   65   694  bstrpick.d	$t0, $a0, 55, 0
+   77   698  ld.bu	$s5, $t0, 0
+   55   69c  add.d	$a0, $a7, $s4
+   73   6a0  bstrpick.d	$t0, $a0, 55, 0
+   72   6a4  ld.bu	$s2, $t0, 0
+   59   6a8  armsub.w	$s5, $s2, 14
+   66   6ac  armmfflag	$a1, 57
+   60   6b0  bstrpick.d	$a1, $a1, 31, 28
+   84   6b4  xori	$a1, $a1, 2
+   97   6b8  bstrpick.d	$a1, $a1, 31, 0
+   59   6bc  setarmj	$a0, 0
+   73   6c0  bne	$a0, $zero, 1364 <_binary__tmp_tmppvhv5ubl_code_bin_start+0xc14>
+  139   6c4  ori	$zero, $zero, 0
+   ...
+   94   c14  ld.bu	$t0, $s8, 864
+   74   c18  addi.d	$t1, $zero, 2
+   46   c1c  beq	$t0, $t1, 740 <_binary__tmp_tmppvhv5ubl_code_bin_start+0xf00>
+   51   c20  ori	$zero, $zero, 0
+   36   c24  st.h	$a1, $s8, 248
+   41   c28  st.d	$a2, $sp, 32
+   34   c2c  ld.d	$a2, $sp, 16
+   29   c30  ld.d	$t0, $sp, 32
+   33   c34  st.d	$t0, $sp, 16
+   44   c38  b	-1504 <_binary__tmp_tmppvhv5ubl_code_bin_start+0x658>
+   ...

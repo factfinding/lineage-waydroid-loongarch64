@@ -1,0 +1,21 @@
+bench-vector: rounds=3 base=fj-prod library=b8055929dbb606ce
+case                      native s fj-prod x         fa-prod         fj-triv         fa-triv        fj-split        fa-split
+fft                         0.1778     4.35     0.980 i0.99     0.998 i1.00     0.975 i0.99     0.998 i1.00     0.958 i0.98
+sor                         0.1353     1.50     0.997 i1.00     0.998 i1.00     0.999 i1.00     0.999 i1.00     1.000 i1.00
+lu                          0.0491     4.03     1.001 i0.97     0.978 i0.98     0.983 i0.96     0.978 i0.98     0.982 i0.96
+sparse                      0.1110     3.77     1.066 i1.07     0.920 i0.97     1.035 i1.04     0.920 i0.97     0.920 i0.97
+montecarlo                  0.0190     5.16     0.975 i0.99     1.006 i1.00     0.980 i0.99     1.002 i1.00     0.977 i0.99
+ControlLoops-flt            0.3195     1.72     1.008 i1.00     0.996 i1.00     1.012 i1.00     0.995 i1.00     0.998 i1.00
+ControlLoops-dbl            0.4242     1.67     1.021 i1.00     1.000 i1.00     1.029 i1.00     1.001 i1.00     1.018 i1.00
+Reductions-flt              0.5740     2.63     0.964 i0.95     1.006 i1.00     0.965 i0.95     1.003 i1.00     0.964 i0.95
+Reductions-dbl              0.5743     2.51     0.975 i0.96     0.997 i1.00     0.982 i0.97     0.998 i1.00     0.987 i0.96
+IndirectAddressing-flt      0.0597     3.16     1.006 i1.00     1.000 i1.00     1.004 i1.00     1.000 i1.00     1.009 i1.00
+IndirectAddressing-dbl      0.0641     3.03     1.001 i1.00     1.002 i1.00     1.003 i1.00     1.002 i1.00     1.004 i1.00
+bullet-fall                 0.2522     3.86     0.985 i0.94     0.966 i0.95     0.945 i0.88     0.967 i0.95     0.962 i0.88
+bullet-ragdolls             0.1506     3.93     1.011 i0.89     0.982 i0.98     0.983 i0.86     0.980 i0.98     0.978 i0.85
+lzma                        0.1333     2.93     1.005 i0.99     0.987 i0.99     0.945 i0.88     0.996 i0.99     0.953 i0.87
+fa-prod  geomean 0.999  min 0.964  max 1.066  cases 14
+fj-triv  geomean 0.988  min 0.920  max 1.006  cases 14
+fa-triv  geomean 0.988  min 0.945  max 1.035  cases 14
+fj-split geomean 0.988  min 0.920  max 1.003  cases 14
+fa-split geomean 0.979  min 0.920  max 1.018  cases 14

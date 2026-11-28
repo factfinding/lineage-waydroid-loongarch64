@@ -1,0 +1,32 @@
+function                                        prod             split   ratio(last/first)
+total ms                                        1223              1562   1.277
+elapsed s                                       5.11              6.23
+Bt4_MatchFinder_Skip                 612.7 a99/h0      907.8 a99/h0      1.482
+LzmaEnc_CodeOneBlock                 250.5 a100        267.1 a100        1.066
+LzmaDec_DecodeReal2                  182.4 a96/h3      196.2 a95/h3      1.076
+Bt4_MatchFinder_GetMatches           103.6 a100        106.4 a100        1.027
+[[unknown]]                           23.0 -100         24.4 -100        1.061
+RangeEnc_ShiftLow                     13.0 a100         18.4 a100        1.415
+runtime:[unknown]                      9.4 -100          8.6 -100        0.915
+[libc.so]                              6.2 -100          9.4 -100        1.516
+MatchFinder_GetNumAvailableBytes       4.8 a100          5.8 a100        1.208
+main                                   5.6 a71/h21       4.8 a62/h33     0.857
+MatchFinder_GetPointerToCurrentPos     4.4 a100          4.8 a100        1.091
+MatchFinder_Init                       4.0 a90/h10       3.6 a94/h5      0.900
+LenEnc_Encode2                         2.0 a100          3.6 a100        1.800
+function                                        prod             split   ratio(last/first)
+total ms                                        1314              1548   1.178
+elapsed s                                       5.11              6.22
+Bt4_MatchFinder_Skip                 635.3 a99/h0      886.6 a99/h0      1.395
+LzmaEnc_CodeOneBlock                 274.9 a100        269.1 a100        0.979
+LzmaDec_DecodeReal2                  207.8 a94/h4      195.6 a95/h3      0.941
+Bt4_MatchFinder_GetMatches           109.0 a100        107.8 a100        0.989
+[[unknown]]                           27.4 -100         26.4 -100        0.964
+RangeEnc_ShiftLow                     14.4 a100         17.0 a100        1.181
+runtime:[unknown]                     11.4 -100         10.8 -100        0.947
+[libc.so]                              8.0 -100          8.6 -100        1.075
+main                                   5.6 a75/h21       6.0 a70/h26     1.071
+MatchFinder_GetNumAvailableBytes       5.8 a100          5.0 a100        0.862
+MatchFinder_Init                       5.8 a82/h17       4.6 a86/h13     0.793
+MatchFinder_GetPointerToCurrentPos     2.8 a100          3.8 a100        1.357
+LenEnc_Encode2                         3.4 a100          3.6 a100        1.059

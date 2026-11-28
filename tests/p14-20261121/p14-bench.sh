@@ -93,7 +93,15 @@ for v in $(cat $L/variant-names.txt); do
     case $v in fa*) ;; *) continue ;; esac
     env=$(python3 -c "import json,sys; print(' '.join(json.load(open('$L/variants.json'))['$v'][1]))")
     ssh la64-root "$LXC /system/bin/env $(tr '\n' ' ' < $L/p14-env.txt) $env BERBERIS_AOT_DIAGNOSTICS=1 /system/bin/berberis_program_runner_arm64 /data/app/p14-bench/contract/aarch64/scimark fft 4096" > $L/diag-$v.txt 2>&1
-    echo "$v: $(grep -c 'berberis-aot: hit=' $L/diag-$v.txt) hit lines"
+    hits=$(grep -c 'berberis-aot: hit=' $L/diag-$v.txt)
+    echo "$v: $hits hit lines"
+    # No hits: the consumer's codegen key differs from the broker's (a switch
+    # read on one side only), and the variant would measure the JIT.
+    if [ "$hits" = 0 ]; then
+        echo "ERROR: $v runs no function units; stopping"
+        ssh la64-root "python3 /root/p14-broker.py stop"
+        exit 1
+    fi
 done
 logs/fp-overhead-20261113/quiet.sh on > $L/quiet-on.log 2>&1
 for b in contract vector scalar; do

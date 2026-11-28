@@ -1,0 +1,18 @@
+test binary f7c87a7f
+suite default: [  PASSED  ] 1 test.
+[  PASSED  ] 4479 tests.
+suite production: [  PASSED  ] 1 test.
+[  PASSED  ] 4479 tests.
+suite trivial: [  PASSED  ] 1 test.
+[  PASSED  ] 4479 tests.
+suite split: [  PASSED  ] 1 test.
+[  PASSED  ] 4479 tests.
+# trivial-only build (tail split removed), test binary 867d3eed:
+test binary 867d3eed
+suite default: [  PASSED  ] 1 test.
+[  PASSED  ] 4478 tests.
+suite production: [  PASSED  ] 1 test.
+[  PASSED  ] 4478 tests.
+suite trivial: [  PASSED  ] 1 test.
+[  PASSED  ] 4478 tests.
+done

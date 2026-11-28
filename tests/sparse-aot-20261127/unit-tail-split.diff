@@ -1,0 +1,224 @@
+diff --git a/lite_translator/include/berberis/lite_translator/lite_codegen_options.h b/lite_translator/include/berberis/lite_translator/lite_codegen_options.h
+index 95e44c9..50fad84 100644
+--- a/lite_translator/include/berberis/lite_translator/lite_codegen_options.h
++++ b/lite_translator/include/berberis/lite_translator/lite_codegen_options.h
+@@ -88,6 +88,7 @@ inline constexpr auto kLiteCodegenOptions2 = std::to_array<bool LiteTranslatePar
+     &LiteTranslateParams::enable_home_residency,
+     &LiteTranslateParams::enable_call_return_frequency,
+     &LiteTranslateParams::enable_forward_exit_no_poll,
++    &LiteTranslateParams::enable_unit_tail_split,
+ });
+ static_assert(kLiteCodegenOptions2.size() <= 64);
+ }  // namespace berberis
+diff --git a/lite_translator/include/berberis/lite_translator/lite_translate_region.h b/lite_translator/include/berberis/lite_translator/lite_translate_region.h
+index 1a4acd9..729ed75 100644
+--- a/lite_translator/include/berberis/lite_translator/lite_translate_region.h
++++ b/lite_translator/include/berberis/lite_translator/lite_translate_region.h
+@@ -248,6 +248,11 @@ struct LiteTranslateParams {
+   // forward edges inside a region do. Every cycle of executed blocks contains
+   // an edge to a start at or below its own, and those still check.
+   bool enable_forward_exit_no_poll = false;
++  // berberis.unit_tail_split (second-tier P1.4, AOT function units): a unit
++  // window with a loop is split after its last backward branch, so the code
++  // after the loop (a RET shared with early returns) is a unit of its own
++  // (aot::CompileFunctionUnits).
++  bool enable_unit_tail_split = false;
+   // Not serialized. Receives the [begin, end) guest ranges that were inlined;
+   // the caller publishes them as code dependencies of the translation, so
+   // invalidating them also invalidates it. Set only on the foreground JIT
+diff --git a/runtime/arm64/aot/function_units.cc b/runtime/arm64/aot/function_units.cc
+index 6dcae72..37ccc38 100644
+--- a/runtime/arm64/aot/function_units.cc
++++ b/runtime/arm64/aot/function_units.cc
+@@ -112,9 +112,31 @@ std::vector<FunctionUnit> CompileFunctionUnits(GuestAddr start,
+       split();
+       continue;
+     }
+-    ++s.windows;
+     words.clear();
+     for (GuestAddr pc = a; pc < b; pc += 4) words.push_back(*view.ReadInstruction(pc));
++    // enable_unit_tail_split: a window with a loop ends at its last backward
++    // branch, as a JIT region ends at its first; the code after it, such as
++    // the RET shared by early returns and the loop's end, is a unit of its
++    // own. Inside the window its read of LR held a register through every
++    // loop, and its join tied the loops' values together (scimark sparse:
++    // 13-16 register moves on each entry and exit of the inner loop). The
++    // first part ends at that branch and nothing after it branches back, so
++    // neither part splits again.
++    if (params.enable_unit_tail_split) {
++      GuestAddr tail = a;
++      for (size_t i = 0; i < words.size(); ++i) {
++        const GuestAddr pc = a + i * 4;
++        const auto target = Classify(words[i], pc).target;
++        if (target && *target >= a && *target <= pc) tail = pc + 4;
++      }
++      if (tail > a && tail < b) {
++        work.push_back({tail, b});
++        work.push_back({a, tail});
++        ++s.tail_splits;
++        continue;
++      }
++    }
++    ++s.windows;
+     const auto entries = FunctionUnitEntries(words, a);
+     auto local = params;
+     local.end_pc = b;
+diff --git a/runtime/arm64/aot/function_units.h b/runtime/arm64/aot/function_units.h
+index 458c7ab..92a85aa 100644
+--- a/runtime/arm64/aot/function_units.h
++++ b/runtime/arm64/aot/function_units.h
+@@ -40,14 +40,16 @@ struct FunctionUnitStats {
+   uint64_t unsupported = 0;  // Words left out because they are not supported.
+   uint64_t splits = 0;       // Windows split in two after a failed attempt.
+   uint64_t dropped = 0;      // Words of windows too small to split further.
++  uint64_t tail_splits = 0;  // Windows split after their last loop (enable_unit_tail_split).
+ };
+ 
+ // Compiles [start, end) of params.source, typically one function, as
+ // function-level units: each maximal run of supported instructions, at most
+ // 32768 of them, is one unit if it compiles; a run that does not (frame or
+ // allocation limits) is split in two at its middle, recursively, down to runs
+-// of 16 instructions, which stay with the JIT. Units are returned in address
+-// order. `params` must carry the source view; end_pc and unit_entries are set
++// of 16 instructions, which stay with the JIT. With enable_unit_tail_split, a
++// run with a loop is first split after its last backward branch. Units are
++// returned in address order. `params` must carry the source view; end_pc and unit_entries are set
+ // here. Code references are recorded when params.symbolic_references is set.
+ // A non-null params.diagnostics is only a request: each unit carries its own
+ // (FunctionUnit::diagnostics) and *params.diagnostics is left alone.
+diff --git a/runtime/arm64/aot/mapped_aot_test.cc b/runtime/arm64/aot/mapped_aot_test.cc
+index b978230..d4d1415 100644
+--- a/runtime/arm64/aot/mapped_aot_test.cc
++++ b/runtime/arm64/aot/mapped_aot_test.cc
+@@ -16,6 +16,7 @@
+ #include <thread>
+ #include "berberis/guest_os_primitives/guest_map_shadow.h"
+ #include "berberis/guest_state/guest_state.h"
++#include "berberis/lite_translator/lite_codegen_options.h"
+ #include "berberis/lite_translator/unified_native.h"
+ #include "berberis/runtime_primitives/code_pool.h"
+ #include "berberis/runtime_primitives/recovery_code.h"
+@@ -73,6 +74,7 @@ class MappedAotTest : public ::testing::Test {
+     params_.enable_home_residency = getenv("BERBERIS_TEST_HOME_RESIDENCY") != nullptr;
+     params_.enable_call_return_frequency = getenv("BERBERIS_TEST_CALL_RETURN_FREQUENCY") != nullptr;
+     params_.enable_forward_exit_no_poll = getenv("BERBERIS_TEST_FORWARD_EXIT_NO_POLL") != nullptr;
++    params_.enable_unit_tail_split = getenv("BERBERIS_TEST_UNIT_TAIL_SPLIT") != nullptr;
+     if (const char* shared = getenv("BERBERIS_TEST_SHARED_FP_HELPERS")) {
+       params_.enable_shared_fp_helpers = strcmp(shared, "0") != 0;
+       params_.enable_fp_helper_cost_model = false;
+@@ -599,6 +601,66 @@ TEST(FunctionUnitEntriesTest, ReturnPointsAreEntriesAlsoWhenBranchedTo) {
+             (std::vector<GuestAddr>{kStart + 2 * 4, kStart + 5 * 4}));
+ }
+ 
++// unit_tail_split: scimark's SparseCompRow_matmult, whose final RET is the
++// join of two early returns and the row loop's end, becomes the unit a JIT
++// region would be, up to the row loop's back branch (`b`, word 34), and a
++// unit of the RET. A function without a loop stays one unit.
++TEST(FunctionUnitsTest, TailAfterTheLastLoopIsItsOwnUnit) {
++  static const uint32_t kSparse[] = {
++      0x710004df, 0x5400044b, 0x7100041f, 0x5400040b, 0xb9400069, 0x2a1f03e8,
++      0x2a0003ea, 0x14000004, 0x11000508, 0x6b06011f, 0x54000320, 0xaa1f03eb,
++      0x2a0903f0, 0x14000006, 0xeb0a019f, 0xfc2b7820, 0x2a0d03f0, 0xaa0c03eb,
++      0x54fffec0, 0x9100056c, 0x2f00e400, 0xb86c786d, 0x6b0d021f, 0x54fffeea,
++      0x93407db1, 0x8b30c88e, 0x8b30cc4f, 0xcb30c230, 0xb88045d1, 0xf1000610,
++      0xfc4085e2, 0xfc7178a1, 0x1f420020, 0x54ffff61, 0x17ffffec, 0xd65f03c0,
++  };
++  static const uint32_t kLeaf[] = {
++      0xb4000060,  // cbz x0, +12
++      0x8b010000,  // add x0, x0, x1
++      0xd1000421,  // sub x1, x1, #1
++      0xd65f03c0,  // ret
++  };
++  constexpr GuestAddr kStart = 0x67e0;
++  LiteTranslateParams p;
++  p.enable_unified_native = true;
++  p.enable_integer_ir = true;
++  p.allow_dispatch = true;
++  p.target_hwcap = getauxval(AT_HWCAP);
++  p.symbolic_references = true;
++  auto compile = [&](std::span<const uint32_t> words, aot::FunctionUnitStats* stats) {
++    p.source = GuestCodeView{
++        kStart, std::span(reinterpret_cast<const uint8_t*>(words.data()), words.size_bytes())};
++    return aot::CompileFunctionUnits(kStart, kStart + words.size_bytes(), p, stats);
++  };
++  using Range = std::pair<GuestAddr, GuestAddr>;
++  auto ranges = [](const std::vector<aot::FunctionUnit>& units) {
++    std::vector<Range> out;
++    for (const auto& u : units) out.push_back({u.start, u.end});
++    return out;
++  };
++  for (bool split : {false, true}) {
++    SCOPED_TRACE(split);
++    p.enable_unit_tail_split = split;
++    aot::FunctionUnitStats stats;
++    const auto sparse = compile(kSparse, &stats);
++    const GuestAddr end = kStart + sizeof(kSparse);
++    EXPECT_EQ(ranges(sparse),
++              split ? (std::vector<Range>{{kStart, end - 4}, {end - 4, end}})
++                    : (std::vector<Range>{{kStart, end}}));
++    EXPECT_EQ(stats.tail_splits, split ? 1u : 0u);
++    aot::FunctionUnitStats leaf_stats;
++    EXPECT_EQ(ranges(compile(kLeaf, &leaf_stats)),
++              (std::vector<Range>{{kStart, kStart + sizeof(kLeaf)}}));
++    EXPECT_EQ(leaf_stats.tail_splits, 0u);
++  }
++  // Keyed: artifacts built with and without it never mix.
++  bool keyed = false;
++  for (auto option : kLiteCodegenOptions2)
++    keyed |= option == &LiteTranslateParams::enable_unit_tail_split;
++  EXPECT_TRUE(keyed);
++  EXPECT_FALSE(LiteTranslateParams{}.enable_unit_tail_split);
++}
++
+ // A function-level unit larger than the 1 KiB of hot-profile records looks
+ // up and runs (units this size never did: the loader verified them with the
+ // hot-profile capture). The function is bounded by a .eh_frame_hdr search
+@@ -1808,6 +1870,7 @@ TEST(AotCrossExecTest, Child) {
+   params.enable_home_residency = getenv("BERBERIS_TEST_HOME_RESIDENCY") != nullptr;
+   params.enable_call_return_frequency = getenv("BERBERIS_TEST_CALL_RETURN_FREQUENCY") != nullptr;
+   params.enable_forward_exit_no_poll = getenv("BERBERIS_TEST_FORWARD_EXIT_NO_POLL") != nullptr;
++  params.enable_unit_tail_split = getenv("BERBERIS_TEST_UNIT_TAIL_SPLIT") != nullptr;
+   if (const char* shared = getenv("BERBERIS_TEST_SHARED_FP_HELPERS")) {
+     params.enable_shared_fp_helpers = strcmp(shared, "0") != 0;
+     params.enable_fp_helper_cost_model = false;
+diff --git a/runtime/arm64/aot/source.cc b/runtime/arm64/aot/source.cc
+index 80f2110..37a20ac 100644
+--- a/runtime/arm64/aot/source.cc
++++ b/runtime/arm64/aot/source.cc
+@@ -142,6 +142,7 @@ LiteTranslateParams SystemCompileParams() {
+       enabled("BERBERIS_FORWARD_EXIT_NO_POLL", "berberis.forward_exit_no_poll", false);
+   p.enable_call_return_frequency =
+       enabled("BERBERIS_CALL_RETURN_FREQUENCY", "berberis.call_return_frequency", false);
++  p.enable_unit_tail_split = enabled("BERBERIS_UNIT_TAIL_SPLIT", "berberis.unit_tail_split", false);
+   {
+     ConfigStr config("BERBERIS_FAST_ESTIMATE", "berberis.fast_estimate");
+     const char* value = config.get();
+diff --git a/runtime/arm64/translator_loongarch64.cc b/runtime/arm64/translator_loongarch64.cc
+index 34414f3..571124b 100644
+--- a/runtime/arm64/translator_loongarch64.cc
++++ b/runtime/arm64/translator_loongarch64.cc
+@@ -118,6 +118,7 @@ bool g_native_ucvtf64_enabled = false;
+ bool g_native_fp_vconvert_enabled = false;
+ bool g_wide_hot_regions_enabled = false;
+ bool g_aot_function_units_enabled = false;
++bool g_unit_tail_split_enabled = false;
+ bool g_data_recovery_enabled = false;
+ // Second-tier P1.4: optimizations measured slower in small regions, to be
+ // measured again in function-level units. Off unless set to 1.
+@@ -591,6 +592,8 @@ void UpdateIntegerIRMode() {
+       on("BERBERIS_CALL_RETURN_FREQUENCY", "berberis.call_return_frequency");
+   g_forward_exit_no_poll_enabled =
+       on("BERBERIS_FORWARD_EXIT_NO_POLL", "berberis.forward_exit_no_poll");
++  // Only AOT units are split, but the consumer's key must match the artifact's.
++  g_unit_tail_split_enabled = on("BERBERIS_UNIT_TAIL_SPLIT", "berberis.unit_tail_split");
+   // berberis.short_dispatch: install-time only, so not part of the codegen key.
+   MachineCode::EnableShortDispatch(on("BERBERIS_SHORT_DISPATCH", "berberis.short_dispatch"));
+   // berberis.fast_estimate: inexact like fz_ignore and fast_nan, with the same
+@@ -683,6 +686,7 @@ LiteTranslateParams OptimizedCodegenParams() {
+   params.enable_native_fp_vconvert = g_native_fp_vconvert_enabled;
+   params.enable_wide_hot_regions = g_wide_hot_regions_enabled;
+   params.enable_aot_function_units = g_aot_function_units_enabled;
++  params.enable_unit_tail_split = g_unit_tail_split_enabled;
+   params.enable_data_recovery = g_data_recovery_enabled;
+   params.enable_region_optimization = g_region_optimization_enabled;
+   params.enable_machine_ir = g_machine_ir_enabled;

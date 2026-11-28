@@ -1,0 +1,182 @@
+[==========] Running 8 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 8 tests from RegisterAllocationQuality
+[ RUN      ] RegisterAllocationQuality.LuFactorEdgeCopies
+REGALLOC lu blocks=28 values=2351 frequencies 1 1 1 1 1 1 1 1 1 1 8 1 1 1 1 8 8 8 8 8 64 8 8 64 8 1 1 1
+REGALLOC lu gprs15                        weighted=5447 spilled=507 spill_bytes=176  entry mem-mem=21 reg-mem=19 reg-reg=0  forward mem-mem=364 reg-mem=202 reg-reg=162  back mem-mem=24 reg-mem=9 reg-reg=23
+REGALLOC lu gprs15 hottest_back_edge_copies=3
+REGALLOC lu gprs15 coalesce               weighted=2295 spilled=507 spill_bytes=176  entry mem-mem=21 reg-mem=19 reg-reg=0  forward mem-mem=15 reg-mem=202 reg-reg=162  back mem-mem=1 reg-mem=9 reg-reg=23
+REGALLOC lu gprs15 coalesce hottest_back_edge_copies=3
+REGALLOC lu gprs21 coalesce               weighted=2873 spilled=343 spill_bytes=128  entry mem-mem=15 reg-mem=25 reg-reg=0  forward mem-mem=13 reg-mem=174 reg-reg=292  back mem-mem=0 reg-mem=6 reg-reg=31
+REGALLOC lu gprs21 coalesce hottest_back_edge_copies=3
+REGALLOC lu gprs15 coalesce loopfreq      weighted=2273 spilled=507 spill_bytes=176  entry mem-mem=21 reg-mem=19 reg-reg=0  forward mem-mem=15 reg-mem=202 reg-reg=161  back mem-mem=1 reg-mem=9 reg-reg=23
+REGALLOC lu gprs15 coalesce loopfreq hottest_back_edge_copies=3
+REGALLOC lu gprs15 coalesce george        weighted=2145 spilled=507 spill_bytes=176  entry mem-mem=21 reg-mem=19 reg-reg=0  forward mem-mem=15 reg-mem=202 reg-reg=152  back mem-mem=1 reg-mem=9 reg-reg=23
+REGALLOC lu gprs15 coalesce george hottest_back_edge_copies=3
+REGALLOC lu sink moved=6
+REGALLOC lu gprs15 coalesce sink          weighted=2049 spilled=507 spill_bytes=176  entry mem-mem=21 reg-mem=19 reg-reg=0  forward mem-mem=15 reg-mem=202 reg-reg=182  back mem-mem=1 reg-mem=9 reg-reg=16
+REGALLOC lu gprs15 coalesce sink hottest_back_edge_copies=1
+REGALLOC lu sink moved=6
+REGALLOC lu gprs15 coalesce all           weighted=1907 spilled=507 spill_bytes=176  entry mem-mem=21 reg-mem=19 reg-reg=0  forward mem-mem=15 reg-mem=202 reg-reg=175  back mem-mem=1 reg-mem=9 reg-reg=14
+REGALLOC lu gprs15 coalesce all hottest_back_edge_copies=1
+REGALLOC lu sink moved=6
+REGALLOC lu gprs21 coalesce all           weighted=2129 spilled=343 spill_bytes=128  entry mem-mem=15 reg-mem=25 reg-reg=0  forward mem-mem=13 reg-mem=174 reg-reg=270  back mem-mem=0 reg-mem=6 reg-reg=16
+REGALLOC lu gprs21 coalesce all hottest_back_edge_copies=1
+REGALLOC lu gprs15 coalesce trivial       weighted=2384 spilled=536 spill_bytes=176  entry mem-mem=21 reg-mem=19 reg-reg=0  forward mem-mem=21 reg-mem=178 reg-reg=113  back mem-mem=1 reg-mem=17 reg-reg=25
+REGALLOC lu gprs15 coalesce trivial hottest_back_edge_copies=4
+REGALLOC lu sink moved=6
+REGALLOC lu gprs21 coalesce all trivial   weighted=1965 spilled=359 spill_bytes=128  entry mem-mem=15 reg-mem=25 reg-reg=0  forward mem-mem=14 reg-mem=155 reg-reg=190  back mem-mem=0 reg-mem=15 reg-reg=17
+REGALLOC lu gprs21 coalesce all trivial hottest_back_edge_copies=1
+[       OK ] RegisterAllocationQuality.LuFactorEdgeCopies (97 ms)
+[ RUN      ] RegisterAllocationQuality.OtherHotRegionsDoNotRegress
+REGALLOC fft blocks=25 values=2125 frequencies 1 8 8 8 64 8 1 1 1 8 1 1 8 64 8 8 64 512 64 8 1 8 1 8 1
+REGALLOC fft gprs15                       weighted=10563 spilled=202 spill_bytes=96  entry mem-mem=9 reg-mem=25 reg-reg=0  forward mem-mem=109 reg-mem=141 reg-reg=215  back mem-mem=20 reg-mem=17 reg-reg=40
+REGALLOC fft gprs15 hottest_back_edge_copies=5
+REGALLOC fft gprs15 coalesce              weighted=8645 spilled=202 spill_bytes=96  entry mem-mem=9 reg-mem=25 reg-reg=0  forward mem-mem=14 reg-mem=141 reg-reg=215  back mem-mem=3 reg-mem=17 reg-reg=40
+REGALLOC fft gprs15 coalesce hottest_back_edge_copies=5
+REGALLOC fft gprs21 coalesce              weighted=6934 spilled=58 spill_bytes=48  entry mem-mem=3 reg-mem=31 reg-reg=0  forward mem-mem=1 reg-mem=79 reg-reg=255  back mem-mem=0 reg-mem=17 reg-reg=41
+REGALLOC fft gprs21 coalesce hottest_back_edge_copies=4
+REGALLOC fft gprs15 coalesce loopfreq     weighted=6339 spilled=202 spill_bytes=96  entry mem-mem=9 reg-mem=25 reg-reg=0  forward mem-mem=14 reg-mem=141 reg-reg=183  back mem-mem=3 reg-mem=17 reg-reg=27
+REGALLOC fft gprs15 coalesce loopfreq hottest_back_edge_copies=2
+REGALLOC fft gprs15 coalesce george       weighted=6946 spilled=202 spill_bytes=96  entry mem-mem=9 reg-mem=25 reg-reg=0  forward mem-mem=14 reg-mem=141 reg-reg=197  back mem-mem=3 reg-mem=17 reg-reg=39
+REGALLOC fft gprs15 coalesce george hottest_back_edge_copies=2
+REGALLOC fft sink moved=5
+REGALLOC fft gprs15 coalesce sink         weighted=8325 spilled=202 spill_bytes=96  entry mem-mem=9 reg-mem=25 reg-reg=0  forward mem-mem=14 reg-mem=141 reg-reg=188  back mem-mem=3 reg-mem=17 reg-reg=34
+REGALLOC fft gprs15 coalesce sink hottest_back_edge_copies=5
+REGALLOC fft sink moved=5
+REGALLOC fft gprs15 coalesce all          weighted=4799 spilled=202 spill_bytes=96  entry mem-mem=9 reg-mem=25 reg-reg=0  forward mem-mem=14 reg-mem=141 reg-reg=125  back mem-mem=3 reg-mem=17 reg-reg=22
+REGALLOC fft gprs15 coalesce all hottest_back_edge_copies=0
+REGALLOC fft sink moved=5
+REGALLOC fft gprs21 coalesce all          weighted=4532 spilled=66 spill_bytes=48  entry mem-mem=3 reg-mem=31 reg-reg=0  forward mem-mem=1 reg-mem=76 reg-reg=164  back mem-mem=0 reg-mem=17 reg-reg=50
+REGALLOC fft gprs21 coalesce all hottest_back_edge_copies=2
+REGALLOC fft gprs15 coalesce trivial      weighted=6668 spilled=213 spill_bytes=96  entry mem-mem=9 reg-mem=25 reg-reg=0  forward mem-mem=12 reg-mem=105 reg-reg=93  back mem-mem=0 reg-mem=62 reg-reg=27
+REGALLOC fft gprs15 coalesce trivial hottest_back_edge_copies=4
+REGALLOC fft sink moved=5
+REGALLOC fft gprs21 coalesce all trivial  weighted=1908 spilled=71 spill_bytes=48  entry mem-mem=3 reg-mem=31 reg-reg=0  forward mem-mem=5 reg-mem=60 reg-reg=91  back mem-mem=0 reg-mem=25 reg-reg=33
+REGALLOC fft gprs21 coalesce all trivial hottest_back_edge_copies=0
+REGALLOC fft-accumulate blocks=8 values=657 frequencies 1 1 1 1 8 1 1 1
+REGALLOC fft-accumulate gprs15            weighted=89 spilled=5 spill_bytes=16  entry mem-mem=1 reg-mem=20 reg-reg=0  forward mem-mem=2 reg-mem=9 reg-reg=30  back mem-mem=0 reg-mem=1 reg-reg=2
+REGALLOC fft-accumulate gprs15 hottest_back_edge_copies=3
+REGALLOC fft-accumulate gprs15 coalesce   weighted=89 spilled=5 spill_bytes=16  entry mem-mem=1 reg-mem=20 reg-reg=0  forward mem-mem=2 reg-mem=9 reg-reg=30  back mem-mem=0 reg-mem=1 reg-reg=2
+REGALLOC fft-accumulate gprs15 coalesce hottest_back_edge_copies=3
+REGALLOC fft-accumulate gprs21 coalesce   weighted=46 spilled=0 spill_bytes=0  entry mem-mem=0 reg-mem=21 reg-reg=0  forward mem-mem=0 reg-mem=6 reg-reg=11  back mem-mem=0 reg-mem=1 reg-reg=0
+REGALLOC fft-accumulate gprs21 coalesce hottest_back_edge_copies=1
+REGALLOC fft-accumulate gprs15 coalesce loopfreq weighted=89 spilled=5 spill_bytes=16  entry mem-mem=1 reg-mem=20 reg-reg=0  forward mem-mem=2 reg-mem=9 reg-reg=30  back mem-mem=0 reg-mem=1 reg-reg=2
+REGALLOC fft-accumulate gprs15 coalesce loopfreq hottest_back_edge_copies=3
+REGALLOC fft-accumulate gprs15 coalesce george weighted=88 spilled=8 spill_bytes=16  entry mem-mem=1 reg-mem=20 reg-reg=0  forward mem-mem=2 reg-mem=6 reg-reg=16  back mem-mem=0 reg-mem=3 reg-reg=2
+REGALLOC fft-accumulate gprs15 coalesce george hottest_back_edge_copies=5
+REGALLOC fft-accumulate sink moved=1
+REGALLOC fft-accumulate gprs15 coalesce sink weighted=106 spilled=5 spill_bytes=16  entry mem-mem=1 reg-mem=20 reg-reg=0  forward mem-mem=2 reg-mem=9 reg-reg=31  back mem-mem=0 reg-mem=1 reg-reg=4
+REGALLOC fft-accumulate gprs15 coalesce sink hottest_back_edge_copies=5
+REGALLOC fft-accumulate sink moved=1
+REGALLOC fft-accumulate gprs15 coalesce all weighted=73 spilled=8 spill_bytes=16  entry mem-mem=1 reg-mem=20 reg-reg=0  forward mem-mem=2 reg-mem=6 reg-reg=17  back mem-mem=0 reg-mem=3 reg-reg=0
+REGALLOC fft-accumulate gprs15 coalesce all hottest_back_edge_copies=3
+REGALLOC fft-accumulate sink moved=1
+REGALLOC fft-accumulate gprs21 coalesce all weighted=46 spilled=0 spill_bytes=0  entry mem-mem=0 reg-mem=21 reg-reg=0  forward mem-mem=0 reg-mem=6 reg-reg=3  back mem-mem=0 reg-mem=1 reg-reg=1
+REGALLOC fft-accumulate gprs21 coalesce all hottest_back_edge_copies=2
+REGALLOC fft-accumulate gprs15 coalesce trivial weighted=68 spilled=8 spill_bytes=16  entry mem-mem=1 reg-mem=20 reg-reg=0  forward mem-mem=2 reg-mem=5 reg-reg=5  back mem-mem=0 reg-mem=3 reg-reg=1
+REGALLOC fft-accumulate gprs15 coalesce trivial hottest_back_edge_copies=4
+REGALLOC fft-accumulate sink moved=1
+REGALLOC fft-accumulate gprs21 coalesce all trivial weighted=46 spilled=0 spill_bytes=0  entry mem-mem=0 reg-mem=21 reg-reg=0  forward mem-mem=0 reg-mem=6 reg-reg=3  back mem-mem=0 reg-mem=1 reg-reg=1
+REGALLOC fft-accumulate gprs21 coalesce all trivial hottest_back_edge_copies=2
+REGALLOC sor blocks=11 values=894 frequencies 1 1 1 1 1 8 64 512 64 8 1
+REGALLOC sor gprs15                       weighted=5342 spilled=36 spill_bytes=32  entry mem-mem=4 reg-mem=19 reg-reg=0  forward mem-mem=18 reg-mem=37 reg-reg=83  back mem-mem=3 reg-mem=9 reg-reg=13
+REGALLOC sor gprs15 hottest_back_edge_copies=5
+REGALLOC sor gprs15 coalesce              weighted=4658 spilled=36 spill_bytes=48  entry mem-mem=4 reg-mem=19 reg-reg=0  forward mem-mem=1 reg-mem=37 reg-reg=83  back mem-mem=0 reg-mem=9 reg-reg=13
+REGALLOC sor gprs15 coalesce hottest_back_edge_copies=5
+REGALLOC sor gprs21 coalesce              weighted=3796 spilled=0 spill_bytes=0  entry mem-mem=0 reg-mem=23 reg-reg=0  forward mem-mem=0 reg-mem=9 reg-reg=49  back mem-mem=0 reg-mem=2 reg-reg=3
+REGALLOC sor gprs21 coalesce hottest_back_edge_copies=3
+REGALLOC sor gprs15 coalesce loopfreq     weighted=4674 spilled=36 spill_bytes=48  entry mem-mem=4 reg-mem=19 reg-reg=0  forward mem-mem=1 reg-mem=37 reg-reg=86  back mem-mem=0 reg-mem=9 reg-reg=12
+REGALLOC sor gprs15 coalesce loopfreq hottest_back_edge_copies=5
+REGALLOC sor gprs15 coalesce george       weighted=5888 spilled=36 spill_bytes=48  entry mem-mem=4 reg-mem=19 reg-reg=0  forward mem-mem=1 reg-mem=37 reg-reg=95  back mem-mem=0 reg-mem=9 reg-reg=13
+REGALLOC sor gprs15 coalesce george hottest_back_edge_copies=6
+REGALLOC sor sink moved=4
+REGALLOC sor gprs15 coalesce sink         weighted=2618 spilled=36 spill_bytes=48  entry mem-mem=4 reg-mem=19 reg-reg=0  forward mem-mem=1 reg-mem=34 reg-reg=88  back mem-mem=0 reg-mem=7 reg-reg=10
+REGALLOC sor gprs15 coalesce sink hottest_back_edge_copies=1
+REGALLOC sor sink moved=4
+REGALLOC sor gprs15 coalesce all          weighted=2495 spilled=36 spill_bytes=48  entry mem-mem=4 reg-mem=19 reg-reg=0  forward mem-mem=1 reg-mem=34 reg-reg=85  back mem-mem=0 reg-mem=7 reg-reg=9
+REGALLOC sor gprs15 coalesce all hottest_back_edge_copies=1
+REGALLOC sor sink moved=4
+REGALLOC sor gprs21 coalesce all          weighted=392 spilled=0 spill_bytes=0  entry mem-mem=0 reg-mem=23 reg-reg=0  forward mem-mem=0 reg-mem=9 reg-reg=8  back mem-mem=0 reg-mem=2 reg-reg=0
+REGALLOC sor gprs21 coalesce all hottest_back_edge_copies=0
+REGALLOC sor gprs15 coalesce trivial      weighted=4865 spilled=37 spill_bytes=32  entry mem-mem=2 reg-mem=21 reg-reg=0  forward mem-mem=3 reg-mem=39 reg-reg=41  back mem-mem=0 reg-mem=11 reg-reg=18
+REGALLOC sor gprs15 coalesce trivial hottest_back_edge_copies=6
+REGALLOC sor sink moved=4
+REGALLOC sor gprs21 coalesce all trivial  weighted=392 spilled=0 spill_bytes=0  entry mem-mem=0 reg-mem=23 reg-reg=0  forward mem-mem=0 reg-mem=9 reg-reg=8  back mem-mem=0 reg-mem=2 reg-reg=0
+REGALLOC sor gprs21 coalesce all trivial hottest_back_edge_copies=0
+REGALLOC montecarlo blocks=4 values=357 frequencies 1 1 1 1
+REGALLOC montecarlo gprs15                weighted=11 spilled=0 spill_bytes=0  entry mem-mem=0 reg-mem=11 reg-reg=0  forward mem-mem=0 reg-mem=0 reg-reg=0  back mem-mem=0 reg-mem=0 reg-reg=0
+REGALLOC montecarlo gprs15 hottest_back_edge_copies=0
+REGALLOC montecarlo gprs15 coalesce       weighted=11 spilled=0 spill_bytes=0  entry mem-mem=0 reg-mem=11 reg-reg=0  forward mem-mem=0 reg-mem=0 reg-reg=0  back mem-mem=0 reg-mem=0 reg-reg=0
+REGALLOC montecarlo gprs15 coalesce hottest_back_edge_copies=0
+REGALLOC montecarlo gprs21 coalesce       weighted=11 spilled=0 spill_bytes=0  entry mem-mem=0 reg-mem=11 reg-reg=0  forward mem-mem=0 reg-mem=0 reg-reg=0  back mem-mem=0 reg-mem=0 reg-reg=0
+REGALLOC montecarlo gprs21 coalesce hottest_back_edge_copies=0
+REGALLOC montecarlo gprs15 coalesce loopfreq weighted=11 spilled=0 spill_bytes=0  entry mem-mem=0 reg-mem=11 reg-reg=0  forward mem-mem=0 reg-mem=0 reg-reg=0  back mem-mem=0 reg-mem=0 reg-reg=0
+REGALLOC montecarlo gprs15 coalesce loopfreq hottest_back_edge_copies=0
+REGALLOC montecarlo gprs15 coalesce george weighted=11 spilled=0 spill_bytes=0  entry mem-mem=0 reg-mem=11 reg-reg=0  forward mem-mem=0 reg-mem=0 reg-reg=0  back mem-mem=0 reg-mem=0 reg-reg=0
+REGALLOC montecarlo gprs15 coalesce george hottest_back_edge_copies=0
+REGALLOC montecarlo sink moved=1
+REGALLOC montecarlo gprs15 coalesce sink  weighted=11 spilled=0 spill_bytes=0  entry mem-mem=0 reg-mem=11 reg-reg=0  forward mem-mem=0 reg-mem=0 reg-reg=0  back mem-mem=0 reg-mem=0 reg-reg=0
+REGALLOC montecarlo gprs15 coalesce sink hottest_back_edge_copies=0
+REGALLOC montecarlo sink moved=1
+REGALLOC montecarlo gprs15 coalesce all   weighted=11 spilled=0 spill_bytes=0  entry mem-mem=0 reg-mem=11 reg-reg=0  forward mem-mem=0 reg-mem=0 reg-reg=0  back mem-mem=0 reg-mem=0 reg-reg=0
+REGALLOC montecarlo gprs15 coalesce all hottest_back_edge_copies=0
+REGALLOC montecarlo sink moved=1
+REGALLOC montecarlo gprs21 coalesce all   weighted=11 spilled=0 spill_bytes=0  entry mem-mem=0 reg-mem=11 reg-reg=0  forward mem-mem=0 reg-mem=0 reg-reg=0  back mem-mem=0 reg-mem=0 reg-reg=0
+REGALLOC montecarlo gprs21 coalesce all hottest_back_edge_copies=0
+REGALLOC montecarlo gprs15 coalesce trivial weighted=11 spilled=0 spill_bytes=0  entry mem-mem=0 reg-mem=11 reg-reg=0  forward mem-mem=0 reg-mem=0 reg-reg=0  back mem-mem=0 reg-mem=0 reg-reg=0
+REGALLOC montecarlo gprs15 coalesce trivial hottest_back_edge_copies=0
+REGALLOC montecarlo sink moved=1
+REGALLOC montecarlo gprs21 coalesce all trivial weighted=11 spilled=0 spill_bytes=0  entry mem-mem=0 reg-mem=11 reg-reg=0  forward mem-mem=0 reg-mem=0 reg-reg=0  back mem-mem=0 reg-mem=0 reg-reg=0
+REGALLOC montecarlo gprs21 coalesce all trivial hottest_back_edge_copies=0
+[       OK ] RegisterAllocationQuality.OtherHotRegionsDoNotRegress (79 ms)
+[ RUN      ] RegisterAllocationQuality.SparseHotBackEdge
+REGALLOC sparse blocks=12 values=942 frequencies 1 1 1 1 8 8 64 64 64 512 64 1
+REGALLOC sparse gprs15                    weighted=7802 spilled=71 spill_bytes=64  entry mem-mem=7 reg-mem=16 reg-reg=0  forward mem-mem=40 reg-mem=41 reg-reg=81  back mem-mem=10 reg-mem=12 reg-reg=27
+REGALLOC sparse gprs15 hottest_back_edge_copies=3
+REGALLOC sparse gprs15 coalesce           weighted=6008 spilled=71 spill_bytes=64  entry mem-mem=7 reg-mem=16 reg-reg=0  forward mem-mem=0 reg-mem=41 reg-reg=81  back mem-mem=0 reg-mem=12 reg-reg=27
+REGALLOC sparse gprs15 coalesce hottest_back_edge_copies=3
+REGALLOC sparse gprs21 coalesce           weighted=5631 spilled=6 spill_bytes=16  entry mem-mem=1 reg-mem=22 reg-reg=0  forward mem-mem=0 reg-mem=23 reg-reg=66  back mem-mem=0 reg-mem=4 reg-reg=19
+REGALLOC sparse gprs21 coalesce hottest_back_edge_copies=5
+REGALLOC sparse gprs15 coalesce loopfreq  weighted=6124 spilled=71 spill_bytes=64  entry mem-mem=7 reg-mem=16 reg-reg=0  forward mem-mem=0 reg-mem=41 reg-reg=82  back mem-mem=0 reg-mem=12 reg-reg=23
+REGALLOC sparse gprs15 coalesce loopfreq hottest_back_edge_copies=4
+REGALLOC sparse gprs15 coalesce george    weighted=7017 spilled=71 spill_bytes=64  entry mem-mem=7 reg-mem=16 reg-reg=0  forward mem-mem=0 reg-mem=41 reg-reg=81  back mem-mem=0 reg-mem=12 reg-reg=28
+REGALLOC sparse gprs15 coalesce george hottest_back_edge_copies=5
+REGALLOC sparse sink moved=3
+REGALLOC sparse gprs15 coalesce sink      weighted=5248 spilled=71 spill_bytes=64  entry mem-mem=7 reg-mem=16 reg-reg=0  forward mem-mem=0 reg-mem=41 reg-reg=80  back mem-mem=0 reg-mem=12 reg-reg=24
+REGALLOC sparse gprs15 coalesce sink hottest_back_edge_copies=2
+REGALLOC sparse sink moved=3
+REGALLOC sparse gprs15 coalesce all       weighted=4083 spilled=71 spill_bytes=64  entry mem-mem=7 reg-mem=16 reg-reg=0  forward mem-mem=0 reg-mem=41 reg-reg=83  back mem-mem=0 reg-mem=12 reg-reg=18
+REGALLOC sparse gprs15 coalesce all hottest_back_edge_copies=0
+REGALLOC sparse sink moved=3
+REGALLOC sparse gprs21 coalesce all       weighted=3533 spilled=9 spill_bytes=16  entry mem-mem=1 reg-mem=22 reg-reg=0  forward mem-mem=1 reg-mem=22 reg-reg=65  back mem-mem=0 reg-mem=5 reg-reg=6
+REGALLOC sparse gprs21 coalesce all hottest_back_edge_copies=0
+REGALLOC sparse gprs15 coalesce trivial   weighted=6089 spilled=73 spill_bytes=64  entry mem-mem=6 reg-mem=17 reg-reg=0  forward mem-mem=4 reg-mem=49 reg-reg=41  back mem-mem=0 reg-mem=20 reg-reg=13
+REGALLOC sparse gprs15 coalesce trivial hottest_back_edge_copies=4
+REGALLOC sparse sink moved=3
+REGALLOC sparse gprs21 coalesce all trivial weighted=1297 spilled=9 spill_bytes=16  entry mem-mem=0 reg-mem=23 reg-reg=0  forward mem-mem=2 reg-mem=19 reg-reg=33  back mem-mem=0 reg-mem=5 reg-reg=2
+REGALLOC sparse gprs21 coalesce all trivial hottest_back_edge_copies=0
+REGALLOC sparse hottest back edge: production=3 all15=0 all21=0
+[       OK ] RegisterAllocationQuality.SparseHotBackEdge (15 ms)
+[ RUN      ] RegisterAllocationQuality.ScalableAllocationIsIdentical
+[       OK ] RegisterAllocationQuality.ScalableAllocationIsIdentical (8488 ms)
+[ RUN      ] RegisterAllocationQuality.HomeResidencyKeepsAValueAcrossCallsInItsHome
+[       OK ] RegisterAllocationQuality.HomeResidencyKeepsAValueAcrossCallsInItsHome (0 ms)
+[ RUN      ] RegisterAllocationQuality.CallReturnFrequencyNestsLoopsAroundCalls
+[       OK ] RegisterAllocationQuality.CallReturnFrequencyNestsLoopsAroundCalls (0 ms)
+[ RUN      ] RegisterAllocationQuality.TrivialParametersKeepTheirArgumentsLocations
+REGALLOC lzma-skip 124                    weighted=71610 spilled=79 spill_bytes=48  entry mem-mem=4 reg-mem=19 reg-reg=0  forward mem-mem=7 reg-mem=87 reg-reg=254  back mem-mem=2 reg-mem=24 reg-reg=52
+REGALLOC lzma-skip 124 byte_loop_copies=6
+REGALLOC lzma-skip 124 trivial            weighted=33390 spilled=91 spill_bytes=48  entry mem-mem=4 reg-mem=19 reg-reg=0  forward mem-mem=9 reg-mem=79 reg-reg=117  back mem-mem=2 reg-mem=27 reg-reg=22
+REGALLOC lzma-skip 124 trivial byte_loop_copies=0
+REGALLOC lzma-skip 120                    weighted=56967 spilled=50 spill_bytes=32  entry mem-mem=1 reg-mem=19 reg-reg=0  forward mem-mem=8 reg-mem=70 reg-reg=189  back mem-mem=0 reg-mem=29 reg-reg=26
+REGALLOC lzma-skip 120 byte_loop_copies=4
+REGALLOC lzma-skip 120 trivial            weighted=31502 spilled=60 spill_bytes=32  entry mem-mem=1 reg-mem=19 reg-reg=0  forward mem-mem=9 reg-mem=58 reg-reg=119  back mem-mem=0 reg-mem=32 reg-reg=13
+REGALLOC lzma-skip 120 trivial byte_loop_copies=0
+[       OK ] RegisterAllocationQuality.TrivialParametersKeepTheirArgumentsLocations (15 ms)
+[ RUN      ] RegisterAllocationQuality.SwitchesDisabledByDefaultAndKeyedSeparately
+[       OK ] RegisterAllocationQuality.SwitchesDisabledByDefaultAndKeyedSeparately (0 ms)
+[----------] 8 tests from RegisterAllocationQuality (8695 ms total)
+[----------] Global test environment tear-down
+[==========] 8 tests from 1 test suite ran. (8695 ms total)
+[  PASSED  ] 8 tests.

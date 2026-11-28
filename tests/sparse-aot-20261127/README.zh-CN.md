@@ -53,8 +53,23 @@ AOT 函数单元覆盖整个 FDE 范围，包含这个 `ret`。在分配层面�
    - 代价是每次调用多一次区域切换，且只限带循环的函数。
 2. **分配器本身更稳**：例如让循环不变量的拷贝链优先、整体合并，或者着色时对整条链做偏好。工作量大，效果不确定。
 
+## 后续：尾部切分实验（2026-11-27/28，未提交）
+
+按修法 1 实现了 `berberis.unit_tail_split`：`CompileFunctionUnits` 把窗口在最后一条落在窗口内的向后跳转之后切开，尾部单独成单元。开关纳入 key，JIT 和 AOT 两侧都读取。代码在 `unit-tail-split.diff`。
+
+- 第一次测量时只在 AOT 编译侧读开关，消费侧的 key 和产物不一致，fa-split 一次 AOT 命中都没有。现在 `p14-bench.sh` 在任何 fa 变体零命中时报错退出。
+- 内核（`tail-kernels-{contract,vector}.txt`，库 `bfb32aa0`，fa-split 对 fa-prod）：
+  - sparse 1.108→0.998 / 1.065→1.004；
+  - bullet-fall 1.027→0.990 / 0.994→0.955；
+  - lzma 1.011→1.250 / 1.007→1.243，指令数却是 i0.97。
+- lzma 的剖析（`lzma-round.sh`、`lzma-funcs.txt`、`lzma-byte-loop.txt`）：切分只去掉了 `Bt4_MatchFinder_Skip` 的 4 条尾声指令，头部字节循环的两条边上却多出了经栈槽中转的交换。根因是单入边块的平凡参数被保守合并拒绝，见 `../trivial-params-20261128/README.zh-CN.md`。
+- 修好分配器（`berberis.trivial_parameters`）以后再叠加切分，结果有好有坏：vector/scalar 的 sparse 快 11%，contract 的 sparse、ragdolls 和 scalar 的 lu 慢约 3%。另外，递归调用自身的 `BL` 被当成向后跳转，call_recursive 慢了 5%。因此不提交。
+- 规则本身也只适合「所有 return 汇合到末尾」这一种布局。循环里或循环前的提前 return 仍留在头部。
+
 ## 文件
 
+- `tail-round.sh`：tail split 的设备测试、内核和 insnmix 一轮。需要 `unit-tail-split.diff`。
+- `lzma-round.sh`：lzma 在 fa-prod 和 fa-split 下的整次剖析（`FUNC` 设了就输出逐指令代码）。
 - `sparse-round.sh`：在 contract 构建上，对比 JIT 热区（fj-prod）和 AOT 单元（fa-prod）的整次剖析，并输出按指令的反汇编（`p14-prof.py`、`p14-funcs.py`）。
   - 必须设 `BERBERIS_PROFILING=1`，否则 JIT 区域不写 perf map，样本没法归到函数。
   - `SKIP_STAGE=1` 复用上一次的暂存。
