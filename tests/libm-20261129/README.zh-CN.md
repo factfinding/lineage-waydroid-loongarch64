@@ -107,11 +107,50 @@ msun 的 `sin` 用 `mov w8, #0x21fb; movk w8, #0x3fe9, lsl #16` 这种写法构�
 - **单元出入口**：要从 ThreadState 读取或写回用到的 guest 寄存器，`sin` 有 10 多条 `ld.d`。每次跨单元的调用和返回都要付一遍。这属于结构性问题。
 - **FPCR 检查**：每条 FP 运算前都有一条 `bnez $s6`，不在依赖链上，代价较小。
 
+## 主机 libm 和 guest libm 的结果逐位相同（`libmcmp.c`）
+
+另一条路是把 guest 的 libm 调用转发给主机 libm，前提是结果一样。
+
+- **两边源码相同**：bionic 的 loongarch64 和 arm64 libm 用同一套源码（msun 和 ARM optimized-routines），只有 fenv 和 ceil/floor 等几个函数不同。
+- **差异只可能来自编译**：比如乘加是否合并成 FMA。这需要实测。
+- **上游的现状**：native_bridge_support 已经有 libm 代理，guest libm 里的 `expf`、`powf` 是 4 字节的桩，转发给主机。走的是 C++ 原路径。
+
+实验做法：
+- `libmcmp.c` 分别编译成 aarch64 和 loongarch64 两个版本。
+- guest 版本由 `berberis_program_runner_arm64` 按设备属性翻译运行（库 `d045221e`），把每个输入的位和结果的位写到管道里。
+- 原生版本读这个流，先核对输入相同，再用主机 libm 计算并逐位比较。结果都是 NaN 时算相同，不比较 payload。
+- guest 的 `expf`、`powf` 本来就转给主机，所以 aarch64 版本改调 guest 的实现 `__expf_finite`、`__powf_finite`。
+- 两边用 `-ffp-contract=off` 编译，输入只用整数运算和精确转换生成，所以两边算出的输入相同；比较程序也会逐条核对。
+- 先做了一次反向检查：把 `sinf` 的结果流喂给 `cosf` 的比较，差异和输入不同都能检出。
+
+输入覆盖：
+
+| 函数 | 输入 |
+|---|---|
+| 一元双精度 | 约 446 万个：随机位模式（含 NaN、无穷、次正规数）、[-1,1]、[-32,32]、2^±64 的对数均匀分布、2^64 到 2^1023 的大数（三角函数走 `__kernel_rem_pio2`），以及 40 个特殊值 |
+| 一元单精度 | 约 1992 万个：1677 万个分散在全部 2^32 个位模式上，加 [-1,1]、[-32,32]、[-1024,1024] |
+| 二元函数 | 367 万对（双精度）和 472 万对（单精度）：随机位、常用区间、整数指数，以及特殊值的两两组合 |
+
+结果（`libmcmp-device.txt`）：44 个函数**全部逐位相同**，没有一个结果不同，也没有符号零或 NaN 的差异。
+
+函数列表：
+- 双精度：sin、cos、tan、asin、acos、atan、sinh、cosh、tanh、exp、exp2、expm1、log、log2、log10、log1p、cbrt、atan2、pow、hypot、fmod、sincos。
+- 单精度：上面每个函数对应的 f 版本。
+
+两边的 libm 都不设置 errno：exp(1000)、log(-1)、log(0)、pow(-1, 0.5)、expf(1000) 之后 errno 都是 0。所以转发不用处理 errno。
+
+结论：把这些函数转发给主机 libm，结果和现在翻译 guest libm 完全一致，不需要放宽任何语义。
+
 ## 建议的顺序
 
 每项单独一个开关，默认关闭，用 kernels 和 insnmix 衡量。
 
-1. **原生 FRINTA、FCVTAS、FCVTAU**（发现 1）。
+0. **把上面 44 个函数转发给主机 libm**（`expf`、`powf` 一并改走快入口）。
+   - 入口沿用 `berberis.leaf_host_calls` 的做法，扩展到浮点参数：从 guest v0/v1 取参数放进 `$fa0`/`$fa1`，调用主机函数，把结果写回 v0 并清零高位；指针参数（sincos）走 x0/x1。
+   - 不切换 FCSR：guest 的舍入模式已经在 FCSR 里，主机函数产生的异常标志按待结算标志处理，和 ARM 上 guest libm 的行为一样。
+   - 登记方式：guest libm 的构造函数拦截 `expf` 时会装载 `libberberis_proxy_libm.so`（`proxy_loader.cc` 的 `InterceptGuestSymbol`）。这时按 guest libm 的符号表查出这些函数的地址，同样登记成主机调用。这样不用重新编译 guest libm，开关关闭时仍然运行原来的 guest 代码，也可以按应用关闭。
+   - 预计 insnmix libm 每次迭代从 328 周期降到 60 左右（原生 32）。
+1. **原生 FRINTA、FCVTAS、FCVTAU**（发现 1）。应用自己的代码里也有这些指令，例如编译器内联的 `roundf`、`lroundf`。
    - 做法：在 RN 模式下算 `x + copysign(0.49999999999999994, x)`，再截断。FRINTA 用 `vfrintrz`，FCVTAS/FCVTAU 用现有的 FCVTZS/FCVTZU 原生路径。单精度用 `0x3effffff`。
    - 正确性：对所有有限值都等于平局远离零。用的是刚好比 0.5 小一点的常数，不是 0.5 本身，所以 0.49999999999999994 这类经典反例不会出错。大于 2^52 的数、无穷大和 NaN 都原样通过。
    - FPCR 不是 RN 时走精确路径。
@@ -132,3 +171,5 @@ msun 的 `sin` 用 `mov w8, #0x21fb; movk w8, #0x3fe9, lsl #16` 这种写法构�
 - `unitdump.py`：带样本的单元，逐条反汇编并分类。在开发机的 `~/aosp-la64` 下运行：`python3 unitdump.py CAPTURE STORE insnmix [MIN]`。
 - `hot-excerpts.txt`：`exp`、`sin`、`__kernel_cos` 热路径的主机代码摘录，以及各单元的分类汇总。
 - `guest-libm.txt`：guest 代码。
+- `libmcmp.c`、`libmcmp-round.sh`：主机和 guest 的 libm 结果对比。在开发机的 `~/aosp-la64` 下运行，设备要空闲；`FUNCS` 选函数，`GUEST_ENV` 给 guest 加环境变量，`NAME` 指定输出名。
+- `libmcmp-device.txt`：对比结果，含两边 `libm.so` 和翻译库的哈希。
