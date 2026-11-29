@@ -1,0 +1,148 @@
+test binary d37f4233 library 3ee28b6e
+env []
+KNOWN_ZERO_UPPER sequence 0 body lazy=156 unread=140 known=140
+KNOWN_ZERO_UPPER sequence 1 body lazy=356 unread=340 known=340
+KNOWN_ZERO_UPPER sequence 2 body lazy=268 unread=268 known=260
+KNOWN_ZERO_UPPER sequence 3 body lazy=268 unread=268 known=260
+KNOWN_ZERO_UPPER sequence 4 body lazy=196 unread=196 known=188
+KNOWN_ZERO_UPPER sequence 5 body lazy=280 unread=280 known=272
+KNOWN_ZERO_UPPER sequence 6 body lazy=288 unread=288 known=280
+KNOWN_ZERO_UPPER sequence 7 body lazy=296 unread=296 known=296
+KNOWN_ZERO_UPPER sequence 8 body lazy=192 unread=192 known=192
+KNOWN_ZERO_UPPER sequence 9 body lazy=320 unread=320 known=320
+[  PASSED  ] 25 tests.
+env [BERBERIS_TEST_LAZY_FP_UPPER=1 BERBERIS_TEST_FP_MEMORY_DIRECT=1 BERBERIS_TEST_UNREAD_DESTINATION=1 BERBERIS_TEST_KNOWN_ZERO_UPPER=1]
+KNOWN_ZERO_UPPER sequence 0 body lazy=156 unread=140 known=140
+KNOWN_ZERO_UPPER sequence 1 body lazy=356 unread=340 known=340
+KNOWN_ZERO_UPPER sequence 2 body lazy=268 unread=268 known=260
+KNOWN_ZERO_UPPER sequence 3 body lazy=268 unread=268 known=260
+KNOWN_ZERO_UPPER sequence 4 body lazy=196 unread=196 known=188
+KNOWN_ZERO_UPPER sequence 5 body lazy=280 unread=280 known=272
+KNOWN_ZERO_UPPER sequence 6 body lazy=288 unread=288 known=280
+KNOWN_ZERO_UPPER sequence 7 body lazy=296 unread=296 known=296
+KNOWN_ZERO_UPPER sequence 8 body lazy=192 unread=192 known=192
+KNOWN_ZERO_UPPER sequence 9 body lazy=320 unread=320 known=320
+[  PASSED  ] 25 tests.
+suite default:
+[  PASSED  ] 4506 tests.
+SUITE_END 0
+suite production:
+[  PASSED  ] 4506 tests.
+SUITE_END 0
+suite zero:
+[  PASSED  ] 4506 tests.
+SUITE_END 0
+candidate 3ee28b6e configs: prod:BERBERIS_HOME_VALUES=1,BERBERIS_HOME_RESIDENCY=1,BERBERIS_CALL_RETURN_FREQUENCY=1 unread:BERBERIS_HOME_VALUES=1,BERBERIS_HOME_RESIDENCY=1,BERBERIS_CALL_RETURN_FREQUENCY=1,BERBERIS_UNREAD_DESTINATION=1 zero:BERBERIS_HOME_VALUES=1,BERBERIS_HOME_RESIDENCY=1,BERBERIS_CALL_RETURN_FREQUENCY=1,BERBERIS_UNREAD_DESTINATION=1,BERBERIS_KNOWN_ZERO_UPPER=1
+broker prod exit=0 prod manifest 28 broker sources 27
+broker unread exit=0 unread manifest 28 broker sources 27
+broker zero exit=0 zero manifest 28 broker sources 27
+fa-prod: 13 hit lines
+fa-unread: 13 hit lines
+fa-zero: 13 hit lines
+contract exit=0
+vector exit=0
+scalar exit=0
+bench-contract: rounds=3 base=fj-prod library=1482a718a1cb13cf
+case                      native s fj-prod x         fa-prod       fj-unread       fa-unread         fj-zero         fa-zero
+fft                         0.1629     3.85     0.956 i0.99     0.962 i0.96     0.936 i0.95     0.938 i0.93     0.926 i0.95
+sor                         0.1049     1.43     1.000 i1.00     0.930 i0.94     0.932 i0.94     0.930 i0.94     0.933 i0.94
+lu                          0.0500     3.00     1.035 i1.01     1.011 i1.00     1.028 i1.01     1.006 i1.00     1.018 i1.00
+sparse                      0.1126     2.33     0.990 i0.99     0.994 i1.00     0.976 i0.99     1.011 i1.00     0.988 i0.99
+montecarlo                  0.0194     4.96     0.979 i1.01     1.019 i1.00     1.017 i1.01     1.011 i1.00     1.006 i1.01
+ControlLoops-flt            0.3902     1.22     1.009 i0.99     0.935 i0.95     0.959 i0.94     0.919 i0.95     0.938 i0.94
+ControlLoops-dbl            0.4925     1.25     1.014 i0.99     0.949 i0.97     0.945 i0.96     0.945 i0.96     0.923 i0.96
+Reductions-flt              0.6077     2.34     0.957 i0.95     0.977 i0.98     0.939 i0.93     0.966 i0.98     0.931 i0.93
+Reductions-dbl              0.6120     2.13     0.973 i0.97     0.974 i0.98     0.959 i0.95     0.969 i0.98     0.951 i0.95
+IndirectAddressing-flt      0.0696     2.08     1.016 i0.99     0.997 i0.99     1.022 i0.98     0.973 i0.98     0.963 i0.97
+IndirectAddressing-dbl      0.0750     1.95     1.008 i1.00     0.994 i1.00     1.049 i0.99     0.956 i0.98     1.012 i0.98
+bullet-fall                 0.2561     3.09     1.025 i0.92     0.987 i1.00     1.030 i0.92     0.995 i1.00     1.013 i0.92
+bullet-ragdolls             0.1490     3.21     1.120 i0.85     0.987 i1.00     1.030 i0.84     0.984 i1.00     1.082 i0.84
+lzma                        0.1389     2.42     0.920 i0.85     1.009 i1.00     0.905 i0.85     1.016 i1.00     0.914 i0.85
+fa-prod  geomean 0.999  min 0.920  max 1.120  cases 14
+fj-unread geomean 0.980  min 0.930  max 1.019  cases 14
+fa-unread geomean 0.979  min 0.905  max 1.049  cases 14
+fj-zero  geomean 0.972  min 0.919  max 1.016  cases 14
+fa-zero  geomean 0.970  min 0.914  max 1.082  cases 14
+bench-vector: rounds=3 base=fj-prod library=1482a718a1cb13cf
+case                      native s fj-prod x         fa-prod       fj-unread       fa-unread         fj-zero         fa-zero
+fft                         0.1789     3.66     0.977 i1.00     0.959 i0.93     0.933 i0.92     0.936 i0.89     0.921 i0.92
+sor                         0.1363     1.46     0.996 i1.00     0.862 i0.90     0.867 i0.90     0.866 i0.90     0.863 i0.90
+lu                          0.0498     3.21     1.000 i1.01     0.948 i0.99     0.990 i1.00     0.948 i0.99     0.989 i1.00
+sparse                      0.1119     2.59     1.005 i1.00     0.911 i0.96     0.906 i0.95     0.928 i0.95     0.907 i0.95
+montecarlo                  0.0193     5.09     0.979 i1.02     1.004 i1.00     0.987 i1.00     0.995 i1.00     0.977 i1.01
+ControlLoops-flt            0.3232     1.48     1.005 i0.99     0.939 i0.96     0.962 i0.95     0.925 i0.95     0.944 i0.94
+ControlLoops-dbl            0.4236     1.48     1.006 i0.99     0.937 i0.97     0.934 i0.96     0.934 i0.97     0.921 i0.96
+Reductions-flt              0.5781     2.47     0.958 i0.95     0.969 i0.98     0.935 i0.93     0.969 i0.98     0.924 i0.93
+Reductions-dbl              0.5802     2.23     0.983 i0.97     0.981 i0.98     0.953 i0.95     0.979 i0.98     0.961 i0.95
+IndirectAddressing-flt      0.0609     2.57     1.009 i1.00     0.878 i0.92     0.891 i0.91     0.860 i0.90     0.868 i0.90
+IndirectAddressing-dbl      0.0648     2.44     0.981 i1.00     0.928 i0.93     0.963 i0.93     0.942 i0.92     0.954 i0.92
+bullet-fall                 0.2556     3.33     0.976 i0.92     0.985 i1.00     0.983 i0.91     0.973 i1.00     0.976 i0.91
+bullet-ragdolls             0.1554     3.41     1.012 i0.86     0.939 i0.99     0.996 i0.84     0.961 i0.99     0.999 i0.84
+lzma                        0.1346     2.54     0.896 i0.85     0.989 i1.00     0.898 i0.85     0.997 i1.00     0.910 i0.85
+fa-prod  geomean 0.984  min 0.896  max 1.012  cases 14
+fj-unread geomean 0.944  min 0.862  max 1.004  cases 14
+fa-unread geomean 0.942  min 0.867  max 0.996  cases 14
+fj-zero  geomean 0.943  min 0.860  max 0.997  cases 14
+fa-zero  geomean 0.936  min 0.863  max 0.999  cases 14
+bench-scalar: rounds=3 base=fj-prod library=1482a718a1cb13cf
+case                      native s fj-prod x         fa-prod       fj-unread       fa-unread         fj-zero         fa-zero
+fft                         0.1955     3.50     0.956 i0.99     0.958 i0.93     0.925 i0.92     0.928 i0.89     0.910 i0.91
+sor                         0.1394     1.46     0.999 i1.00     0.858 i0.90     0.868 i0.90     0.864 i0.90     0.858 i0.90
+lu                          0.0993     2.52     0.998 i0.98     1.073 i0.91     0.993 i0.89     1.075 i0.91     0.978 i0.89
+sparse                      0.1125     2.58     1.005 i1.00     0.927 i0.96     0.899 i0.95     0.923 i0.95     0.906 i0.95
+montecarlo                  0.0191     5.03     0.991 i1.00     1.002 i1.00     0.990 i1.00     1.010 i1.00     0.977 i1.00
+ControlLoops-flt            0.5394     2.22     1.038 i1.00     0.942 i0.88     0.974 i0.87     0.933 i0.87     0.977 i0.86
+ControlLoops-dbl            0.5611     2.03     0.997 i1.00     1.041 i0.89     1.050 i0.89     1.010 i0.88     1.019 i0.88
+Reductions-flt              0.5737     2.52     0.951 i0.96     0.992 i0.98     0.944 i0.94     0.973 i0.97     0.918 i0.93
+Reductions-dbl              0.5750     2.26     0.975 i0.97     0.991 i0.99     0.972 i0.96     0.965 i0.98     0.949 i0.95
+IndirectAddressing-flt      0.0600     2.56     0.994 i1.00     0.892 i0.91     0.913 i0.91     0.877 i0.90     0.896 i0.90
+IndirectAddressing-dbl      0.0654     2.44     0.974 i0.99     0.947 i0.93     0.932 i0.92     0.923 i0.91     0.928 i0.91
+bullet-fall                 0.2532     3.09     1.066 i0.92     0.983 i0.99     1.067 i0.91     0.998 i0.99     1.065 i0.91
+bullet-ragdolls             0.1512     3.21     1.112 i0.86     0.946 i0.96     1.052 i0.81     0.944 i0.96     1.069 i0.81
+lzma                        0.1350     2.53     0.904 i0.86     0.995 i1.00     0.898 i0.86     1.004 i1.00     0.917 i0.86
+fa-prod  geomean 0.996  min 0.904  max 1.112  cases 14
+fj-unread geomean 0.966  min 0.858  max 1.073  cases 14
+fa-unread geomean 0.961  min 0.868  max 1.067  cases 14
+fj-zero  geomean 0.958  min 0.864  max 1.075  cases 14
+fa-zero  geomean 0.953  min 0.858  max 1.069  cases 14
+broker prod exit=0 prod {"sources": 28, "jobs": 28, "published": 28, "failed": 0, "no_entry": 0, "bytes": 91904112, "failures": []}
+broker unread exit=0 unread {"sources": 28, "jobs": 28, "published": 28, "failed": 0, "no_entry": 0, "bytes": 93006472, "failures": []}
+broker zero exit=0 zero {"sources": 28, "jobs": 28, "published": 28, "failed": 0, "no_entry": 0, "bytes": 93056104, "failures": []}
+fa-prod: 3 hit lines
+fa-unread: 3 hit lines
+fa-zero: 3 hit lines
+vector exit=0
+bench-vector: rounds=3 base=fj-prod library=1482a718a1cb13cf
+case                      native s fj-prod x         fa-prod       fj-unread       fa-unread         fj-zero         fa-zero
+mix-int_alu                 0.1606     1.14     1.002 i1.00     1.000 i1.00     1.000 i1.00     0.998 i1.00     0.993 i1.00
+mix-int_mul                 0.1010     1.20     0.997 i1.00     1.009 i1.00     1.003 i1.00     1.004 i1.00     1.001 i1.01
+mix-int_div                 0.0998     1.04     0.994 i1.00     0.999 i1.00     1.000 i1.00     0.999 i1.00     0.994 i1.00
+mix-bitfield                0.0765     1.60     0.998 i1.00     0.993 i1.00     0.994 i1.00     0.993 i1.00     1.010 i1.00
+mix-branch                  0.2275     1.87     0.993 i1.00     1.003 i1.00     0.999 i1.00     0.997 i1.00     0.999 i1.00
+mix-select                  0.2020     1.89     1.004 i1.00     1.001 i1.00     1.001 i1.00     1.013 i1.00     0.997 i1.00
+mix-constants               0.0809     1.01     0.994 i1.00     1.002 i1.00     1.002 i1.00     0.995 i1.00     1.003 i1.00
+mix-load_store              0.0249     2.06     0.984 i0.99     0.983 i0.99     0.991 i0.99     1.002 i1.02     0.996 i0.99
+mix-load_indexed            0.0652     1.75     1.004 i1.00     0.992 i1.00     1.017 i1.00     0.982 i1.00     0.985 i1.00
+mix-load_pair               0.0604     1.87     1.005 i1.00     1.011 i1.00     1.003 i1.00     1.003 i1.00     1.009 i1.00
+mix-fp_add_mul              0.1605     1.33     1.000 i1.00     0.949 i0.88     0.954 i0.88     0.954 i0.88     0.955 i0.88
+mix-fp_fma                  0.0802     1.52     1.015 i1.00     1.005 i1.00     1.003 i1.00     1.004 i1.00     1.002 i1.00
+mix-fp_div_sqrt             0.1580     1.13     0.996 i0.99     0.959 i0.91     0.963 i0.91     0.961 i0.91     0.964 i0.91
+mix-fp_compare              0.1212     2.11     0.988 i1.00     1.004 i0.91     1.001 i0.91     0.997 i0.91     0.999 i0.91
+mix-fp_convert              0.4356     1.29     1.001 i1.00     0.903 i0.98     0.897 i0.98     0.897 i0.98     0.900 i0.98
+mix-vec_float               0.2406     1.01     0.993 i1.00     0.994 i1.00     0.997 i1.00     0.993 i1.00     0.999 i1.00
+mix-vec_int                 0.1211     1.16     1.007 i1.00     1.007 i1.00     1.000 i1.01     1.005 i1.00     1.004 i1.00
+mix-atomic                  0.2168     2.11     1.014 i1.01     1.002 i1.00     1.003 i1.00     1.008 i1.00     1.001 i1.00
+mix-call                    0.0607     3.65     0.930 i0.96     1.001 i1.01     0.915 i0.96     1.012 i1.00     0.917 i0.96
+mix-call_recursive          0.0664     2.59     0.946 i0.95     0.990 i1.00     0.950 i0.95     0.990 i1.00     0.941 i0.95
+mix-call_indirect           0.0427     3.97     1.050 i0.96     1.002 i1.00     1.049 i0.96     1.004 i1.00     1.047 i0.96
+mix-switch                  0.2063     2.05     1.003 i0.98     0.999 i1.00     0.996 i0.98     1.004 i1.00     0.995 i0.98
+mix-libc_memcpy             0.0903     1.66     1.067 i0.99     1.015 i1.00     1.049 i0.99     1.011 i1.00     1.043 i0.99
+mix-libm                    0.0646     3.04     1.008 i1.02     0.988 i1.00     0.998 i1.02     0.980 i1.00     1.008 i1.02
+mix-syscall                 0.1314     1.77     0.997 i1.00     0.991 i1.00     0.996 i1.00     0.996 i1.00     1.001 i1.00
+fa-prod  geomean 0.999  min 0.930  max 1.067  cases 25
+fj-unread geomean 0.992  min 0.903  max 1.015  cases 25
+fa-unread geomean 0.991  min 0.897  max 1.049  cases 25
+fj-zero  geomean 0.992  min 0.897  max 1.013  cases 25
+fa-zero  geomean 0.990  min 0.900  max 1.047  cases 25
+done
+done

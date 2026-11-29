@@ -1,0 +1,24 @@
+env []
+KNOWN_ZERO_UPPER sequence 0 body lazy=156 unread=140 known=140
+KNOWN_ZERO_UPPER sequence 1 body lazy=356 unread=340 known=340
+KNOWN_ZERO_UPPER sequence 2 body lazy=268 unread=268 known=260
+KNOWN_ZERO_UPPER sequence 3 body lazy=268 unread=268 known=260
+KNOWN_ZERO_UPPER sequence 4 body lazy=196 unread=196 known=188
+KNOWN_ZERO_UPPER sequence 5 body lazy=280 unread=280 known=272
+KNOWN_ZERO_UPPER sequence 6 body lazy=288 unread=288 known=280
+KNOWN_ZERO_UPPER sequence 7 body lazy=296 unread=296 known=296
+KNOWN_ZERO_UPPER sequence 8 body lazy=192 unread=192 known=192
+KNOWN_ZERO_UPPER sequence 9 body lazy=320 unread=320 known=320
+[  PASSED  ] 25 tests.
+env [BERBERIS_TEST_LAZY_FP_UPPER=1 BERBERIS_TEST_FP_MEMORY_DIRECT=1 BERBERIS_TEST_UNREAD_DESTINATION=1 BERBERIS_TEST_KNOWN_ZERO_UPPER=1]
+KNOWN_ZERO_UPPER sequence 0 body lazy=156 unread=140 known=140
+KNOWN_ZERO_UPPER sequence 1 body lazy=356 unread=340 known=340
+KNOWN_ZERO_UPPER sequence 2 body lazy=268 unread=268 known=260
+KNOWN_ZERO_UPPER sequence 3 body lazy=268 unread=268 known=260
+KNOWN_ZERO_UPPER sequence 4 body lazy=196 unread=196 known=188
+KNOWN_ZERO_UPPER sequence 5 body lazy=280 unread=280 known=272
+KNOWN_ZERO_UPPER sequence 6 body lazy=288 unread=288 known=280
+KNOWN_ZERO_UPPER sequence 7 body lazy=296 unread=296 known=296
+KNOWN_ZERO_UPPER sequence 8 body lazy=192 unread=192 known=192
+KNOWN_ZERO_UPPER sequence 9 body lazy=320 unread=320 known=320
+[  PASSED  ] 25 tests.

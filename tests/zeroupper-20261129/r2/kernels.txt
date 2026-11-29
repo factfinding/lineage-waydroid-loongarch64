@@ -1,0 +1,17 @@
+candidate 3ee28b6e configs: prod:BERBERIS_HOME_VALUES=1,BERBERIS_HOME_RESIDENCY=1,BERBERIS_CALL_RETURN_FREQUENCY=1 unread:BERBERIS_HOME_VALUES=1,BERBERIS_HOME_RESIDENCY=1,BERBERIS_CALL_RETURN_FREQUENCY=1,BERBERIS_UNREAD_DESTINATION=1 zero:BERBERIS_HOME_VALUES=1,BERBERIS_HOME_RESIDENCY=1,BERBERIS_CALL_RETURN_FREQUENCY=1,BERBERIS_UNREAD_DESTINATION=1,BERBERIS_KNOWN_ZERO_UPPER=1
+broker prod exit=0 prod manifest 28 broker sources 27
+broker unread exit=0 unread manifest 28 broker sources 27
+broker zero exit=0 zero manifest 28 broker sources 27
+fa-prod: 13 hit lines
+fa-unread: 13 hit lines
+fa-zero: 13 hit lines
+contract exit=0
+vector exit=0
+scalar exit=0
+bench-contract: rounds=3 base=fj library=1482a718a1cb13cf
+case                      native s     fj x         fj-prod         fa-prod       fj-unread       fa-unread         fj-zero         fa-zero
+bench-vector: rounds=3 base=fj library=1482a718a1cb13cf
+case                      native s     fj x         fj-prod         fa-prod       fj-unread       fa-unread         fj-zero         fa-zero
+bench-scalar: rounds=3 base=fj library=1482a718a1cb13cf
+case                      native s     fj x         fj-prod         fa-prod       fj-unread       fa-unread         fj-zero         fa-zero
+done

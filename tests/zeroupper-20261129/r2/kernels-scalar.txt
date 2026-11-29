@@ -1,0 +1,21 @@
+bench-scalar: rounds=3 base=fj-prod library=1482a718a1cb13cf
+case                      native s fj-prod x         fa-prod       fj-unread       fa-unread         fj-zero         fa-zero
+fft                         0.1955     3.50     0.956 i0.99     0.958 i0.93     0.925 i0.92     0.928 i0.89     0.910 i0.91
+sor                         0.1394     1.46     0.999 i1.00     0.858 i0.90     0.868 i0.90     0.864 i0.90     0.858 i0.90
+lu                          0.0993     2.52     0.998 i0.98     1.073 i0.91     0.993 i0.89     1.075 i0.91     0.978 i0.89
+sparse                      0.1125     2.58     1.005 i1.00     0.927 i0.96     0.899 i0.95     0.923 i0.95     0.906 i0.95
+montecarlo                  0.0191     5.03     0.991 i1.00     1.002 i1.00     0.990 i1.00     1.010 i1.00     0.977 i1.00
+ControlLoops-flt            0.5394     2.22     1.038 i1.00     0.942 i0.88     0.974 i0.87     0.933 i0.87     0.977 i0.86
+ControlLoops-dbl            0.5611     2.03     0.997 i1.00     1.041 i0.89     1.050 i0.89     1.010 i0.88     1.019 i0.88
+Reductions-flt              0.5737     2.52     0.951 i0.96     0.992 i0.98     0.944 i0.94     0.973 i0.97     0.918 i0.93
+Reductions-dbl              0.5750     2.26     0.975 i0.97     0.991 i0.99     0.972 i0.96     0.965 i0.98     0.949 i0.95
+IndirectAddressing-flt      0.0600     2.56     0.994 i1.00     0.892 i0.91     0.913 i0.91     0.877 i0.90     0.896 i0.90
+IndirectAddressing-dbl      0.0654     2.44     0.974 i0.99     0.947 i0.93     0.932 i0.92     0.923 i0.91     0.928 i0.91
+bullet-fall                 0.2532     3.09     1.066 i0.92     0.983 i0.99     1.067 i0.91     0.998 i0.99     1.065 i0.91
+bullet-ragdolls             0.1512     3.21     1.112 i0.86     0.946 i0.96     1.052 i0.81     0.944 i0.96     1.069 i0.81
+lzma                        0.1350     2.53     0.904 i0.86     0.995 i1.00     0.898 i0.86     1.004 i1.00     0.917 i0.86
+fa-prod  geomean 0.996  min 0.904  max 1.112  cases 14
+fj-unread geomean 0.966  min 0.858  max 1.073  cases 14
+fa-unread geomean 0.961  min 0.868  max 1.067  cases 14
+fj-zero  geomean 0.958  min 0.864  max 1.075  cases 14
+fa-zero  geomean 0.953  min 0.858  max 1.069  cases 14

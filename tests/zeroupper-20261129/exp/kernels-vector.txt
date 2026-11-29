@@ -1,0 +1,13 @@
+bench-vector: rounds=3 base=fj-unread library=1482a718a1cb13cf
+case                      native s fj-unread x       fa-unread       fj-ubreak       fa-ubreak
+lu                          0.0496     3.11     1.037 i1.01     0.991 i1.00     1.031 i1.02
+sor                         0.1360     1.27     0.992 i1.00     0.990 i1.01     0.990 i1.01
+fft                         0.1796     3.51     0.971 i1.00     1.004 i1.03     0.983 i1.03
+sparse                      0.1121     2.36     0.992 i1.00     1.037 i1.02     1.031 i1.02
+ControlLoops-dbl            0.4232     1.38     0.993 i0.99     1.016 i1.00     0.980 i0.99
+ControlLoops-flt            0.3222     1.39     1.022 i0.99     0.998 i1.00     1.026 i0.99
+IndirectAddressing-flt      0.0611     2.23     1.023 i1.00     1.038 i1.03     1.084 i1.03
+Reductions-flt              0.5812     2.39     0.961 i0.95     0.999 i1.00     0.960 i0.96
+fa-unread geomean 0.999  min 0.961  max 1.037  cases 8
+fj-ubreak geomean 1.009  min 0.990  max 1.038  cases 8
+fa-ubreak geomean 1.010  min 0.960  max 1.084  cases 8

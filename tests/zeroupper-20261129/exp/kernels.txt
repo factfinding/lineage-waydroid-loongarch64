@@ -1,0 +1,15 @@
+candidate caead04f configs: unread:BERBERIS_HOME_VALUES=1,BERBERIS_HOME_RESIDENCY=1,BERBERIS_CALL_RETURN_FREQUENCY=1,BERBERIS_UNREAD_DESTINATION=1 ubreak:BERBERIS_HOME_VALUES=1,BERBERIS_HOME_RESIDENCY=1,BERBERIS_CALL_RETURN_FREQUENCY=1,BERBERIS_UNREAD_DESTINATION=1,BERBERIS_EXPERIMENT_BREAK_DEP=1
+broker unread exit=0 unread manifest 28 broker sources 27
+broker ubreak exit=0 ubreak manifest 28 broker sources 27
+fa-unread: 13 hit lines
+fa-ubreak: 13 hit lines
+contract exit=0
+vector exit=0
+scalar exit=0
+bench-contract: rounds=3 base=fj library=1482a718a1cb13cf
+case                      native s     fj x       fj-unread       fa-unread       fj-ubreak       fa-ubreak
+bench-vector: rounds=3 base=fj library=1482a718a1cb13cf
+case                      native s     fj x       fj-unread       fa-unread       fj-ubreak       fa-ubreak
+bench-scalar: rounds=3 base=fj library=1482a718a1cb13cf
+case                      native s     fj x       fj-unread       fa-unread       fj-ubreak       fa-ubreak
+done
