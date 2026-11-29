@@ -1,0 +1,432 @@
+
+lineage-waydroid-23.2/out/target/product/waydroid_loongarch64/system/lib64/arm64/libm.so:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+0000000000029824 <sin>:
+   29824:      	sub	sp, sp, #0x50
+   29828:      	stp	x29, x30, [sp, #0x30]
+   2982c:      	stp	x20, x19, [sp, #0x40]
+   29830:      	add	x29, sp, #0x30
+   29834:      	fmov	x20, d0
+   29838:      	mov	w8, #0x21fb             // =8699
+   2983c:      	mrs	x19, TPIDR_EL0
+   29840:      	movk	w8, #0x3fe9, lsl #16
+   29844:      	ldr	x10, [x19, #0x28]
+   29848:      	ubfx	x9, x20, #32, #31
+   2984c:      	stur	x10, [x29, #-0x8]
+   29850:      	cmp	w9, w8
+   29854:      	lsr	w8, w9, #20
+   29858:      	b.hi	0x29894 <sin+0x70>
+   2985c:      	cmp	w8, #0x3e4
+   29860:      	b.hi	0x2986c <sin+0x48>
+   29864:      	fcvtzs	w8, d0
+   29868:      	cbz	w8, 0x29bb8 <sin+0x394>
+   2986c:      	ldr	x8, [x19, #0x28]
+   29870:      	ldur	x9, [x29, #-0x8]
+   29874:      	cmp	x8, x9
+   29878:      	b.ne	0x29bd8 <sin+0x3b4>
+   2987c:      	movi	d1, #0000000000000000
+   29880:      	mov	w0, wzr
+   29884:      	ldp	x20, x19, [sp, #0x40]
+   29888:      	ldp	x29, x30, [sp, #0x30]
+   2988c:      	add	sp, sp, #0x50
+   29890:      	b	0x3bbe0 <__kernel_sin@plt>
+   29894:      	cmp	w8, #0x7ff
+   29898:      	b.lo	0x298a4 <sin+0x80>
+   2989c:      	fsub	d0, d0, d0
+   298a0:      	b	0x29bb8 <sin+0x394>
+   298a4:      	mov	w11, #0x6a7a            // =27258
+   298a8:      	lsr	x10, x20, #32
+   298ac:      	stp	xzr, xzr, [sp]
+   298b0:      	movk	w11, #0x400f, lsl #16
+   298b4:      	cmp	w9, w11
+   298b8:      	b.hi	0x298f8 <sin+0xd4>
+   298bc:      	and	w11, w10, #0xfffff
+   298c0:      	sub	w11, w11, #0x92, lsl #12 // =0x92000
+   298c4:      	cmp	w11, #0x1fb
+   298c8:      	b.eq	0x29a18 <sin+0x1f4>
+   298cc:      	mov	w8, #0xd97c             // =55676
+   298d0:      	movk	w8, #0x4002, lsl #16
+   298d4:      	cmp	w9, w8
+   298d8:      	b.hi	0x299d4 <sin+0x1b0>
+   298dc:      	cmp	w10, #0x0
+   298e0:      	b.le	0x29b54 <sin+0x330>
+   298e4:      	adrp	x8, 0x6000
+   298e8:      	adrp	x9, 0x5000
+   298ec:      	ldr	d1, [x8, #0x70]
+   298f0:      	ldr	d2, [x9, #0xc48]
+   298f4:      	b	0x29ba4 <sin+0x380>
+   298f8:      	mov	w11, #0x463b            // =17979
+   298fc:      	movk	w11, #0x401c, lsl #16
+   29900:      	cmp	w9, w11
+   29904:      	b.hi	0x29944 <sin+0x120>
+   29908:      	mov	w11, #0xfdbc            // =64956
+   2990c:      	movk	w11, #0x4015, lsl #16
+   29910:      	cmp	w9, w11
+   29914:      	b.hi	0x29a08 <sin+0x1e4>
+   29918:      	mov	w11, #0xd97c            // =55676
+   2991c:      	movk	w11, #0x4012, lsl #16
+   29920:      	cmp	w9, w11
+   29924:      	b.eq	0x29a18 <sin+0x1f4>
+   29928:      	cmp	w10, #0x0
+   2992c:      	b.le	0x29b94 <sin+0x370>
+   29930:      	adrp	x8, 0x5000
+   29934:      	adrp	x9, 0x6000
+   29938:      	ldr	d1, [x8, #0xa80]
+   2993c:      	ldr	d2, [x9, #0x268]
+   29940:      	b	0x29b64 <sin+0x340>
+   29944:      	mov	w10, #0x21fa            // =8698
+   29948:      	movk	w10, #0x4139, lsl #16
+   2994c:      	cmp	w9, w10
+   29950:      	b.ls	0x29a18 <sin+0x1f4>
+   29954:      	sub	w2, w8, #0x416
+   29958:      	sub	w8, w9, w2, lsl #20
+   2995c:      	mov	x9, x20
+   29960:      	bfi	x9, x8, #32, #32
+   29964:      	fmov	d0, x9
+   29968:      	mov	x9, #0x4170000000000000 // =4715268809856909312
+   2996c:      	fmov	d2, x9
+   29970:      	add	x9, sp, #0x10
+   29974:      	fcvtzs	w8, d0
+   29978:      	scvtf	d1, w8
+   2997c:      	fsub	d0, d0, d1
+   29980:      	fcvtzs	w8, d0, #0x18
+   29984:      	fmul	d0, d0, d2
+   29988:      	scvtf	d3, w8
+   2998c:      	mov	w8, #0x2                // =2
+   29990:      	fsub	d0, d0, d3
+   29994:      	stp	d1, d3, [sp, #0x10]
+   29998:      	fmul	d0, d0, d2
+   2999c:      	str	d0, [sp, #0x20]
+   299a0:      	ldr	d0, [x9, x8, lsl #3]
+   299a4:      	sub	x8, x8, #0x1
+   299a8:      	fcmp	d0, #0.0
+   299ac:      	b.eq	0x299a0 <sin+0x17c>
+   299b0:      	add	x0, sp, #0x10
+   299b4:      	mov	x1, sp
+   299b8:      	add	w3, w8, #0x2
+   299bc:      	mov	w4, #0x1                // =1
+   299c0:      	bl	0x3bc10 <__kernel_rem_pio2@plt>
+   299c4:      	ldr	d0, [sp]
+   299c8:      	tbnz	x20, #0x3f, 0x29b80 <sin+0x35c>
+   299cc:      	ldr	d1, [sp, #0x8]
+   299d0:      	b	0x29af0 <sin+0x2cc>
+   299d4:      	cmp	w10, #0x0
+   299d8:      	adrp	x9, 0x9000
+   299dc:      	add	x9, x9, #0x340
+   299e0:      	cset	w8, gt
+   299e4:      	ldr	d1, [x9, w8, uxtw #3]
+   299e8:      	adrp	x9, 0xa000
+   299ec:      	add	x9, x9, #0x4b0
+   299f0:      	ldr	d2, [x9, w8, uxtw #3]
+   299f4:      	fadd	d1, d0, d1
+   299f8:      	fadd	d0, d1, d2
+   299fc:      	fsub	d1, d1, d0
+   29a00:      	fadd	d1, d1, d2
+   29a04:      	b	0x29b0c <sin+0x2e8>
+   29a08:      	mov	w11, #0x21fb            // =8699
+   29a0c:      	movk	w11, #0x4019, lsl #16
+   29a10:      	cmp	w9, w11
+   29a14:      	b.ne	0x29b18 <sin+0x2f4>
+   29a18:      	adrp	x9, 0x6000
+   29a1c:      	ldr	d1, [x9, #0x140]
+   29a20:      	mov	x9, #0x4338000000000000 // =4843621399236968448
+   29a24:      	fmov	d2, x9
+   29a28:      	mov	x9, #-0x3cc8000000000000 // =-4379750637617807360
+   29a2c:      	fmul	d1, d0, d1
+   29a30:      	fadd	d1, d1, d2
+   29a34:      	fmov	d2, x9
+   29a38:      	adrp	x9, 0x5000
+   29a3c:      	fadd	d1, d1, d2
+   29a40:      	ldr	d2, [x9, #0xc48]
+   29a44:      	adrp	x9, 0x5000
+   29a48:      	ldr	d3, [x9, #0x9d0]
+   29a4c:      	fmul	d2, d1, d2
+   29a50:      	fmul	d3, d1, d3
+   29a54:      	fcvtzs	w0, d1
+   29a58:      	fadd	d2, d0, d2
+   29a5c:      	fsub	d0, d2, d3
+   29a60:      	fmov	x9, d0
+   29a64:      	ubfx	x9, x9, #52, #11
+   29a68:      	sub	w9, w8, w9
+   29a6c:      	cmp	w9, #0x11
+   29a70:      	b.lt	0x29ae8 <sin+0x2c4>
+   29a74:      	adrp	x9, 0x5000
+   29a78:      	ldr	d0, [x9, #0xe28]
+   29a7c:      	adrp	x9, 0x5000
+   29a80:      	ldr	d3, [x9, #0xf28]
+   29a84:      	fmul	d0, d1, d0
+   29a88:      	fmul	d3, d1, d3
+   29a8c:      	fsub	d4, d2, d0
+   29a90:      	fsub	d2, d2, d4
+   29a94:      	fsub	d0, d2, d0
+   29a98:      	fsub	d3, d3, d0
+   29a9c:      	fsub	d0, d4, d3
+   29aa0:      	fmov	x9, d0
+   29aa4:      	ubfx	x9, x9, #52, #11
+   29aa8:      	sub	w8, w8, w9
+   29aac:      	cmp	w8, #0x32
+   29ab0:      	b.lt	0x29ae4 <sin+0x2c0>
+   29ab4:      	adrp	x8, 0x5000
+   29ab8:      	ldr	d0, [x8, #0x890]
+   29abc:      	adrp	x8, 0x6000
+   29ac0:      	fmul	d0, d1, d0
+   29ac4:      	fsub	d2, d4, d0
+   29ac8:      	fsub	d3, d4, d2
+   29acc:      	ldr	d4, [x8, #0x270]
+   29ad0:      	fmul	d1, d1, d4
+   29ad4:      	fsub	d0, d3, d0
+   29ad8:      	fsub	d3, d1, d0
+   29adc:      	fsub	d0, d2, d3
+   29ae0:      	b	0x29ae8 <sin+0x2c4>
+   29ae4:      	fmov	d2, d4
+   29ae8:      	fsub	d1, d2, d0
+   29aec:      	fsub	d1, d1, d3
+   29af0:      	and	w8, w0, #0x3
+   29af4:      	cmp	w8, #0x1
+   29af8:      	b.gt	0x29b04 <sin+0x2e0>
+   29afc:      	cbz	w8, 0x29b48 <sin+0x324>
+   29b00:      	b	0x29bb4 <sin+0x390>
+   29b04:      	cmp	w8, #0x2
+   29b08:      	b.ne	0x29b74 <sin+0x350>
+   29b0c:      	mov	w0, #0x1                // =1
+   29b10:      	bl	0x3bbe0 <__kernel_sin@plt>
+   29b14:      	b	0x29b78 <sin+0x354>
+   29b18:      	cmp	w10, #0x0
+   29b1c:      	nop
+   29b20:      	adr	x9, 0xaf00
+   29b24:      	cset	w8, gt
+   29b28:      	ldr	d1, [x9, w8, uxtw #3]
+   29b2c:      	adrp	x9, 0x9000
+   29b30:      	add	x9, x9, #0x690
+   29b34:      	ldr	d2, [x9, w8, uxtw #3]
+   29b38:      	fadd	d1, d0, d1
+   29b3c:      	fadd	d0, d1, d2
+   29b40:      	fsub	d1, d1, d0
+   29b44:      	fadd	d1, d1, d2
+   29b48:      	mov	w0, #0x1                // =1
+   29b4c:      	bl	0x3bbe0 <__kernel_sin@plt>
+   29b50:      	b	0x29bb8 <sin+0x394>
+   29b54:      	adrp	x8, 0x5000
+   29b58:      	adrp	x9, 0x5000
+   29b5c:      	ldr	d1, [x8, #0x9d0]
+   29b60:      	ldr	d2, [x9, #0xe20]
+   29b64:      	fadd	d2, d0, d2
+   29b68:      	fadd	d0, d2, d1
+   29b6c:      	fsub	d2, d2, d0
+   29b70:      	fadd	d1, d2, d1
+   29b74:      	bl	0x3bbd0 <__kernel_cos@plt>
+   29b78:      	fneg	d0, d0
+   29b7c:      	b	0x29bb8 <sin+0x394>
+   29b80:      	ldr	d1, [sp, #0x8]
+   29b84:      	fneg	d0, d0
+   29b88:      	neg	w0, w0
+   29b8c:      	fneg	d1, d1
+   29b90:      	b	0x29af0 <sin+0x2cc>
+   29b94:      	adrp	x8, 0x5000
+   29b98:      	adrp	x9, 0x5000
+   29b9c:      	ldr	d1, [x8, #0xed0]
+   29ba0:      	ldr	d2, [x9, #0xfd8]
+   29ba4:      	fadd	d2, d0, d2
+   29ba8:      	fadd	d0, d2, d1
+   29bac:      	fsub	d2, d2, d0
+   29bb0:      	fadd	d1, d2, d1
+   29bb4:      	bl	0x3bbd0 <__kernel_cos@plt>
+   29bb8:      	ldr	x8, [x19, #0x28]
+   29bbc:      	ldur	x9, [x29, #-0x8]
+   29bc0:      	cmp	x8, x9
+   29bc4:      	b.ne	0x29bd8 <sin+0x3b4>
+   29bc8:      	ldp	x20, x19, [sp, #0x40]
+   29bcc:      	ldp	x29, x30, [sp, #0x30]
+   29bd0:      	add	sp, sp, #0x50
+   29bd4:      	ret
+   29bd8:      	bl	0x3b780 <__stack_chk_fail@plt>
+
+lineage-waydroid-23.2/out/target/product/waydroid_loongarch64/system/lib64/arm64/libm.so:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+00000000000182e8 <exp>:
+   182e8:      	fmov	x9, d0
+   182ec:      	ubfx	x8, x9, #52, #11
+   182f0:      	sub	w10, w8, #0x3c9
+   182f4:      	cmp	w10, #0x3f
+   182f8:      	b.hs	0x1836c <exp+0x84>
+   182fc:      	nop
+   18300:      	adr	x10, 0x63f8
+   18304:      	ldp	d1, d2, [x10]
+   18308:      	fmul	d1, d0, d1
+   1830c:      	frinta	d3, d1
+   18310:      	fcvtas	x9, d1
+   18314:      	fmadd	d0, d2, d3, d0
+   18318:      	ldp	d1, d2, [x10, #0x10]
+   1831c:      	ubfiz	x11, x9, #4, #7
+   18320:      	add	x11, x10, x11
+   18324:      	fmadd	d0, d3, d1, d0
+   18328:      	ldp	d3, d4, [x10, #0x20]
+   1832c:      	ldr	d1, [x11, #0xa8]
+   18330:      	fmul	d5, d0, d0
+   18334:      	fadd	d1, d1, d0
+   18338:      	fmadd	d2, d0, d3, d2
+   1833c:      	ldr	d3, [x10, #0x30]
+   18340:      	ldr	x10, [x11, #0xb0]
+   18344:      	fmadd	d0, d0, d3, d4
+   18348:      	add	x0, x10, x9, lsl #45
+   1834c:      	fmadd	d1, d5, d2, d1
+   18350:      	fmul	d2, d5, d5
+   18354:      	fmadd	d0, d2, d0, d1
+   18358:      	cbz	w8, 0x18380 <exp+0x98>
+   1835c:      	fmov	d1, x0
+   18360:      	fmadd	d1, d0, d1, d1
+   18364:      	fmov	d0, d1
+   18368:      	ret
+   1836c:      	cmp	w8, #0x3c8
+   18370:      	b.hi	0x1838c <exp+0xa4>
+   18374:      	fmov	d1, #1.00000000
+   18378:      	fadd	d0, d0, d1
+   1837c:      	ret
+   18380:      	lsl	x8, x9, #32
+   18384:      	asr	x1, x8, #32
+   18388:      	b	0x183c4 <exp+0xdc>
+   1838c:      	cmp	w8, #0x409
+   18390:      	b.hs	0x1839c <exp+0xb4>
+   18394:      	mov	w8, wzr
+   18398:      	b	0x182fc <exp+0x14>
+   1839c:      	movi	d1, #0000000000000000
+   183a0:      	mov	x10, #-0x10000000000000 // =-4503599627370496
+   183a4:      	cmp	x9, x10
+   183a8:      	b.eq	0x18364 <exp+0x7c>
+   183ac:      	cmp	w8, #0x7ff
+   183b0:      	b.eq	0x18374 <exp+0x8c>
+   183b4:      	mov	w0, wzr
+   183b8:      	tbnz	x9, #0x3f, 0x183c0 <exp+0xd8>
+   183bc:      	b	0x18c48 <logf+0xfc>
+   183c0:      	b	0x18c28 <logf+0xdc>
+   183c4:      	tbnz	w1, #0x1f, 0x183e0 <exp+0xf8>
+   183c8:      	mov	x8, #-0x3f10000000000000 // =-4544132024016830464
+   183cc:      	add	x8, x0, x8
+   183d0:      	fmov	d1, x8
+   183d4:      	mov	x8, #0x7f00000000000000 // =9151314442816847872
+   183d8:      	fmadd	d0, d0, d1, d1
+   183dc:      	b	0x18444 <exp+0x15c>
+   183e0:      	mov	x8, #0x3fe0000000000000 // =4602678819172646912
+   183e4:      	fmov	d3, #1.00000000
+   183e8:      	add	x8, x0, x8
+   183ec:      	fmov	d2, x8
+   183f0:      	fmul	d1, d0, d2
+   183f4:      	fadd	d0, d1, d2
+   183f8:      	fcmp	d0, d3
+   183fc:      	b.pl	0x18440 <exp+0x158>
+   18400:      	fadd	d4, d0, d3
+   18404:      	fsub	d2, d2, d0
+   18408:      	mov	x8, #0x10000000000000   // =4503599627370496
+   1840c:      	fsub	d3, d3, d4
+   18410:      	fadd	d1, d1, d2
+   18414:      	movi	d2, #0000000000000000
+   18418:      	fadd	d0, d0, d3
+   1841c:      	fadd	d0, d1, d0
+   18420:      	fmov	d1, #-1.00000000
+   18424:      	fadd	d0, d4, d0
+   18428:      	fadd	d0, d0, d1
+   1842c:      	fmov	d1, x8
+   18430:      	fmov	d3, d1
+   18434:      	fcmp	d0, #0.0
+   18438:      	fmul	d1, d3, d1
+   1843c:      	fcsel	d0, d2, d0, eq
+   18440:      	mov	x8, #0x10000000000000   // =4503599627370496
+   18444:      	fmov	d1, x8
+   18448:      	fmul	d0, d0, d1
+   1844c:      	ret
+
+lineage-waydroid-23.2/out/target/product/waydroid_loongarch64/system/lib64/arm64/libm.so:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+0000000000023118 <__kernel_sin>:
+   23118:      	fmul	d2, d0, d0
+   2311c:      	adrp	x8, 0x5000
+   23120:      	adrp	x9, 0x5000
+   23124:      	ldr	d3, [x8, #0xdd8]
+   23128:      	adrp	x8, 0x5000
+   2312c:      	ldr	d5, [x9, #0xc58]
+   23130:      	ldr	d4, [x8, #0xc50]
+   23134:      	adrp	x8, 0x6000
+   23138:      	fmul	d3, d2, d3
+   2313c:      	fmul	d6, d2, d2
+   23140:      	fadd	d3, d3, d4
+   23144:      	fmul	d4, d2, d5
+   23148:      	ldr	d5, [x8, #0x78]
+   2314c:      	fmul	d6, d2, d6
+   23150:      	adrp	x8, 0x5000
+   23154:      	fmul	d3, d2, d3
+   23158:      	fadd	d4, d4, d5
+   2315c:      	ldr	d5, [x8, #0xb00]
+   23160:      	fadd	d3, d3, d5
+   23164:      	fmul	d4, d6, d4
+   23168:      	fadd	d4, d4, d3
+   2316c:      	fmul	d3, d0, d2
+   23170:      	cbz	w0, 0x231a4 <__kernel_sin+0x8c>
+   23174:      	fmov	d5, #0.50000000
+   23178:      	fmul	d4, d3, d4
+   2317c:      	adrp	x8, 0x5000
+   23180:      	fmul	d5, d1, d5
+   23184:      	fsub	d4, d5, d4
+   23188:      	fmul	d2, d2, d4
+   2318c:      	ldr	d4, [x8, #0xed8]
+   23190:      	fsub	d1, d2, d1
+   23194:      	fmul	d2, d3, d4
+   23198:      	fadd	d1, d1, d2
+   2319c:      	fsub	d0, d0, d1
+   231a0:      	ret
+   231a4:      	fmul	d1, d2, d4
+   231a8:      	adrp	x8, 0x5000
+   231ac:      	ldr	d2, [x8, #0xa28]
+   231b0:      	fadd	d1, d1, d2
+   231b4:      	fmul	d1, d3, d1
+   231b8:      	fadd	d0, d0, d1
+   231bc:      	ret
+
+lineage-waydroid-23.2/out/target/product/waydroid_loongarch64/system/lib64/arm64/libm.so:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+0000000000022254 <__kernel_cos>:
+   22254:      	fmul	d2, d0, d0
+   22258:      	adrp	x8, 0x5000
+   2225c:      	fmul	d0, d0, d1
+   22260:      	ldr	d3, [x8, #0xb88]
+   22264:      	adrp	x8, 0x5000
+   22268:      	ldr	d4, [x8, #0xa88]
+   2226c:      	adrp	x8, 0x5000
+   22270:      	ldr	d5, [x8, #0xd00]
+   22274:      	adrp	x8, 0x5000
+   22278:      	fmul	d3, d2, d3
+   2227c:      	fmul	d4, d2, d4
+   22280:      	ldr	d6, [x8, #0xf98]
+   22284:      	adrp	x8, 0x5000
+   22288:      	fadd	d3, d3, d5
+   2228c:      	fadd	d4, d4, d6
+   22290:      	fmul	d5, d2, d2
+   22294:      	ldr	d6, [x8, #0xf30]
+   22298:      	adrp	x8, 0x6000
+   2229c:      	ldr	d7, [x8, #0x158]
+   222a0:      	fmul	d3, d2, d3
+   222a4:      	fmul	d4, d2, d4
+   222a8:      	fmul	d5, d5, d5
+   222ac:      	fadd	d3, d3, d6
+   222b0:      	fadd	d4, d4, d7
+   222b4:      	fmov	d6, #0.50000000
+   222b8:      	fmul	d3, d2, d3
+   222bc:      	fmul	d4, d5, d4
+   222c0:      	fmul	d5, d2, d6
+   222c4:      	fmov	d6, #1.00000000
+   222c8:      	fadd	d3, d3, d4
+   222cc:      	fsub	d4, d6, d5
+   222d0:      	fmul	d2, d2, d3
+   222d4:      	fsub	d6, d6, d4
+   222d8:      	fsub	d0, d2, d0
+   222dc:      	fsub	d1, d6, d5
+   222e0:      	fadd	d0, d1, d0
+   222e4:      	fadd	d0, d4, d0
+   222e8:      	ret

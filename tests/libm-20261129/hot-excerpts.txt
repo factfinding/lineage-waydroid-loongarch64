@@ -1,0 +1,770 @@
+# Sampled host code (library 775af043, capture logs/libcost-20261128/libm), from unitdump.py.
+# Columns: samples, offset in the unit, p14-overhead.py class, instruction.
+samples 1959
+=== aot unit 0x182e8+220: 696 samples (35.5%), 12412 bytes, 3103 insns; other 470, const 72, move 37, fp_upper 29, fpcr_check 24, stack 23, state 15, fp_gpr 13, sanitize 10, poll 3, zext32 0, flag_set 0, flag_mat 0
+=== aot unit 0x29824+952: 685 samples (35.0%), 32964 bytes, 8237 insns; other 259, state 118, const 93, sanitize 91, zext32 87, poll 9, fp_upper 9, flag_mat 8, move 3, flag_set 3, stack 2, fp_gpr 2, fpcr_check 1
+=== hot region 0x61a0+84: 242 samples (12.4%), 4648 bytes, 1162 insns; other 129, const 32, state 27, fp_upper 15, poll 11, flag_mat 10, fpcr_check 8, flag_set 4, fp_gpr 3, move 3, stack 0, sanitize 0
+=== aot unit 0x22254+152: 106 samples (5.4%), 13696 bytes, 3424 insns; other 49, fpcr_check 22, fp_upper 17, const 7, state 5, poll 4, sanitize 2, stack 0, move 0, fp_gpr 0
+=== aot unit 0x23118+168: 85 samples (4.3%), 14084 bytes, 3521 insns; other 44, fp_upper 21, fpcr_check 5, sanitize 5, state 4, poll 3, stack 2, move 1, const 0, zext32 0, fp_gpr 0
+=== hot region 0x6560+16: 45 samples (2.3%), 172 bytes, 43 insns; other 26, const 7, state 6, poll 5, sanitize 1, move 0
+=== aot unit 0x3bb00+512: 33 samples (1.7%), 4124 bytes, 1031 insns; other 20, poll 7, move 2, state 2, const 1, sanitize 1
+=== hot region 0x6570+16: 27 samples (1.4%), 172 bytes, 43 insns; other 19, const 4, state 3, move 1, sanitize 0, poll 0
+=== hot region 0x6198+92: 24 samples (1.2%), 4736 bytes, 1184 insns; other 12, const 4, fp_gpr 3, state 3, poll 2, fp_upper 0, stack 0, move 0, fpcr_check 0, flag_set 0, flag_mat 0, sanitize 0
+
+### exp (aot unit 0x182e8+220): entry to the return dispatch
+           0  other      addi.d         $sp, $sp, -368
+     2     4  other      vst            $vr4, $sp, 320
+           8  state      ld.wu          $t0, $s8, 252
+     2     c  other      rotri.w        $s6, $t0, 24
+          10  other      andi           $s6, $s6, 1795
+          14  stack      st.w           $t0, $sp, 288
+     1    18  state      ld.d           $a7, $s8, 240
+     2    1c  other      vld            $vr17, $s8, 272
+          20  other      vld            $vr22, $s8, 288
+     1    24  other      vld            $vr19, $s8, 320
+          28  other      vld            $vr23, $s8, 336
+          2c  other      vld            $vr20, $s8, 352
+          30  other      vld            $vr11, $s8, 368
+     2    34  other      vld            $vr10, $s8, 416
+          38  state      ld.wu          $a3, $s8, 252
+     5    3c  state      ld.wu          $a2, $s8, 256
+          40  fp_gpr     movfr2gr.d     $a4, $ft9
+          44  other      srli.d         $a0, $a4, 52
+     1    48  other      bstrpick.d     $a0, $a0, 10, 0
+     2    4c  other      addi.d         $a5, $a0, -969
+          50  zext32     bstrpick.d     $a5, $a5, 31, 0
+     1    54  const      addi.d         $t1, $zero, 63
+          58  zext32     bstrpick.d     $t0, $a5, 31, 0
+          5c  zext32     bstrpick.d     $t1, $t1, 31, 0
+          60  other      bgeu           $t0, $t1, 1424
+     3    64  const      addi.d         $t0, $zero, 63
+          68  flag_set   armsub.w       $a5, $t0, 14
+          6c  flag_mat   armmfflag      $t0, 57
+          70  flag_mat   bstrpick.d     $t0, $t0, 31, 28
+          74  flag_mat   xori           $t0, $t0, 2
+          78  move       move           $s0, $t0
+     1    7c  other      addi.d         $a1, $s7, 24
+          80  const      lu12i.w        $t1, -18
+     4    84  other      ori            $t1, $t1, 248
+          88  other      add.d          $a1, $a1, $t1
+          8c  sanitize   bstrpick.d     $t0, $a1, 55, 0
+     1    90  other      fld.d          $ft10, $t0, 0
+     1    94  other      vinsgr2vr.d    $vr18, $zero, 1
+     2    98  other      addi.d         $a5, $a1, 8
+          9c  sanitize   bstrpick.d     $t0, $a5, 55, 0
+          a0  other      fld.d          $ft14, $t0, 0
+     3    a4  other      vinsgr2vr.d    $vr22, $zero, 1
+          a8  fpcr_check bnez           $s6, 1688
+     3    ac  other      fmul.d         $fa3, $ft9, $ft10
+          b0  other      movfcsr2gr     $t1, $fcsr0
+          b4  fp_upper   vxor.v         $vr18, $vr18, $vr18
+     3    b8  fp_upper   vextrins.d     $vr18, $vr3, 0
+          bc  other      bitrev.w       $t1, $t1
+          c0  other      bstrpick.d     $t1, $t1, 7, 3
+     5    c4  other      or             $a2, $t1, $a2
+          c8  other      b              6924
+     8    cc  other      b              7048
+     5    d0  fpcr_check bnez           $s6, 1992
+     4    d4  other      fmadd.d        $fa3, $ft14, $ft11, $ft9
+          d8  other      movfcsr2gr     $t1, $fcsr0
+          dc  fp_upper   vxor.v         $vr17, $vr17, $vr17
+     3    e0  fp_upper   vextrins.d     $vr17, $vr3, 0
+     2    e4  other      bitrev.w       $t1, $t1
+     4    e8  other      bstrpick.d     $t1, $t1, 7, 3
+          ec  other      or             $a2, $t1, $a2
+          f0  other      addi.d         $a5, $a1, 16
+          f4  sanitize   bstrpick.d     $t0, $a5, 55, 0
+     6    f8  other      fld.d          $ft13, $t0, 0
+     2    fc  other      vinsgr2vr.d    $vr21, $zero, 1
+         100  other      addi.d         $a5, $a5, 8
+         104  sanitize   bstrpick.d     $t0, $a5, 55, 0
+         108  other      fld.d          $ft10, $t0, 0
+     2   10c  other      vinsgr2vr.d    $vr18, $zero, 1
+         110  other      bstrpick.d     $a5, $a4, 6, 0
+         114  other      slli.d         $a5, $a5, 4
+         118  other      add.d          $a5, $a1, $a5
+         11c  fpcr_check bnez           $s6, 2384
+     6   120  other      fmadd.d        $fa3, $ft11, $ft13, $ft9
+     1   124  other      movfcsr2gr     $t1, $fcsr0
+         128  fp_upper   vxor.v         $vr17, $vr17, $vr17
+         12c  fp_upper   vextrins.d     $vr17, $vr3, 0
+     2   130  other      bitrev.w       $t1, $t1
+         134  other      bstrpick.d     $t1, $t1, 7, 3
+     5   138  other      or             $a2, $t1, $a2
+     1   13c  other      addi.d         $a6, $a1, 32
+     1   140  sanitize   bstrpick.d     $t0, $a6, 55, 0
+     1   144  other      fld.d          $ft14, $t0, 0
+     2   148  other      vinsgr2vr.d    $vr22, $zero, 1
+     5   14c  other      addi.d         $a6, $a6, 8
+         150  sanitize   bstrpick.d     $t0, $a6, 55, 0
+     1   154  other      fld.d          $ft11, $t0, 0
+     1   158  other      vinsgr2vr.d    $vr19, $zero, 1
+         15c  other      addi.d         $a6, $a5, 168
+     6   160  sanitize   bstrpick.d     $t0, $a6, 55, 0
+     1   164  other      fld.d          $ft13, $t0, 0
+     4   168  other      vinsgr2vr.d    $vr21, $zero, 1
+         16c  fpcr_check bnez           $s6, 2772
+         170  other      fmul.d         $fa3, $ft9, $ft9
+     2   174  other      movfcsr2gr     $t1, $fcsr0
+         178  fp_upper   vxor.v         $vr20, $vr20, $vr20
+     6   17c  fp_upper   vextrins.d     $vr20, $vr3, 0
+     1   180  other      bitrev.w       $t1, $t1
+     2   184  other      bstrpick.d     $t1, $t1, 7, 3
+         188  other      or             $a2, $t1, $a2
+     9   18c  fpcr_check bnez           $s6, 3072
+         190  other      fadd.d         $fa3, $ft13, $ft9
+     1   194  other      movfcsr2gr     $t1, $fcsr0
+         198  fp_upper   vxor.v         $vr21, $vr21, $vr21
+     6   19c  fp_upper   vextrins.d     $vr21, $vr3, 0
+     4   1a0  other      bitrev.w       $t1, $t1
+     6   1a4  other      bstrpick.d     $t1, $t1, 7, 3
+         1a8  other      or             $a2, $t1, $a2
+     3   1ac  fpcr_check bnez           $s6, 3468
+         1b0  other      fmadd.d        $fa3, $ft9, $ft14, $ft10
+     2   1b4  other      movfcsr2gr     $t1, $fcsr0
+         1b8  fp_upper   vxor.v         $vr18, $vr18, $vr18
+         1bc  fp_upper   vextrins.d     $vr18, $vr3, 0
+         1c0  other      bitrev.w       $t1, $t1
+     3   1c4  other      bstrpick.d     $t1, $t1, 7, 3
+     1   1c8  other      or             $a2, $t1, $a2
+     5   1cc  other      addi.d         $a6, $a1, 48
+         1d0  sanitize   bstrpick.d     $t0, $a6, 55, 0
+     5   1d4  other      fld.d          $ft14, $t0, 0
+     3   1d8  other      vinsgr2vr.d    $vr22, $zero, 1
+         1dc  other      addi.d         $a6, $a5, 176
+     3   1e0  sanitize   bstrpick.d     $t0, $a6, 55, 0
+     1   1e4  other      ld.d           $a6, $t0, 0
+     4   1e8  fpcr_check bnez           $s6, 3876
+         1ec  other      fmadd.d        $fa3, $ft9, $ft14, $ft11
+     2   1f0  other      movfcsr2gr     $t1, $fcsr0
+     2   1f4  fp_upper   vxor.v         $vr17, $vr17, $vr17
+         1f8  fp_upper   vextrins.d     $vr17, $vr3, 0
+         1fc  other      bitrev.w       $t1, $t1
+     1   200  other      bstrpick.d     $t1, $t1, 7, 3
+     1   204  other      or             $a2, $t1, $a2
+     1   208  other      slli.d         $a1, $a4, 45
+         20c  other      add.d          $a1, $a6, $a1
+         210  fpcr_check bnez           $s6, 4304
+         214  other      fmadd.d        $fa3, $ft12, $ft10, $ft13
+     4   218  other      movfcsr2gr     $t1, $fcsr0
+         21c  fp_upper   vxor.v         $vr21, $vr21, $vr21
+         220  fp_upper   vextrins.d     $vr21, $vr3, 0
+     1   224  other      bitrev.w       $t1, $t1
+     1   228  other      bstrpick.d     $t1, $t1, 7, 3
+         22c  other      or             $a2, $t1, $a2
+     2   230  fpcr_check bnez           $s6, 4740
+         234  other      fmul.d         $fa3, $ft12, $ft12
+         238  other      movfcsr2gr     $t1, $fcsr0
+         23c  fp_upper   vxor.v         $vr18, $vr18, $vr18
+     2   240  fp_upper   vextrins.d     $vr18, $vr3, 0
+         244  other      bitrev.w       $t1, $t1
+     4   248  other      bstrpick.d     $t1, $t1, 7, 3
+     1   24c  other      or             $a2, $t1, $a2
+         250  fpcr_check bnez           $s6, 5040
+     2   254  other      fmadd.d        $fa3, $ft10, $ft9, $ft13
+     1   258  other      movfcsr2gr     $t1, $fcsr0
+         25c  fp_upper   vxor.v         $vr17, $vr17, $vr17
+     4   260  fp_upper   vextrins.d     $vr17, $vr3, 0
+     2   264  other      bitrev.w       $t1, $t1
+     2   268  other      bstrpick.d     $t1, $t1, 7, 3
+     1   26c  other      or             $a2, $t1, $a2
+         270  zext32     bstrpick.d     $t0, $a0, 31, 0
+     2   274  other      beq            $t0, $zero, 896
+     2   278  state      st.d           $a5, $s8, 88
+         27c  other      vst            $vr18, $s8, 304
+         280  other      vreplgr2vr.d   $vr9, $a1
+     2   284  other      vinsgr2vr.d    $vr9, $zero, 1
+     1   288  fpcr_check bnez           $s6, 5452
+     3   28c  other      fmadd.d        $fa3, $ft9, $ft1, $ft1
+         290  other      movfcsr2gr     $t1, $fcsr0
+         294  fp_upper   vxor.v         $vr9, $vr9, $vr9
+         298  fp_upper   vextrins.d     $vr9, $vr3, 0
+         29c  other      bitrev.w       $t1, $t1
+     1   2a0  other      bstrpick.d     $t1, $t1, 7, 3
+     3   2a4  other      or             $a2, $t1, $a2
+     1   2a8  state      st.d           $a1, $s8, 0
+     1   2ac  other      vor.v          $vr23, $vr19, $vr19
+     1   2b0  other      vor.v          $vr19, $vr22, $vr22
+         2b4  fp_gpr     movfr2gr.d     $a1, $ft1
+         2b8  other      vreplgr2vr.d   $vr12, $a1
+     5   2bc  other      vinsgr2vr.d    $vr12, $zero, 1
+     1   2c0  move       move           $s7, $a7
+     1   2c4  move       move           $t0, $s0
+         2c8  other      srli.d         $t1, $t0, 4
+         2cc  other      beqz           $t1, 32
+         2d0  const      lu12i.w        $t0, 0
+         2d4  const      lu32i.d        $t0, 0
+         2d8  const      lu52i.d        $t0, $t0, -1
+         2dc  flag_set   x86sub.d       $a4, $t0
+         2e0  flag_mat   armmfflag      $t0, 57
+         2e4  flag_mat   bstrpick.d     $t0, $t0, 31, 28
+         2e8  flag_mat   xori           $t0, $t0, 2
+     3   2ec  state      st.h           $t0, $s8, 248
+         2f0  state      st.d           $a0, $s8, 64
+         2f4  state      st.d           $a4, $s8, 72
+     1   2f8  state      st.d           $a6, $s8, 80
+         2fc  other      vst            $vr12, $s8, 272
+     1   300  other      vst            $vr9, $s8, 288
+     9   304  other      vst            $vr19, $s8, 320
+         308  other      vst            $vr23, $s8, 336
+         30c  other      vst            $vr20, $s8, 352
+     2   310  state      st.w           $a2, $s8, 256
+         314  other      vld            $vr4, $sp, 320
+         318  other      addi.d         $sp, $sp, 368
+     3   31c  poll       ld.bu          $t0, $s8, 864
+         320  poll       addi.d         $t1, $zero, 2
+         324  poll       beq            $t0, $t1, 40
+     1   328  other      pcalau12i      $t0, 974
+         32c  other      ld.d           $t0, $t0, 232
+     3   330  other      bstrpick.d     $t1, $s7, 47, 24
+     4   334  other      alsl.d         $t0, $t1, $t0, 3
+         338  other      ld.d           $t0, $t0, 0
+         33c  other      bstrpick.d     $t1, $s7, 23, 0
+         340  other      alsl.d         $t0, $t1, $t0, 3
+         344  other      ld.d           $t0, $t0, 0
+         348  other      jr             $t0
+         34c  other      pcalau12i      $t0, 974
+         350  other      ld.d           $t0, $t0, 240
+         354  other      jr             $t0
+         358  const      addi.d         $t1, $zero, 968
+
+### exp: the FRINTA and FCVTAS exact-leaf calls (the b 6924 / b 7048 targets)
+        1bb8  stack      ld.d           $t0, $sp, 352
+        1bbc  other      movgr2fcsr     $fcsr0, $t0
+        1bc0  other      vld            $vr0, $sp, 272
+        1bc4  other      vor.v          $vr18, $vr0, $vr0
+        1bc8  stack      ld.wu          $t0, $sp, 296
+        1bcc  move       move           $a2, $t0
+        1bd0  other      b              -6920
+        1bd4  other      andi           $t0, $s6, 1795
+     3  1bd8  other      beqz           $t0, 12
+        1bdc  other      movfcsr2gr     $t0, $fcsr0
+        1be0  stack      st.d           $t0, $sp, 352
+        1be4  other      vor.v          $vr0, $vr18, $vr18
+        1be8  other      vst            $vr0, $sp, 224
+     3  1bec  other      vor.v          $vr0, $vr11, $vr11
+        1bf0  other      vst            $vr0, $sp, 240
+        1bf4  other      vor.v          $vr0, $vr19, $vr19
+     4  1bf8  other      vst            $vr0, $sp, 256
+        1bfc  move       move           $t0, $a3
+        1c00  stack      st.w           $t0, $sp, 288
+     3  1c04  move       move           $t0, $a2
+        1c08  stack      st.w           $t0, $sp, 296
+        1c0c  other      vst            $vr10, $sp, 112
+        1c10  other      vst            $vr11, $sp, 128
+        1c14  stack      st.d           $ra, $sp, 312
+        1c18  other      bl             2320
+     5  1c1c  stack      ld.d           $ra, $sp, 312
+     3  1c20  other      vld            $vr10, $sp, 112
+        1c24  other      vld            $vr11, $sp, 128
+        1c28  stack      ld.wu          $t0, $sp, 288
+     1  1c2c  other      rotri.w        $t0, $t0, 24
+        1c30  other      andi           $t0, $t0, 1795
+     1  1c34  other      beqz           $t0, 12
+        1c38  stack      ld.d           $t0, $sp, 352
+        1c3c  other      movgr2fcsr     $fcsr0, $t0
+     4  1c40  other      vld            $vr0, $sp, 272
+        1c44  other      vor.v          $vr19, $vr0, $vr0
+        1c48  stack      ld.wu          $t0, $sp, 296
+        1c4c  move       move           $a2, $t0
+     3  1c50  other      b              -7044
+     1  1c54  other      andi           $t0, $s6, 1795
+     4  1c58  other      beqz           $t0, 12
+        1c5c  other      movfcsr2gr     $t0, $fcsr0
+        1c60  stack      st.d           $t0, $sp, 352
+     4  1c64  other      vor.v          $vr0, $vr18, $vr18
+        1c68  other      vst            $vr0, $sp, 224
+        1c6c  other      vor.v          $vr0, $vr23, $vr23
+     4  1c70  other      vst            $vr0, $sp, 240
+     2  1c74  other      vor.v          $vr0, $vr10, $vr10
+     3  1c78  other      vst            $vr0, $sp, 256
+     5  1c7c  move       move           $t0, $a3
+     1  1c80  stack      st.w           $t0, $sp, 288
+        1c84  move       move           $t0, $a2
+        1c88  stack      st.w           $t0, $sp, 296
+     1  1c8c  other      vst            $vr10, $sp, 112
+     3  1c90  other      vst            $vr11, $sp, 128
+     2  1c94  stack      st.d           $ra, $sp, 312
+        1c98  other      bl             2708
+     5  1c9c  stack      ld.d           $ra, $sp, 312
+     5  1ca0  other      vld            $vr10, $sp, 112
+        1ca4  other      vld            $vr11, $sp, 128
+        1ca8  stack      ld.wu          $t0, $sp, 288
+        1cac  other      rotri.w        $t0, $t0, 24
+        1cb0  other      andi           $t0, $t0, 1795
+     3  1cb4  other      beqz           $t0, 12
+        1cb8  stack      ld.d           $t0, $sp, 352
+        1cbc  other      movgr2fcsr     $fcsr0, $t0
+     2  1cc0  stack      ld.d           $t0, $sp, 272
+        1cc4  move       move           $a4, $t0
+        1cc8  stack      ld.wu          $t0, $sp, 296
+        1ccc  move       move           $a2, $t0
+        1cd0  other      b              -7168
+
+### exp: start of the exact FCVTAS routine
+    12  2528  other      vld            $vr9, $sp, 224
+        252c  other      vld            $vr10, $sp, 240
+        2530  other      vld            $vr11, $sp, 256
+     4  2534  stack      ld.wu          $t6, $sp, 288
+     2  2538  stack      ld.wu          $t7, $sp, 296
+        253c  other      bstrpick.d     $t0, $t6, 23, 22
+     2  2540  other      slli.d         $t0, $t0, 1
+        2544  const      addi.d         $t1, $zero, 120
+        2548  other      srl.d          $t1, $t1, $t0
+     3  254c  other      andi           $t1, $t1, 3
+     6  2550  other      slli.d         $t1, $t1, 8
+        2554  other      movfcsr2gr     $t0, $fcsr0
+     3  2558  other      andi           $t0, $t0, 799
+        255c  other      beq            $t0, $t1, 8
+        2560  other      movgr2fcsr     $fcsr0, $t1
+        2564  fp_upper   vxor.v         $vr12, $vr12, $vr12
+     5  2568  other      vor.v          $vr0, $vr9, $vr9
+     1  256c  fp_gpr     movfr2gr.d     $t0, $fa0
+        2570  other      vor.v          $vr0, $vr10, $vr10
+     5  2574  fp_gpr     movfr2gr.d     $t1, $fa0
+        2578  other      vor.v          $vr0, $vr11, $vr11
+     1  257c  fp_gpr     movfr2gr.d     $t2, $fa0
+     1  2580  other      bstrpick.d     $t3, $t6, 24, 24
+     9  2584  other      beqz           $t3, 40
+        2588  other      bstrpick.d     $t3, $t0, 62, 0
+        258c  other      beqz           $t3, 32
+        2590  const      lu12i.w        $t4, 0
+        2594  const      lu32i.d        $t4, 0
+        2598  const      lu52i.d        $t4, $t4, 1
+        259c  other      bgeu           $t3, $t4, 16
+        25a0  other      ori            $t7, $t7, 128
+        25a4  other      srli.d         $t0, $t0, 63
+        25a8  other      slli.d         $t0, $t0, 63
+        25ac  other      bstrpick.d     $t3, $t0, 62, 0
+     1  25b0  const      lu12i.w        $t4, 0
+    11  25b4  const      lu32i.d        $t4, 0
+     5  25b8  const      lu52i.d        $t4, $t4, 2047
+        25bc  other      bgeu           $t4, $t3, 60
+        25c0  other      bstrpick.d     $t3, $t0, 51, 51
+        25c4  other      bnez           $t3, 52
+        25c8  other      ori            $t7, $t7, 1
+        25cc  other      bstrpick.d     $t3, $t6, 25, 25
+
+### sin (aot unit 0x29824+952): entry to the tail call of __kernel_sin, and the medium path
+           0  other      addi.d         $sp, $sp, -368
+     1     4  other      vst            $vr4, $sp, 320
+     5     8  state      ld.wu          $t0, $s8, 252
+     1     c  other      rotri.w        $s6, $t0, 24
+     1    10  other      andi           $s6, $s6, 1795
+     2    14  stack      st.w           $t0, $sp, 288
+          18  state      ld.d           $a2, $s8, 0
+     4    1c  state      ld.d           $a7, $s8, 152
+     8    20  state      ld.d           $a6, $s8, 160
+     1    24  state      ld.d           $a5, $s8, 232
+     4    28  state      ld.d           $t5, $s8, 240
+     6    2c  state      ld.d           $a3, $s8, 264
+          30  other      vld            $vr18, $s8, 272
+     4    34  other      vld            $vr22, $s8, 656
+     3    38  state      ld.hu          $t2, $s8, 248
+     6    3c  state      ld.wu          $a1, $s8, 252
+     9    40  state      ld.wu          $a0, $s8, 256
+     8    44  state      ld.d           $s1, $s8, 856
+          48  other      addi.d         $a3, $a3, -80
+     8    4c  other      addi.d         $a4, $a3, 48
+    23    50  sanitize   bstrpick.d     $t0, $a4, 55, 0
+     7    54  other      st.d           $a5, $t0, 0
+     2    58  other      addi.d         $a4, $a4, 8
+     9    5c  sanitize   bstrpick.d     $t0, $a4, 55, 0
+     2    60  other      st.d           $t5, $t0, 0
+     5    64  other      addi.d         $a4, $a3, 64
+    29    68  sanitize   bstrpick.d     $t0, $a4, 55, 0
+     7    6c  other      st.d           $a6, $t0, 0
+     4    70  other      addi.d         $a4, $a4, 8
+     8    74  sanitize   bstrpick.d     $t0, $a4, 55, 0
+     4    78  other      st.d           $a7, $t0, 0
+     1    7c  other      addi.d         $a5, $a3, 48
+     2    80  fp_gpr     movfr2gr.d     $t4, $ft10
+     1    84  const      lu12i.w        $t0, 2
+     4    88  other      ori            $t0, $t0, 507
+     1    8c  const      lu12i.w        $t1, 15
+     2    90  other      ori            $t1, $t1, 4095
+     6    94  const      lu32i.d        $t1, -1
+    15    98  other      and            $t0, $t0, $t1
+    13    9c  const      lu12i.w        $t1, 261776
+     6    a0  other      or             $t3, $t0, $t1
+     6    a4  zext32     bstrpick.d     $t3, $t3, 31, 0
+    13    a8  other      addi.d         $a7, $s1, 40
+     2    ac  sanitize   bstrpick.d     $t0, $a7, 55, 0
+     1    b0  other      ld.d           $a7, $t0, 0
+     3    b4  other      srli.d         $a4, $t4, 32
+     4    b8  other      bstrpick.d     $a4, $a4, 30, 0
+     6    bc  other      addi.d         $a6, $a5, -8
+     4    c0  sanitize   bstrpick.d     $t0, $a6, 55, 0
+     7    c4  other      st.d           $a7, $t0, 0
+    15    c8  zext32     bstrpick.d     $a6, $a4, 31, 0
+     2    cc  other      srli.d         $a6, $a6, 20
+     1    d0  zext32     bstrpick.d     $a6, $a6, 31, 0
+     1    d4  other      bstrpick.d     $a6, $a6, 11, 0
+     5    d8  zext32     bstrpick.d     $a6, $a6, 31, 0
+     4    dc  zext32     bstrpick.d     $t0, $a4, 31, 0
+     7    e0  zext32     bstrpick.d     $t1, $t3, 31, 0
+     4    e4  other      bltu           $t1, $t0, 4588
+     5    e8  state      st.d           $a4, $s8, 72
+     1    ec  state      st.d           $a7, $s8, 80
+          f0  move       move           $s0, $s1
+     2    f4  state      st.d           $t4, $s8, 160
+     3    f8  other      vst            $vr18, $s8, 272
+     2    fc  const      addi.d         $t1, $zero, 996
+     1   100  zext32     bstrpick.d     $t0, $a6, 31, 0
+     3   104  zext32     bstrpick.d     $t1, $t1, 31, 0
+     5   108  other      bltu           $t1, $t0, 4576
+         10c  move       move           $a4, $a6
+         110  other      vld            $vr17, $s8, 272
+         114  other      vld            $vr18, $s8, 400
+         118  fpcr_check bnez           $s6, 5024
+         11c  other      ftintrz.w.d    $fa3, $ft9
+         120  fp_gpr     movfr2gr.d     $a6, $fa3
+         124  zext32     bstrpick.d     $a6, $a6, 31, 0
+         128  zext32     bstrpick.d     $t0, $a6, 31, 0
+         12c  other      beq            $t0, $zero, 4568
+         130  const      addi.d         $t0, $zero, 996
+         134  flag_set   armsub.w       $a4, $t0, 14
+         138  flag_mat   armmfflag      $t0, 57
+         13c  flag_mat   bstrpick.d     $t0, $t0, 31, 28
+         140  flag_mat   xori           $t0, $t0, 2
+         144  move       move           $t2, $t0
+         148  other      vst            $vr17, $s8, 272
+     1   14c  other      addi.d         $a7, $s0, 40
+     1   150  sanitize   bstrpick.d     $t0, $a7, 55, 0
+         154  other      ld.d           $a7, $t0, 0
+     2   158  other      addi.d         $a4, $a5, -8
+     4   15c  sanitize   bstrpick.d     $t0, $a4, 55, 0
+     6   160  other      ld.d           $a4, $t0, 0
+     2   164  other      bne            $a7, $a4, 4552
+     3   168  const      addi.d         $t0, $zero, 0
+         16c  other      vreplgr2vr.d   $vr9, $t0
+         170  other      vinsgr2vr.d    $vr9, $zero, 1
+         174  other      addi.d         $a6, $a3, 64
+         178  sanitize   bstrpick.d     $t0, $a6, 55, 0
+         17c  other      ld.d           $t3, $t0, 0
+     1   180  other      addi.d         $a6, $a6, 8
+     1   184  sanitize   bstrpick.d     $t0, $a6, 55, 0
+     1   188  other      ld.d           $a6, $t0, 0
+         18c  other      addi.d         $a2, $a3, 48
+         190  sanitize   bstrpick.d     $t0, $a2, 55, 0
+         194  other      ld.d           $t2, $t0, 0
+         198  other      addi.d         $a2, $a2, 8
+     2   19c  sanitize   bstrpick.d     $t0, $a2, 55, 0
+         1a0  other      ld.d           $a2, $t0, 0
+         1a4  other      addi.d         $a3, $a3, 80
+         1a8  flag_set   x86sub.d       $a7, $a4
+         1ac  flag_mat   armmfflag      $t0, 57
+         1b0  flag_mat   bstrpick.d     $t0, $t0, 31, 28
+         1b4  flag_mat   xori           $t0, $t0, 2
+         1b8  state      st.h           $t0, $s8, 248
+     1   1bc  const      addi.d         $t0, $zero, 0
+         1c0  state      st.d           $t0, $s8, 0
+         1c4  state      st.d           $a7, $s8, 64
+     1   1c8  state      st.d           $a4, $s8, 72
+         1cc  state      st.d           $a6, $s8, 152
+         1d0  state      st.d           $t3, $s8, 160
+     1   1d4  state      st.d           $t2, $s8, 232
+     1   1d8  state      st.d           $a2, $s8, 240
+     1   1dc  state      st.d           $a3, $s8, 264
+         1e0  other      vst            $vr9, $s8, 288
+     1   1e4  state      st.w           $a0, $s8, 256
+         1e8  other      pcalau12i      $s7, 281
+     1   1ec  other      ld.d           $s7, $s7, 1200
+         1f0  other      vld            $vr4, $sp, 320
+     1   1f4  other      addi.d         $sp, $sp, 368
+     1   1f8  poll       ld.bu          $t0, $s8, 864
+     1   1fc  poll       addi.d         $t1, $zero, 2
+         200  poll       beq            $t0, $t1, 20
+     1   204  other      pcalau12i      $t0, 281
+         208  other      ld.d           $t0, $t0, 1208
+         20c  other      ld.d           $t0, $t0, 0
+         210  other      jr             $t0
+         214  other      pcalau12i      $t0, 281
+         218  other      ld.d           $t0, $t0, 1216
+         21c  other      jr             $t0
+     2   220  const      addi.d         $t1, $zero, 2047
+     6   224  zext32     bstrpick.d     $t0, $a6, 31, 0
+    21   228  zext32     bstrpick.d     $t1, $t1, 31, 0
+     4   22c  other      bltu           $t0, $t1, 4356
+         230  state      st.d           $a6, $s8, 64
+         234  fpcr_check bnez           $s6, 4884
+         238  other      fsub.d         $fa3, $ft10, $ft10
+         23c  fp_upper   vxor.v         $vr18, $vr18, $vr18
+         240  fp_upper   vextrins.d     $vr18, $vr3, 0
+         244  state      ld.d           $t1, $s8, 64
+         248  const      addi.d         $t0, $zero, 2047
+         24c  flag_set   armsub.w       $t1, $t0, 14
+         250  flag_mat   armmfflag      $t0, 57
+         254  flag_mat   bstrpick.d     $t0, $t0, 31, 28
+         258  flag_mat   xori           $t0, $t0, 2
+         25c  move       move           $a6, $t0
+         260  state      ld.d           $s0, $s8, 152
+         264  state      ld.d           $a5, $s8, 232
+         268  other      vst            $vr18, $s8, 272
+         26c  other      b              3520
+     1   270  other      srli.d         $a4, $t3, 32
+         274  zext32     bstrpick.d     $a4, $a4, 31, 0
+         278  sanitize   bstrpick.d     $t0, $a3, 55, 0
+     2   27c  const      addi.d         $t1, $zero, 0
+         280  other      st.d           $t1, $t0, 0
+         284  other      addi.d         $a5, $a3, 8
+     1   288  sanitize   bstrpick.d     $t0, $a5, 55, 0
+    16   28c  const      addi.d         $t1, $zero, 0
+     9   290  other      st.d           $t1, $t0, 0
+     5   294  const      lu12i.w        $t0, 6
+     9   298  other      ori            $t0, $t0, 2682
+     7   29c  const      lu12i.w        $t1, 15
+     1   2a0  other      ori            $t1, $t1, 4095
+     4   2a4  const      lu32i.d        $t1, -1
+     4   2a8  other      and            $t0, $t0, $t1
+    11   2ac  const      lu12i.w        $t1, 262384
+     2   2b0  other      or             $t2, $t0, $t1
+         2b4  zext32     bstrpick.d     $t2, $t2, 31, 0
+     1   2b8  zext32     bstrpick.d     $t0, $a7, 31, 0
+     8   2bc  zext32     bstrpick.d     $t1, $t2, 31, 0
+     2   2c0  other      bltu           $t1, $t0, 4220
+         2c4  state      st.d           $t3, $s8, 160
+     2   2c8  state      st.d           $a3, $s8, 264
+     2   2cc  other      bstrpick.d     $a5, $a4, 19, 0
+         2d0  zext32     bstrpick.d     $a5, $a5, 31, 0
+         2d4  const      lu12i.w        $t1, 146
+     2   2d8  other      sub.d          $a5, $a5, $t1
+     3   2dc  zext32     bstrpick.d     $a5, $a5, 31, 0
+     3   2e0  const      addi.d         $t1, $zero, 507
+     2   2e4  other      sub.w          $t0, $a5, $t1
+     1   2e8  other      beqz           $t0, 4192
+     6   2ec  const      lu12i.w        $t0, 13
+     1   2f0  other      ori            $t0, $t0, 2428
+         2f4  const      lu12i.w        $t1, 15
+     1   2f8  other      ori            $t1, $t1, 4095
+     4   2fc  const      lu32i.d        $t1, -1
+     1   300  other      and            $t0, $t0, $t1
+     1   304  const      lu12i.w        $t1, 262176
+     1   308  other      or             $a3, $t0, $t1
+     4   30c  zext32     bstrpick.d     $a3, $a3, 31, 0
+     1   310  zext32     bstrpick.d     $t0, $a7, 31, 0
+         314  zext32     bstrpick.d     $t1, $a3, 31, 0
+     3   318  other      bltu           $t1, $t0, 4172
+     2   31c  other      addi.w         $t0, $a4, 0
+         320  const      addi.w         $t1, $zero, 0
+     1   324  other      bge            $t1, $t0, 4164
+         328  other      addi.d         $a6, $s7, 192
+     2   32c  other      srli.d         $a6, $a6, 12
+         330  other      slli.d         $a6, $a6, 12
+     1   334  const      lu12i.w        $t1, -35
+         338  other      add.d          $a6, $a6, $t1
+     3   33c  other      addi.d         $a3, $s7, 196
+         340  other      srli.d         $a3, $a3, 12
+     1   344  other      slli.d         $a3, $a3, 12
+         348  const      lu12i.w        $t1, -36
+     2   34c  other      add.d          $a3, $a3, $t1
+         350  other      addi.d         $a7, $a6, 112
+         354  sanitize   bstrpick.d     $t0, $a7, 55, 0
+         358  other      fld.d          $ft9, $t0, 0
+     2   35c  other      vinsgr2vr.d    $vr17, $zero, 1
+         360  const      ori            $t1, $zero, 3144
+         364  other      add.d          $a7, $a3, $t1
+     1   368  sanitize   bstrpick.d     $t0, $a7, 55, 0
+         36c  other      fld.d          $ft11, $t0, 0
+     4   370  other      vinsgr2vr.d    $vr19, $zero, 1
+     3   374  other      b              3064
+
+### __kernel_cos (aot unit 0x22254+152)
+     2     0  other      addi.d         $sp, $sp, -368
+           4  other      vst            $vr4, $sp, 320
+           8  state      ld.wu          $t0, $s8, 252
+           c  other      rotri.w        $s6, $t0, 24
+     1    10  other      andi           $s6, $s6, 1795
+          14  stack      st.w           $t0, $sp, 288
+     1    18  state      ld.d           $a4, $s8, 240
+          1c  other      vld            $vr20, $s8, 272
+          20  other      vld            $vr23, $s8, 288
+          24  other      vld            $vr19, $s8, 304
+     4    28  state      ld.wu          $a1, $s8, 252
+          2c  state      ld.wu          $a0, $s8, 256
+     2    30  fpcr_check bnez           $s6, 756
+          34  other      fmul.d         $fa3, $ft12, $ft12
+          38  fp_upper   vxor.v         $vr19, $vr19, $vr19
+          3c  fp_upper   vextrins.d     $vr19, $vr3, 0
+     2    40  other      addi.d         $a3, $s7, 4
+          44  other      srli.d         $a3, $a3, 12
+          48  other      slli.d         $a3, $a3, 12
+          4c  const      lu12i.w        $t1, -29
+     1    50  other      add.d          $a3, $a3, $t1
+          54  fpcr_check bnez           $s6, 1036
+          58  other      fmul.d         $fa3, $ft12, $ft15
+          5c  fp_upper   vxor.v         $vr20, $vr20, $vr20
+          60  fp_upper   vextrins.d     $vr20, $vr3, 0
+          64  const      ori            $t1, $zero, 2952
+     1    68  other      add.d          $a2, $a3, $t1
+          6c  sanitize   bstrpick.d     $t0, $a2, 55, 0
+          70  other      fld.d          $ft10, $t0, 0
+     2    74  other      vinsgr2vr.d    $vr18, $zero, 1
+          78  other      addi.d         $a3, $s7, 16
+          7c  other      srli.d         $a3, $a3, 12
+          80  other      slli.d         $a3, $a3, 12
+     1    84  const      lu12i.w        $t1, -29
+     1    88  other      add.d          $a3, $a3, $t1
+          8c  const      ori            $t1, $zero, 2696
+          90  other      add.d          $a2, $a3, $t1
+     2    94  sanitize   bstrpick.d     $t0, $a2, 55, 0
+          98  other      fld.d          $ft9, $t0, 0
+     1    9c  other      vinsgr2vr.d    $vr17, $zero, 1
+          a0  other      addi.d         $a3, $s7, 24
+          a4  other      srli.d         $a3, $a3, 12
+          a8  other      slli.d         $a3, $a3, 12
+          ac  const      lu12i.w        $t1, -29
+     1    b0  other      add.d          $a3, $a3, $t1
+          b4  const      ori            $t1, $zero, 3328
+          b8  other      add.d          $a2, $a3, $t1
+          bc  sanitize   bstrpick.d     $t0, $a2, 55, 0
+     2    c0  other      fld.d          $ft13, $t0, 0
+     4    c4  other      vinsgr2vr.d    $vr21, $zero, 1
+          c8  other      addi.d         $a3, $s7, 32
+          cc  other      srli.d         $a3, $a3, 12
+          d0  other      slli.d         $a3, $a3, 12
+     1    d4  const      lu12i.w        $t1, -29
+     3    d8  other      add.d          $a3, $a3, $t1
+          dc  fpcr_check bnez           $s6, 1228
+          e0  other      fmul.d         $fa3, $ft11, $ft10
+          e4  fp_upper   vxor.v         $vr18, $vr18, $vr18
+          e8  fp_upper   vextrins.d     $vr18, $vr3, 0
+     1    ec  fpcr_check bnez           $s6, 1540
+     2    f0  other      fmul.d         $fa3, $ft11, $ft9
+          f4  fp_upper   vxor.v         $vr17, $vr17, $vr17
+          f8  fp_upper   vextrins.d     $vr17, $vr3, 0
+          fc  const      ori            $t1, $zero, 3992
+         100  other      add.d          $a2, $a3, $t1
+         104  sanitize   bstrpick.d     $t0, $a2, 55, 0
+         108  other      fld.d          $ft14, $t0, 0
+         10c  other      vinsgr2vr.d    $vr22, $zero, 1
+         110  other      addi.d         $a3, $s7, 48
+         114  other      srli.d         $a3, $a3, 12
+     1   118  other      slli.d         $a3, $a3, 12
+     2   11c  const      lu12i.w        $t1, -29
+         120  other      add.d          $a3, $a3, $t1
+         124  fpcr_check bnez           $s6, 1812
+         128  other      fadd.d         $fa3, $ft10, $ft13
+         12c  fp_upper   vxor.v         $vr18, $vr18, $vr18
+         130  fp_upper   vextrins.d     $vr18, $vr3, 0
+     3   134  fpcr_check bnez           $s6, 2212
+         138  other      fadd.d         $fa3, $ft9, $ft14
+         13c  fp_upper   vxor.v         $vr17, $vr17, $vr17
+         140  fp_upper   vextrins.d     $vr17, $vr3, 0
+         144  fpcr_check bnez           $s6, 2612
+         148  other      fmul.d         $fa3, $ft11, $ft11
+         14c  fp_upper   vxor.v         $vr21, $vr21, $vr21
+         150  fp_upper   vextrins.d     $vr21, $vr3, 0
+         154  const      ori            $t1, $zero, 3888
+         158  other      add.d          $a2, $a3, $t1
+         15c  sanitize   bstrpick.d     $t0, $a2, 55, 0
+     1   160  other      fld.d          $ft14, $t0, 0
+     1   164  other      vinsgr2vr.d    $vr22, $zero, 1
+         168  other      addi.d         $a3, $s7, 68
+         16c  other      srli.d         $a3, $a3, 12
+         170  other      slli.d         $a3, $a3, 12
+     2   174  const      lu12i.w        $t1, -28
+     7   178  other      add.d          $a3, $a3, $t1
+         17c  other      addi.d         $a2, $a3, 344
+         180  sanitize   bstrpick.d     $t0, $a2, 55, 0
+         184  other      fld.d          $ft1, $t0, 0
+         188  other      vinsgr2vr.d    $vr9, $zero, 1
+     3   18c  fpcr_check bnez           $s6, 2856
+         190  other      fmul.d         $fa3, $ft11, $ft10
+         194  fp_upper   vxor.v         $vr18, $vr18, $vr18
+         198  fp_upper   vextrins.d     $vr18, $vr3, 0
+     1   19c  fpcr_check bnez           $s6, 3168
+         1a0  other      fmul.d         $fa3, $ft11, $ft9
+     4   1a4  fp_upper   vxor.v         $vr17, $vr17, $vr17
+         1a8  fp_upper   vextrins.d     $vr17, $vr3, 0
+         1ac  fpcr_check bnez           $s6, 3480
+         1b0  other      fmul.d         $fa3, $ft13, $ft13
+         1b4  fp_upper   vxor.v         $vr21, $vr21, $vr21
+         1b8  fp_upper   vextrins.d     $vr21, $vr3, 0
+         1bc  fpcr_check bnez           $s6, 3780
+         1c0  other      fadd.d         $fa3, $ft10, $ft14
+         1c4  fp_upper   vxor.v         $vr18, $vr18, $vr18
+         1c8  fp_upper   vextrins.d     $vr18, $vr3, 0
+         1cc  fpcr_check bnez           $s6, 4180
+         1d0  other      fadd.d         $fa3, $ft9, $ft1
+     2   1d4  fp_upper   vxor.v         $vr17, $vr17, $vr17
+         1d8  fp_upper   vextrins.d     $vr17, $vr3, 0
+         1dc  const      lu12i.w        $t0, 0
+         1e0  const      lu32i.d        $t0, 0
+         1e4  const      lu52i.d        $t0, $t0, 1022
+         1e8  other      vreplgr2vr.d   $vr22, $t0
+     4   1ec  other      vinsgr2vr.d    $vr22, $zero, 1
+         1f0  fpcr_check bnez           $s6, 4560
+         1f4  other      fmul.d         $fa3, $ft11, $ft10
+     1   1f8  fp_upper   vxor.v         $vr18, $vr18, $vr18
+         1fc  fp_upper   vextrins.d     $vr18, $vr3, 0
+     3   200  fpcr_check bnez           $s6, 4872
+         204  other      fmul.d         $fa3, $ft13, $ft9
+         208  fp_upper   vxor.v         $vr17, $vr17, $vr17
+         20c  fp_upper   vextrins.d     $vr17, $vr3, 0
+         210  fpcr_check bnez           $s6, 5184
+         214  other      fmul.d         $fa3, $ft11, $ft14
+     4   218  fp_upper   vxor.v         $vr22, $vr22, $vr22
+         21c  fp_upper   vextrins.d     $vr22, $vr3, 0
+         220  const      lu12i.w        $t0, 0
+         224  const      lu32i.d        $t0, 0
+     1   228  const      lu52i.d        $t0, $t0, 1023
+     1   22c  other      vreplgr2vr.d   $vr21, $t0
+         230  other      vinsgr2vr.d    $vr21, $zero, 1
+         234  fpcr_check bnez           $s6, 5476
+         238  other      fadd.d         $fa3, $ft10, $ft9
+         23c  fp_upper   vxor.v         $vr18, $vr18, $vr18
+         240  fp_upper   vextrins.d     $vr18, $vr3, 0
+     2   244  fpcr_check bnez           $s6, 5876
+         248  other      fsub.d         $fa3, $ft13, $ft14
+         24c  fp_upper   vxor.v         $vr17, $vr17, $vr17
+         250  fp_upper   vextrins.d     $vr17, $vr3, 0
+     1   254  fpcr_check bnez           $s6, 6276
+         258  other      fmul.d         $fa3, $ft11, $ft10
+         25c  fp_upper   vxor.v         $vr19, $vr19, $vr19
+         260  fp_upper   vextrins.d     $vr19, $vr3, 0
+         264  fpcr_check bnez           $s6, 6588
+         268  other      fsub.d         $fa3, $ft13, $ft9
+     1   26c  fp_upper   vxor.v         $vr21, $vr21, $vr21
+         270  fp_upper   vextrins.d     $vr21, $vr3, 0
+     5   274  fpcr_check bnez           $s6, 6988
+         278  other      fsub.d         $fa3, $ft11, $ft12
+         27c  fp_upper   vxor.v         $vr20, $vr20, $vr20
+         280  fp_upper   vextrins.d     $vr20, $vr3, 0
+         284  fpcr_check bnez           $s6, 7388
+         288  other      fsub.d         $fa3, $ft13, $ft14
+     4   28c  fp_upper   vxor.v         $vr23, $vr23, $vr23
+         290  fp_upper   vextrins.d     $vr23, $vr3, 0
+         294  fpcr_check bnez           $s6, 7788
+         298  other      fadd.d         $fa3, $ft15, $ft12
+     1   29c  fp_upper   vxor.v         $vr20, $vr20, $vr20
+         2a0  fp_upper   vextrins.d     $vr20, $vr3, 0
+     1   2a4  fpcr_check bnez           $s6, 8188
+         2a8  other      fadd.d         $fa3, $ft9, $ft12
+         2ac  fp_upper   vxor.v         $vr20, $vr20, $vr20
+         2b0  fp_upper   vextrins.d     $vr20, $vr3, 0
+         2b4  move       move           $s7, $a4
+         2b8  state      st.d           $a3, $s8, 64
+     2   2bc  other      vst            $vr20, $s8, 272
+         2c0  other      vst            $vr23, $s8, 288
+         2c4  other      vst            $vr19, $s8, 304
+         2c8  other      vst            $vr18, $s8, 320
+     1   2cc  other      vst            $vr17, $s8, 336
+         2d0  other      vst            $vr22, $s8, 352
+     1   2d4  other      vst            $vr21, $s8, 368
+         2d8  other      vst            $vr9, $s8, 384
+         2dc  state      st.w           $a0, $s8, 256
+         2e0  other      vld            $vr4, $sp, 320
+         2e4  other      addi.d         $sp, $sp, 368
+         2e8  poll       ld.bu          $t0, $s8, 864
+     4   2ec  poll       addi.d         $t1, $zero, 2
+         2f0  poll       beq            $t0, $t1, 40
+         2f4  other      pcalau12i      $t0, 540
+         2f8  other      ld.d           $t0, $t0, -208
+         2fc  other      bstrpick.d     $t1, $s7, 47, 24
+         300  other      alsl.d         $t0, $t1, $t0, 3
+     5   304  other      ld.d           $t0, $t0, 0
+         308  other      bstrpick.d     $t1, $s7, 23, 0
+         30c  other      alsl.d         $t0, $t1, $t0, 3
+         310  other      ld.d           $t0, $t0, 0
+     2   314  other      jr             $t0
