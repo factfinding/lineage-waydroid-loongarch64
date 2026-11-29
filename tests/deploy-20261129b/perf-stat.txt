@@ -1,0 +1,4 @@
+libm env=[] scale=1 cycles=2200077939 instructions=6923261269 
+libm env=[] scale=3 cycles=5147267285 instructions=18270194746 
+libm env=[BERBERIS_HOST_LIBM=0] scale=1 cycles=5468508372 instructions=17555324668 
+libm env=[BERBERIS_HOST_LIBM=0] scale=3 cycles=14968820392 instructions=50143316606 

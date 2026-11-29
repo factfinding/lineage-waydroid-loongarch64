@@ -1,0 +1,5 @@
+suite: [  FAILED  ] CallInliningTest.CallerFollowsRewrittenCallee (3 ms)
+suite: [  PASSED  ] 4495 tests.
+suite: [  FAILED  ] 1 test, listed below:
+suite: [  FAILED  ] CallInliningTest.CallerFollowsRewrittenCallee
+suite: SUITE_END 1

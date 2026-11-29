@@ -1,0 +1,18 @@
+# libmcmp 35b35299, guest env [LIBMCMP_PLAIN=1]
+# e318dd437e49451672f599318c7dffa7fba7891bce99f2b33f8b370021282952  /system/lib64/libm.so
+# 261d4e6a7babd5aab4ba299fa3c9958a27ac26d789375d03ddafac7a722660ec  /system/lib64/arm64/libm.so
+# 75c4fde90c1303234d9f1f967a64822ef7c6fb870b6b4a5a5f0c8522c8dc0959  /system/lib64/libberberis_arm64.so
+# errno, guest:
+#   exp(1000) errno=0
+#   log(-1) errno=0
+#   log(0) errno=0
+#   pow(-1,0.5) errno=0
+#   expf(1000) errno=0
+# errno, host:
+#   exp(1000) errno=0
+#   log(-1) errno=0
+#   log(0) errno=0
+#   pow(-1,0.5) errno=0
+#   expf(1000) errno=0
+expf: 19922984 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash 3e621e31440a3c5b [6 s]
+powf: 4720192 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash a8754b286bc17e4b [2 s]

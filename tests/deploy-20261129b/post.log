@@ -1,0 +1,19 @@
+$ bash lineage-waydroid-loongarch64/tests/deploy-20261129b/post.sh
+test binary 8929c2d7
+container library 75c4fde9
+berberis.host_libm=[1]
+targeted: [  PASSED  ] 20 tests.
+suite: [  FAILED  ] CallInliningTest.CallerFollowsRewrittenCallee (3 ms)
+suite: [  PASSED  ] 4495 tests.
+suite: [  FAILED  ] 1 test, listed below:
+suite: [  FAILED  ] CallInliningTest.CallerFollowsRewrittenCallee
+suite: SUITE_END 1
+libmcmp: 46 of 46 runs identical
+libm env=[] scale=1 cycles=2200077939 instructions=6923261269 
+libm env=[] scale=3 cycles=5147267285 instructions=18270194746 
+libm env=[BERBERIS_HOST_LIBM=0] scale=1 cycles=5468508372 instructions=17555324668 
+libm env=[BERBERIS_HOST_LIBM=0] scale=3 cycles=14968820392 instructions=50143316606 
+insnmix libm (device properties)      98.2 cycles/iter  378.2 insns/iter
+insnmix libm BERBERIS_HOST_LIBM=0    316.7 cycles/iter 1086.3 insns/iter
+done
+# The ssh that started the full suite in the background hung after the run ended; it was killed at 11:08 and post.sh went on.
