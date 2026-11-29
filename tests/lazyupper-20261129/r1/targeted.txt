@@ -1,0 +1,22 @@
+LAZY_FP_UPPER_SEQUENCES lazy=32232 plain=32140 ufc_only=0
+[  FAILED  ] NativeFpTest.LazyFpUpperSequencesMatchExactPath (151 ms)
+[  PASSED  ] 23 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] NativeFpTest.LazyFpUpperSequencesMatchExactPath
+[ RUN      ] NativeFpTest.LazyFpUpperSequencesMatchExactPath
+LAZY_FP_UPPER_SEQUENCES lazy=32232 plain=32140 ufc_only=0
+frameworks/libs/binary_translation/runtime/arm64/native_fp_loongarch64_test.cc:560: Failure
+Expected: (lazy_bytes) < (plain_bytes), actual: 32232 vs 32140
+[  FAILED  ] NativeFpTest.LazyFpUpperSequencesMatchExactPath (151 ms)
+[ RUN      ] NativeFpTest.DisabledByDefaultAndKeyedSeparately
+[       OK ] NativeFpTest.DisabledByDefaultAndKeyedSeparately (0 ms)
+[----------] 3 tests from NativeFpTest (897 ms total)
+
+[----------] 1 test from RegisterAllocationQuality
+[ RUN      ] RegisterAllocationQuality.SwitchesDisabledByDefaultAndKeyedSeparately
+[       OK ] RegisterAllocationQuality.SwitchesDisabledByDefaultAndKeyedSeparately (0 ms)
+[----------] 1 test from RegisterAllocationQuality (0 ms total)
+
+[----------] 10 tests from RecoveryMapTest
+[ RUN      ] RecoveryMapTest.ReconstructsAllLocationsAndReadsBeforeOverwritingHomes
+[       OK ] RecoveryMapTest.ReconstructsAllLocationsAndReadsBeforeOverwritingHomes (0 ms)

@@ -1,0 +1,11 @@
+LAZY_FP_UPPER_SEQUENCES lazy=32232 plain=32140 ufc_only=0
+LAZY_FP_UPPER_AREA entry        lazy=880 plain=880
+LAZY_FP_UPPER_AREA body         lazy=1828 plain=1964
+LAZY_FP_UPPER_AREA fp_cold      lazy=8160 plain=8088
+LAZY_FP_UPPER_AREA recovery     lazy=1072 plain=1004
+LAZY_FP_UPPER_AREA control      lazy=40 plain=32
+LAZY_FP_UPPER_AREA entry_stub   lazy=0 plain=0
+LAZY_FP_UPPER_AREA exit         lazy=1368 plain=1292
+LAZY_FP_UPPER_AREA signal_poll_exit lazy=132 plain=128
+LAZY_FP_UPPER_AREA fp_shared    lazy=18752 plain=18752
+[  PASSED  ] 24 tests.

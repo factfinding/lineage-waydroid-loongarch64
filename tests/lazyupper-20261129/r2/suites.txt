@@ -1,0 +1,15 @@
+suite default:
+[  FAILED  ] CallInliningTest.CallerFollowsRewrittenCallee (2 ms)
+[  PASSED  ] 4500 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] CallInliningTest.CallerFollowsRewrittenCallee
+SUITE_END 1
+suite production:
+[  PASSED  ] 4501 tests.
+SUITE_END 0
+suite lazyup:
+[  FAILED  ] CallInliningTest.CallerFollowsRewrittenCallee (2 ms)
+[  PASSED  ] 4500 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] CallInliningTest.CallerFollowsRewrittenCallee
+SUITE_END 1

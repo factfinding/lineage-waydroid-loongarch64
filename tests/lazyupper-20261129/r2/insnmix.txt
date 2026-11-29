@@ -1,0 +1,32 @@
+vector exit=0
+bench-vector: rounds=3 base=fj-prod library=75c4fde90c130323
+case                      native s fj-prod x         fa-prod       fj-lazyup       fa-lazyup
+mix-int_alu                 0.1620     1.14     1.002 i1.00     1.000 i1.00     0.997 i1.00
+mix-int_mul                 0.1030     1.19     1.001 i1.01     0.999 i1.00     1.005 i1.00
+mix-int_div                 0.1003     1.04     0.998 i1.00     0.992 i1.00     0.998 i1.00
+mix-bitfield                0.0767     1.60     0.997 i0.99     1.002 i0.99     1.002 i0.99
+mix-branch                  0.2325     1.85     0.994 i1.00     0.997 i1.00     1.000 i1.00
+mix-select                  0.2022     1.92     0.997 i1.00     0.989 i1.00     0.984 i1.01
+mix-constants               0.0810     1.02     1.003 i1.00     1.000 i1.00     1.006 i1.01
+mix-load_store              0.0254     2.01     1.011 i1.00     0.999 i1.01     1.005 i1.00
+mix-load_indexed            0.0652     1.77     1.031 i1.00     1.026 i1.00     0.998 i1.00
+mix-load_pair               0.0617     1.83     1.022 i1.01     1.022 i1.00     1.019 i1.00
+mix-fp_add_mul              0.1605     1.35     0.984 i1.00     1.008 i1.00     1.000 i1.00
+mix-fp_fma                  0.0812     1.51     1.006 i1.00     1.222 i1.00     1.241 i1.00
+mix-fp_div_sqrt             0.1591     1.15     0.987 i1.00     1.068 i1.00     1.071 i1.00
+mix-fp_compare              0.1228     2.29     0.997 i1.00     0.943 i0.98     0.947 i0.98
+mix-fp_convert              0.4369     1.33     1.007 i1.00     0.952 i0.98     0.960 i0.98
+mix-vec_float               0.2438     1.00     1.011 i1.01     1.010 i1.00     1.001 i1.00
+mix-vec_int                 0.1215     1.16     1.002 i1.00     1.011 i1.00     1.008 i1.00
+mix-atomic                  0.2194     2.11     1.004 i1.00     1.001 i1.01     1.002 i1.00
+mix-call                    0.0617     3.62     0.921 i0.96     1.004 i1.00     0.923 i0.96
+mix-call_recursive          0.0667     2.60     0.947 i0.95     0.993 i1.00     0.939 i0.95
+mix-call_indirect           0.0425     4.01     1.052 i0.96     0.993 i1.00     1.054 i0.96
+mix-switch                  0.2077     2.05     1.000 i0.98     1.003 i1.00     1.004 i0.98
+mix-libc_memcpy             0.0910     1.75     1.001 i0.99     1.017 i1.00     1.013 i0.99
+mix-libm                    0.0661     3.02     1.013 i1.02     0.992 i1.00     0.995 i1.02
+mix-syscall                 0.1320     1.81     0.997 i1.00     0.974 i1.00     0.987 i1.00
+fa-prod  geomean 0.999  min 0.921  max 1.052  cases 25
+fj-lazyup geomean 1.008  min 0.943  max 1.222  cases 25
+fa-lazyup geomean 1.005  min 0.923  max 1.241  cases 25
+done

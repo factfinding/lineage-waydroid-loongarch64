@@ -1,0 +1,19 @@
+bench-contract: rounds=3 base=fj-prod library=75c4fde90c130323
+case                      native s fj-prod x         fa-prod       fj-lazyup       fa-lazyup
+fft                         0.1608     3.94     0.977 i1.00     0.981 i0.97     0.963 i0.97
+sor                         0.1050     1.56     1.006 i1.00     0.910 i0.92     0.907 i0.92
+lu                          0.0499     2.96     1.054 i1.01     1.024 i1.00     1.060 i1.01
+sparse                      0.1129     2.32     0.980 i0.99     0.990 i1.00     0.985 i0.99
+montecarlo                  0.0194     5.00     0.995 i1.01     1.000 i1.00     1.152 i1.01
+ControlLoops-flt            0.3860     1.30     1.000 i0.99     0.975 i0.99     0.975 i0.98
+ControlLoops-dbl            0.4893     1.30     0.975 i0.99     0.996 i1.00     0.985 i0.99
+Reductions-flt              0.6116     2.34     0.968 i0.95     0.993 i1.00     0.963 i0.95
+Reductions-dbl              0.6130     2.13     0.974 i0.97     1.006 i1.00     0.980 i0.97
+IndirectAddressing-flt      0.0704     2.18     0.967 i1.00     0.953 i0.97     0.954 i0.96
+IndirectAddressing-dbl      0.0752     2.05     1.019 i1.00     0.946 i0.98     0.989 i0.97
+bullet-fall                 0.2562     3.05     1.040 i0.92     1.015 i1.01     1.033 i0.93
+bullet-ragdolls             0.1548     3.14     1.038 i0.85     0.990 i1.00     1.018 i0.85
+lzma                        0.1306     2.58     0.909 i0.86     0.997 i1.00     0.916 i0.86
+fa-prod  geomean 0.992  min 0.909  max 1.054  cases 14
+fj-lazyup geomean 0.984  min 0.910  max 1.024  cases 14
+fa-lazyup geomean 0.990  min 0.907  max 1.152  cases 14

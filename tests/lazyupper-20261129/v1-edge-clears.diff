@@ -1,0 +1,856 @@
+diff --git a/assembler/include/berberis/assembler/loongarch64.h b/assembler/include/berberis/assembler/loongarch64.h
+index ab2cb980..50c7f6b5 100644
+--- a/assembler/include/berberis/assembler/loongarch64.h
++++ b/assembler/include/berberis/assembler/loongarch64.h
+@@ -348,8 +348,11 @@ class Assembler : public AssemblerBase {
+   void Vst(SimdRegister vd, Register rj, int32_t imm12) {
+     Emit32(0x2c40'0000 | (EncodeSigned(imm12, 12) << 10) | EncodeRj(rj) | EncodeVd(vd));
+   }
+-  // Scalar FP accesses of the low 32 or 64 bits of a vector register (FLD.D
+-  // leaves its upper 64 bits unspecified).
++  // Scalar FP accesses of the low 32 or 64 bits of a vector register (FLD.S
++  // and FLD.D leave the bits above them unspecified).
++  void FldS(SimdRegister fd, Register rj, int32_t imm12) {
++    Emit32(0x2b00'0000 | (EncodeSigned(imm12, 12) << 10) | EncodeRj(rj) | EncodeVd(fd));
++  }
+   void FldD(SimdRegister fd, Register rj, int32_t imm12) {
+     Emit32(0x2b80'0000 | (EncodeSigned(imm12, 12) << 10) | EncodeRj(rj) | EncodeVd(fd));
+   }
+diff --git a/assembler/loongarch64_test.cc b/assembler/loongarch64_test.cc
+index 18222883..784b3ed1 100644
+--- a/assembler/loongarch64_test.cc
++++ b/assembler/loongarch64_test.cc
+@@ -925,9 +925,17 @@ TEST(LoongArch64AssemblerTest, EncodesScalarFpMemoryAccesses) {
+   assembler.VstelmD(Assembler::vr1, Assembler::t0, 8, 1);
+   assembler.VstelmD(Assembler::vr1, Assembler::t0, 0, 0);
+   assembler.VstelmD(Assembler::vr2, Assembler::t1, -8, 1);
+-  // GNU as 2.47 (AOSC OS, 2026-11-28).
+-  constexpr uint32_t kExpected[] = {
+-      0x2b800181, 0x2bc02181, 0x2b7ff181, 0x31140581, 0x31100181, 0x3117fda2};
++  assembler.FldS(Assembler::vr1, Assembler::t0, 4);
++  assembler.FldS(Assembler::vr3, Assembler::a1, -8);
++  // GNU as 2.47 (AOSC OS, 2026-11-28; FLD.S 2026-11-29).
++  constexpr uint32_t kExpected[] = {0x2b800181,
++                                    0x2bc02181,
++                                    0x2b7ff181,
++                                    0x31140581,
++                                    0x31100181,
++                                    0x3117fda2,
++                                    0x2b001181,
++                                    0x2b3fe0a3};
+   ASSERT_EQ(code.install_size(), sizeof(kExpected));
+   for (size_t i = 0; i < std::size(kExpected); ++i)
+     EXPECT_EQ(*code.AddrAs<const uint32_t>(4 * i), kExpected[i]) << i;
+diff --git a/lite_translator/arm64_to_loongarch64/unified_native.cc b/lite_translator/arm64_to_loongarch64/unified_native.cc
+index d2362c5f..aaa2f8e2 100644
+--- a/lite_translator/arm64_to_loongarch64/unified_native.cc
++++ b/lite_translator/arm64_to_loongarch64/unified_native.cc
+@@ -718,6 +718,8 @@ class Emitter {
+     lbt_x86_ = lbt_arm_ && (hwcap & HWCAP_LOONGARCH_LBT_X86);
+     data_recovery_ = p.enable_data_recovery;
+     if (data_recovery_) EnableDataRecovery();
++    // Machine IR emits FP nodes on its own.
++    if (p.enable_lazy_fp_upper && p.enable_native_fp && !machine_) LazyFpUpper();
+   }
+   // False when, with compact_branches, a forward conditional branch does not
+   // reach its target: the caller rewinds the code and emits it again.
+@@ -1142,6 +1144,65 @@ class Emitter {
+     } else
+       UNREACHABLE();
+   }
++  // berberis.lazy_fp_upper. ARM clears the rest of Vn when it writes Sn or Dn;
++  // LoongArch scalar FP instructions and FLD.S/FLD.D leave it unspecified,
++  // hence the clearing in WriteLowVector and after loads. A scalar result may
++  // skip it when it lives in a vector register for its whole life and every
++  // node that reads it reads at most its low 32 or 64 bits there, on every
++  // path: the scalar NativeFloat instructions (not an indexed operand) and
++  // scalar stores. Their cold paths clear their inputs first (FloatSlow,
++  // EmitSpecialFallback). Exits, edges and recovery points get its location
++  // from Locations() and UseHomes(), marked with the valid bits; ParallelCopy
++  // clears the register before it copies, and the recovery table masks it.
++  static bool LazyUpperFloat(const Node& n) {
++    const auto op = n.fp.operation;
++    const bool unary =
++        op == FpOperation::kSqrt || op == FpOperation::kAbs || op == FpOperation::kNeg;
++    return n.op == Op::kFloat && n.fp.lanes == 1 && NativeFloatShape(n) && !(n.fp.indexed && unary);
++  }
++  // The valid bits a lazy result of `n` would have, or 0.
++  unsigned LazyUpperResult(const Node& n) const {
++    if (LazyUpperFloat(n)) return n.width;
++    if (n.op == Op::kVectorLoad && (n.access_bytes == 4 || n.access_bytes == 8) &&
++        params_.enable_fp_memory_direct && unaligned_vector_load_)
++      return n.access_bytes * 8;
++    return 0;
++  }
++  // Whether input `i` of `n` reads at most the low `bits` of its register.
++  static bool ReadsLowBits(const Node& n, unsigned i, unsigned bits) {
++    if (LazyUpperFloat(n)) {
++      const auto op = n.fp.operation;
++      const bool unary =
++          op == FpOperation::kSqrt || op == FpOperation::kAbs || op == FpOperation::kNeg;
++      const bool fused = op == FpOperation::kFma || op == FpOperation::kFms;
++      return i < (unary ? 1u : fused ? 3u : 2u) && !(n.fp.indexed && i == 1) && n.width <= bits;
++    }
++    return n.op == Op::kVectorStore && i == 1 && (n.access_bytes == 4 || n.access_bytes == 8) &&
++           n.access_bytes * 8u <= bits;
++  }
++  void LazyFpUpper() {
++    dirty_.assign(region_.values.size(), 0);
++    for (const auto& block : region_.blocks)
++      for (const auto& n : block.nodes) {
++        if (n.output >= dirty_.size()) continue;
++        const auto& loc = plan_.locations[n.output];
++        if (loc && loc->kind == LocationKind::kVector && loc->type == Type::kV128)
++          dirty_[n.output] = LazyUpperResult(n);
++      }
++    for (const auto& block : region_.blocks)
++      for (const auto& n : block.nodes)
++        for (unsigned i = 0; i < 3; ++i) {
++          const ValueId v = n.inputs[i];
++          if (v < dirty_.size() && dirty_[v] && !ReadsLowBits(n, i, dirty_[v])) dirty_[v] = 0;
++        }
++  }
++  // 32 or 64 when the register of `v` may hold only that many valid low bits.
++  unsigned DirtyBits(ValueId v) const { return v < dirty_.size() ? dirty_[v] : 0; }
++  // Clears the bits of `reg` above its low `bits` (32 or 64).
++  void ClearUpper(V reg, unsigned bits) {
++    if (bits == 32) as_.Vinsgr2vrW(reg, A::zero, 1);
++    as_.Vinsgr2vrD(reg, A::zero, 1);
++  }
+   // Writes the low `width` bits (32 or 64) of the scratch register `src` with
+   // every higher bit clear, as ARM scalar and 64-bit vector results require.
+   // enable_fp_result_insert: the zero idiom does not depend on the result, so
+@@ -1264,6 +1325,20 @@ class Emitter {
+                     std::array<ValueLocation, kStateSlots> destinations,
+                     FlagsEdge flags_edge = FlagsEdge::kValue) {
+     ScopedEmissionCost cost(costs_, CodeCost::kStateAccess);
++    // lazy_fp_upper: clear stale upper parts in place first (a cleared one is
++    // as valid for the source value), so that every copy below, and a source
++    // already in its destination register, holds the whole guest register.
++    for (unsigned s : kNativeSlots) {
++      const auto& source = sources[s];
++      if (source.kind != LocationKind::kVector || source.type != Type::kV128 ||
++          !source.constant.low)
++        continue;
++      ClearUpper(VectorPhysical(source.index), source.constant.low);
++      const uint32_t reg = source.index;
++      for (unsigned t : kNativeSlots)
++        if (sources[t].kind == LocationKind::kVector && sources[t].index == reg)
++          sources[t].constant = {};
++    }
+     PrepareFlagsCopy(sources, destinations, flags_edge);
+     std::array<bool, kStateSlots> pending{};
+     unsigned left = 0;
+@@ -1299,11 +1374,20 @@ class Emitter {
+     for (unsigned s : kNativeSlots) homes[s] = {LocationKind::kHome, SlotType(s), s, {}};
+     ParallelCopy(slots, homes);
+   }
++  // The source locations of state values, as ParallelCopy and recovery see
++  // them: with lazy_fp_upper, a register's stale upper part is marked.
+   std::array<ValueLocation, kStateSlots> Locations(const StateValues& values) {
+     std::array<ValueLocation, kStateSlots> result;
+-    for (unsigned s = 0; s < kStateSlots; ++s) result[s] = *plan_.locations[values[s]];
++    for (unsigned s = 0; s < kStateSlots; ++s) {
++      result[s] = *plan_.locations[values[s]];
++      MarkStaleUpper(result[s], values[s]);
++    }
+     return result;
+   }
++  void MarkStaleUpper(ValueLocation& loc, ValueId v) const {
++    if (unsigned bits = DirtyBits(v); bits && loc.kind == LocationKind::kVector)
++      loc.constant = {bits, 0};
++  }
+   void Transfer(const std::array<ValueLocation, kStateSlots>& sources, BlockId target) {
+     ParallelCopy(sources, Locations(region_.blocks[target].parameters));
+   }
+@@ -1351,10 +1435,16 @@ class Emitter {
+     ParallelCopy(sources, targets, flags_edge);
+   }
+   // A recovery record reads a home value from its home: fewer stub stores and
+-  // table entries.
++  // table entries. With lazy_fp_upper it also marks stale upper parts, which
++  // the stub clears (ParallelCopy) and the table masks (VectorLocationValue).
+   void UseHomes(RecoveryRecord& record, uint32_t snapshot) const {
+-    for (unsigned s = 0; s < kStateSlots; ++s)
+-      if (HomeEqual(region_.snapshots[snapshot].values[s], s)) record.slots[s] = OwnHome(s);
++    for (unsigned s = 0; s < kStateSlots; ++s) {
++      const ValueId v = region_.snapshots[snapshot].values[s];
++      if (HomeEqual(v, s))
++        record.slots[s] = OwnHome(s);
++      else
++        MarkStaleUpper(record.slots[s], v);
++    }
+   }
+   void EdgeExit(const Block& block, const Edge& edge, bool fallthrough = false) {
+     if (edge.target == kInvalid) {
+@@ -1864,7 +1954,15 @@ class Emitter {
+       if (direct && load && n.access_bytes == 8) {
+         RecoveryPoint(n);
+         as_.FldD(vector, A::t0, 0);
+-        as_.Vinsgr2vrD(vector, A::zero, 1);
++        // lazy_fp_upper: the stale upper half may stay.
++        if (!DirtyBits(n.output)) as_.Vinsgr2vrD(vector, A::zero, 1);
++        continue;
++      }
++      // lazy_fp_upper: an S load straight into its register, which keeps
++      // stale bits above the low 32.
++      if (direct && load && n.access_bytes == 4 && DirtyBits(n.output)) {
++        RecoveryPoint(n);
++        as_.FldS(vector, A::t0, 0);
+         continue;
+       }
+       if (direct && !load && (bytes == 4 || bytes == 8)) {
+@@ -2975,6 +3073,10 @@ class Emitter {
+   void EmitSpecialFallback(const FpSpecialSite& site) {
+     const Node& n = *site.node;
+     as_.Bind(site.special);
++    // lazy_fp_upper: the lowerings below may read whole input registers; a
++    // cleared upper part is valid for the hot path that resumes, too.
++    for (ValueId v : n.inputs)
++      if (unsigned bits = DirtyBits(v)) ClearUpper(VectorPhysical(plan_.locations[v]->index), bits);
+     // t0 = the rotated special-FPCR bits under `mask`.
+     auto special_bits = [&](uint32_t mask) {
+       if (fpcr_flag_) {
+@@ -4441,8 +4543,12 @@ class Emitter {
+       single ? as_.VbitreviW(A::vr2, c, 31) : as_.VbitreviD(A::vr2, c, 63);
+       c = A::vr2;
+     }
+-    // Every guard has run; a full vector result may target its register.
+-    const V d = vector && !half_vector ? VectorResult(n.output, A::vr3) : A::vr3;
++    // Every guard has run; a full vector result may target its register, and
++    // so may a scalar one that keeps a stale upper part (lazy_fp_upper).
++    const bool lazy_result = !vector && !fz_mode_ && DirtyBits(n.output);
++    const V d = vector && !half_vector ? VectorResult(n.output, A::vr3)
++                : lazy_result          ? VectorPhysical(plan_.locations[n.output]->index)
++                                       : A::vr3;
+     switch (op) {
+       case FpOperation::kAdd:
+         vector ? (single ? as_.VfaddS(d, a, b) : as_.VfaddD(d, a, b))
+@@ -4498,7 +4604,11 @@ class Emitter {
+   // host Cause the caller captured in t1 into FPSR (or leaves it to lazy FPSR).
+   void NativeFloatResult(const Node& n, V d, bool vector, bool half_vector, bool bitwise) {
+     if (const auto& output = plan_.locations[n.output]) {
+-      if (!vector) {
++      if (!vector && !fz_mode_ && DirtyBits(n.output)) {
++        // lazy_fp_upper: the low bits are the result, the rest may stay.
++        const V dst = VectorPhysical(output->index);
++        if (d != dst) as_.VorV(dst, d, d);
++      } else if (!vector) {
+         WriteLowVector(*output, d, n.width);
+       } else if (half_vector && params_.enable_fp_result_insert) {
+         WriteLowVector(*output, d, 64);
+@@ -4809,6 +4919,8 @@ class Emitter {
+     // alias any guest operand and both outputs can be independently dead/spilled.
+     for (unsigned i = 0; i < 3; ++i) {
+       ReadVector(*plan_.locations[n.inputs[i]], A::vr0);
++      // lazy_fp_upper: the leaf sees whole operands.
++      if (unsigned bits = DirtyBits(n.inputs[i])) ClearUpper(A::vr0, bits);
+       as_.Vst(A::vr0, A::sp, base + 192 + i * 16);
+     }
+     Read(*plan_.locations[n.fpcr_in], A::t0);
+@@ -5623,6 +5735,8 @@ class Emitter {
+   std::vector<A::Label*> labels_;
+   std::vector<Recovery> recoveries_;
+   bool data_recovery_ = false;
++  // lazy_fp_upper: per value, DirtyBits.
++  std::vector<uint8_t> dirty_;
+   // enable_data_recovery: the fault-only recovery points, as host offset of
+   // the access and its record (EmitFaultPoints).
+   struct FaultPoint {
+@@ -6136,10 +6250,14 @@ uintptr_t RecoverFromTable(uintptr_t tail, uintptr_t fault, void* context, Threa
+       case LocationKind::kGpr:
+         value.low = machine.sc_regs[loc.index];
+         break;
+-      case LocationKind::kVector:
+-        if (!vectors || (vector && stride < 2)) readable = false;
+-        if (readable) memcpy(&value, vectors + loc.index * stride * 8, vector ? 16 : 8);
++      case LocationKind::kVector: {
++        // lazy_fp_upper: a scalar result needs only its low bits.
++        const unsigned bytes = vector && !loc.constant.low ? 16 : 8;
++        if (!vectors || (bytes == 16 && stride < 2)) readable = false;
++        if (readable) memcpy(&value, vectors + loc.index * stride * 8, bytes);
++        if (vector) value = VectorLocationValue(loc, value);
+         break;
++      }
+       case LocationKind::kSpill:
+         memcpy(
+             &value, reinterpret_cast<const void*>(machine.sc_regs[3] + loc.index), vector ? 16 : 8);
+diff --git a/lite_translator/include/berberis/lite_translator/lite_codegen_options.h b/lite_translator/include/berberis/lite_translator/lite_codegen_options.h
+index 3e72b0d7..d1c836ef 100644
+--- a/lite_translator/include/berberis/lite_translator/lite_codegen_options.h
++++ b/lite_translator/include/berberis/lite_translator/lite_codegen_options.h
+@@ -95,6 +95,7 @@ inline constexpr auto kLiteCodegenOptions2 = std::to_array<bool LiteTranslatePar
+     &LiteTranslateParams::enable_lazy_flags,
+     &LiteTranslateParams::enable_loop_alignment,
+     &LiteTranslateParams::enable_dead_parameters,
++    &LiteTranslateParams::enable_lazy_fp_upper,
+ });
+ static_assert(kLiteCodegenOptions2.size() <= 64);
+ }  // namespace berberis
+diff --git a/lite_translator/include/berberis/lite_translator/lite_translate_region.h b/lite_translator/include/berberis/lite_translator/lite_translate_region.h
+index 4dcc2b49..4e14c09a 100644
+--- a/lite_translator/include/berberis/lite_translator/lite_translate_region.h
++++ b/lite_translator/include/berberis/lite_translator/lite_translate_region.h
+@@ -278,6 +278,12 @@ struct LiteTranslateParams {
+   // a block parameter that its block never reads (kept in its home: the home
+   // keeps its old value, which nothing reads either).
+   bool enable_dead_parameters = false;
++  // berberis.lazy_fp_upper: a scalar FP result of the unified backend (the
++  // NativeFloat operations, and S and D loads with fp_memory_direct) whose
++  // every use reads at most its low 32 or 64 bits is left in its vector
++  // register without clearing the rest. Exits, edges and recovery clear it
++  // where the whole register becomes guest state. Needs native_fp.
++  bool enable_lazy_fp_upper = false;
+   // Not serialized. Receives the [begin, end) guest ranges that were inlined;
+   // the caller publishes them as code dependencies of the translation, so
+   // invalidating them also invalidates it. Set only on the foreground JIT
+diff --git a/optimizing_translator/include/berberis/optimizing_translator/recovery_map.h b/optimizing_translator/include/berberis/optimizing_translator/recovery_map.h
+index 21a88507..50913065 100644
+--- a/optimizing_translator/include/berberis/optimizing_translator/recovery_map.h
++++ b/optimizing_translator/include/berberis/optimizing_translator/recovery_map.h
+@@ -18,6 +18,14 @@ struct ValueLocation {
+       0;  // Register/architectural slot index, or byte offset in this activation's spills.
+   Bits constant{};
+ };
++// berberis.lazy_fp_upper: a V128 kVector location whose `constant.low` is 32
++// or 64 holds a scalar result in that many low bits of the register; the bits
++// above are stale and read as zero. 0 is the whole register.
++inline Bits VectorLocationValue(const ValueLocation& loc, Bits reg) noexcept {
++  if (loc.constant.low == 32) reg.low &= UINT32_MAX;
++  if (loc.constant.low) reg.high = 0;
++  return reg;
++}
+ 
+ // berberis.lazy_flags: how to compute the canonical NZCV (N:3, Z:2, C:1,
+ // V:0) of one flag-setting operation from two 64-bit values.
+diff --git a/optimizing_translator/include/berberis/optimizing_translator/recovery_table.h b/optimizing_translator/include/berberis/optimizing_translator/recovery_table.h
+index 9ee6bf53..f7564231 100644
+--- a/optimizing_translator/include/berberis/optimizing_translator/recovery_table.h
++++ b/optimizing_translator/include/berberis/optimizing_translator/recovery_table.h
+@@ -31,7 +31,9 @@ namespace berberis::opt {
+ //   location: u8 (kind << 5 | payload), then
+ //     0 own home; 1 home of another slot (u8 slot); 2 GPR (payload);
+ //     3 vector register (payload); 4 spill (varint byte offset);
+-//     5 constant (8 bytes, 16 for a vector slot).
++//     5 constant (8 bytes, 16 for a vector slot); 6 lazy NZCV (see the
++//     encoder); 7 low 32 or 64 bits of a vector register (payload), the
++//     rest zero (u8 bits; berberis.lazy_fp_upper, VectorLocationValue).
+ // Every kRecoveryCheckpoint-th record is a checkpoint: its slots start at
+ // their own homes. Other records start from the previous record's locations.
+ inline constexpr uint32_t kRecoveryTableMagic = 0x31545242;  // "BRT1"
+diff --git a/optimizing_translator/recovery_map.cc b/optimizing_translator/recovery_map.cc
+index fb767855..9a55b5b1 100644
+--- a/optimizing_translator/recovery_map.cc
++++ b/optimizing_translator/recovery_map.cc
+@@ -58,7 +58,11 @@ bool ValidLocation(const ValueLocation& loc, Type type, RecoveryLayout layout) n
+     case LocationKind::kGpr:
+       return type == Type::kI64 && loc.index < layout.gprs;
+     case LocationKind::kVector:
+-      return loc.index < layout.vectors;  // Integer values may occupy a vector's low half.
++      // Integer values may occupy a vector's low half. A V128 value may hold
++      // only its low 32 or 64 bits (VectorLocationValue).
++      return loc.index < layout.vectors && !loc.constant.high &&
++             (!loc.constant.low ||
++              (type == Type::kV128 && (loc.constant.low == 32 || loc.constant.low == 64)));
+     case LocationKind::kSpill:
+       return loc.index <= layout.spill_bytes && bytes <= layout.spill_bytes - loc.index;
+     case LocationKind::kConstant:
+@@ -198,7 +202,7 @@ RecoveryStatus Restore(const RecoveryRecord& r,
+         value.low = c.gprs[loc.index];
+         break;
+       case LocationKind::kVector:
+-        value = c.vectors[loc.index];
++        value = VectorLocationValue(loc, c.vectors[loc.index]);
+         break;
+       case LocationKind::kSpill:
+         // Copy bytes explicitly in guest little-endian order, independent of host endianness.
+diff --git a/optimizing_translator/recovery_table.cc b/optimizing_translator/recovery_table.cc
+index 7e1c1b4b..abb9fd29 100644
+--- a/optimizing_translator/recovery_table.cc
++++ b/optimizing_translator/recovery_table.cc
+@@ -10,7 +10,7 @@ namespace {
+ constexpr unsigned kHeaderBytes = 16;
+ constexpr unsigned kIndexEntryBytes = 8;
+ constexpr uint8_t kOwnHome = 0, kOtherHome = 1, kGpr = 2, kVector = 3, kSpill = 4, kConstant = 5,
+-                  kFlags = 6;
++                  kFlags = 6, kVectorLow = 7;
+ 
+ uint32_t Load32(const uint8_t* p) noexcept {
+   uint32_t value;
+@@ -29,10 +29,12 @@ ValueLocation OwnHome(unsigned slot) {
+ 
+ bool SameLocation(const ValueLocation& a, const ValueLocation& b) {
+   // A constant's index means nothing; the table does not keep it. A kFlags
+-  // location is all in its encoding.
+-  return a.kind == b.kind && (a.kind == LocationKind::kConstant || a.kind == LocationKind::kFlags
+-                                  ? a.constant == b.constant
+-                                  : a.index == b.index);
++  // location is all in its encoding. A vector register's `constant` is its
++  // number of valid low bits (VectorLocationValue).
++  if (a.kind != b.kind) return false;
++  if (a.kind == LocationKind::kConstant || a.kind == LocationKind::kFlags)
++    return a.constant == b.constant;
++  return a.index == b.index && (a.kind != LocationKind::kVector || a.constant == b.constant);
+ }
+ 
+ class Writer {
+@@ -73,7 +75,12 @@ class Writer {
+         U8(kGpr << 5 | loc.index);
+         break;
+       case LocationKind::kVector:
+-        U8(kVector << 5 | loc.index);
++        if (loc.constant.low) {
++          U8(kVectorLow << 5 | loc.index);
++          U8(loc.constant.low);
++        } else {
++          U8(kVector << 5 | loc.index);
++        }
+         break;
+       case LocationKind::kSpill:
+         U8(kSpill << 5);
+@@ -172,6 +179,13 @@ class Reader {
+         loc->kind = LocationKind::kVector;
+         loc->index = payload;
+         return ok_;
++      case kVectorLow: {
++        const unsigned bits = U8();
++        loc->kind = LocationKind::kVector;
++        loc->index = payload;
++        loc->constant.low = bits;
++        return ok_ && type == Type::kV128 && (bits == 32 || bits == 64);
++      }
+       case kSpill: {
+         if (payload) return false;
+         const uint64_t offset = Varint();
+diff --git a/runtime/arm64/aot/mapped_aot_test.cc b/runtime/arm64/aot/mapped_aot_test.cc
+index 844a849b..40e0871e 100644
+--- a/runtime/arm64/aot/mapped_aot_test.cc
++++ b/runtime/arm64/aot/mapped_aot_test.cc
+@@ -80,6 +80,7 @@ class MappedAotTest : public ::testing::Test {
+     params_.enable_lazy_flags = getenv("BERBERIS_TEST_LAZY_FLAGS") != nullptr;
+     params_.enable_loop_alignment = getenv("BERBERIS_TEST_LOOP_ALIGNMENT") != nullptr;
+     params_.enable_dead_parameters = getenv("BERBERIS_TEST_DEAD_PARAMETERS") != nullptr;
++    params_.enable_lazy_fp_upper = getenv("BERBERIS_TEST_LAZY_FP_UPPER") != nullptr;
+     if (const char* shared = getenv("BERBERIS_TEST_SHARED_FP_HELPERS")) {
+       params_.enable_shared_fp_helpers = strcmp(shared, "0") != 0;
+       params_.enable_fp_helper_cost_model = false;
+@@ -1822,6 +1823,7 @@ TEST(AotCrossExecTest, Child) {
+   params.enable_lazy_flags = getenv("BERBERIS_TEST_LAZY_FLAGS") != nullptr;
+   params.enable_loop_alignment = getenv("BERBERIS_TEST_LOOP_ALIGNMENT") != nullptr;
+   params.enable_dead_parameters = getenv("BERBERIS_TEST_DEAD_PARAMETERS") != nullptr;
++  params.enable_lazy_fp_upper = getenv("BERBERIS_TEST_LAZY_FP_UPPER") != nullptr;
+   if (const char* shared = getenv("BERBERIS_TEST_SHARED_FP_HELPERS")) {
+     params.enable_shared_fp_helpers = strcmp(shared, "0") != 0;
+     params.enable_fp_helper_cost_model = false;
+diff --git a/runtime/arm64/aot/source.cc b/runtime/arm64/aot/source.cc
+index 1ac3c803..23da7563 100644
+--- a/runtime/arm64/aot/source.cc
++++ b/runtime/arm64/aot/source.cc
+@@ -152,6 +152,7 @@ LiteTranslateParams SystemCompileParams() {
+   p.enable_lazy_flags = enabled("BERBERIS_LAZY_FLAGS", "berberis.lazy_flags", false);
+   p.enable_loop_alignment = enabled("BERBERIS_LOOP_ALIGNMENT", "berberis.loop_alignment", false);
+   p.enable_dead_parameters = enabled("BERBERIS_DEAD_PARAMETERS", "berberis.dead_parameters", false);
++  p.enable_lazy_fp_upper = enabled("BERBERIS_LAZY_FP_UPPER", "berberis.lazy_fp_upper", false);
+   {
+     ConfigStr config("BERBERIS_FAST_ESTIMATE", "berberis.fast_estimate");
+     const char* value = config.get();
+diff --git a/runtime/arm64/native_fp_loongarch64_test.cc b/runtime/arm64/native_fp_loongarch64_test.cc
+index 313ba234..6de02217 100644
+--- a/runtime/arm64/native_fp_loongarch64_test.cc
++++ b/runtime/arm64/native_fp_loongarch64_test.cc
+@@ -14,6 +14,7 @@
+ #include "berberis/guest_state/guest_state.h"
+ #include "berberis/lite_translator/lite_codegen_options.h"
+ #include "berberis/lite_translator/lite_translate_region.h"
++#include "berberis/lite_translator/translation_diagnostics.h"
+ #include "berberis/runtime_primitives/runtime_library.h"
+ #include "berberis/runtime_primitives/translation_cache.h"
+ #include "berberis/test_utils/scoped_exec_region.h"
+@@ -204,6 +205,8 @@ struct ScopedSwitches {
+   explicit ScopedSwitches(LiteTranslateParams* p) { g_extra_switches = p; }
+   ~ScopedSwitches() { g_extra_switches = nullptr; }
+ };
++// Code-size diagnostics for CompileWords, set for the scope of one compile.
++TranslationDiagnostics* g_diagnostics = nullptr;
+ size_t CompileWords(const std::vector<uint32_t>& body,
+                     bool native_fp,
+                     bool lazy_fpsr,
+@@ -251,6 +254,7 @@ size_t CompileWords(const std::vector<uint32_t>& body,
+   if (g_extra_switches) {
+     for (auto member : kLiteCodegenOptions2) p.*member = g_extra_switches->*member;
+   }
++  p.diagnostics = g_diagnostics;
+   // Shared-helper sharing depends on process history (first sighting stays
+   // local), which would bias the size comparison by compile order.
+   p.enable_shared_fp_helpers = false;
+@@ -462,6 +466,120 @@ TEST(NativeFpTest, SpecialFallbackSequencesMatchExactPath) {
+   SequencesMatchExactPath(true, true, true);
+ }
+ 
++// berberis.lazy_fp_upper: every form as a region of its own, whose result the
++// exit must write with its upper part clear.
++TEST(NativeFpTest, LazyFpUpperMatchesExactPath) {
++  LiteTranslateParams extra;
++  extra.enable_lazy_fp_upper = true;
++  ScopedSwitches scoped(&extra);
++  MatchesExactPath(true, true, true, true);
++}
++
++// berberis.lazy_fp_upper: scalar results and S/D loads that may keep a stale
++// upper part in their registers, then every kind of reader: scalar chains, a
++// 2D operation, a 128-bit store, FMOV to a GPR, a D read of an S result, an
++// indexed operand, a loop that carries the value, a side exit, and the exit.
++// Compared with the exact path, memory included; the body must also shrink.
++TEST(NativeFpTest, LazyFpUpperSequencesMatchExactPath) {
++  const std::vector<std::vector<uint32_t>> sequences = {
++      // fmul d2,d0,d0; fmul d3,d2,d1; fadd d3,d3,d4; fmadd d0,d3,d2,d0; fsub d5,d0,d3
++      {0x1e600802, 0x1e610843, 0x1e642863, 0x1f420060, 0x1e633805},
++      // fadd d0,d1,d2; fadd v3.2d,v0.2d,v4.2d
++      {0x1e622820, 0x4e64d403},
++      // fmul d0,d1,d2; str q0,[x6]; fadd d1,d0,d0
++      {0x1e620820, 0x3d8000c0, 0x1e602801},
++      // fadd d0,d1,d2; fmov x9,d0; fadd d3,d0,d0
++      {0x1e622820, 0x9e660009, 0x1e602803},
++      // fadd s0,s1,s2; fadd d3,d0,d4
++      {0x1e222820, 0x1e642803},
++      // fadd d2,d3,d4; fmul d0,d1,v2.d[1]
++      {0x1e642862, 0x5fc29820},
++      // ldr d0,[x6]; ldr s1,[x6,#8]; fadd d2,d0,d0; fadd s3,s1,s1;
++      // str d2,[x6,#16]; str s3,[x6,#24]; str q1,[x6,#32]
++      {0xfd4000c0, 0xbd4008c1, 0x1e602802, 0x1e212823, 0xfd0008c2, 0xbd0018c3, 0x3d8008c1},
++      // mov w9,#3; loop: fadd d0,d0,d1; subs w9,w9,#1; b.ne loop; fmul d2,d0,d0
++      {0x52800069, 0x1e612800, 0x71000529, 0x54ffffc1, 0x1e600802},
++      // fmul s0,s1,s2; fadd s0,s0,s3; fsqrt s4,s0; fneg s5,s4; fabs d6,d1
++      {0x1e220820, 0x1e232800, 0x1e21c004, 0x1e214085, 0x1e60c026},
++      // fadd d0,d1,d2; cbz x7,+8; fmul d3,d0,d0; fadd d4,d0,d3
++      {0x1e622820, 0xb4000047, 0x1e600803, 0x1e632804},
++  };
++  size_t lazy_bytes = 0, plain_bytes = 0;
++  // Bytes per CodeArea: the body shrinks; exits, edges and the cold paths
++  // (FloatSlow, the special-FPCR copies, recovery stubs) clear the registers
++  // instead, so the whole code need not.
++  std::array<uint64_t, static_cast<size_t>(CodeArea::kCount)> lazy_areas{}, plain_areas{};
++  uint64_t ufc_only = 0;
++  for (unsigned index = 0; index < sequences.size(); ++index) {
++    SCOPED_TRACE(testing::Message() << "sequence " << index);
++    MachineCode lazy_code, plain_code, exact_code;
++    std::vector<uint32_t> lazy_words, plain_words, exact_words;
++    LiteTranslateParams extra;
++    extra.enable_fp_memory_direct = true;
++    for (bool lazy : {true, false}) {
++      extra.enable_lazy_fp_upper = lazy;
++      ScopedSwitches scoped(&extra);
++      TranslationDiagnostics diagnostics;
++      g_diagnostics = &diagnostics;
++      (lazy ? lazy_bytes : plain_bytes) += CompileWords(sequences[index],
++                                                        true,
++                                                        true,
++                                                        lazy ? lazy_code : plain_code,
++                                                        lazy ? lazy_words : plain_words,
++                                                        true,
++                                                        false,
++                                                        true,
++                                                        true);
++      g_diagnostics = nullptr;
++      auto& areas = lazy ? lazy_areas : plain_areas;
++      for (unsigned area = 0; area < areas.size(); ++area)
++        for (uint64_t bytes : diagnostics.bytes[area]) areas[area] += bytes;
++    }
++    CompileWords(sequences[index], false, false, exact_code, exact_words);
++    ScopedExecRegion lazy(&lazy_code), exact(&exact_code);
++    g_rng = 0x1A27F00D ^ index;
++    for (unsigned i = 0; i < 20000; ++i) {
++      alignas(16) uint8_t memory[2][64];
++      for (unsigned b = 0; b < 64; b += 8) {
++        const uint64_t bits = Next();
++        memcpy(&memory[0][b], &bits, 8);
++      }
++      memcpy(memory[1], memory[0], 64);
++      ThreadState expected{}, actual{};
++      for (unsigned reg = 0; reg < 12; ++reg) expected.cpu.v[reg] = Vector(reg % 3 == 1);
++      expected.cpu.x[7] = Next() & 1;
++      expected.cpu.flags = 0xb;
++      expected.cpu.emulated_fpsr = (i & 1) ? 0x08000010u : 0;
++      actual.cpu = expected.cpu;
++      expected.cpu.x[6] = ToGuestAddr(memory[0]);
++      actual.cpu.x[6] = ToGuestAddr(memory[1]);
++      Execute(exact.GetHostCodeAddr(), exact_words, expected);
++      Execute(lazy.GetHostCodeAddr(), lazy_words, actual);
++      for (unsigned reg = 0; reg < 12; ++reg)
++        ASSERT_TRUE(actual.cpu.v[reg] == expected.cpu.v[reg]) << "v" << reg << " sample " << i;
++      for (unsigned reg = 0; reg < 10; ++reg)
++        if (reg != 6) ASSERT_EQ(actual.cpu.x[reg], expected.cpu.x[reg]) << "x" << reg;
++      ASSERT_EQ(memcmp(memory[0], memory[1], 64), 0) << "memory, sample " << i;
++      ASSERT_EQ(actual.cpu.flags, expected.cpu.flags);
++      const uint32_t diff = actual.cpu.emulated_fpsr ^ expected.cpu.emulated_fpsr;
++      ASSERT_EQ(diff & ~0x8u, 0u) << std::hex << "exact=" << expected.cpu.emulated_fpsr
++                                  << " lazy=" << actual.cpu.emulated_fpsr;
++      ufc_only += diff != 0;
++    }
++  }
++  printf("LAZY_FP_UPPER_SEQUENCES lazy=%zu plain=%zu ufc_only=%llu\n",
++         lazy_bytes,
++         plain_bytes,
++         (unsigned long long)ufc_only);
++  for (unsigned area = 0; area < lazy_areas.size(); ++area)
++    printf("LAZY_FP_UPPER_AREA %-12s lazy=%llu plain=%llu\n",
++           kCodeAreaNames[area],
++           (unsigned long long)lazy_areas[area],
++           (unsigned long long)plain_areas[area]);
++  const auto body = static_cast<size_t>(CodeArea::kBody);
++  EXPECT_LT(lazy_areas[body], plain_areas[body]);
++}
++
+ // enable_eager_fp_environment: FPCR written in one block and used by FP
+ // operations in later blocks, at a join reached with and without the write,
+ // before a loop and inside a loop (so the loop header's FPCR parameter merges
+diff --git a/runtime/arm64/recovery_map_test.cc b/runtime/arm64/recovery_map_test.cc
+index aab01028..6cb978c3 100644
+--- a/runtime/arm64/recovery_map_test.cc
++++ b/runtime/arm64/recovery_map_test.cc
+@@ -52,6 +52,35 @@ TEST(RecoveryMapTest, ReconstructsAllLocationsAndReadsBeforeOverwritingHomes) {
+   EXPECT_TRUE(state.slots[34] == (Bits{12, 34}));
+   for (unsigned i = 35; i < kStateSlots; ++i) EXPECT_TRUE(state.slots[i] == original.slots[i]);
+ }
++// berberis.lazy_fp_upper: a scalar result keeps stale bits above its low 32
++// or 64 in its register; the guest sees them as zero.
++TEST(RecoveryMapTest, RestoresTheLowBitsOfAVectorRegister) {
++  auto r = HomeRecord();
++  GuestState state;
++  std::array<uint64_t, 32> gprs{};
++  std::array<Bits, 32> vectors{};
++  vectors[6] = {0x0123456789abcdef, 0xfedcba9876543210};
++  std::array<std::byte, 16> spills{};
++  r.slots[32] = {LocationKind::kVector, Type::kV128, 6, {64, 0}};
++  r.slots[33] = {LocationKind::kVector, Type::kV128, 6, {32, 0}};
++  r.slots[34] = {LocationKind::kVector, Type::kV128, 6, {}};
++  ASSERT_EQ(Restore(r, {73, 12, state, gprs, vectors, spills}, state), RecoveryStatus::kOk);
++  EXPECT_TRUE(state.slots[32] == (Bits{0x0123456789abcdef, 0}));
++  EXPECT_TRUE(state.slots[33] == (Bits{0x89abcdef, 0}));
++  EXPECT_TRUE(state.slots[34] == vectors[6]);
++  const auto old = state;
++  for (const auto& loc : {ValueLocation{LocationKind::kVector, Type::kV128, 6, {16, 0}},
++                          ValueLocation{LocationKind::kVector, Type::kV128, 6, {64, 1}}}) {
++    r.slots[35] = loc;
++    EXPECT_EQ(Restore(r, {73, 12, state, gprs, vectors, spills}, state),
++              RecoveryStatus::kInvalidLocation);
++    EXPECT_TRUE(state == old);
++  }
++  r.slots[35] = {LocationKind::kHome, Type::kV128, 35, {}};
++  r.slots[3] = {LocationKind::kVector, Type::kI64, 6, {64, 0}};  // Only V128 values.
++  EXPECT_EQ(Restore(r, {73, 12, state, gprs, vectors, spills}, state),
++            RecoveryStatus::kInvalidLocation);
++}
+ TEST(RecoveryMapTest, RejectsIncompleteAllocationAndPreservesPreLoadValue) {
+   const std::array<uint32_t, 2> words{0x91000400, 0xf9400020};
+   auto b = BuildArm64Region(words, 0x4000);
+diff --git a/runtime/arm64/recovery_table_test.cc b/runtime/arm64/recovery_table_test.cc
+index 72e05e34..b9dc4024 100644
+--- a/runtime/arm64/recovery_table_test.cc
++++ b/runtime/arm64/recovery_table_test.cc
+@@ -65,8 +65,11 @@ ValueLocation RandomLocation(unsigned slot, uint64_t& seed) {
+     case 2:
+       if (type == Type::kI64) return {LocationKind::kGpr, type, unsigned((r >> 8) % 32), {}};
+       [[fallthrough]];
+-    case 3:
+-      return {LocationKind::kVector, type, unsigned((r >> 8) % 32), {}};
++    case 3: {
++      // lazy_fp_upper: a V128 value may hold only its low 32 or 64 bits.
++      const uint64_t bits = type == Type::kV128 ? (r >> 16) % 3 * 32 : 0;
++      return {LocationKind::kVector, type, unsigned((r >> 8) % 32), {bits, 0}};
++    }
+     case 4: {
+       const unsigned bytes = type == Type::kV128 ? 16 : 8;
+       return {LocationKind::kSpill, type, unsigned((r >> 8) % (256 - bytes + 1)), {}};
+@@ -82,7 +85,8 @@ bool Same(const ValueLocation& a, const ValueLocation& b) {
+   return a.kind == b.kind && a.type == b.type &&
+          (a.kind == LocationKind::kConstant || a.kind == LocationKind::kFlags
+               ? a.constant == b.constant
+-              : a.index == b.index);
++              : a.index == b.index &&
++                    (a.kind != LocationKind::kVector || a.constant == b.constant));
+ }
+ 
+ void ExpectEqual(const RecoveryTableEntry& expected, const RecoveryTableEntry& actual) {
+@@ -139,6 +143,35 @@ TEST(RecoveryTableTest, FlagsLocationsRoundTripAcrossRecords) {
+   EXPECT_FALSE(EncodeRecoveryTable(entries, kLayout, &table));
+ }
+ 
++// berberis.lazy_fp_upper: the low 32 or 64 bits of a vector register are a
++// location of their own, also when only the bits change between records.
++TEST(RecoveryTableTest, LowVectorLocationsRoundTripAcrossRecords) {
++  constexpr uint64_t kBits[] = {0, 32, 64};
++  std::vector<RecoveryTableEntry> entries(40);
++  for (unsigned i = 0; i < entries.size(); ++i) {
++    for (unsigned slot = 0; slot < kStateSlots; ++slot)
++      entries[i].slots[slot] = {LocationKind::kHome, SlotType(slot), slot, {}};
++    entries[i].slots[32] = {LocationKind::kVector, Type::kV128, 7, {kBits[i % 3], 0}};
++    entries[i].slots[40] = {
++        LocationKind::kVector, Type::kV128, unsigned(i % 32), {kBits[(i / 3) % 3], 0}};
++    entries[i].host_offset = 64 + 4 * i;
++    entries[i].guest_offset = 4 * i;
++  }
++  std::vector<uint8_t> table;
++  ASSERT_TRUE(EncodeRecoveryTable(entries, kLayout, &table));
++  for (const auto& e : entries) {
++    RecoveryTableEntry decoded;
++    ASSERT_TRUE(DecodeRecoveryTable(table, e.host_offset, &decoded)) << e.host_offset;
++    ExpectEqual(e, decoded);
++  }
++  // Only a V128 value, and only 32 or 64 bits.
++  entries[5].slots[3] = {LocationKind::kVector, Type::kI64, 7, {64, 0}};
++  EXPECT_FALSE(EncodeRecoveryTable(entries, kLayout, &table));
++  entries[5].slots[3] = {LocationKind::kHome, Type::kI64, 3, {}};
++  entries[5].slots[33] = {LocationKind::kVector, Type::kV128, 7, {16, 0}};
++  EXPECT_FALSE(EncodeRecoveryTable(entries, kLayout, &table));
++}
++
+ TEST(RecoveryTableTest, RoundTripsEveryRecordAndRejectsOtherOffsets) {
+   for (unsigned changes : {0u, 2u, 71u}) {
+     SCOPED_TRACE(changes);
+diff --git a/runtime/arm64/register_allocation_loongarch64_test.cc b/runtime/arm64/register_allocation_loongarch64_test.cc
+index 41573453..732b6e0c 100644
+--- a/runtime/arm64/register_allocation_loongarch64_test.cc
++++ b/runtime/arm64/register_allocation_loongarch64_test.cc
+@@ -846,8 +846,10 @@ TEST(RegisterAllocationQuality, SwitchesDisabledByDefaultAndKeyedSeparately) {
+   EXPECT_FALSE(p.enable_lazy_flags);
+   EXPECT_FALSE(p.enable_loop_alignment);
+   EXPECT_FALSE(p.enable_dead_parameters);
++  EXPECT_FALSE(p.enable_lazy_fp_upper);
+   EXPECT_FALSE(opt::NativeAllocationOptions{}.lazy_flags);
+   for (auto member : {&LiteTranslateParams::enable_lazy_flags,
++                      &LiteTranslateParams::enable_lazy_fp_upper,
+                       &LiteTranslateParams::enable_loop_alignment,
+                       &LiteTranslateParams::enable_dead_parameters,
+                       &LiteTranslateParams::enable_trivial_parameters,
+diff --git a/runtime/arm64/translator_loongarch64.cc b/runtime/arm64/translator_loongarch64.cc
+index e7ba2d5c..01acab53 100644
+--- a/runtime/arm64/translator_loongarch64.cc
++++ b/runtime/arm64/translator_loongarch64.cc
+@@ -135,6 +135,7 @@ bool g_fp_memory_direct_enabled = false;
+ bool g_lazy_flags_enabled = false;
+ bool g_loop_alignment_enabled = false;
+ bool g_dead_parameters_enabled = false;
++bool g_lazy_fp_upper_enabled = false;
+ bool g_forward_exit_no_poll_enabled = false;
+ bool g_fast_estimate = false;
+ bool g_memory_ir_enabled = true;
+@@ -605,6 +606,7 @@ void UpdateIntegerIRMode() {
+   g_lazy_flags_enabled = on("BERBERIS_LAZY_FLAGS", "berberis.lazy_flags");
+   g_loop_alignment_enabled = on("BERBERIS_LOOP_ALIGNMENT", "berberis.loop_alignment");
+   g_dead_parameters_enabled = on("BERBERIS_DEAD_PARAMETERS", "berberis.dead_parameters");
++  g_lazy_fp_upper_enabled = on("BERBERIS_LAZY_FP_UPPER", "berberis.lazy_fp_upper");
+   // berberis.short_dispatch: install-time only, so not part of the codegen key.
+   MachineCode::EnableShortDispatch(on("BERBERIS_SHORT_DISPATCH", "berberis.short_dispatch"));
+   // berberis.fast_estimate: inexact like fz_ignore and fast_nan, with the same
+@@ -712,6 +714,7 @@ LiteTranslateParams OptimizedCodegenParams() {
+   params.enable_lazy_flags = g_lazy_flags_enabled;
+   params.enable_loop_alignment = g_loop_alignment_enabled;
+   params.enable_dead_parameters = g_dead_parameters_enabled;
++  params.enable_lazy_fp_upper = g_lazy_fp_upper_enabled;
+   params.enable_forward_exit_no_poll = g_forward_exit_no_poll_enabled;
+   params.enable_fast_estimate = g_fast_estimate;
+   params.enable_memory_ir = g_memory_ir_enabled;
+diff --git a/runtime/arm64/unified_native_test.cc b/runtime/arm64/unified_native_test.cc
+index ae474e1e..4f26b588 100644
+--- a/runtime/arm64/unified_native_test.cc
++++ b/runtime/arm64/unified_native_test.cc
+@@ -83,6 +83,9 @@ bool TestHomeValues() {
+ // berberis.lazy_flags under test: BERBERIS_TEST_LAZY_FLAGS, unless a test
+ // sets it.
+ std::optional<bool> g_lazy_flags;
++// berberis.lazy_fp_upper under test, set by a test: with native FP and direct
++// FP memory accesses, which it needs.
++std::optional<bool> g_lazy_fp_upper;
+ void Compile(const std::vector<uint32_t>& words,
+              MachineCode& code,
+              TranslationMetrics& m,
+@@ -103,6 +106,12 @@ void Compile(const std::vector<uint32_t>& words,
+   p.enable_lazy_flags = g_lazy_flags.value_or(getenv("BERBERIS_TEST_LAZY_FLAGS") != nullptr);
+   p.enable_loop_alignment = getenv("BERBERIS_TEST_LOOP_ALIGNMENT") != nullptr;
+   p.enable_dead_parameters = getenv("BERBERIS_TEST_DEAD_PARAMETERS") != nullptr;
++  p.enable_lazy_fp_upper = getenv("BERBERIS_TEST_LAZY_FP_UPPER") != nullptr;
++  if (g_lazy_fp_upper) {
++    p.enable_native_fp = true;
++    p.enable_fp_memory_direct = true;
++    p.enable_lazy_fp_upper = *g_lazy_fp_upper;
++  }
+   p.allow_dispatch = false;
+   p.enable_integer_ir = true;
+   p.enable_unified_native = true;
+@@ -2083,6 +2092,75 @@ TEST(UnifiedNativeTest, DataRecoveryMatchesStubRecovery) {
+   active = nullptr;
+   ASSERT_EQ(munmap(bad, 4096), 0);
+ }
++// berberis.lazy_fp_upper: a fault while scalar results and S/D loads keep
++// stale upper parts in their registers. Stub and table recovery both write
++// those registers to the guest state with the upper parts clear, as without
++// the switch (one access keeps its stub, five share a table). Stubs clear
++// the registers themselves, so they get larger.
++TEST(UnifiedNativeTest, LazyFpUpperRecoveryClearsStaleUpperParts) {
++  void* bad = mmap(nullptr, 4096, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
++  ASSERT_NE(bad, MAP_FAILED);
++  struct sigaction action{}, previous{};
++  action.sa_sigaction = Fault;
++  action.sa_flags = SA_SIGINFO;
++  sigemptyset(&action.sa_mask);
++  ASSERT_EQ(sigaction(SIGSEGV, &action, &previous), 0);
++  alignas(16) static uint8_t buffer[64];
++  for (unsigned i = 0; i < sizeof(buffer); ++i) buffer[i] = uint8_t(0x3f + 7 * i);
++  const std::vector<std::vector<uint32_t>> programs{
++      {
++          0x1e620820,  // fmul d0, d1, d2
++          0x1e612803,  // fadd d3, d0, d1
++          0xf9400385,  // ldr x5, [x28] (faults)
++          0x1e632804,  // fadd d4, d0, d3
++      },
++      {
++          0xfd400360,  // ldr d0, [x27]
++          0xbd401b65,  // ldr s5, [x27, #24]
++          0x1e230841,  // fmul s1, s2, s3
++          0x1e602804,  // fadd d4, d0, d0
++          0xf9400385,  // ldr x5, [x28] (faults)
++          0xf9400766,  // ldr x6, [x27, #8]
++          0xfd000b64,  // str d4, [x27, #16]
++          0x1e2128a6,  // fadd s6, s5, s1
++      },
++  };
++  for (const auto& words : programs) {
++    SCOPED_TRACE(words.size());
++    std::vector<CPUState> results;
++    for (bool lazy : {false, true})
++      for (bool data : {false, true}) {
++        g_lazy_fp_upper = lazy;
++        g_data_recovery = data;
++        MachineCode code;
++        TranslationMetrics m;
++        Compile(words, code, m);
++        auto installed = GetDefaultCodePoolInstance()->Add(&code);
++        ASSERT_NE(installed, kNullHostCodeAddr);
++        ThreadState state{};
++        for (unsigned r = 0; r < 31; ++r) state.cpu.x[r] = 0x1000 + 3 * r;
++        state.cpu.x[27] = ToGuestAddr(buffer);
++        state.cpu.x[28] = ToGuestAddr(bad);
++        for (unsigned v = 0; v < 32; ++v)
++          state.cpu.v[v] = (__uint128_t{0x4010203040506070u + v} << 64) |
++                           (0x3ff0000000000000u + (uint64_t{v} << 40));
++        active = &state;
++        fault_seen = 0;
++        ExecuteNative(installed, words, state);
++        EXPECT_EQ(fault_seen, 1);
++        results.push_back(state.cpu);
++      }
++    g_lazy_fp_upper.reset();
++    g_data_recovery.reset();
++    for (unsigned i = 1; i < results.size(); ++i) {
++      SCOPED_TRACE(i);
++      Compare(results[0], results[i]);
++    }
++  }
++  ASSERT_EQ(sigaction(SIGSEGV, &previous, nullptr), 0);
++  active = nullptr;
++  ASSERT_EQ(munmap(bad, 4096), 0);
++}
+ TEST(UnifiedNativeTest, RealPageFaultUsesProductionRecoveryLookupAndActivationSpills) {
+   void* bad = mmap(nullptr, 4096, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+   ASSERT_NE(bad, MAP_FAILED);

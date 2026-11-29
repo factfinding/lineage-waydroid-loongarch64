@@ -1,0 +1,2 @@
+bench-scalar: rounds=5 base=fj library=75c4fde90c130323
+case                      native s     fj x         fj-prod         fa-prod       fj-lazyup       fa-lazyup

@@ -156,7 +156,7 @@ msun 的 `sin` 用 `mov w8, #0x21fb; movk w8, #0x3fe9, lsl #16` 这种写法构�
    - FPCR 不是 RN 时走精确路径。
    - 这个序列会额外报 inexact，所以沿用 `NativeRound` 的规则：只在 guest 的 IXC 已经置位时走原生路径，包括懒或延迟标志里待结算的 I。
    - 预计效果：省掉本用例 21.7% 的时间，`exp` 也能用回懒 FPSR。
-2. **标量 FP 结果的高位按需清零**（发现 2）。
+2. **标量 FP 结果的高位按需清零**（发现 2）。已实现为 `berberis.lazy_fp_upper`（Berberis `8acb05d2`），kernels 几何平均快 0.2–1.6%，见 `../lazyupper-20261129/`。
    - 每个值记录"高位未清零"。标量 FP 运算直接写目标寄存器。
    - 只在需要整个 128 位的地方清零：向量运算、128 位存储、写回 ThreadState、块参数。
    - 预计效果：每条标量运算少 2 条，依赖链每步少一次 `vextrins`。

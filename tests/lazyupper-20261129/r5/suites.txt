@@ -1,0 +1,9 @@
+suite default:
+[  PASSED  ] 4501 tests.
+SUITE_END 0
+suite production:
+[  PASSED  ] 4501 tests.
+SUITE_END 0
+suite lazyup:
+[  PASSED  ] 4501 tests.
+SUITE_END 0

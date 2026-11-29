@@ -1,0 +1,19 @@
+bench-scalar: rounds=3 base=fj-prod library=75c4fde90c130323
+case                      native s fj-prod x         fa-prod       fj-lazyup       fa-lazyup
+fft                         0.2004     3.56     0.966 i0.99     1.064 i0.98     1.041 i0.97
+sor                         0.1406     1.51     1.000 i1.00     0.966 i0.95     0.967 i0.95
+lu                          0.1004     2.54     0.988 i0.98     1.024 i1.00     1.086 i0.98
+sparse                      0.1139     2.63     0.984 i1.00     1.278 i1.00     1.231 i1.00
+montecarlo                  0.0195     4.97     1.028 i1.01     1.015 i1.01     1.014 i1.01
+ControlLoops-flt            0.5459     2.39     0.969 i1.00     1.284 i1.09     1.275 i1.09
+ControlLoops-dbl            0.5750     2.04     0.995 i1.00     1.121 i0.99     1.093 i0.98
+Reductions-flt              0.5850     2.50     0.967 i0.96     1.148 i1.05     1.118 i1.01
+Reductions-dbl              0.5845     2.30     1.007 i0.97     1.011 i1.00     0.990 i0.97
+IndirectAddressing-flt      0.0616     2.65     1.000 i1.00     1.301 i1.05     1.307 i1.04
+IndirectAddressing-dbl      0.0663     2.38     1.032 i1.00     1.084 i0.98     1.105 i0.98
+bullet-fall                 0.2606     3.04     1.074 i0.92     1.060 i1.00     1.084 i0.93
+bullet-ragdolls             0.1516     3.27     1.141 i0.87     1.013 i0.99     1.113 i0.85
+lzma                        0.1387     2.54     0.898 i0.86     0.996 i1.00     0.904 i0.86
+fa-prod  geomean 1.002  min 0.898  max 1.141  cases 14
+fj-lazyup geomean 1.092  min 0.966  max 1.301  cases 14
+fa-lazyup geomean 1.089  min 0.904  max 1.307  cases 14
