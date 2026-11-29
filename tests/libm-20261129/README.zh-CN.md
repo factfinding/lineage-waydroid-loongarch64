@@ -160,7 +160,7 @@ msun 的 `sin` 用 `mov w8, #0x21fb; movk w8, #0x3fe9, lsl #16` 这种写法构�
    - 每个值记录"高位未清零"。标量 FP 运算直接写目标寄存器。
    - 只在需要整个 128 位的地方清零：向量运算、128 位存储、写回 ThreadState、块参数。
    - 预计效果：每条标量运算少 2 条，依赖链每步少一次 `vextrins`。
-3. **PC 相对常量加载**（发现 3）。
+3. **PC 相对常量加载**（发现 3）。已实现为 `berberis.pc_relative_addresses`（Berberis `815b4a2a`），kernels 基本持平，insnmix libc_memcpy 0.953，AOT 产物小 0.43%，见 `../pcrel-20261129/`。
    - adrp 算成 `$s7` 加常量，单元内共用基址，加载时不做 sanitize，偏移直接放进 `fld.d`。
    - 要先确认 AOT 装载时偏移总是按页对齐。
 4. **在函数级 AOT 单元上重新测 region_optimization**（发现 4），并检查零扩展消除能否用上 known-bits。

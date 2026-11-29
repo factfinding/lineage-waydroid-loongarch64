@@ -1,0 +1,17 @@
+test binary b2f825fe library 9da3bd5a
+env []
+[  PASSED  ] 1 test.
+[  PASSED  ] 1 test.
+[  PASSED  ] 1 test.
+[  PASSED  ] 1 test.
+[  PASSED  ] 73 tests.
+env [BERBERIS_TEST_PC_RELATIVE_ADDRESSES=1]
+[  PASSED  ] 1 test.
+[  PASSED  ] 1 test.
+[  PASSED  ] 1 test.
+[  PASSED  ] 1 test.
+[  PASSED  ] 73 tests.
+suite pcrel:
+[  PASSED  ] 4505 tests.
+SUITE_END 0
+done

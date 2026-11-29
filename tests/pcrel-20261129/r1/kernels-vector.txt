@@ -1,0 +1,19 @@
+bench-vector: rounds=3 base=fj-prod library=d61a5be76f943635
+case                      native s fj-prod x         fa-prod        fj-pcrel        fa-pcrel
+fft                         0.1786     3.69     0.971 i1.00     0.994 i1.00     0.973 i0.99
+sor                         0.1359     1.47     0.992 i1.00     1.005 i1.00     0.993 i1.00
+lu                          0.0497     3.24     0.997 i1.01     1.000 i0.99     0.991 i1.00
+sparse                      0.1121     2.59     1.005 i0.99     1.001 i1.00     0.998 i1.00
+montecarlo                  0.0193     5.12     0.984 i1.01     0.998 i0.99     0.977 i1.00
+ControlLoops-flt            0.3241     1.51     1.002 i0.99     0.977 i1.00     0.974 i0.99
+ControlLoops-dbl            0.4257     1.50     0.982 i0.99     0.980 i1.00     0.985 i0.99
+Reductions-flt              0.5800     2.48     0.952 i0.95     0.990 i1.00     0.952 i0.95
+Reductions-dbl              0.5760     2.28     0.979 i0.97     0.987 i0.99     0.963 i0.96
+IndirectAddressing-flt      0.0612     2.55     1.002 i1.00     0.989 i1.00     1.014 i1.00
+IndirectAddressing-dbl      0.0656     2.39     0.998 i1.00     0.996 i1.00     0.982 i1.00
+bullet-fall                 0.2580     3.27     0.990 i0.92     1.002 i1.00     0.985 i0.92
+bullet-ragdolls             0.1535     3.33     1.048 i0.86     0.991 i1.00     1.087 i0.86
+lzma                        0.1367     2.47     0.899 i0.85     1.006 i1.00     0.900 i0.85
+fa-prod  geomean 0.985  min 0.899  max 1.048  cases 14
+fj-pcrel geomean 0.994  min 0.977  max 1.006  cases 14
+fa-pcrel geomean 0.983  min 0.900  max 1.087  cases 14

@@ -1,0 +1,12 @@
+suite default:
+[  PASSED  ] 4505 tests.
+SUITE_END 0
+suite production:
+[  PASSED  ] 4505 tests.
+SUITE_END 0
+suite pcrel:
+[  FAILED  ] UnifiedNativeTest.UnaryBitOperationsAndPcAddresses (91 ms)
+[  PASSED  ] 4504 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] UnifiedNativeTest.UnaryBitOperationsAndPcAddresses
+SUITE_END 1

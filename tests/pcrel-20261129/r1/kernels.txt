@@ -1,0 +1,15 @@
+candidate 9da3bd5a configs: prod:BERBERIS_HOME_VALUES=1,BERBERIS_HOME_RESIDENCY=1,BERBERIS_CALL_RETURN_FREQUENCY=1 pcrel:BERBERIS_HOME_VALUES=1,BERBERIS_HOME_RESIDENCY=1,BERBERIS_CALL_RETURN_FREQUENCY=1,BERBERIS_PC_RELATIVE_ADDRESSES=1
+broker prod exit=0 prod manifest 28 broker sources 27
+broker pcrel exit=0 pcrel manifest 28 broker sources 27
+fa-prod: 13 hit lines
+fa-pcrel: 13 hit lines
+contract exit=0
+vector exit=0
+scalar exit=0
+bench-contract: rounds=3 base=fj library=d61a5be76f943635
+case                      native s     fj x         fj-prod         fa-prod        fj-pcrel        fa-pcrel
+bench-vector: rounds=3 base=fj library=d61a5be76f943635
+case                      native s     fj x         fj-prod         fa-prod        fj-pcrel        fa-pcrel
+bench-scalar: rounds=3 base=fj library=d61a5be76f943635
+case                      native s     fj x         fj-prod         fa-prod        fj-pcrel        fa-pcrel
+done
