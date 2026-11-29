@@ -1,0 +1,10 @@
+# Full suite after deployment (test binary 1c7ac15c, device properties incl. berberis.leaf_host_calls=1).
+# The ssh of post.sh hung after the run finished on the device (as on 2026-11-28); it was killed
+# and the summary read from /data/local/tmp/leaf-suite-after.txt.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] CallInliningTest.CallerFollowsRewrittenCallee
+[  PASSED  ] 1 test.
+[  PASSED  ] 1 test.
+[  PASSED  ] 1 test.
+[  PASSED  ] 1 test.
+[  PASSED  ] 4491 tests.
