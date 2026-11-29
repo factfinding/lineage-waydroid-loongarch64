@@ -1,0 +1,8 @@
+fp_compare env=[] scale=1 cycles=2617923327 instructions=7346319965 
+fp_compare env=[] scale=3 cycles=6441807707 instructions=19626934880 
+fp_compare env=[BERBERIS_LAZY_FP_UPPER=0] scale=1 cycles=2911892031 instructions=7640305251 
+fp_compare env=[BERBERIS_LAZY_FP_UPPER=0] scale=3 cycles=7073927509 instructions=20282023217 
+fp_convert env=[] scale=1 cycles=4955198746 instructions=10538961510 
+fp_convert env=[] scale=3 cycles=13377166504 instructions=29114055694 
+fp_convert env=[BERBERIS_LAZY_FP_UPPER=0] scale=1 cycles=5185008034 instructions=10837538204 
+fp_convert env=[BERBERIS_LAZY_FP_UPPER=0] scale=3 cycles=13835095207 instructions=29781686087 

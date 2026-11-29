@@ -1,0 +1,21 @@
+$ bash lineage-waydroid-loongarch64/tests/deploy-20261129c/post.sh
+test binary 4bd5712e
+container library d61a5be7
+berberis.lazy_fp_upper=[1]
+targeted: [  PASSED  ] 23 tests.
+suite: [  FAILED  ] CallInliningTest.CallerFollowsRewrittenCallee (3 ms)
+suite: [  PASSED  ] 4500 tests.
+suite: [  FAILED  ] 1 test, listed below:
+suite: [  FAILED  ] CallInliningTest.CallerFollowsRewrittenCallee
+suite: SUITE_END 1
+fp_compare env=[] scale=1 cycles=2617923327 instructions=7346319965 
+fp_compare env=[] scale=3 cycles=6441807707 instructions=19626934880 
+fp_compare env=[BERBERIS_LAZY_FP_UPPER=0] scale=1 cycles=2911892031 instructions=7640305251 
+fp_compare env=[BERBERIS_LAZY_FP_UPPER=0] scale=3 cycles=7073927509 instructions=20282023217 
+fp_convert env=[] scale=1 cycles=4955198746 instructions=10538961510 
+fp_convert env=[] scale=3 cycles=13377166504 instructions=29114055694 
+fp_convert env=[BERBERIS_LAZY_FP_UPPER=0] scale=1 cycles=5185008034 instructions=10837538204 
+fp_convert env=[BERBERIS_LAZY_FP_UPPER=0] scale=3 cycles=13835095207 instructions=29781686087 
+insnmix fp_compare cycles on/off 0.919 (3.824G / 4.162G), instructions 0.971
+insnmix fp_convert cycles on/off 0.974 (8.422G / 8.650G), instructions 0.981
+done
