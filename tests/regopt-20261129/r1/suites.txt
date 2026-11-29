@@ -1,0 +1,9 @@
+suite default:
+[  PASSED  ] 4507 tests.
+SUITE_END 0
+suite production:
+[  PASSED  ] 4507 tests.
+SUITE_END 0
+suite regopt:
+[  PASSED  ] 4507 tests.
+SUITE_END 0

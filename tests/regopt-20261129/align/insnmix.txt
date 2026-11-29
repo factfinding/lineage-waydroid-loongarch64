@@ -1,0 +1,25 @@
+candidate 75ed9e01 configs: prod:BERBERIS_HOME_VALUES=1,BERBERIS_HOME_RESIDENCY=1,BERBERIS_CALL_RETURN_FREQUENCY=1 regopt:BERBERIS_HOME_VALUES=1,BERBERIS_HOME_RESIDENCY=1,BERBERIS_CALL_RETURN_FREQUENCY=1,BERBERIS_REGION_OPTIMIZATION=1 align:BERBERIS_HOME_VALUES=1,BERBERIS_HOME_RESIDENCY=1,BERBERIS_CALL_RETURN_FREQUENCY=1,BERBERIS_LOOP_ALIGNMENT=1 regalign:BERBERIS_HOME_VALUES=1,BERBERIS_HOME_RESIDENCY=1,BERBERIS_CALL_RETURN_FREQUENCY=1,BERBERIS_REGION_OPTIMIZATION=1,BERBERIS_LOOP_ALIGNMENT=1
+client_loop: send disconnect: Broken pipe
+ssh_dispatch_run_fatal: Connection to 192.168.5.57 port 22: Connection timed out
+broker prod exit=0 prod {"sources": 18, "jobs": 18, "published": 18, "failed": 0, "no_entry": 0, "bytes": 59829272, "failures": []}
+broker regopt exit=0 regopt {"sources": 18, "jobs": 18, "published": 18, "failed": 0, "no_entry": 0, "bytes": 59787528, "failures": []}
+broker align exit=0 align {"sources": 18, "jobs": 18, "published": 18, "failed": 0, "no_entry": 0, "bytes": 59913000, "failures": []}
+broker regalign exit=0 regalign {"sources": 18, "jobs": 18, "published": 18, "failed": 0, "no_entry": 0, "bytes": 59869448, "failures": []}
+fa-prod: 0 hit lines
+fa-regopt: 0 hit lines
+fa-align: 0 hit lines
+fa-regalign: 0 hit lines
+vector exit=0
+bench-vector: rounds=5 base=fj-prod library=1482a718a1cb13cf
+case                      native s fj-prod x         fa-prod       fj-regopt       fa-regopt        fj-align        fa-align     fj-regalign     fa-regalign
+mix-load_pair               0.0612     1.85     1.005 i1.00     1.118 i0.95     1.106 i0.96     0.886 i1.00     0.894 i1.00     0.888 i0.96     0.891 i0.95
+mix-load_indexed            0.0651     1.73     1.027 i1.00     0.996 i1.02     0.996 i1.02     1.182 i1.00     1.189 i1.00     1.188 i1.02     1.192 i1.02
+mix-bitfield                0.0760     1.61     1.001 i1.00     0.836 i0.96     0.837 i0.96     0.994 i1.00     0.998 i1.00     0.827 i0.96     0.829 i0.96
+fa-prod  geomean 1.011  min 1.001  max 1.027  cases 3
+fj-regopt geomean 0.976  min 0.836  max 1.118  cases 3
+fa-regopt geomean 0.973  min 0.837  max 1.106  cases 3
+fj-align geomean 1.014  min 0.886  max 1.182  cases 3
+fa-align geomean 1.020  min 0.894  max 1.189  cases 3
+fj-regalign geomean 0.955  min 0.827  max 1.188  cases 3
+fa-regalign geomean 0.958  min 0.829  max 1.192  cases 3
+done

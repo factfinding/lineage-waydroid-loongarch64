@@ -1,0 +1,12 @@
+env []
+[  PASSED  ] 1 test.
+[  PASSED  ] 1 test.
+[  PASSED  ] 1 test.
+[  PASSED  ] 1 test.
+[  PASSED  ] 290 tests.
+env [BERBERIS_TEST_REGION_OPTIMIZATION=1 BERBERIS_REGION_OPTIMIZATION=1]
+[  PASSED  ] 1 test.
+[  PASSED  ] 1 test.
+[  PASSED  ] 1 test.
+[  PASSED  ] 1 test.
+[  PASSED  ] 290 tests.

@@ -1,0 +1,15 @@
+candidate 75ed9e01 configs: prod:BERBERIS_HOME_VALUES=1,BERBERIS_HOME_RESIDENCY=1,BERBERIS_CALL_RETURN_FREQUENCY=1 regopt:BERBERIS_HOME_VALUES=1,BERBERIS_HOME_RESIDENCY=1,BERBERIS_CALL_RETURN_FREQUENCY=1,BERBERIS_REGION_OPTIMIZATION=1
+broker prod exit=0 prod manifest 28 broker sources 27
+broker regopt exit=0 regopt manifest 28 broker sources 27
+fa-prod: 13 hit lines
+fa-regopt: 13 hit lines
+contract exit=0
+vector exit=0
+scalar exit=0
+bench-contract: rounds=3 base=fj library=1482a718a1cb13cf
+case                      native s     fj x         fj-prod         fa-prod       fj-regopt       fa-regopt
+bench-vector: rounds=3 base=fj library=1482a718a1cb13cf
+case                      native s     fj x         fj-prod         fa-prod       fj-regopt       fa-regopt
+bench-scalar: rounds=3 base=fj library=1482a718a1cb13cf
+case                      native s     fj x         fj-prod         fa-prod       fj-regopt       fa-regopt
+done

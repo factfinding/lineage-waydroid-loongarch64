@@ -1,0 +1,125 @@
+test binary 4f019d55 library 75ed9e01
+env []
+[  PASSED  ] 1 test.
+[  PASSED  ] 1 test.
+[  PASSED  ] 1 test.
+[  PASSED  ] 1 test.
+[  PASSED  ] 290 tests.
+env [BERBERIS_TEST_REGION_OPTIMIZATION=1 BERBERIS_REGION_OPTIMIZATION=1]
+[  PASSED  ] 1 test.
+[  PASSED  ] 1 test.
+[  PASSED  ] 1 test.
+[  PASSED  ] 1 test.
+[  PASSED  ] 290 tests.
+suite default:
+[  PASSED  ] 4507 tests.
+SUITE_END 0
+suite production:
+[  PASSED  ] 4507 tests.
+SUITE_END 0
+suite regopt:
+[  PASSED  ] 4507 tests.
+SUITE_END 0
+candidate 75ed9e01 configs: prod:BERBERIS_HOME_VALUES=1,BERBERIS_HOME_RESIDENCY=1,BERBERIS_CALL_RETURN_FREQUENCY=1 regopt:BERBERIS_HOME_VALUES=1,BERBERIS_HOME_RESIDENCY=1,BERBERIS_CALL_RETURN_FREQUENCY=1,BERBERIS_REGION_OPTIMIZATION=1
+broker prod exit=0 prod manifest 28 broker sources 27
+broker regopt exit=0 regopt manifest 28 broker sources 27
+fa-prod: 13 hit lines
+fa-regopt: 13 hit lines
+contract exit=0
+vector exit=0
+scalar exit=0
+bench-contract: rounds=3 base=fj-prod library=1482a718a1cb13cf
+case                      native s fj-prod x         fa-prod       fj-regopt       fa-regopt
+fft                         0.1613     3.83     0.968 i1.00     0.928 i0.94     0.928 i0.94
+sor                         0.1057     1.41     1.010 i1.00     0.984 i1.01     0.991 i1.00
+lu                          0.0495     3.06     1.016 i1.01     0.928 i1.01     0.952 i0.97
+sparse                      0.1111     2.36     0.977 i0.99     0.997 i0.99     0.939 i0.97
+montecarlo                  0.0193     5.05     0.977 i1.01     0.974 i1.00     0.943 i1.01
+ControlLoops-flt            0.3893     1.23     1.002 i0.99     0.973 i1.01     0.983 i0.99
+ControlLoops-dbl            0.4934     1.26     1.006 i0.99     0.986 i1.00     0.992 i0.99
+Reductions-flt              0.6119     2.32     0.961 i0.95     0.974 i0.99     0.934 i0.94
+Reductions-dbl              0.6134     2.12     0.975 i0.97     0.972 i0.98     0.945 i0.95
+IndirectAddressing-flt      0.0705     2.06     1.014 i1.00     1.000 i1.02     1.021 i1.01
+IndirectAddressing-dbl      0.0761     1.90     1.016 i1.00     1.029 i1.02     1.045 i1.01
+bullet-fall                 0.2577     3.05     1.048 i0.92     0.986 i0.99     1.013 i0.90
+bullet-ragdolls             0.1484     3.21     1.058 i0.85     0.981 i1.01     1.030 i0.84
+lzma                        0.1362     2.49     0.896 i0.85     0.971 i0.98     0.865 i0.82
+fa-prod  geomean 0.994  min 0.896  max 1.058  cases 14
+fj-regopt geomean 0.977  min 0.928  max 1.029  cases 14
+fa-regopt geomean 0.969  min 0.865  max 1.045  cases 14
+bench-vector: rounds=3 base=fj-prod library=1482a718a1cb13cf
+case                      native s fj-prod x         fa-prod       fj-regopt       fa-regopt
+fft                         0.1795     3.64     0.980 i1.00     0.935 i0.94     0.904 i0.94
+sor                         0.1360     1.46     1.006 i1.00     1.004 i1.01     1.006 i1.01
+lu                          0.0490     3.29     0.983 i1.01     0.907 i0.99     0.946 i0.97
+sparse                      0.1123     2.59     1.002 i1.00     1.005 i0.99     0.980 i0.98
+montecarlo                  0.0192     5.14     0.970 i1.01     0.986 i1.00     0.942 i1.01
+ControlLoops-flt            0.3236     1.48     0.996 i0.99     0.983 i1.00     0.994 i0.99
+ControlLoops-dbl            0.4253     1.48     0.996 i0.99     0.984 i1.00     0.991 i0.99
+Reductions-flt              0.5743     2.47     0.967 i0.95     0.972 i0.99     0.937 i0.94
+Reductions-dbl              0.5777     2.25     0.979 i0.97     0.974 i0.98     0.950 i0.95
+IndirectAddressing-flt      0.0598     2.59     1.010 i1.00     0.970 i1.01     0.985 i1.01
+IndirectAddressing-dbl      0.0651     2.41     0.996 i1.00     0.963 i1.01     0.987 i1.01
+bullet-fall                 0.2530     3.32     0.989 i0.92     0.981 i0.99     0.971 i0.90
+bullet-ragdolls             0.1518     3.39     1.028 i0.86     0.995 i1.01     1.027 i0.85
+lzma                        0.1363     2.53     0.887 i0.85     0.938 i0.98     0.849 i0.82
+fa-prod  geomean 0.984  min 0.887  max 1.028  cases 14
+fj-regopt geomean 0.971  min 0.907  max 1.005  cases 14
+fa-regopt geomean 0.961  min 0.849  max 1.027  cases 14
+bench-scalar: rounds=3 base=fj-prod library=1482a718a1cb13cf
+case                      native s fj-prod x         fa-prod       fj-regopt       fa-regopt
+fft                         0.1956     3.50     0.964 i0.99     0.918 i0.94     0.887 i0.93
+sor                         0.1383     1.46     1.006 i1.00     0.989 i1.00     0.997 i1.00
+lu                          0.0980     2.55     0.998 i0.98     0.967 i0.99     1.029 i0.97
+sparse                      0.1128     2.57     1.009 i1.00     1.030 i0.99     0.968 i0.98
+montecarlo                  0.0192     5.00     0.989 i1.01     1.008 i1.01     0.982 i1.01
+ControlLoops-flt            0.5380     2.24     1.027 i1.00     0.995 i1.00     1.038 i1.00
+ControlLoops-dbl            0.5579     2.03     1.009 i1.00     1.001 i1.00     1.015 i1.00
+Reductions-flt              0.5738     2.49     0.974 i0.96     0.967 i0.99     0.938 i0.94
+Reductions-dbl              0.5766     2.26     0.975 i0.97     0.966 i0.99     0.954 i0.95
+IndirectAddressing-flt      0.0607     2.57     0.984 i1.00     0.975 i1.01     0.987 i1.01
+IndirectAddressing-dbl      0.0656     2.41     0.981 i0.99     0.977 i1.01     0.956 i1.00
+bullet-fall                 0.2555     3.02     1.069 i0.92     0.989 i0.99     1.063 i0.90
+bullet-ragdolls             0.1500     3.16     1.111 i0.86     1.035 i1.01     1.123 i0.85
+lzma                        0.1354     2.50     0.914 i0.86     0.967 i0.99     0.877 i0.84
+fa-prod  geomean 1.000  min 0.914  max 1.111  cases 14
+fj-regopt geomean 0.984  min 0.918  max 1.035  cases 14
+fa-regopt geomean 0.985  min 0.877  max 1.123  cases 14
+candidate 75ed9e01 configs: prod:BERBERIS_HOME_VALUES=1,BERBERIS_HOME_RESIDENCY=1,BERBERIS_CALL_RETURN_FREQUENCY=1 regopt:BERBERIS_HOME_VALUES=1,BERBERIS_HOME_RESIDENCY=1,BERBERIS_CALL_RETURN_FREQUENCY=1,BERBERIS_REGION_OPTIMIZATION=1
+broker prod exit=0 prod {"sources": 28, "jobs": 28, "published": 28, "failed": 0, "no_entry": 0, "bytes": 91904112, "failures": []}
+broker regopt exit=0 regopt {"sources": 28, "jobs": 28, "published": 28, "failed": 0, "no_entry": 0, "bytes": 91813040, "failures": []}
+fa-prod: 3 hit lines
+fa-regopt: 3 hit lines
+vector exit=0
+bench-vector: rounds=3 base=fj-prod library=1482a718a1cb13cf
+case                      native s fj-prod x         fa-prod       fj-regopt       fa-regopt
+mix-int_alu                 0.1619     1.13     0.987 i1.00     0.996 i1.01     0.987 i1.02
+mix-int_mul                 0.1010     1.20     1.007 i1.00     1.009 i1.03     1.006 i1.03
+mix-int_div                 0.0995     1.04     1.005 i1.00     0.998 i1.03     0.996 i1.04
+mix-bitfield                0.0761     1.59     1.002 i1.00     0.835 i0.96     0.835 i0.96
+mix-branch                  0.2283     1.86     0.996 i1.00     1.002 i1.01     1.003 i1.01
+mix-select                  0.2006     1.93     0.983 i1.00     0.987 i1.02     0.992 i1.01
+mix-constants               0.0802     1.01     1.003 i1.00     1.007 i1.03     1.009 i1.03
+mix-load_store              0.0252     2.02     1.002 i0.99     0.990 i1.01     0.999 i1.00
+mix-load_indexed            0.0649     1.74     0.998 i1.00     1.050 i1.02     0.991 i1.02
+mix-load_pair               0.0609     1.86     1.000 i1.00     1.104 i0.96     1.105 i0.96
+mix-fp_add_mul              0.1605     1.34     0.997 i1.00     0.988 i1.01     0.988 i1.01
+mix-fp_fma                  0.0808     1.51     0.997 i1.00     1.000 i1.02     0.996 i1.02
+mix-fp_div_sqrt             0.1588     1.13     0.976 i1.00     0.999 i1.03     0.987 i1.03
+mix-fp_compare              0.1204     2.11     0.997 i1.00     1.003 i1.01     1.001 i1.01
+mix-fp_convert              0.4344     1.29     1.003 i1.00     0.999 i1.01     1.000 i1.01
+mix-vec_float               0.2455     0.98     1.007 i1.00     1.006 i1.01     1.003 i1.01
+mix-vec_int                 0.1207     1.18     0.994 i1.00     1.000 i1.04     0.994 i1.02
+mix-atomic                  0.2182     2.11     1.000 i1.00     1.000 i0.98     0.995 i0.98
+mix-call                    0.0611     3.65     0.917 i0.96     0.997 i1.01     0.918 i0.96
+mix-call_recursive          0.0665     2.58     0.955 i0.96     0.995 i1.01     0.951 i0.96
+mix-call_indirect           0.0425     3.97     1.057 i0.96     0.998 i1.01     1.063 i0.97
+mix-switch                  0.2064     2.04     1.005 i0.98     1.008 i1.01     1.006 i0.99
+mix-libc_memcpy             0.0906     1.66     1.051 i0.99     0.998 i0.99     0.997 i0.98
+mix-libm                    0.0651     2.96     1.020 i1.02     1.001 i1.00     1.000 i1.01
+mix-syscall                 0.1305     1.80     0.997 i1.00     0.988 i1.01     0.994 i1.01
+fa-prod  geomean 0.998  min 0.917  max 1.057  cases 25
+fj-regopt geomean 0.997  min 0.835  max 1.104  cases 25
+fa-regopt geomean 0.992  min 0.835  max 1.105  cases 25
+done
+done
