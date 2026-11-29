@@ -1,0 +1,63 @@
+# libmcmp 95b3e19a, guest env [LD_LIBRARY_PATH=/data/local/tmp/tg-tiesaway BERBERIS_HOST_LIBM=0 BERBERIS_NATIVE_TIES_AWAY=1]
+# e318dd437e49451672f599318c7dffa7fba7891bce99f2b33f8b370021282952  /system/lib64/libm.so
+# 261d4e6a7babd5aab4ba299fa3c9958a27ac26d789375d03ddafac7a722660ec  /system/lib64/arm64/libm.so
+# d61a5be76f943635b20359c704fde7f6efbc6d2ff5751a00259553360e461a86  /system/lib64/libberberis_arm64.so
+# errno, guest:
+#   exp(1000) errno=0
+#   log(-1) errno=0
+#   log(0) errno=0
+#   pow(-1,0.5) errno=0
+#   expf(1000) errno=0
+# errno, host:
+#   exp(1000) errno=0
+#   log(-1) errno=0
+#   log(0) errno=0
+#   pow(-1,0.5) errno=0
+#   expf(1000) errno=0
+sin: 4456488 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash a6bbcc708237c533 [3 s]
+cos: 4456488 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash edca83af137d912c [2 s]
+tan: 4456488 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash 40a00b69134e57a4 [2 s]
+asin: 4456488 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash d4e015620f2725b7 [1 s]
+acos: 4456488 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash 90c160065de3e279 [2 s]
+atan: 4456488 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash eeaee2edf580afc0 [1 s]
+sinh: 4456488 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash 73092bad775fe423 [2 s]
+cosh: 4456488 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash 4781c3d192393660 [1 s]
+tanh: 4456488 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash d173541fad3d818b [4 s]
+exp: 4456488 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash d673a84cebe59894 [1 s]
+exp2: 4456488 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash 3dd37b2804d0fb5c [2 s]
+expm1: 4456488 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash 6274fc19b879856b [1 s]
+log: 4456488 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash 270559d5fdcbe6f3 [2 s]
+log2: 4456488 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash bb4555316d452109 [1 s]
+log10: 4456488 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash bcd97554af989311 [2 s]
+log1p: 4456488 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash 19f73d6f9b8ef4e5 [1 s]
+cbrt: 4456488 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash 2ac438a5b79d3dad [2 s]
+round: 4456488 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash c6b9d3b101466f76 [2 s]
+roundf: 19922984 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash 1c0475580eec4036 [5 s]
+atan2: 3671616 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash e0e5812780aa6d3a [1 s]
+pow: 3671616 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash 6cc7a699fa6e39a6 [2 s]
+hypot: 3671616 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash a6e6a410c128c0dd [1 s]
+fmod: 3671616 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash 6ba1fe859cf59884 [6 s]
+sincos: 4456488 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash bbee3e5b7e485f9e [2 s]
+sinf: 19922984 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash 7ffd605de4d4abaa [7 s]
+cosf: 19922984 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash d4297e2d4c59e592 [4 s]
+tanf: 19922984 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash a3a65212cb2ca99e [7 s]
+asinf: 19922984 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash 6aaeef641fdcd7c6 [5 s]
+acosf: 19922984 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash 0fcdf9d20b2b5786 [5 s]
+atanf: 19922984 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash 6413180fabe9b85d [5 s]
+sinhf: 19922984 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash 2975e0aba8fd22c1 [7 s]
+coshf: 19922984 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash d021ec0fa7bfd806 [6 s]
+tanhf: 19922984 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash 1eb743d3d6ea0894 [4 s]
+expf: 19922984 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash 7d9c2413b1061830 [5 s]
+exp2f: 19922984 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash 1ac973071bcd0e05 [5 s]
+expm1f: 19922984 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash 8c066ccc759a44e1 [5 s]
+logf: 19922984 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash 5949a202468ccf0e [4 s]
+log2f: 19922984 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash 4a807124e7aa6bbb [7 s]
+log10f: 19922984 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash 596b58a14935d60c [5 s]
+log1pf: 19922984 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash ce6a5c1d85423325 [4 s]
+cbrtf: 19922984 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash 727cb6b2b8150eeb [5 s]
+atan2f: 4720192 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash 5e065ed4b08a41a6 [1 s]
+powf: 4720192 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash 27fa2c42d179314f [1 s]
+hypotf: 4720192 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash 26fb2fe0dcdd8988 [2 s]
+fmodf: 4720192 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash 0c0f51c0b9eb3fc5 [3 s]
+sincosf: 19922984 inputs, 0 differ (1 ulp 0, 2 ulp 0, 3-16 ulp 0, more 0, max 0; nan/non-nan 0, zero sign 0; both nan, other bits 0; inputs differ 0) guest hash d41ebe6fea85a575 [5 s]
+done

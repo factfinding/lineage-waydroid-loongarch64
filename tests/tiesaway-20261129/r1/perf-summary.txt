@@ -1,0 +1,2 @@
+insnmix fp_convert   on=0 8.367G cycles 18.578G insns  on=1 8.438G cycles 18.601G insns  ratio 1.008
+insnmix libm         on=0   321.4 cycles/iter  1103.5 insns/iter  on=1   184.5 cycles/iter   866.6 insns/iter  ratio 0.574

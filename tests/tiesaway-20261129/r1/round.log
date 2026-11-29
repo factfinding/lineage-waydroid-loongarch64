@@ -1,0 +1,109 @@
+test binary 12bc2628 library 1482a718
+NATIVE_TIES_AWAY frinta s0, s1 body native=208 exact=24
+NATIVE_TIES_AWAY frinta v0.4s, v1.4s body native=180 exact=20
+NATIVE_TIES_AWAY frinta d0, d1 body native=204 exact=24
+NATIVE_TIES_AWAY frinta v0.2d, v1.2d body native=188 exact=20
+NATIVE_TIES_AWAY frinta v0.2s, v1.2s body native=196 exact=20
+NATIVE_TIES_AWAY fcvtas w0, s1 body native=116 exact=24
+NATIVE_TIES_AWAY fcvtas x0, d1 body native=120 exact=24
+NATIVE_TIES_AWAY fcvtas w0, d1 body native=124 exact=24
+NATIVE_TIES_AWAY fcvtas x0, s1 body native=112 exact=24
+NATIVE_TIES_AWAY fcvtau w0, s1 body native=140 exact=24
+NATIVE_TIES_AWAY fcvtau x0, d1 body native=144 exact=24
+NATIVE_TIES_AWAY fcvtas v0.4s, v1.4s body native=108 exact=20
+NATIVE_TIES_AWAY fcvtas v0.2d, v1.2d body native=116 exact=20
+NATIVE_TIES_AWAY fcvtas v0.2s, v1.2s body native=120 exact=20
+NATIVE_TIES_AWAY fcvtau v0.4s, v1.4s body native=128 exact=20
+NATIVE_TIES_AWAY fcvtau v0.2d, v1.2d body native=136 exact=20
+NATIVE_TIES_AWAY fcvtas s0, s1 body native=132 exact=20
+NATIVE_TIES_AWAY fcvtas d0, d1 body native=128 exact=20
+NATIVE_TIES_AWAY fcvtau s0, s1 body native=152 exact=20
+NATIVE_TIES_AWAY fcvtau d0, d1 body native=148 exact=20
+NATIVE_FP_CONVERT production=0 bytes native=78760 exact=69904 forms=74
+NATIVE_FP_CONVERT production=1 bytes native=83244 exact=69904 forms=74
+[  PASSED  ] 38 tests.
+suite default:
+[  PASSED  ] 4505 tests.
+SUITE_END 0
+suite production:
+[  PASSED  ] 4505 tests.
+SUITE_END 0
+suite ties:
+[  FAILED  ] CallInliningTest.CallerFollowsRewrittenCallee (1 ms)
+[  PASSED  ] 4504 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] CallInliningTest.CallerFollowsRewrittenCallee
+SUITE_END 1
+sin: 4456488 inputs, 0 differ ... hash a6bbcc708237c533 [3 s]
+cos: 4456488 inputs, 0 differ ... hash edca83af137d912c [2 s]
+tan: 4456488 inputs, 0 differ ... hash 40a00b69134e57a4 [2 s]
+asin: 4456488 inputs, 0 differ ... hash d4e015620f2725b7 [1 s]
+acos: 4456488 inputs, 0 differ ... hash 90c160065de3e279 [2 s]
+atan: 4456488 inputs, 0 differ ... hash eeaee2edf580afc0 [1 s]
+sinh: 4456488 inputs, 0 differ ... hash 73092bad775fe423 [2 s]
+cosh: 4456488 inputs, 0 differ ... hash 4781c3d192393660 [1 s]
+tanh: 4456488 inputs, 0 differ ... hash d173541fad3d818b [4 s]
+exp: 4456488 inputs, 0 differ ... hash d673a84cebe59894 [1 s]
+exp2: 4456488 inputs, 0 differ ... hash 3dd37b2804d0fb5c [2 s]
+expm1: 4456488 inputs, 0 differ ... hash 6274fc19b879856b [1 s]
+log: 4456488 inputs, 0 differ ... hash 270559d5fdcbe6f3 [2 s]
+log2: 4456488 inputs, 0 differ ... hash bb4555316d452109 [1 s]
+log10: 4456488 inputs, 0 differ ... hash bcd97554af989311 [2 s]
+log1p: 4456488 inputs, 0 differ ... hash 19f73d6f9b8ef4e5 [1 s]
+cbrt: 4456488 inputs, 0 differ ... hash 2ac438a5b79d3dad [2 s]
+round: 4456488 inputs, 0 differ ... hash c6b9d3b101466f76 [2 s]
+roundf: 19922984 inputs, 0 differ ... hash 1c0475580eec4036 [5 s]
+atan2: 3671616 inputs, 0 differ ... hash e0e5812780aa6d3a [1 s]
+pow: 3671616 inputs, 0 differ ... hash 6cc7a699fa6e39a6 [2 s]
+hypot: 3671616 inputs, 0 differ ... hash a6e6a410c128c0dd [1 s]
+fmod: 3671616 inputs, 0 differ ... hash 6ba1fe859cf59884 [6 s]
+sincos: 4456488 inputs, 0 differ ... hash bbee3e5b7e485f9e [2 s]
+sinf: 19922984 inputs, 0 differ ... hash 7ffd605de4d4abaa [7 s]
+cosf: 19922984 inputs, 0 differ ... hash d4297e2d4c59e592 [4 s]
+tanf: 19922984 inputs, 0 differ ... hash a3a65212cb2ca99e [7 s]
+asinf: 19922984 inputs, 0 differ ... hash 6aaeef641fdcd7c6 [5 s]
+acosf: 19922984 inputs, 0 differ ... hash 0fcdf9d20b2b5786 [5 s]
+atanf: 19922984 inputs, 0 differ ... hash 6413180fabe9b85d [5 s]
+sinhf: 19922984 inputs, 0 differ ... hash 2975e0aba8fd22c1 [7 s]
+coshf: 19922984 inputs, 0 differ ... hash d021ec0fa7bfd806 [6 s]
+tanhf: 19922984 inputs, 0 differ ... hash 1eb743d3d6ea0894 [4 s]
+expf: 19922984 inputs, 0 differ ... hash 7d9c2413b1061830 [5 s]
+exp2f: 19922984 inputs, 0 differ ... hash 1ac973071bcd0e05 [5 s]
+expm1f: 19922984 inputs, 0 differ ... hash 8c066ccc759a44e1 [5 s]
+logf: 19922984 inputs, 0 differ ... hash 5949a202468ccf0e [4 s]
+log2f: 19922984 inputs, 0 differ ... hash 4a807124e7aa6bbb [7 s]
+log10f: 19922984 inputs, 0 differ ... hash 596b58a14935d60c [5 s]
+log1pf: 19922984 inputs, 0 differ ... hash ce6a5c1d85423325 [4 s]
+cbrtf: 19922984 inputs, 0 differ ... hash 727cb6b2b8150eeb [5 s]
+atan2f: 4720192 inputs, 0 differ ... hash 5e065ed4b08a41a6 [1 s]
+powf: 4720192 inputs, 0 differ ... hash 27fa2c42d179314f [1 s]
+hypotf: 4720192 inputs, 0 differ ... hash 26fb2fe0dcdd8988 [2 s]
+fmodf: 4720192 inputs, 0 differ ... hash 0c0f51c0b9eb3fc5 [3 s]
+sincosf: 19922984 inputs, 0 differ ... hash d41ebe6fea85a575 [5 s]
+insnmix libm on=0 scale=1 rep=1 cycles=5687141479 instructions=17939911145 task-clock=2275.03 
+insnmix libm on=0 scale=3 rep=1 cycles=15328940022 instructions=51026571719 task-clock=6131.76 
+insnmix libm on=1 scale=1 rep=1 cycles=3735572859 instructions=14418514215 task-clock=1494.35 
+insnmix libm on=1 scale=3 rep=1 cycles=9271558570 instructions=40383769223 task-clock=3708.80 
+insnmix fp_convert on=0 scale=1 rep=1 cycles=5042497159 instructions=10651662596 task-clock=2017.12 
+insnmix fp_convert on=0 scale=3 rep=1 cycles=13409940590 instructions=29229391506 task-clock=5364.15 
+insnmix fp_convert on=1 scale=1 rep=1 cycles=5087408717 instructions=10615760571 task-clock=2035.11 
+insnmix fp_convert on=1 scale=3 rep=1 cycles=13525774909 instructions=29312734538 task-clock=5410.48 
+insnmix libm on=0 scale=1 rep=2 cycles=5707404292 instructions=17906078911 task-clock=2283.09 
+insnmix libm on=0 scale=3 rep=2 cycles=15376738079 instructions=51044047846 task-clock=6150.93 
+insnmix libm on=1 scale=1 rep=2 cycles=3648148116 instructions=14373199142 task-clock=1459.36 
+insnmix libm on=1 scale=3 rep=2 cycles=9330903884 instructions=40377595111 task-clock=3732.57 
+insnmix fp_convert on=0 scale=1 rep=2 cycles=5071971520 instructions=10651313997 task-clock=2028.91 
+insnmix fp_convert on=0 scale=3 rep=2 cycles=13435431424 instructions=29228013325 task-clock=5374.34 
+insnmix fp_convert on=1 scale=1 rep=2 cycles=5024849258 instructions=10643623838 task-clock=2010.05 
+insnmix fp_convert on=1 scale=3 rep=2 cycles=13493630581 instructions=29244528243 task-clock=5397.69 
+insnmix libm on=0 scale=1 rep=3 cycles=5680961970 instructions=17908668991 task-clock=2272.50 
+insnmix libm on=0 scale=3 rep=3 cycles=15266121535 instructions=51014476489 task-clock=6106.64 
+insnmix libm on=1 scale=1 rep=3 cycles=4311016941 instructions=14382937409 task-clock=1724.51 
+insnmix libm on=1 scale=3 rep=3 cycles=9283681704 instructions=40381797217 task-clock=3713.62 
+insnmix fp_convert on=0 scale=1 rep=3 cycles=5045066401 instructions=10643692338 task-clock=2018.15 
+insnmix fp_convert on=0 scale=3 rep=3 cycles=13514993908 instructions=29245562777 task-clock=5406.18 
+insnmix fp_convert on=1 scale=1 rep=3 cycles=5033203880 instructions=10648426182 task-clock=2013.38 
+insnmix fp_convert on=1 scale=3 rep=3 cycles=13460646008 instructions=29242228172 task-clock=5384.45 
+insnmix fp_convert   on=0 8.367G cycles 18.578G insns  on=1 8.438G cycles 18.601G insns  ratio 1.008
+insnmix libm         on=0   321.4 cycles/iter  1103.5 insns/iter  on=1   184.5 cycles/iter   866.6 insns/iter  ratio 0.574
+done

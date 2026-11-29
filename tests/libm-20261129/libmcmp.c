@@ -39,6 +39,8 @@ static struct Function functions[] = {
     FN(sin, D1), FN(cos, D1), FN(tan, D1), FN(asin, D1), FN(acos, D1), FN(atan, D1),
     FN(sinh, D1), FN(cosh, D1), FN(tanh, D1), FN(exp, D1), FN(exp2, D1), FN(expm1, D1),
     FN(log, D1), FN(log2, D1), FN(log10, D1), FN(log1p, D1), FN(cbrt, D1),
+    // FRINTA in the arm64 builds (bionic's __builtin_round).
+    FN(round, D1), FN(roundf, F1),
     FN(atan2, D2), FN(pow, D2), FN(hypot, D2), FN(fmod, D2), FN(sincos, DSC),
     FN(sinf, F1), FN(cosf, F1), FN(tanf, F1), FN(asinf, F1), FN(acosf, F1), FN(atanf, F1),
     FN(sinhf, F1), FN(coshf, F1), FN(tanhf, F1), {"expf", F1, NULL, "__expf_finite"},

@@ -1,0 +1,28 @@
+test binary 12bc2628 library 1482a718
+NATIVE_TIES_AWAY frinta s0, s1 body native=208 exact=24
+NATIVE_TIES_AWAY frinta v0.4s, v1.4s body native=180 exact=20
+NATIVE_TIES_AWAY frinta d0, d1 body native=204 exact=24
+NATIVE_TIES_AWAY frinta v0.2d, v1.2d body native=188 exact=20
+NATIVE_TIES_AWAY frinta v0.2s, v1.2s body native=196 exact=20
+NATIVE_TIES_AWAY fcvtas w0, s1 body native=116 exact=24
+NATIVE_TIES_AWAY fcvtas x0, d1 body native=120 exact=24
+NATIVE_TIES_AWAY fcvtas w0, d1 body native=124 exact=24
+NATIVE_TIES_AWAY fcvtas x0, s1 body native=112 exact=24
+NATIVE_TIES_AWAY fcvtau w0, s1 body native=140 exact=24
+NATIVE_TIES_AWAY fcvtau x0, d1 body native=144 exact=24
+NATIVE_TIES_AWAY fcvtas v0.4s, v1.4s body native=108 exact=20
+NATIVE_TIES_AWAY fcvtas v0.2d, v1.2d body native=116 exact=20
+NATIVE_TIES_AWAY fcvtas v0.2s, v1.2s body native=120 exact=20
+NATIVE_TIES_AWAY fcvtau v0.4s, v1.4s body native=128 exact=20
+NATIVE_TIES_AWAY fcvtau v0.2d, v1.2d body native=136 exact=20
+NATIVE_TIES_AWAY fcvtas s0, s1 body native=132 exact=20
+NATIVE_TIES_AWAY fcvtas d0, d1 body native=128 exact=20
+NATIVE_TIES_AWAY fcvtau s0, s1 body native=152 exact=20
+NATIVE_TIES_AWAY fcvtau d0, d1 body native=148 exact=20
+NATIVE_FP_CONVERT production=0 bytes native=78760 exact=69904 forms=74
+NATIVE_FP_CONVERT production=1 bytes native=83244 exact=69904 forms=74
+[  PASSED  ] 38 tests.
+suite ties:
+[  PASSED  ] 4505 tests.
+SUITE_END 0
+done

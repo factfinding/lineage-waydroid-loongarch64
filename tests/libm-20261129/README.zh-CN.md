@@ -150,7 +150,7 @@ msun 的 `sin` 用 `mov w8, #0x21fb; movk w8, #0x3fe9, lsl #16` 这种写法构�
    - 不切换 FCSR：guest 的舍入模式已经在 FCSR 里，主机函数产生的异常标志按待结算标志处理，和 ARM 上 guest libm 的行为一样。
    - 登记方式：guest libm 的构造函数拦截 `expf` 时会装载 `libberberis_proxy_libm.so`（`proxy_loader.cc` 的 `InterceptGuestSymbol`）。这时按 guest libm 的符号表查出这些函数的地址，同样登记成主机调用。这样不用重新编译 guest libm，开关关闭时仍然运行原来的 guest 代码，也可以按应用关闭。
    - 预计 insnmix libm 每次迭代从 328 周期降到 60 左右（原生 32）。
-1. **原生 FRINTA、FCVTAS、FCVTAU**（发现 1）。应用自己的代码里也有这些指令，例如编译器内联的 `roundf`、`lroundf`。
+1. **原生 FRINTA、FCVTAS、FCVTAU**（发现 1）。应用自己的代码里也有这些指令，例如编译器内联的 `roundf`、`lroundf`。已实现为 `berberis.native_ties_away`（Berberis `f8c2fe25`），guest libm 下 insnmix libm 0.574，见 `../tiesaway-20261129/`。
    - 做法：在 RN 模式下算 `x + copysign(0.49999999999999994, x)`，再截断。FRINTA 用 `vfrintrz`，FCVTAS/FCVTAU 用现有的 FCVTZS/FCVTZU 原生路径。单精度用 `0x3effffff`。
    - 正确性：对所有有限值都等于平局远离零。用的是刚好比 0.5 小一点的常数，不是 0.5 本身，所以 0.49999999999999994 这类经典反例不会出错。大于 2^52 的数、无穷大和 NaN 都原样通过。
    - FPCR 不是 RN 时走精确路径。
