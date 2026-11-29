@@ -14,7 +14,8 @@
 // when both are NaN (payloads and NaN signs are not compared). The guest
 // expf/powf symbols are proxy stubs that already call the host, so the
 // aarch64 build calls the guest implementations under __expf_finite and
-// __powf_finite.
+// __powf_finite. With LIBMCMP_PLAIN set it calls expf and powf themselves,
+// to check the stubs' path.
 #define _GNU_SOURCE
 #include <dlfcn.h>
 #include <errno.h>
@@ -209,7 +210,7 @@ static void Resolve(void) {
         struct Function* f = &functions[i];
         const char* symbol = f->name;
 #if defined(__aarch64__)
-        if (f->guest) symbol = f->guest;
+        if (f->guest && !getenv("LIBMCMP_PLAIN")) symbol = f->guest;
 #endif
         f->host = dlsym(RTLD_DEFAULT, symbol);
         if (!f->host) {

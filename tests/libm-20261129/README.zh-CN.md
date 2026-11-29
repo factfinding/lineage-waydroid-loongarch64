@@ -145,7 +145,7 @@ msun 的 `sin` 用 `mov w8, #0x21fb; movk w8, #0x3fe9, lsl #16` 这种写法构�
 
 每项单独一个开关，默认关闭，用 kernels 和 insnmix 衡量。
 
-0. **把上面 44 个函数转发给主机 libm**（`expf`、`powf` 一并改走快入口）。
+0. **把上面 44 个函数转发给主机 libm**（`expf`、`powf` 一并改走快入口）。已实现为 `berberis.host_libm`（Berberis `4f5b5e4c`），insnmix libm 每次迭代从 322 周期降到 98，见 `../hostlibm-20261129/`。
    - 入口沿用 `berberis.leaf_host_calls` 的做法，扩展到浮点参数：从 guest v0/v1 取参数放进 `$fa0`/`$fa1`，调用主机函数，把结果写回 v0 并清零高位；指针参数（sincos）走 x0/x1。
    - 不切换 FCSR：guest 的舍入模式已经在 FCSR 里，主机函数产生的异常标志按待结算标志处理，和 ARM 上 guest libm 的行为一样。
    - 登记方式：guest libm 的构造函数拦截 `expf` 时会装载 `libberberis_proxy_libm.so`（`proxy_loader.cc` 的 `InterceptGuestSymbol`）。这时按 guest libm 的符号表查出这些函数的地址，同样登记成主机调用。这样不用重新编译 guest libm，开关关闭时仍然运行原来的 guest 代码，也可以按应用关闭。

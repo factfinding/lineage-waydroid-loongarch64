@@ -1,0 +1,7 @@
+insnmix call         on=0 3.319G cycles 17.418G insns  on=1 3.284G cycles 17.409G insns  ratio 0.989
+insnmix int_alu      on=0 2.743G cycles 10.822G insns  on=1 2.703G cycles 10.799G insns  ratio 0.985
+insnmix libc_memcpy  on=0    38.8 cycles/iter   208.3 insns/iter  on=1    39.3 cycles/iter   208.5 insns/iter  ratio 1.013
+insnmix libm         on=0   322.3 cycles/iter  1126.1 insns/iter  on=1    97.8 cycles/iter   377.7 insns/iter  ratio 0.303
+kernel  bullet_1_20        off 8.218G cycles  on 8.018G cycles  ratio 0.976  (3 reps)
+kernel  bullet_3_20        off 6.466G cycles  on 6.269G cycles  ratio 0.969  (3 reps)
+kernel  scimark_fft_4096   off 5.933G cycles  on 5.870G cycles  ratio 0.989  (3 reps)

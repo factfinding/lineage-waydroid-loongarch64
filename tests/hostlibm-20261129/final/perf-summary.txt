@@ -1,0 +1,4 @@
+insnmix libm         on=0   324.5 cycles/iter  1127.3 insns/iter  on=1    98.1 cycles/iter   377.9 insns/iter  ratio 0.302
+kernel  bullet_1_20        off 9.594G cycles  on 7.947G cycles  ratio 0.828  (1 reps)
+kernel  bullet_3_20        off 6.363G cycles  on 6.251G cycles  ratio 0.982  (1 reps)
+kernel  scimark_fft_4096   off 5.898G cycles  on 5.884G cycles  ratio 0.998  (1 reps)

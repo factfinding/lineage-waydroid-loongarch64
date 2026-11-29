@@ -1,0 +1,66 @@
+insnmix libm on=0 scale=1 rep=1 cycles=5692333980 instructions=18240680267 task-clock=2277.22 
+insnmix libm on=0 scale=3 rep=1 cycles=15444861119 instructions=52051828915 task-clock=6178.51 
+insnmix libm on=1 scale=1 rep=1 cycles=2256711580 instructions=6978285249 task-clock=902.80 
+insnmix libm on=1 scale=3 rep=1 cycles=5203020338 instructions=18328230071 task-clock=2081.49 
+insnmix libc_memcpy on=0 scale=1 rep=1 cycles=1942222818 instructions=7573974138 task-clock=776.97 
+insnmix libc_memcpy on=0 scale=3 rep=1 cycles=4337301484 instructions=20079197941 task-clock=1735.16 
+insnmix libc_memcpy on=1 scale=1 rep=1 cycles=1949738291 instructions=7594268888 task-clock=779.99 
+insnmix libc_memcpy on=1 scale=3 rep=1 cycles=4309530305 instructions=20095029419 task-clock=1723.95 
+insnmix call on=0 scale=1 rep=1 cycles=2460420481 instructions=10099307841 task-clock=984.34 
+insnmix call on=0 scale=3 rep=1 cycles=5778390338 instructions=27517346160 task-clock=2311.51 
+insnmix call on=1 scale=1 rep=1 cycles=2453471657 instructions=10118672732 task-clock=981.49 
+insnmix call on=1 scale=3 rep=1 cycles=5793748276 instructions=27535988381 task-clock=2317.81 
+insnmix int_alu on=0 scale=1 rep=1 cycles=2224799558 instructions=6781209548 task-clock=890.12 
+insnmix int_alu on=0 scale=3 rep=1 cycles=4893096469 instructions=17592120611 task-clock=1957.36 
+insnmix int_alu on=1 scale=1 rep=1 cycles=2188913196 instructions=6799251926 task-clock=875.75 
+insnmix int_alu on=1 scale=3 rep=1 cycles=4891441635 instructions=17598468883 task-clock=1956.71 
+kernel bullet_1_20 on=0 rep=1 cycles=8219316087 instructions=25890557770 task-clock=3288.19 
+kernel bullet_1_20 on=1 rep=1 cycles=8018381036 instructions=25605190281 task-clock=3207.66 
+kernel bullet_3_20 on=0 rep=1 cycles=6466093258 instructions=18365851063 task-clock=2586.84 
+kernel bullet_3_20 on=1 rep=1 cycles=8213361814 instructions=18367331414 task-clock=3285.93 
+kernel scimark_fft_4096 on=0 rep=1 cycles=6122263927 instructions=25122514753 task-clock=2449.05 
+kernel scimark_fft_4096 on=1 rep=1 cycles=5844497222 instructions=24927197705 task-clock=2337.94 
+insnmix libm on=0 scale=1 rep=2 cycles=5718516999 instructions=18241333735 task-clock=2287.71 
+insnmix libm on=0 scale=3 rep=2 cycles=15343007705 instructions=52001200888 task-clock=6137.38 
+insnmix libm on=1 scale=1 rep=2 cycles=2287196157 instructions=6987187789 task-clock=915.05 
+insnmix libm on=1 scale=3 rep=2 cycles=5178217755 instructions=18315087188 task-clock=2071.41 
+insnmix libc_memcpy on=0 scale=1 rep=2 cycles=2008537168 instructions=7572113513 task-clock=803.59 
+insnmix libc_memcpy on=0 scale=3 rep=2 cycles=4321954351 instructions=20072987734 task-clock=1728.89 
+insnmix libc_memcpy on=1 scale=1 rep=2 cycles=1979140668 instructions=7594716729 task-clock=791.76 
+insnmix libc_memcpy on=1 scale=3 rep=2 cycles=4302806420 instructions=20102357269 task-clock=1721.37 
+insnmix call on=0 scale=1 rep=2 cycles=2464131179 instructions=10113811770 task-clock=985.83 
+insnmix call on=0 scale=3 rep=2 cycles=5783576249 instructions=27519488187 task-clock=2313.58 
+insnmix call on=1 scale=1 rep=2 cycles=2468382251 instructions=10130524727 task-clock=987.54 
+insnmix call on=1 scale=3 rep=2 cycles=5744959105 instructions=27527104477 task-clock=2298.10 
+insnmix int_alu on=0 scale=1 rep=2 cycles=2518627536 instructions=6775763253 task-clock=1007.71 
+insnmix int_alu on=0 scale=3 rep=2 cycles=5272263839 instructions=17625724224 task-clock=2109.20 
+insnmix int_alu on=1 scale=1 rep=2 cycles=2216175955 instructions=6796552474 task-clock=886.65 
+insnmix int_alu on=1 scale=3 rep=2 cycles=4913627196 instructions=17603441156 task-clock=1965.71 
+kernel bullet_1_20 on=0 rep=2 cycles=8217903030 instructions=25899922412 task-clock=3287.68 
+kernel bullet_1_20 on=1 rep=2 cycles=7993168646 instructions=25616348637 task-clock=3197.77 
+kernel bullet_3_20 on=0 rep=2 cycles=6488918776 instructions=18356120484 task-clock=2595.97 
+kernel bullet_3_20 on=1 rep=2 cycles=6268852466 instructions=18057958425 task-clock=2508.08 
+kernel scimark_fft_4096 on=0 rep=2 cycles=5933478441 instructions=25084012381 task-clock=2373.61 
+kernel scimark_fft_4096 on=1 rep=2 cycles=5869827626 instructions=24939909727 task-clock=2348.25 
+insnmix libm on=0 scale=1 rep=3 cycles=5686461813 instructions=18222178868 task-clock=2274.69 
+insnmix libm on=0 scale=3 rep=3 cycles=15354242745 instructions=52005437007 task-clock=6141.88 
+insnmix libm on=1 scale=1 rep=3 cycles=2244744084 instructions=6981531513 task-clock=898.00 
+insnmix libm on=1 scale=3 rep=3 cycles=5178193337 instructions=18312801610 task-clock=2071.38 
+insnmix libc_memcpy on=0 scale=1 rep=3 cycles=1961796340 instructions=7574370732 task-clock=784.89 
+insnmix libc_memcpy on=0 scale=3 rep=3 cycles=4290893406 instructions=20068119034 task-clock=1716.46 
+insnmix libc_memcpy on=1 scale=1 rep=3 cycles=1940601016 instructions=7578585701 task-clock=776.34 
+insnmix libc_memcpy on=1 scale=3 rep=3 cycles=4309809921 instructions=20090303278 task-clock=1724.13 
+insnmix call on=0 scale=1 rep=3 cycles=2447248733 instructions=10112194262 task-clock=979.00 
+insnmix call on=0 scale=3 rep=3 cycles=5776053998 instructions=27530456331 task-clock=2310.73 
+insnmix call on=1 scale=1 rep=3 cycles=2461467112 instructions=10112103113 task-clock=984.76 
+insnmix call on=1 scale=3 rep=3 cycles=5745962054 instructions=27521104187 task-clock=2298.50 
+insnmix int_alu on=0 scale=1 rep=3 cycles=2174943135 instructions=6776897067 task-clock=870.16 
+insnmix int_alu on=0 scale=3 rep=3 cycles=4917731192 instructions=17599344284 task-clock=1967.35 
+insnmix int_alu on=1 scale=1 rep=3 cycles=2177229584 instructions=6807750362 task-clock=870.99 
+insnmix int_alu on=1 scale=3 rep=3 cycles=4883444262 instructions=17601462497 task-clock=1953.52 
+kernel bullet_1_20 on=0 rep=3 cycles=8172518431 instructions=25898888186 task-clock=3269.35 
+kernel bullet_1_20 on=1 rep=3 cycles=8063137310 instructions=25594328498 task-clock=3225.59 
+kernel bullet_3_20 on=0 rep=3 cycles=6407024781 instructions=18359064785 task-clock=2563.29 
+kernel bullet_3_20 on=1 rep=3 cycles=6260753241 instructions=18055379533 task-clock=2504.85 
+kernel scimark_fft_4096 on=0 rep=3 cycles=5889825619 instructions=25082148993 task-clock=2356.06 
+kernel scimark_fft_4096 on=1 rep=3 cycles=5893417473 instructions=24927725369 task-clock=2357.50 

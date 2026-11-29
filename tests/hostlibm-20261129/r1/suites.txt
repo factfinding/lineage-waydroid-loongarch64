@@ -1,0 +1,6 @@
+suite default:
+[  PASSED  ] 4496 tests.
+SUITE_END 0
+suite hostlibm:
+[  PASSED  ] 4496 tests.
+SUITE_END 0
