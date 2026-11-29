@@ -1,0 +1,78 @@
+$ bash lineage-waydroid-loongarch64/tests/deploy-20261129d/deploy.sh 1482a718
+library 1482a718a1cb13cfa3536fe7ef9b5bc45df23e60aeec320a5c7b587e76f8cbc6
+container before: State:          RUNNING
+foreground before:       topResumedActivity=ActivityRecord{219656887 u0 com.android.launcher3/.uioverrides.QuickstepLauncher t24}
+aot before: system 58/59 no_entry 1 failed 0; running []; on [('com.miHoYo.ys.bilibili', 37, 37), ('com.primatelabs.parkdale', 1, 2), ('com.tencent.jkchess', 55, 55)]
+inventory before: packages 2026-11-29 16:50:34 rows 1462 artifacts 151 profiles 3
+Session:	STOPPED
+Sun Nov 29 17:03:55 CST 2026
+{
+  "time": "2026-11-29T17:03:55.320489+08:00",
+  "backup": "/var/lib/waydroid/deploy-backups/20261129-170355-pcrel-ties-away-switches",
+  "added": {
+    "berberis.pc_relative_addresses": "1",
+    "berberis.native_ties_away": "1"
+  },
+  "sha256": {
+    "waydroid.cfg.before": "a12ad5819566eefdb6f0579c1d1b205c605c8e5ad67e9666da95f042106578f1",
+    "waydroid.cfg.after": "b69377d0fd088ca9b22da62b1c347ed2c306f770a15f7ad89e71454257fe0f9b",
+    "waydroid_base.prop.before": "f31acdfa145a86db006d872a9b63507946c542d787285d25b62d29a05549bc1b",
+    "waydroid_base.prop.after": "c2c9140319e9c94245a5fe5f4f13a3d12f2215b5513d1373c9424c74e0d2aee4"
+  },
+  "stat_after": {
+    "/var/lib/waydroid/waydroid.cfg": "0o644 uid=0 gid=0",
+    "/var/lib/waydroid/waydroid_base.prop": "0o644 uid=0 gid=0"
+  }
+}
+--- waydroid.cfg.before
++++ waydroid.cfg
+@@ -71,4 +71,6 @@
+ berberis.leaf_host_calls = 1
+ berberis.host_libm = 1
+ berberis.lazy_fp_upper = 1
++berberis.pc_relative_addresses = 1
++berberis.native_ties_away = 1
+ 
+--- waydroid_base.prop.before
++++ waydroid_base.prop
+@@ -69,3 +69,5 @@
+ berberis.leaf_host_calls=1
+ berberis.host_libm=1
+ berberis.lazy_fp_upper=1
++berberis.pc_relative_addresses=1
++berberis.native_ties_away=1
+DEPLOY_BACKUP=/var/lib/waydroid/deploy-backups/20261129-170355-pcrel-ties-away
+d61a5be76f943635b20359c704fde7f6efbc6d2ff5751a00259553360e461a86  /var/lib/waydroid/deploy-backups/20261129-170355-pcrel-ties-away/libberberis_arm64.so
+1482a718a1cb13cfa3536fe7ef9b5bc45df23e60aeec320a5c7b587e76f8cbc6  /var/lib/waydroid/overlay_rw/system/system/lib64/libberberis_arm64.so
+boot_completed after 89 s
+container library: 1482a718a1cb13cf
+berberis.pc_relative_addresses=[1]
+berberis.native_ties_away=[1]
+berberis.lazy_fp_upper=[1]
+berberis.host_libm=[1]
+berberis.leaf_host_calls=[1]
+berberis.compact_branches=[1]
+berberis.narrow_results=[1]
+berberis.fp_memory_direct=[1]
+berberis.lazy_flags=[1]
+berberis.dead_parameters=[1]
+berberis.short_dispatch=[1]
+berberis.trivial_parameters=[1]
+berberis.data_recovery=[1]
+berberis.home_values=[1]
+berberis.home_residency=[1]
+berberis.call_return_frequency=[1]
+berberis.aot_function_units=[1]
+berberis.aot_profile_units=[1]
+berberis.background_gear_up=[1]
+berberis.unified_native=[1]
+berberis lines in waydroid_base.prop: 52
+reconcile: 11-29 17:05:24.246  6383  6571 I BerberisAotManager: Reconciled installed sources: 1462
+11-29 17:05:28.414  6383  6571 I BerberisAotManager: Reconciled installed sources: 1462
+inventory after: packages 2026-11-29 17:05:28 rows 1462 artifacts 77 profiles 3
+berberis_aot: 202
+aot +30 s: system 58/59 no_entry 1 failed 0; running ['libVideoEditUtil.so', 'libgcloud.so', 'libPixUI_Unity.so', 'libtelemetry.so']; on [('com.miHoYo.ys.bilibili', 8, 37), ('com.primatelabs.parkdale', 0, 2), ('com.tencent.jkchess', 11, 55)]
+aot +60 s: system 58/59 no_entry 1 failed 0; running ['libVideoEditUtil.so', 'libgcloud.so', 'libPixUI_Unity.so', 'libgmesdk.so']; on [('com.miHoYo.ys.bilibili', 9, 37), ('com.primatelabs.parkdale', 0, 2), ('com.tencent.jkchess', 11, 55)]
+aot +90 s: system 58/59 no_entry 1 failed 0; running ['libVideoEditUtil.so', 'libgcloud.so', 'libPixUI_Unity.so', 'libgmesdk.so']; on [('com.miHoYo.ys.bilibili', 9, 37), ('com.primatelabs.parkdale', 0, 2), ('com.tencent.jkchess', 11, 55)]
+aot +120 s: system 58/59 no_entry 1 failed 0; running ['libVideoEditUtil.so', 'libfacedevice.so', 'libunity.so', 'libAkSoundEngine.so']; on [('com.miHoYo.ys.bilibili', 10, 37), ('com.primatelabs.parkdale', 0, 2), ('com.tencent.jkchess', 15, 55)]
+done

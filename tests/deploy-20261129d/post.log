@@ -1,0 +1,22 @@
+$ bash lineage-waydroid-loongarch64/tests/deploy-20261129d/post.sh
+test binary 12bc2628
+container library 1482a718
+berberis.pc_relative_addresses=[1]
+berberis.native_ties_away=[1]
+targeted: [  PASSED  ] 10 tests.
+suite: [  FAILED  ] CallInliningTest.CallerFollowsRewrittenCallee (3 ms)
+suite: [  PASSED  ] 4504 tests.
+suite: [  FAILED  ] 1 test, listed below:
+suite: [  FAILED  ] CallInliningTest.CallerFollowsRewrittenCallee
+suite: SUITE_END 1
+libc_memcpy env=[] scale=1 cycles=1874730130 instructions=7449593123 
+libc_memcpy env=[BERBERIS_PC_RELATIVE_ADDRESSES=0] scale=1 cycles=2008767382 instructions=7600093001 
+libm env=[BERBERIS_HOST_LIBM=0] scale=1 cycles=3265284919 instructions=12843314492 
+libm env=[BERBERIS_HOST_LIBM=0 BERBERIS_NATIVE_TIES_AWAY=0] scale=1 cycles=5659832208 instructions=17083429285 
+libc_memcpy env=[] scale=3 cycles=4184867782 instructions=19694626565 
+libc_memcpy env=[BERBERIS_PC_RELATIVE_ADDRESSES=0] scale=3 cycles=4369849944 instructions=20103929653 
+libm env=[BERBERIS_HOST_LIBM=0] scale=3 cycles=8148592840 instructions=35992225411 
+libm env=[BERBERIS_HOST_LIBM=0 BERBERIS_NATIVE_TIES_AWAY=0] scale=3 cycles=14977772357 instructions=48531580594 
+insnmix libc_memcpy cycles on/off 0.978 (2.310G / 2.361G), instructions 0.979
+insnmix libm        cycles on/off 0.524 (4.883G / 9.318G), instructions 0.736
+done

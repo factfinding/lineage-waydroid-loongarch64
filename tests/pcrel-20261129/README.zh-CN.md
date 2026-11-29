@@ -80,7 +80,7 @@ kernels 几何平均：JIT 一栏相对 fj-prod；AOT 一栏是 fa-pcrel 相对 
 
 ## 后续
 
-- 部署时持久化 `berberis.pc_relative_addresses=1`。部署与否由用户决定。
+- 2026-11-29 17:03 与 `berberis.native_ties_away` 一起部署（库 `1482a718`），`berberis.pc_relative_addresses=1` 已持久化，部署后 insnmix libc_memcpy 0.978，见 `../deploy-20261129d/`。
 - 只在快照和出口里需要的 `adrp` 值（比如 GOT 加载 `adrp x8; ldr x8, [x8, #off]` 里的 x8），现在仍然算进寄存器。
   - 可以把它们改成恢复表里"`$s7` 加常量"的位置。
   - 但远地址无论如何都要 `lu12i.w` + `add.d`，这样只省一个寄存器，不省指令，暂不做。
