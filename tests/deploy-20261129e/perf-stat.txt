@@ -1,0 +1,12 @@
+fp_add_mul env=[] scale=1 cycles=2802544421 instructions=6065384298 
+fp_add_mul env=[BERBERIS_UNREAD_DESTINATION=0 BERBERIS_KNOWN_ZERO_UPPER=0] scale=1 cycles=3196497918 instructions=7207623355 
+fp_convert env=[] scale=1 cycles=5007381163 instructions=10351387929 
+fp_convert env=[BERBERIS_UNREAD_DESTINATION=0 BERBERIS_KNOWN_ZERO_UPPER=0] scale=1 cycles=5665039978 instructions=10806730406 
+bitfield env=[] scale=1 cycles=1690220822 instructions=4260082678 
+bitfield env=[BERBERIS_REGION_OPTIMIZATION=0] scale=1 cycles=2473288044 instructions=4805182376 
+fp_add_mul env=[] scale=3 cycles=6064477359 instructions=15606977497 
+fp_add_mul env=[BERBERIS_UNREAD_DESTINATION=0 BERBERIS_KNOWN_ZERO_UPPER=0] scale=3 cycles=6876752281 instructions=18582724806 
+fp_convert env=[] scale=3 cycles=13026394143 instructions=28633484579 
+fp_convert env=[BERBERIS_UNREAD_DESTINATION=0 BERBERIS_KNOWN_ZERO_UPPER=0] scale=3 cycles=14635703248 instructions=29434718672 
+bitfield env=[] scale=3 cycles=4136940009 instructions=10278020523 
+bitfield env=[BERBERIS_REGION_OPTIMIZATION=0] scale=3 cycles=4647226211 instructions=11613269377 

@@ -1,0 +1,25 @@
+$ bash lineage-waydroid-loongarch64/tests/deploy-20261129e/post.sh
+test binary 4f019d55
+container library 75ed9e01
+berberis.unread_destination=[1]
+berberis.known_zero_upper=[1]
+berberis.region_optimization=[1]
+targeted: [  PASSED  ] 50 tests.
+suite: [  PASSED  ] 4507 tests.
+suite: SUITE_END 0
+fp_add_mul env=[] scale=1 cycles=2802544421 instructions=6065384298 
+fp_add_mul env=[BERBERIS_UNREAD_DESTINATION=0 BERBERIS_KNOWN_ZERO_UPPER=0] scale=1 cycles=3196497918 instructions=7207623355 
+fp_convert env=[] scale=1 cycles=5007381163 instructions=10351387929 
+fp_convert env=[BERBERIS_UNREAD_DESTINATION=0 BERBERIS_KNOWN_ZERO_UPPER=0] scale=1 cycles=5665039978 instructions=10806730406 
+bitfield env=[] scale=1 cycles=1690220822 instructions=4260082678 
+bitfield env=[BERBERIS_REGION_OPTIMIZATION=0] scale=1 cycles=2473288044 instructions=4805182376 
+fp_add_mul env=[] scale=3 cycles=6064477359 instructions=15606977497 
+fp_add_mul env=[BERBERIS_UNREAD_DESTINATION=0 BERBERIS_KNOWN_ZERO_UPPER=0] scale=3 cycles=6876752281 instructions=18582724806 
+fp_convert env=[] scale=3 cycles=13026394143 instructions=28633484579 
+fp_convert env=[BERBERIS_UNREAD_DESTINATION=0 BERBERIS_KNOWN_ZERO_UPPER=0] scale=3 cycles=14635703248 instructions=29434718672 
+bitfield env=[] scale=3 cycles=4136940009 instructions=10278020523 
+bitfield env=[BERBERIS_REGION_OPTIMIZATION=0] scale=3 cycles=4647226211 instructions=11613269377 
+insnmix fp_add_mul  cycles on/off 0.886 (3.262G / 3.680G), instructions 0.839
+insnmix fp_convert  cycles on/off 0.894 (8.019G / 8.971G), instructions 0.981
+insnmix bitfield    cycles on/off 1.125 (2.447G / 2.174G), instructions 0.884
+done

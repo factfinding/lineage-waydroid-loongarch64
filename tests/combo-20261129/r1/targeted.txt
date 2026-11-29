@@ -1,0 +1,4 @@
+env []
+[  PASSED  ] 3 tests.
+env [X=1]
+[  PASSED  ] 3 tests.
