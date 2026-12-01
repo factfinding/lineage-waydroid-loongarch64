@@ -1,0 +1,12 @@
+suite default:
+[  FAILED  ] CallInliningTest.CallerFollowsRewrittenCallee (3 ms)
+[  PASSED  ] 4507 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] CallInliningTest.CallerFollowsRewrittenCallee
+SUITE_END 1
+suite production:
+[  PASSED  ] 4508 tests.
+SUITE_END 0
+suite reject:
+[  PASSED  ] 4508 tests.
+SUITE_END 0
