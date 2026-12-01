@@ -1,0 +1,151 @@
+diff --git a/lineage/lib/main/java/org/lineageos/platform/internal/WayDroidService.java b/lineage/lib/main/java/org/lineageos/platform/internal/WayDroidService.java
+index f5c2f6e9..43d20cdc 100644
+--- a/lineage/lib/main/java/org/lineageos/platform/internal/WayDroidService.java
++++ b/lineage/lib/main/java/org/lineageos/platform/internal/WayDroidService.java
+@@ -49,6 +49,10 @@ import android.graphics.drawable.Icon;
+ import android.graphics.Bitmap;
+ import android.graphics.Bitmap.Config;
+ import android.graphics.Canvas;
++import android.graphics.Point;
++import android.graphics.Rect;
++import android.hardware.display.DisplayManager;
++import android.view.Display;
+ import android.service.notification.NotificationListenerService;
+ import android.service.notification.StatusBarNotification;
+ 
+@@ -71,6 +75,8 @@ import java.util.HashMap;
+ import java.util.LinkedList;
+ import java.util.List;
+ import java.util.Map;
++import java.util.regex.Matcher;
++import java.util.regex.Pattern;
+ import java.io.File;
+ import java.io.IOException;
+ import java.io.InputStream;
+@@ -95,6 +101,20 @@ public class WayDroidService extends LineageSystemService {
+     private static final int DMABUF_WARN_ID = 1 << 2;
+     private static final int SW_RENDERING_WARN_ID = 1 << 3;
+ 
++    // persist.waydroid.window_size.<package>: the host window an application
++    // opens in when a host launch creates its task in multi-window mode.
++    // "W:H" is an aspect ratio, sized to the largest window of that shape
++    // within WINDOW_FRACTION of the display; "WxH" is a size in host logical
++    // pixels (Android pixels divided by waydroid.display_scale). Empty keeps
++    // Android's own freeform bounds: the task's last bounds, the bounds the
++    // application declares, or the default size. The service sets
++    // WINDOW_SIZE_CAPABILITY so that host tools can tell it reads them.
++    private static final String WINDOW_SIZE_PREFIX = "persist.waydroid.window_size.";
++    private static final String WINDOW_SIZE_CAPABILITY = "waydroid.window_size_per_app";
++    private static final Pattern WINDOW_RATIO = Pattern.compile("([1-9][0-9]?):([1-9][0-9]?)");
++    private static final Pattern WINDOW_PIXELS = Pattern.compile("([1-9][0-9]{2,3})x([1-9][0-9]{2,3})");
++    private static final float WINDOW_FRACTION = 0.8f;
++
+     private Context mContext;
+     private PackageManager mPm = null;
+     private UserMonitor mUM = null;
+@@ -127,6 +147,7 @@ public class WayDroidService extends LineageSystemService {
+     @Override
+     public void onStart() {
+         publishBinderService(LineageContextConstants.WAYDROID_PLATFORM_SERVICE, mPlatformService);
++        SystemProperties.set(WINDOW_SIZE_CAPABILITY, "1");
+         if (mContext != null) {
+             mUM = UserMonitor.getInstance(mContext);
+             mWaydroidHardware = Hardware.getInstance(mContext);
+@@ -538,18 +559,76 @@ public class WayDroidService extends LineageSystemService {
+     }
+ 
+     /* Service */
+-    private Bundle getHostLaunchOptions() {
++    private Bundle getHostLaunchOptions(String packageName) {
+         if (!SystemProperties.getBoolean("persist.waydroid.multi_windows", false)) {
+             return null;
+         }
+         // These entry points launch from the host, including intents whose active_apps
+         // property is updated after this call. Keep desktop apps visible together. Let
+-        // Android apply its normal resizeability and freeform bounds policies.
++        // Android apply its normal resizeability and freeform bounds policies, unless
++        // the application has a host window size.
+         ActivityOptions options = ActivityOptions.makeBasic();
+         options.setLaunchWindowingMode(WINDOWING_MODE_FREEFORM);
++        Rect bounds = getHostWindowBounds(packageName);
++        if (bounds != null) {
++            options.setLaunchBounds(bounds);
++        }
+         return options.toBundle();
+     }
+ 
++    // The launch bounds of persist.waydroid.window_size.<packageName>, centered on
++    // the default display, or null to keep Android's own bounds.
++    private Rect getHostWindowBounds(String packageName) {
++        if (packageName == null || packageName.isEmpty() || mContext == null) {
++            return null;
++        }
++        String value = SystemProperties.get(WINDOW_SIZE_PREFIX + packageName, "");
++        if (value.isEmpty()) {
++            return null;
++        }
++        DisplayManager displays = mContext.getSystemService(DisplayManager.class);
++        Display display = displays != null ? displays.getDisplay(Display.DEFAULT_DISPLAY) : null;
++        if (display == null) {
++            return null;
++        }
++        Point size = new Point();
++        display.getRealSize(size);
++        int width;
++        int height;
++        Matcher ratio = WINDOW_RATIO.matcher(value);
++        Matcher pixels = WINDOW_PIXELS.matcher(value);
++        if (ratio.matches()) {
++            int w = Integer.parseInt(ratio.group(1));
++            int h = Integer.parseInt(ratio.group(2));
++            float fit = Math.min(size.x * WINDOW_FRACTION / w, size.y * WINDOW_FRACTION / h);
++            width = Math.round(w * fit);
++            height = Math.round(h * fit);
++        } else if (pixels.matches()) {
++            float scale = 1f;
++            try {
++                scale = Float.parseFloat(SystemProperties.get("waydroid.display_scale", "1"));
++            } catch (NumberFormatException e) {
++                // Keep 1.
++            }
++            if (!(scale > 0f && scale <= 8f)) {
++                scale = 1f;
++            }
++            width = Math.round(Integer.parseInt(pixels.group(1)) * scale);
++            height = Math.round(Integer.parseInt(pixels.group(2)) * scale);
++        } else {
++            Log.w(TAG, "Ignoring " + WINDOW_SIZE_PREFIX + packageName + "=" + value);
++            return null;
++        }
++        width = Math.min(width, size.x);
++        height = Math.min(height, size.y);
++        if (width <= 0 || height <= 0) {
++            return null;
++        }
++        int left = (size.x - width) / 2;
++        int top = (size.y - height) / 2;
++        return new Rect(left, top, left + width, top + height);
++    }
++
+     private final IBinder mPlatformService = new IPlatform.Stub() {
+         @Override
+         public String getprop(String prop, String default_value) {
+@@ -720,7 +799,7 @@ public class WayDroidService extends LineageSystemService {
+                 return;
+             }
+ 
+-            mContext.startActivity(launchIntent, getHostLaunchOptions());
++            mContext.startActivity(launchIntent, getHostLaunchOptions(appInfo.packageName));
+         }
+ 
+         @Override
+@@ -737,7 +816,8 @@ public class WayDroidService extends LineageSystemService {
+ 
+             ResolveInfo ri = mPm.resolveActivity(i, 0);
+             try {
+-                mContext.startActivity(i, getHostLaunchOptions());
++                mContext.startActivity(i, getHostLaunchOptions(
++                        ri != null ? ri.activityInfo.packageName : null));
+             } catch (ActivityNotFoundException ignored) {}
+ 
+             if (ri != null) {

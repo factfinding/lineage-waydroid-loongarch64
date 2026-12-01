@@ -1,0 +1,33 @@
+jar 7f75c8a1f4da89a6187eecc8c4188b4faa3950c5c486d38ed2074334e9f4bde9
+deb 02e837c6f143c429c587b622ba1c745ac32c590057bf594a6cebf7e23f62bd9b
+foreground before:       topResumedActivity=ActivityRecord{188713686 u0 com.android.launcher3/.uioverrides.QuickstepLauncher t24}
+container jar before: 03c3e7e2dc6efda6
+Session:	STOPPED
+DEPLOY_BACKUP=/var/lib/waydroid/deploy-backups/20261201-221532-window-size
+03c3e7e2dc6efda6e8a25cbbb00a8869d8378be56296fb92c2bee0b618753c97  /var/lib/waydroid/deploy-backups/20261201-221532-window-size/org.lineageos.platform.jar.overlay-before
+7f75c8a1f4da89a6187eecc8c4188b4faa3950c5c486d38ed2074334e9f4bde9  /var/lib/waydroid/overlay_rw/system/system/framework/org.lineageos.platform.jar
+boot_completed after 54 s
+container jar: 7f75c8a1f4da89a6
+library: 83cbb22d97e36a02
+waydroid.window_size_per_app=[1]
+multi_windows=[true] display=Physical size: 1920x1080
+== desktop
+installed before: 0.8.0
+Updating icon cache...
+Processing triggers for gtk-update-icon-cache (4.24.2) ...
+Updating GTK icon cache ...
+gtk-update-icon-cache: Cache file created successfully.
+installed after: 0.9.0
+ls: cannot access '/usr/lib/waydroid-desktop/waydroid_desktop/display.py': No such file or directory
+3
+== window bounds (com.android.calculator2)
+persist.waydroid.window_size.com.android.calculator2=[9:20]
+launched with 9:20:
+mBounds=Rect(765, 108 - 1146, 955)
+mBounds=Rect(765, 108 - 1146, 955)
+persist.waydroid.window_size.com.android.calculator2=[1280x720]
+launched with 1280x720:
+mBounds=Rect(320, 180 - 1574, 885)
+mBounds=Rect(320, 180 - 1574, 885)
+persist.waydroid.window_size.com.android.calculator2 restored: []
+done
