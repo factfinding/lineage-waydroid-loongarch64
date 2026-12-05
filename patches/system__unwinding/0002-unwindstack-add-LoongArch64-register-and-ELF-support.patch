@@ -1,0 +1,983 @@
+From 6c68d5613efb59f400c24ef91f862c8b48902c87 Mon Sep 17 00:00:00 2001
+From: noctis <970308389@qq.com>
+Date: Mon, 9 Nov 2026 22:55:06 +0800
+Subject: [PATCH 2/2] unwindstack: add LoongArch64 register and ELF support
+
+Preserve the existing development changes in their owning project for the
+2026-11-09 workstation handoff. No runtime deployment or remote push.
+
+Validation: diff --check reviewed; this source checkpoint is not a new
+whole-product build or device qualification. See the dated integration
+handoff for historical backend results and outstanding limitations.
+
+Change-Id: I8a9aa60bec0e6c9dd5716b9dcbf7e0791f6c10b9
+---
+ libunwindstack/Android.bp                     |   5 +
+ libunwindstack/Elf.cpp                        |   2 +
+ libunwindstack/GlobalDebugImpl.h              |   1 +
+ libunwindstack/Regs.cpp                       |  55 +++--
+ libunwindstack/RegsLoongArch64.cpp            | 108 ++++++++++
+ libunwindstack/include/unwindstack/Arch.h     |   1 +
+ .../include/unwindstack/MachineLoongArch64.h  |  34 ++++
+ .../include/unwindstack/RegsGetLocal.h        |  80 ++++----
+ .../include/unwindstack/RegsLoongArch64.h     |  42 ++++
+ .../include/unwindstack/UcontextLoongArch64.h |  51 +++++
+ .../include/unwindstack/UserLoongArch64.h     |  32 +++
+ libunwindstack/tests/AndroidUnwinderTest.cpp  |   8 +
+ libunwindstack/tests/ElfTest.cpp              |   8 +
+ libunwindstack/tests/RegsLoongArch64Test.cpp  | 192 ++++++++++++++++++
+ libunwindstack/tests/RegsRemoteTest.cpp       |   5 +
+ libunwindstack/tools/unwind.cpp               |   3 +
+ libunwindstack/tools/unwind_symbols.cpp       |   3 +
+ libunwindstack/utils/OfflineUnwindUtils.cpp   |  16 ++
+ 18 files changed, 588 insertions(+), 58 deletions(-)
+ create mode 100644 libunwindstack/RegsLoongArch64.cpp
+ create mode 100644 libunwindstack/include/unwindstack/MachineLoongArch64.h
+ create mode 100644 libunwindstack/include/unwindstack/RegsLoongArch64.h
+ create mode 100644 libunwindstack/include/unwindstack/UcontextLoongArch64.h
+ create mode 100644 libunwindstack/include/unwindstack/UserLoongArch64.h
+ create mode 100644 libunwindstack/tests/RegsLoongArch64Test.cpp
+
+diff --git a/libunwindstack/Android.bp b/libunwindstack/Android.bp
+index b7b1db4..914b235 100644
+--- a/libunwindstack/Android.bp
++++ b/libunwindstack/Android.bp
+@@ -81,6 +81,7 @@ libunwindstack_common_src_files = [
+     "RegsX86.cpp",
+     "RegsX86_64.cpp",
+     "RegsRiscv64.cpp",
++    "RegsLoongArch64.cpp",
+     "Symbols.cpp",
+     "ThreadEntry.cpp",
+     "ThreadUnwinder.cpp",
+@@ -209,6 +210,9 @@ cc_library {
+         arm64: {
+             version_script: "exported.map",
+         },
++        loongarch64: {
++            version_script: "exported.map",
++        },
+         riscv64: {
+             version_script: "exported.map",
+         },
+@@ -393,6 +397,7 @@ cc_defaults {
+         "tests/RegsInfoTest.cpp",
+         "tests/RegsIterateTest.cpp",
+         "tests/RegsRemoteTest.cpp",
++        "tests/RegsLoongArch64Test.cpp",
+         "tests/RegsStepIfSignalHandlerTest.cpp",
+         "tests/RegsTest.cpp",
+         "tests/SymbolsTest.cpp",
+diff --git a/libunwindstack/Elf.cpp b/libunwindstack/Elf.cpp
+index f7905b8..ac87d7e 100644
+--- a/libunwindstack/Elf.cpp
++++ b/libunwindstack/Elf.cpp
+@@ -315,6 +315,8 @@ ElfInterface* Elf::CreateInterfaceFromMemory(std::shared_ptr<Memory>& memory) {
+       arch_ = ARCH_ARM64;
+     } else if (e_machine == EM_X86_64) {
+       arch_ = ARCH_X86_64;
++    } else if (e_machine == EM_LOONGARCH) {
++      arch_ = ARCH_LOONGARCH64;
+     } else if (e_machine == EM_RISCV) {
+       arch_ = ARCH_RISCV64;
+     } else {
+diff --git a/libunwindstack/GlobalDebugImpl.h b/libunwindstack/GlobalDebugImpl.h
+index 7cbfa95..6b02687 100644
+--- a/libunwindstack/GlobalDebugImpl.h
++++ b/libunwindstack/GlobalDebugImpl.h
+@@ -419,6 +419,7 @@ std::unique_ptr<GlobalDebugInterface<Symfile>> CreateGlobalDebugImpl(
+     }
+     case ARCH_ARM64:
+     case ARCH_X86_64:
++    case ARCH_LOONGARCH64:
+     case ARCH_RISCV64: {
+       using Impl = GlobalDebugImpl<Symfile, uint64_t, Uint64_A>;
+       static_assert(offsetof(typename Impl::JITCodeEntry, symfile_size) == 24, "layout");
+diff --git a/libunwindstack/Regs.cpp b/libunwindstack/Regs.cpp
+index 3f4a184..a31f226 100644
+--- a/libunwindstack/Regs.cpp
++++ b/libunwindstack/Regs.cpp
+@@ -29,11 +29,13 @@
+ #include <unwindstack/Regs.h>
+ #include <unwindstack/RegsArm.h>
+ #include <unwindstack/RegsArm64.h>
++#include <unwindstack/RegsLoongArch64.h>
+ #include <unwindstack/RegsRiscv64.h>
+ #include <unwindstack/RegsX86.h>
+ #include <unwindstack/RegsX86_64.h>
+ #include <unwindstack/UserArm.h>
+ #include <unwindstack/UserArm64.h>
++#include <unwindstack/UserLoongArch64.h>
+ #include <unwindstack/UserRiscv64.h>
+ #include <unwindstack/UserX86.h>
+ #include <unwindstack/UserX86_64.h>
+@@ -43,7 +45,7 @@ namespace unwindstack {
+ // The largest user structure.
+ // constexpr size_t MAX_USER_REGS_SIZE = sizeof(mips64_user_regs) + 10;
+ static constexpr size_t kMaxUserRegsSize = std::max(
+-    sizeof(arm_user_regs),
++    sizeof(loongarch64_user_regs),
+     std::max(sizeof(arm64_user_regs), std::max(sizeof(x86_user_regs), sizeof(x86_64_user_regs))));
+ 
+ // This function assumes that reg_data is already aligned to a 64 bit value.
+@@ -51,9 +53,7 @@ static constexpr size_t kMaxUserRegsSize = std::max(
+ Regs* Regs::RemoteGet(pid_t pid, ErrorCode* error_code) {
+   // Make the buffer large enough to contain the largest registers type.
+   std::vector<uint64_t> buffer(kMaxUserRegsSize / sizeof(uint64_t));
+-  struct iovec io {
+-    .iov_base = buffer.data(), .iov_len = buffer.size() * sizeof(uint64_t)
+-  };
++  struct iovec io{.iov_base = buffer.data(), .iov_len = buffer.size() * sizeof(uint64_t)};
+ 
+   if (ptrace(PTRACE_GETREGSET, pid, NT_PRSTATUS, reinterpret_cast<void*>(&io)) == -1) {
+     Log::Error("PTRACE_GETREGSET failed for pid %d: %s", pid, strerror(errno));
+@@ -65,16 +65,18 @@ Regs* Regs::RemoteGet(pid_t pid, ErrorCode* error_code) {
+ 
+   // Infer the process architecture from the size of its register structure.
+   switch (io.iov_len) {
+-  case sizeof(x86_user_regs):
+-    return RegsX86::Read(buffer.data());
+-  case sizeof(x86_64_user_regs):
+-    return RegsX86_64::Read(buffer.data());
+-  case sizeof(arm_user_regs):
+-    return RegsArm::Read(buffer.data());
+-  case sizeof(arm64_user_regs):
+-    return RegsArm64::Read(buffer.data());
+-  case sizeof(riscv64_user_regs):
+-    return RegsRiscv64::Read(buffer.data(), pid);
++    case sizeof(x86_user_regs):
++      return RegsX86::Read(buffer.data());
++    case sizeof(x86_64_user_regs):
++      return RegsX86_64::Read(buffer.data());
++    case sizeof(arm_user_regs):
++      return RegsArm::Read(buffer.data());
++    case sizeof(arm64_user_regs):
++      return RegsArm64::Read(buffer.data());
++    case sizeof(loongarch64_user_regs):
++      return RegsLoongArch64::Read(buffer.data());
++    case sizeof(riscv64_user_regs):
++      return RegsRiscv64::Read(buffer.data(), pid);
+   }
+ 
+   Log::Error("No matching size of user regs structure for pid %d: size %zu", pid, io.iov_len);
+@@ -111,6 +113,8 @@ ArchEnum Regs::RemoteGetArch(pid_t pid, ErrorCode* error_code) {
+       return ARCH_ARM64;
+     case sizeof(riscv64_user_regs):
+       return ARCH_RISCV64;
++    case sizeof(loongarch64_user_regs):
++      return ARCH_LOONGARCH64;
+   }
+ 
+   Log::Error("No matching size of user regs structure for pid %d: size %zu", pid, io.iov_len);
+@@ -132,6 +136,8 @@ Regs* Regs::CreateFromUcontext(ArchEnum arch, void* ucontext) {
+       return RegsArm64::CreateFromUcontext(ucontext);
+     case ARCH_RISCV64:
+       return RegsRiscv64::CreateFromUcontext(ucontext);
++    case ARCH_LOONGARCH64:
++      return RegsLoongArch64::CreateFromUcontext(ucontext);
+     case ARCH_UNKNOWN:
+     default:
+       return nullptr;
+@@ -147,6 +153,8 @@ ArchEnum Regs::CurrentArch() {
+   return ARCH_X86;
+ #elif defined(__x86_64__)
+   return ARCH_X86_64;
++#elif defined(__loongarch__)
++  return ARCH_LOONGARCH64;
+ #elif defined(__riscv)
+   return ARCH_RISCV64;
+ #else
+@@ -164,6 +172,8 @@ Regs* Regs::CreateFromLocal() {
+   regs = new RegsX86();
+ #elif defined(__x86_64__)
+   regs = new RegsX86_64();
++#elif defined(__loongarch__)
++  regs = new RegsLoongArch64();
+ #elif defined(__riscv)
+   regs = new RegsRiscv64();
+ #else
+@@ -205,21 +215,22 @@ uint64_t GetPcAdjustment(uint64_t rel_pc, Elf* elf, ArchEnum arch) {
+       return 4;
+     }
+     case ARCH_ARM64:
++    case ARCH_LOONGARCH64:
+     case ARCH_RISCV64: {
+       if (rel_pc < 4) {
+         return 0;
+       }
+       return 4;
+     }
+-  case ARCH_X86:
+-  case ARCH_X86_64: {
+-    if (rel_pc == 0) {
+-      return 0;
++    case ARCH_X86:
++    case ARCH_X86_64: {
++      if (rel_pc == 0) {
++        return 0;
++      }
++      return 1;
+     }
+-    return 1;
+-  }
+-  case ARCH_UNKNOWN:
+-    return 0;
++    case ARCH_UNKNOWN:
++      return 0;
+   }
+ }
+ 
+diff --git a/libunwindstack/RegsLoongArch64.cpp b/libunwindstack/RegsLoongArch64.cpp
+new file mode 100644
+index 0000000..0bb60a0
+--- /dev/null
++++ b/libunwindstack/RegsLoongArch64.cpp
+@@ -0,0 +1,108 @@
++/*
++ * Copyright (C) 2026 The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++#include <stdint.h>
++#include <string.h>
++
++#include <limits>
++
++#include <unwindstack/Elf.h>
++#include <unwindstack/MachineLoongArch64.h>
++#include <unwindstack/Memory.h>
++#include <unwindstack/RegsLoongArch64.h>
++#include <unwindstack/UcontextLoongArch64.h>
++#include <unwindstack/UserLoongArch64.h>
++
++namespace unwindstack {
++
++RegsLoongArch64::RegsLoongArch64()
++    : RegsImpl<uint64_t>(LOONGARCH64_REG_COUNT, 0,
++                         Location(LOCATION_REGISTER, LOONGARCH64_REG_RA)) {}
++
++ArchEnum RegsLoongArch64::Arch() {
++  return ARCH_LOONGARCH64;
++}
++uint64_t RegsLoongArch64::pc() {
++  return pc_;
++}
++uint64_t RegsLoongArch64::sp() {
++  return regs_[LOONGARCH64_REG_SP];
++}
++void RegsLoongArch64::set_pc(uint64_t pc) {
++  pc_ = pc;
++}
++void RegsLoongArch64::set_sp(uint64_t sp) {
++  regs_[LOONGARCH64_REG_SP] = sp;
++}
++
++bool RegsLoongArch64::SetPcFromReturnAddress(Memory*) {
++  if (pc_ == regs_[LOONGARCH64_REG_RA]) return false;
++  pc_ = regs_[LOONGARCH64_REG_RA];
++  return true;
++}
++
++void RegsLoongArch64::IterateRegisters(std::function<void(const char*, uint64_t)> fn) {
++  static constexpr const char* names[] = {"zero", "ra", "tp", "sp", "a0", "a1",  "a2", "a3",
++                                          "a4",   "a5", "a6", "a7", "t0", "t1",  "t2", "t3",
++                                          "t4",   "t5", "t6", "t7", "t8", "r21", "fp", "s0",
++                                          "s1",   "s2", "s3", "s4", "s5", "s6",  "s7", "s8"};
++  for (size_t i = 0; i < LOONGARCH64_REG_COUNT; ++i) fn(names[i], regs_[i]);
++  fn("pc", pc_);
++}
++
++Regs* RegsLoongArch64::Read(const void* data) {
++  const auto* user = static_cast<const loongarch64_user_regs*>(data);
++  auto* regs = new RegsLoongArch64;
++  memcpy(regs->RawData(), user->regs, sizeof(user->regs));
++  (*regs)[LOONGARCH64_REG_ZERO] = 0;
++  regs->set_pc(user->csr_era);
++  return regs;
++}
++
++Regs* RegsLoongArch64::CreateFromUcontext(void* ucontext) {
++  const auto& mc = static_cast<loongarch64_ucontext_t*>(ucontext)->uc_mcontext;
++  auto* regs = new RegsLoongArch64;
++  memcpy(regs->RawData(), mc.sc_regs, sizeof(mc.sc_regs));
++  (*regs)[LOONGARCH64_REG_ZERO] = 0;
++  regs->set_pc(mc.sc_pc);
++  return regs;
++}
++
++bool RegsLoongArch64::StepIfSignalHandler(uint64_t elf_offset, Elf* elf, Memory* memory) {
++  uint64_t instructions;
++  // __vdso_rt_sigreturn: ori $a7, $zero, 139; syscall 0.
++  if (!elf->memory()->ReadFully(elf_offset, &instructions, sizeof(instructions)) ||
++      instructions != 0x002b000003822c0bULL) {
++    return false;
++  }
++  // rt_sigframe = siginfo (128 bytes), followed by a 16-byte-aligned ucontext.
++  constexpr uint64_t offset = 128 + offsetof(loongarch64_ucontext_t, uc_mcontext);
++  constexpr uint64_t bytes = sizeof(uint64_t) * (1 + LOONGARCH64_REG_COUNT);
++  if (sp() > std::numeric_limits<uint64_t>::max() - offset - bytes) return false;
++  uint64_t saved[1 + LOONGARCH64_REG_COUNT];
++  // Do not partially update registers if the signal frame is unreadable.
++  if (!memory->ReadFully(sp() + offset, saved, sizeof(saved))) return false;
++  pc_ = saved[0];
++  memcpy(regs_.data(), saved + 1, sizeof(uint64_t) * LOONGARCH64_REG_COUNT);
++  regs_[LOONGARCH64_REG_ZERO] = 0;
++  return true;
++}
++
++Regs* RegsLoongArch64::Clone() {
++  return new RegsLoongArch64(*this);
++}
++
++}  // namespace unwindstack
+diff --git a/libunwindstack/include/unwindstack/Arch.h b/libunwindstack/include/unwindstack/Arch.h
+index b1f0b0f..d818731 100644
+--- a/libunwindstack/include/unwindstack/Arch.h
++++ b/libunwindstack/include/unwindstack/Arch.h
+@@ -28,6 +28,7 @@ enum ArchEnum : uint8_t {
+   ARCH_X86,
+   ARCH_X86_64,
+   ARCH_RISCV64,
++  ARCH_LOONGARCH64,
+ };
+ 
+ static inline bool ArchIs32Bit(ArchEnum arch) {
+diff --git a/libunwindstack/include/unwindstack/MachineLoongArch64.h b/libunwindstack/include/unwindstack/MachineLoongArch64.h
+new file mode 100644
+index 0000000..bd7c8dc
+--- /dev/null
++++ b/libunwindstack/include/unwindstack/MachineLoongArch64.h
+@@ -0,0 +1,34 @@
++/*
++ * Copyright (C) 2026 The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++#pragma once
++
++#include <stdint.h>
++
++namespace unwindstack {
++
++// GPR indices are the LoongArch DWARF register numbers. PC is stored separately:
++// DWARF register 32 is f0, not PC, and must not alias the unwinder's PC.
++enum LoongArch64Reg : uint16_t {
++  LOONGARCH64_REG_ZERO = 0,
++  LOONGARCH64_REG_RA = 1,
++  LOONGARCH64_REG_TP = 2,
++  LOONGARCH64_REG_SP = 3,
++  LOONGARCH64_REG_FP = 22,
++  LOONGARCH64_REG_COUNT = 32,
++};
++
++}  // namespace unwindstack
+diff --git a/libunwindstack/include/unwindstack/RegsGetLocal.h b/libunwindstack/include/unwindstack/RegsGetLocal.h
+index 392808e..623f278 100644
+--- a/libunwindstack/include/unwindstack/RegsGetLocal.h
++++ b/libunwindstack/include/unwindstack/RegsGetLocal.h
+@@ -133,45 +133,49 @@ inline __attribute__((__always_inline__)) void AsmGetRegs(void* reg_data) {
+ 
+ #elif defined(__loongarch__)
+ 
+-inline __attribute__((__always_inline__)) void AsmGetRegs(void* reg_data) {
++// Keep all 32 GPRs in DWARF order, including tp/r2 and the reserved r21.
++// Return PC separately: DWARF 32 is f0, not PC.
++inline __attribute__((__always_inline__)) uint64_t AsmGetRegs(void* reg_data) {
++  uint64_t pc;
+   asm volatile(
+       "1:\n"
++      "st.d $r0, %[base], 0\n"
+       "st.d $r1, %[base], 8\n"
+-      "st.d $r3, %[base], 16\n"
+-      "st.d $r4, %[base], 24\n"
+-      "st.d $r5, %[base], 32\n"
+-      "st.d $r6, %[base], 40\n"
+-      "st.d $r7, %[base], 48\n"
+-      "st.d $r8, %[base], 56\n"
+-      "st.d $r9, %[base], 64\n"
+-      "st.d $r10, %[base], 72\n"
+-      "st.d $r11, %[base], 80\n"
+-      "st.d $r12, %[base], 88\n"
+-      "st.d $r13, %[base], 96\n"
+-      "st.d $r14, %[base], 104\n"
+-      "st.d $r15, %[base], 112\n"
+-      "st.d $r16, %[base], 120\n"
+-      "st.d $r17, %[base], 128\n"
+-      "st.d $r18, %[base], 136\n"
+-      "st.d $r19, %[base], 144\n"
+-      "st.d $r20, %[base], 152\n"
+-      "st.d $r21, %[base], 160\n"
+-      "st.d $r22, %[base], 168\n"
+-      "st.d $r23, %[base], 176\n"
+-      "st.d $r24, %[base], 184\n"
+-      "st.d $r25, %[base], 192\n"
+-      "st.d $r26, %[base], 200\n"
+-      "st.d $r27, %[base], 208\n"
+-      "st.d $r28, %[base], 216\n"
+-      "st.d $r29, %[base], 224\n"
+-      "st.d $r30, %[base], 232\n"
+-      "st.d $r31, %[base], 240\n"
+-      // pc saved at offset 0
+-      "la.pcrel $r12, 1b\n"
+-      "st.d $r12, %[base], 0\n"
+-      : [base] "+r"(reg_data)
+-      :
+-      : "$r12", "memory");
++      "st.d $r2, %[base], 16\n"
++      "st.d $r3, %[base], 24\n"
++      "st.d $r4, %[base], 32\n"
++      "st.d $r5, %[base], 40\n"
++      "st.d $r6, %[base], 48\n"
++      "st.d $r7, %[base], 56\n"
++      "st.d $r8, %[base], 64\n"
++      "st.d $r9, %[base], 72\n"
++      "st.d $r10, %[base], 80\n"
++      "st.d $r11, %[base], 88\n"
++      "st.d $r12, %[base], 96\n"
++      "st.d $r13, %[base], 104\n"
++      "st.d $r14, %[base], 112\n"
++      "st.d $r15, %[base], 120\n"
++      "st.d $r16, %[base], 128\n"
++      "st.d $r17, %[base], 136\n"
++      "st.d $r18, %[base], 144\n"
++      "st.d $r19, %[base], 152\n"
++      "st.d $r20, %[base], 160\n"
++      "st.d $r21, %[base], 168\n"
++      "st.d $r22, %[base], 176\n"
++      "st.d $r23, %[base], 184\n"
++      "st.d $r24, %[base], 192\n"
++      "st.d $r25, %[base], 200\n"
++      "st.d $r26, %[base], 208\n"
++      "st.d $r27, %[base], 216\n"
++      "st.d $r28, %[base], 224\n"
++      "st.d $r29, %[base], 232\n"
++      "st.d $r30, %[base], 240\n"
++      "st.d $r31, %[base], 248\n"
++      "la.pcrel %[pc], 1b\n"
++      : [pc] "=&r"(pc)
++      : [base] "r"(reg_data)
++      : "memory");
++  return pc;
+ }
+ 
+ #elif defined(__i386__) || defined(__x86_64__)
+@@ -183,7 +187,11 @@ extern "C" void AsmGetRegs(void* regs);
+ #endif
+ 
+ inline __attribute__((__always_inline__)) void RegsGetLocal(Regs* regs) {
++#if defined(__loongarch__)
++  regs->set_pc(AsmGetRegs(regs->RawData()));
++#else
+   AsmGetRegs(regs->RawData());
++#endif
+ }
+ 
+ }  // namespace unwindstack
+diff --git a/libunwindstack/include/unwindstack/RegsLoongArch64.h b/libunwindstack/include/unwindstack/RegsLoongArch64.h
+new file mode 100644
+index 0000000..1e917e3
+--- /dev/null
++++ b/libunwindstack/include/unwindstack/RegsLoongArch64.h
+@@ -0,0 +1,42 @@
++/*
++ * Copyright (C) 2026 The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++#pragma once
++
++#include <unwindstack/Regs.h>
++
++namespace unwindstack {
++
++class RegsLoongArch64 : public RegsImpl<uint64_t> {
++ public:
++  RegsLoongArch64();
++  ArchEnum Arch() override;
++  uint64_t pc() override;
++  uint64_t sp() override;
++  void set_pc(uint64_t pc) override;
++  void set_sp(uint64_t sp) override;
++  bool SetPcFromReturnAddress(Memory* process_memory) override;
++  bool StepIfSignalHandler(uint64_t elf_offset, Elf* elf, Memory* process_memory) override;
++  void IterateRegisters(std::function<void(const char*, uint64_t)> fn) override;
++  Regs* Clone() override;
++  static Regs* Read(const void* data);
++  static Regs* CreateFromUcontext(void* ucontext);
++
++ private:
++  uint64_t pc_ = 0;
++};
++
++}  // namespace unwindstack
+diff --git a/libunwindstack/include/unwindstack/UcontextLoongArch64.h b/libunwindstack/include/unwindstack/UcontextLoongArch64.h
+new file mode 100644
+index 0000000..63a837a
+--- /dev/null
++++ b/libunwindstack/include/unwindstack/UcontextLoongArch64.h
+@@ -0,0 +1,51 @@
++/*
++ * Copyright (C) 2026 The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++#pragma once
++
++#include <stddef.h>
++#include <stdint.h>
++
++namespace unwindstack {
++
++// Fixed-width Linux UAPI layouts, also usable by a cross-architecture unwinder.
++struct alignas(16) loongarch64_mcontext_t {
++  uint64_t sc_pc;
++  uint64_t sc_regs[32];
++  uint32_t sc_flags;
++  // Extended FP/LSX/LASX contexts follow at the next 16-byte boundary.
++};
++
++struct loongarch64_stack_t {
++  uint64_t ss_sp;
++  int32_t ss_flags;
++  uint32_t padding;
++  uint64_t ss_size;
++};
++
++struct loongarch64_ucontext_t {
++  uint64_t uc_flags;
++  uint64_t uc_link;
++  loongarch64_stack_t uc_stack;
++  uint64_t uc_sigmask;
++  uint8_t padding[120];
++  loongarch64_mcontext_t uc_mcontext;
++};
++
++static_assert(offsetof(loongarch64_ucontext_t, uc_mcontext) == 176);
++static_assert(sizeof(loongarch64_mcontext_t) == 272);
++
++}  // namespace unwindstack
+diff --git a/libunwindstack/include/unwindstack/UserLoongArch64.h b/libunwindstack/include/unwindstack/UserLoongArch64.h
+new file mode 100644
+index 0000000..784065b
+--- /dev/null
++++ b/libunwindstack/include/unwindstack/UserLoongArch64.h
+@@ -0,0 +1,32 @@
++/*
++ * Copyright (C) 2026 The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++#pragma once
++
++#include <stdint.h>
++
++namespace unwindstack {
++
++// Linux asm/ptrace.h: NT_PRSTATUS is the complete user_pt_regs (360 bytes).
++struct loongarch64_user_regs {
++  uint64_t regs[32];
++  uint64_t orig_a0;
++  uint64_t csr_era;
++  uint64_t csr_badv;
++  uint64_t reserved[10];
++};
++
++}  // namespace unwindstack
+diff --git a/libunwindstack/tests/AndroidUnwinderTest.cpp b/libunwindstack/tests/AndroidUnwinderTest.cpp
+index f569d89..ccef79d 100644
+--- a/libunwindstack/tests/AndroidUnwinderTest.cpp
++++ b/libunwindstack/tests/AndroidUnwinderTest.cpp
+@@ -44,11 +44,13 @@
+ #include <unwindstack/RegsArm.h>
+ #include <unwindstack/RegsArm64.h>
+ #include <unwindstack/RegsGetLocal.h>
++#include <unwindstack/RegsLoongArch64.h>
+ #include <unwindstack/RegsRiscv64.h>
+ #include <unwindstack/RegsX86.h>
+ #include <unwindstack/RegsX86_64.h>
+ #include <unwindstack/UcontextArm.h>
+ #include <unwindstack/UcontextArm64.h>
++#include <unwindstack/UcontextLoongArch64.h>
+ #include <unwindstack/UcontextRiscv64.h>
+ #include <unwindstack/UcontextX86.h>
+ #include <unwindstack/UcontextX86_64.h>
+@@ -288,6 +290,12 @@ TEST_F(AndroidUnwinderTest, verify_all_unwind_functions) {
+       x86_64_ucontext->uc_mcontext.rsp = (*regs_x86_64)[X86_64_REG_RSP];
+       x86_64_ucontext->uc_mcontext.rip = (*regs_x86_64)[X86_64_REG_RIP];
+     } break;
++    case ARCH_LOONGARCH64: {
++      auto* uc = static_cast<loongarch64_ucontext_t*>(calloc(1, sizeof(loongarch64_ucontext_t)));
++      ucontext = uc;
++      memcpy(uc->uc_mcontext.sc_regs, regs->RawData(), sizeof(uc->uc_mcontext.sc_regs));
++      uc->uc_mcontext.sc_pc = regs->pc();
++    } break;
+     case ARCH_RISCV64: {
+       riscv64_ucontext_t* riscv64_ucontext =
+           reinterpret_cast<riscv64_ucontext_t*>(malloc(sizeof(riscv64_ucontext_t)));
+diff --git a/libunwindstack/tests/ElfTest.cpp b/libunwindstack/tests/ElfTest.cpp
+index 0b73d2b..881f805 100644
+--- a/libunwindstack/tests/ElfTest.cpp
++++ b/libunwindstack/tests/ElfTest.cpp
+@@ -236,6 +236,14 @@ TEST_F(ElfTest, elf_riscv64) {
+   ASSERT_TRUE(elf.interface() != nullptr);
+ }
+ 
++TEST_F(ElfTest, init_loongarch64) {
++  InitElf64(EM_LOONGARCH);
++  Elf elf(elf_memory_);
++  ASSERT_TRUE(elf.Init());
++  EXPECT_EQ(ARCH_LOONGARCH64, elf.arch());
++  EXPECT_EQ(static_cast<uint32_t>(EM_LOONGARCH), elf.machine_type());
++}
++
+ TEST_F(ElfTest, elf_x86_64) {
+   Elf elf(elf_memory_);
+ 
+diff --git a/libunwindstack/tests/RegsLoongArch64Test.cpp b/libunwindstack/tests/RegsLoongArch64Test.cpp
+new file mode 100644
+index 0000000..e90773e
+--- /dev/null
++++ b/libunwindstack/tests/RegsLoongArch64Test.cpp
+@@ -0,0 +1,192 @@
++/*
++ * Copyright (C) 2026 The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++#include <stddef.h>
++#include <stdint.h>
++#include <string.h>
++
++#include <memory>
++#include <string>
++#include <unordered_map>
++
++#include <gtest/gtest.h>
++#include <unwindstack/Elf.h>
++#include <unwindstack/MachineLoongArch64.h>
++#include <unwindstack/RegsLoongArch64.h>
++#include <unwindstack/UcontextLoongArch64.h>
++#include <unwindstack/UserLoongArch64.h>
++#include "DwarfDebugFrame.h"
++
++#include "utils/MemoryFake.h"
++
++#if defined(__loongarch__)
++#include <asm/ptrace.h>
++#include <sys/ucontext.h>
++#include <unwindstack/RegsGetLocal.h>
++#endif
++
++namespace unwindstack {
++
++TEST(RegsLoongArch64Test, remote_layout_and_clone) {
++  loongarch64_user_regs user{};
++  for (size_t i = 0; i < 32; ++i) user.regs[i] = 0x100000000ULL + i;
++  user.orig_a0 = 0xdead;
++  user.csr_era = 0x123456789ULL;
++  user.csr_badv = 0xbad;
++  std::unique_ptr<Regs> base(RegsLoongArch64::Read(&user));
++  auto* regs = static_cast<RegsLoongArch64*>(base.get());
++  ASSERT_EQ(ARCH_LOONGARCH64, regs->Arch());
++  EXPECT_FALSE(regs->Is32Bit());
++  EXPECT_EQ(32U, regs->total_regs());
++  EXPECT_EQ(0U, (*regs)[0]);
++  for (size_t i = 1; i < 32; ++i) EXPECT_EQ(user.regs[i], (*regs)[i]);
++  EXPECT_EQ(user.csr_era, regs->pc());
++  EXPECT_EQ(user.regs[3], regs->sp());
++  std::unique_ptr<Regs> copy(regs->Clone());
++  EXPECT_EQ(regs->pc(), copy->pc());
++  EXPECT_EQ(0, memcmp(copy->RawData(), regs->RawData(), 32 * sizeof(uint64_t)));
++  regs->set_pc(42);
++  EXPECT_EQ(user.csr_era, copy->pc());
++  EXPECT_TRUE(regs->SetPcFromReturnAddress(nullptr));
++  EXPECT_EQ(user.regs[1], regs->pc());
++  EXPECT_FALSE(regs->SetPcFromReturnAddress(nullptr));
++}
++
++TEST(RegsLoongArch64Test, ucontext_and_iteration) {
++  loongarch64_ucontext_t uc{};
++  uc.uc_mcontext.sc_pc = 0xfedcba9876543210ULL;
++  for (size_t i = 0; i < 32; ++i) uc.uc_mcontext.sc_regs[i] = i * 0x100000001ULL;
++  std::unique_ptr<Regs> regs(Regs::CreateFromUcontext(ARCH_LOONGARCH64, &uc));
++  ASSERT_NE(nullptr, regs);
++  EXPECT_EQ(uc.uc_mcontext.sc_pc, regs->pc());
++  EXPECT_EQ(uc.uc_mcontext.sc_regs[3], regs->sp());
++  std::unordered_map<std::string, uint64_t> seen;
++  regs->IterateRegisters([&](const char* name, uint64_t value) { seen.emplace(name, value); });
++  EXPECT_EQ(33U, seen.size());
++  EXPECT_EQ(uc.uc_mcontext.sc_regs[2], seen["tp"]);
++  EXPECT_EQ(uc.uc_mcontext.sc_regs[21], seen["r21"]);
++  EXPECT_EQ(uc.uc_mcontext.sc_regs[22], seen["fp"]);
++  EXPECT_EQ(uc.uc_mcontext.sc_regs[31], seen["s8"]);
++  EXPECT_EQ(uc.uc_mcontext.sc_pc, seen["pc"]);
++}
++
++TEST(RegsLoongArch64Test, pc_adjustment) {
++  for (uint64_t pc = 0; pc < 8; ++pc) {
++    EXPECT_EQ(pc < 4 ? 0U : 4U, GetPcAdjustment(pc, nullptr, ARCH_LOONGARCH64));
++  }
++}
++
++class LoongArch64SignalTest : public ::testing::Test {
++ protected:
++  std::shared_ptr<MemoryFake> code = std::make_shared<MemoryFake>();
++  std::shared_ptr<Memory> elf_memory = code;
++  Elf elf{elf_memory};
++  MemoryFake memory;
++  RegsLoongArch64 regs;
++  void SetUp() override {
++    regs.set_pc(0x8000);
++    regs.set_sp(0x1000);
++    code->SetData64(0x8000, 0x002b000003822c0bULL);
++    memory.SetData64(0x1130, 0xabcdef00);  // sigframe + 128 + 176
++    for (size_t i = 0; i < 32; ++i) memory.SetData64(0x1138 + i * 8, i * 0x100);
++  }
++};
++
++TEST_F(LoongArch64SignalTest, restore_kernel_frame) {
++  ASSERT_TRUE(regs.StepIfSignalHandler(0x8000, &elf, &memory));
++  EXPECT_EQ(0xabcdef00U, regs.pc());
++  for (size_t i = 0; i < 32; ++i) EXPECT_EQ(i * 0x100, regs[i]);
++}
++
++TEST_F(LoongArch64SignalTest, reject_other_instructions) {
++  code->SetData64(0x8000, 0x002b000003822c0cULL);
++  EXPECT_FALSE(regs.StepIfSignalHandler(0x8000, &elf, &memory));
++  EXPECT_EQ(0x8000U, regs.pc());
++  EXPECT_EQ(0x1000U, regs.sp());
++}
++
++TEST_F(LoongArch64SignalTest, unreadable_code) {
++  EXPECT_FALSE(regs.StepIfSignalHandler(0x9000, &elf, &memory));
++}
++
++TEST_F(LoongArch64SignalTest, short_frame_is_transactional) {
++  MemoryFake short_memory;
++  short_memory.SetData64(0x1130, 0xdeadbeef);
++  EXPECT_FALSE(regs.StepIfSignalHandler(0x8000, &elf, &short_memory));
++  EXPECT_EQ(0x8000U, regs.pc());
++  EXPECT_EQ(0x1000U, regs.sp());
++}
++
++TEST_F(LoongArch64SignalTest, frame_address_overflow) {
++  regs.set_sp(UINT64_MAX - 0x100);
++  EXPECT_FALSE(regs.StepIfSignalHandler(0x8000, &elf, &memory));
++  EXPECT_EQ(UINT64_MAX - 0x100, regs.sp());
++}
++
++TEST(RegsLoongArch64Test, dwarf_cfa_sp_and_ra) {
++  auto memory = std::make_shared<MemoryFake>();
++  std::shared_ptr<Memory> elf_memory = memory;
++  DwarfDebugFrame<uint64_t> dwarf(elf_memory);
++  RegsLoongArch64 regs;
++  regs.set_sp(0x1000);
++  regs.set_pc(0x9000);
++  regs[22] = 0x8000;
++  memory->SetData64(0x1018, 0x12345678);
++  DwarfCie cie{};
++  cie.return_address_register = 1;
++  DwarfLocations locations;
++  locations[CFA_REG] = {DWARF_LOCATION_REGISTER, {3, 32}};
++  locations[1] = {DWARF_LOCATION_OFFSET, {static_cast<uint64_t>(-8), 0}};
++  // An FP save must be ignored, not overwrite PC or force an unrelated read.
++  locations[32] = {DWARF_LOCATION_OFFSET, {0xffff0000, 0}};
++  bool finished = true;
++  ASSERT_TRUE(dwarf.Eval(&cie, memory.get(), locations, &regs, &finished));
++  EXPECT_FALSE(finished);
++  EXPECT_EQ(0x1020U, regs.sp());
++  EXPECT_EQ(0x12345678U, regs.pc());
++  EXPECT_EQ(0x8000U, regs[22]);
++  locations[1] = {DWARF_LOCATION_UNDEFINED, {0, 0}};
++  ASSERT_TRUE(dwarf.Eval(&cie, memory.get(), locations, &regs, &finished));
++  EXPECT_TRUE(finished);
++  EXPECT_EQ(0U, regs.pc());
++}
++
++#if defined(__loongarch__)
++TEST(RegsLoongArch64Test, native_abi_layout) {
++  EXPECT_EQ(sizeof(user_pt_regs), sizeof(loongarch64_user_regs));
++  EXPECT_EQ(offsetof(user_pt_regs, csr_era), offsetof(loongarch64_user_regs, csr_era));
++  EXPECT_EQ(offsetof(ucontext_t, uc_mcontext), offsetof(loongarch64_ucontext_t, uc_mcontext));
++  EXPECT_EQ(offsetof(mcontext_t, sc_regs), offsetof(loongarch64_mcontext_t, sc_regs));
++  EXPECT_EQ(sizeof(mcontext_t), sizeof(loongarch64_mcontext_t));
++}
++
++TEST(RegsLoongArch64Test, local_registers) {
++  EXPECT_EQ(ARCH_LOONGARCH64, Regs::CurrentArch());
++  std::unique_ptr<Regs> regs(Regs::CreateFromLocal());
++  ASSERT_NE(nullptr, regs);
++  RegsGetLocal(regs.get());
++  auto* raw = static_cast<uint64_t*>(regs->RawData());
++  EXPECT_EQ(0U, raw[0]);
++  uint64_t tp;
++  asm volatile("move %0, $tp" : "=r"(tp));
++  EXPECT_EQ(tp, raw[2]);
++  EXPECT_NE(0U, regs->pc());
++  EXPECT_NE(0U, regs->sp());
++  EXPECT_EQ(0U, regs->sp() & 15);
++}
++#endif
++
++}  // namespace unwindstack
+diff --git a/libunwindstack/tests/RegsRemoteTest.cpp b/libunwindstack/tests/RegsRemoteTest.cpp
+index b626ffe..b74fe5c 100644
+--- a/libunwindstack/tests/RegsRemoteTest.cpp
++++ b/libunwindstack/tests/RegsRemoteTest.cpp
+@@ -46,6 +46,9 @@ TEST_F(RegsRemoteTest, remote_get) {
+   ASSERT_EQ(ARCH_X86, regs->Arch());
+ #elif defined(__x86_64__)
+   ASSERT_EQ(ARCH_X86_64, regs->Arch());
++#elif defined(__loongarch__)
++  ASSERT_NE(nullptr, regs);
++  ASSERT_EQ(ARCH_LOONGARCH64, regs->Arch());
+ #elif defined(__riscv)
+   ASSERT_EQ(ARCH_RISCV64, regs->Arch());
+ #else
+@@ -70,6 +73,8 @@ TEST_F(RegsRemoteTest, remote_get_arch) {
+   ASSERT_EQ(ARCH_X86, Regs::RemoteGetArch(pid_));
+ #elif defined(__x86_64__)
+   ASSERT_EQ(ARCH_X86_64, Regs::RemoteGetArch(pid_));
++#elif defined(__loongarch__)
++  ASSERT_EQ(ARCH_LOONGARCH64, Regs::RemoteGetArch(pid_));
+ #elif defined(__riscv)
+   ASSERT_EQ(ARCH_RISCV64, Regs::RemoteGetArch(pid_));
+ #else
+diff --git a/libunwindstack/tools/unwind.cpp b/libunwindstack/tools/unwind.cpp
+index c4c9523..6f25679 100644
+--- a/libunwindstack/tools/unwind.cpp
++++ b/libunwindstack/tools/unwind.cpp
+@@ -81,6 +81,9 @@ void DoUnwind(pid_t pid, bool print_abi = false) {
+       case unwindstack::ARCH_X86_64:
+         printf("x86_64");
+         break;
++      case unwindstack::ARCH_LOONGARCH64:
++        printf("loongarch64");
++        break;
+       case unwindstack::ARCH_RISCV64:
+         printf("riscv64");
+         break;
+diff --git a/libunwindstack/tools/unwind_symbols.cpp b/libunwindstack/tools/unwind_symbols.cpp
+index c26de03..a5f7a82 100644
+--- a/libunwindstack/tools/unwind_symbols.cpp
++++ b/libunwindstack/tools/unwind_symbols.cpp
+@@ -78,6 +78,9 @@ int main(int argc, char** argv) {
+     case EM_AARCH64:
+       printf("ABI: arm64\n");
+       break;
++    case EM_LOONGARCH:
++      printf("ABI: loongarch64\n");
++      break;
+     case EM_RISCV:
+       printf("ABI: riscv64\n");
+       break;
+diff --git a/libunwindstack/utils/OfflineUnwindUtils.cpp b/libunwindstack/utils/OfflineUnwindUtils.cpp
+index fe06914..620051d 100644
+--- a/libunwindstack/utils/OfflineUnwindUtils.cpp
++++ b/libunwindstack/utils/OfflineUnwindUtils.cpp
+@@ -46,6 +46,7 @@
+ #include <unwindstack/Regs.h>
+ #include <unwindstack/RegsArm.h>
+ #include <unwindstack/RegsArm64.h>
++#include <unwindstack/RegsLoongArch64.h>
+ #include <unwindstack/RegsRiscv64.h>
+ #include <unwindstack/RegsX86.h>
+ #include <unwindstack/RegsX86_64.h>
+@@ -391,6 +392,10 @@ bool ReadRegs(RegsImpl<AddressType>* regs,
+       return false;
+     }
+     std::string name(reg_name);
++    if (name == "pc") {
++      regs->set_pc(value);
++      continue;
++    }
+     auto entry = name_to_reg.find(name);
+     if (entry == name_to_reg.end()) {
+       err_stream << "Unknown register named " << name;
+@@ -424,6 +429,17 @@ bool OfflineUnwindUtils::CreateRegs(ArchEnum arch, std::string* error_msg,
+       if (!ReadRegs<uint64_t>(regs_impl, arm64_regs_, error_msg, offline_files_path)) return false;
+       break;
+     }
++    case ARCH_LOONGARCH64: {
++      auto* regs_impl = new RegsLoongArch64;
++      regs.reset(regs_impl);
++      std::unordered_map<std::string, uint32_t> names;
++      uint32_t index = 0;
++      regs_impl->IterateRegisters([&](const char* name, uint64_t) {
++        if (std::string(name) != "pc") names.emplace(name, index++);
++      });
++      if (!ReadRegs<uint64_t>(regs_impl, names, error_msg, offline_files_path)) return false;
++      break;
++    }
+     case ARCH_RISCV64: {
+       RegsRiscv64* regs_impl = new RegsRiscv64;
+       regs.reset(regs_impl);
+-- 
+2.43.0
+

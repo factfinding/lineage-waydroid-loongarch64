@@ -51,8 +51,14 @@
   <project path="frameworks/libs/binary_translation" name="factfinding/platform_frameworks_libs_binary_translation" remote="loongarch" clone-depth="1" revision="refs/heads/loongarch64/lineage-23.2" />
   <remove-project name="LineageOS/android_frameworks_native" />
   <project path="frameworks/native" name="factfinding/android_frameworks_native" remote="loongarch" clone-depth="1" revision="refs/heads/loongarch64/lineage-23.2" />
+  <remove-project name="WayDroid-ATV/android_frameworks_waydroid" />
+  <project path="frameworks/waydroid" name="factfinding/android_frameworks_waydroid" remote="loongarch" clone-depth="1" revision="refs/heads/loongarch64/lineage-23.2" />
   <remove-project name="LineageOS/android_hardware_interfaces" />
   <project path="hardware/interfaces" name="factfinding/android_hardware_interfaces" remote="loongarch" clone-depth="1" revision="refs/heads/loongarch64/lineage-23.2" />
+  <remove-project name="waydroid/android_hardware_waydroid" />
+  <project path="hardware/waydroid" name="factfinding/android_hardware_waydroid" remote="loongarch" clone-depth="1" revision="refs/heads/loongarch64/lineage-23.2" />
+  <remove-project name="LineageOS/android_lineage-sdk" />
+  <project path="lineage-sdk" name="factfinding/android_lineage-sdk" remote="loongarch" clone-depth="1" revision="refs/heads/loongarch64/lineage-23.2" />
   <remove-project name="LineageOS/scripts" />
   <project path="lineage/scripts" name="factfinding/scripts" remote="loongarch" clone-depth="1" revision="refs/heads/loongarch64/lineage-23.2" />
   <remove-project name="LineageOS/android_packages_modules_Bluetooth" />
@@ -65,4 +71,6 @@
   <project path="system/core" name="factfinding/android_system_core" remote="loongarch" clone-depth="1" revision="refs/heads/loongarch64/lineage-23.2" />
   <remove-project name="LineageOS/android_system_extras" />
   <project path="system/extras" name="factfinding/android_system_extras" remote="loongarch" clone-depth="1" revision="refs/heads/loongarch64/lineage-23.2" />
+  <remove-project name="LineageOS/android_system_sepolicy" />
+  <project path="system/sepolicy" name="factfinding/android_system_sepolicy" remote="loongarch" clone-depth="1" revision="refs/heads/loongarch64/lineage-23.2" />
 </manifest>

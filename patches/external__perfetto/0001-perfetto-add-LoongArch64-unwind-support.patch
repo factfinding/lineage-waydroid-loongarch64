@@ -1,0 +1,171 @@
+From f6ea2535682411812879324734846350bedd447a Mon Sep 17 00:00:00 2001
+From: noctis <970308389@qq.com>
+Date: Mon, 9 Nov 2026 22:55:05 +0800
+Subject: [PATCH] perfetto: add LoongArch64 unwind support
+
+Preserve the existing development changes in their owning project for the
+2026-11-09 workstation handoff. No runtime deployment or remote push.
+
+Validation: diff --check reviewed; this source checkpoint is not a new
+whole-product build or device qualification. See the dated integration
+handoff for historical backend results and outstanding limitations.
+
+Change-Id: I5ea70990ee636f2b77bd51c4fb4907b1f482c7cc
+---
+ src/profiling/memory/client.cc                | 10 +++++++-
+ src/profiling/memory/unwinding.cc             | 10 ++++++++
+ src/profiling/memory/unwinding_unittest.cc    | 25 +++++++++++++++++++
+ src/profiling/perf/frame_pointer_unwinder.cc  |  2 ++
+ .../perf/frame_pointer_unwinder_unittest.cc   |  1 +
+ 5 files changed, 47 insertions(+), 1 deletion(-)
+
+diff --git a/src/profiling/memory/client.cc b/src/profiling/memory/client.cc
+index 62f78e8d51..a2c44039a3 100644
+--- a/src/profiling/memory/client.cc
++++ b/src/profiling/memory/client.cc
+@@ -370,6 +370,8 @@ ssize_t Client::GetStackRegister(unwindstack::ArchEnum arch) {
+       reg_sp = unwindstack::RISCV64_REG_SP;
+       reg_size = sizeof(uint64_t);
+       break;
++    case unwindstack::ARCH_LOONGARCH64:
++      return 3 * sizeof(uint64_t);
+     case unwindstack::ARCH_UNKNOWN:
+       return -1;
+   }
+@@ -410,7 +412,13 @@ bool Client::RecordMalloc(uint32_t heap_id,
+   // on specific architectures such as riscv can make stack unwinding failed.
+   // Thus, using __builtin_stack_address() or reading the stack pointer in
+   // register data directly instead of using __builtin_frame_address() on riscv.
+-#if PERFETTO_BUILDFLAG(PERFETTO_ARCH_CPU_RISCV)
++#if defined(__loongarch__)
++  const uint64_t pc = unwindstack::AsmGetRegs(metadata.register_data);
++  memcpy(metadata.register_data + 32 * sizeof(uint64_t), &pc, sizeof(pc));
++  uint64_t sp;
++  memcpy(&sp, metadata.register_data + 3 * sizeof(uint64_t), sizeof(sp));
++  const char* stackptr = reinterpret_cast<const char*>(sp);
++#elif PERFETTO_BUILDFLAG(PERFETTO_ARCH_CPU_RISCV)
+ #if PERFETTO_HAS_BUILTIN_STACK_ADDRESS()
+   const char* stackptr = reinterpret_cast<char*>(__builtin_stack_address());
+   unwindstack::AsmGetRegs(metadata.register_data);
+diff --git a/src/profiling/memory/unwinding.cc b/src/profiling/memory/unwinding.cc
+index d6221fd426..0508703836 100644
+--- a/src/profiling/memory/unwinding.cc
++++ b/src/profiling/memory/unwinding.cc
+@@ -32,6 +32,7 @@
+ #include <unwindstack/Regs.h>
+ #include <unwindstack/RegsArm.h>
+ #include <unwindstack/RegsArm64.h>
++#include <unwindstack/RegsLoongArch64.h>
+ #include <unwindstack/RegsRiscv64.h>
+ #include <unwindstack/RegsX86.h>
+ #include <unwindstack/RegsX86_64.h>
+@@ -86,6 +87,12 @@ size_t GetRegsSize(unwindstack::Regs* regs) {
+ 
+ void ReadFromRawData(unwindstack::Regs* regs, void* raw_data) {
+   memcpy(regs->RawData(), raw_data, GetRegsSize(regs));
++  if (regs->Arch() == unwindstack::ARCH_LOONGARCH64) {
++    uint64_t pc;
++    memcpy(&pc, static_cast<char*>(raw_data) + 32 * sizeof(uint64_t),
++           sizeof(pc));
++    regs->set_pc(pc);
++  }
+ }
+ 
+ }  // namespace
+@@ -110,6 +117,9 @@ std::unique_ptr<unwindstack::Regs> CreateRegsFromRawData(
+     case unwindstack::ARCH_RISCV64:
+       ret.reset(new unwindstack::RegsRiscv64());
+       break;
++    case unwindstack::ARCH_LOONGARCH64:
++      ret.reset(new unwindstack::RegsLoongArch64());
++      break;
+     case unwindstack::ARCH_UNKNOWN:
+       break;
+   }
+diff --git a/src/profiling/memory/unwinding_unittest.cc b/src/profiling/memory/unwinding_unittest.cc
+index 37eedee702..0761084b11 100644
+--- a/src/profiling/memory/unwinding_unittest.cc
++++ b/src/profiling/memory/unwinding_unittest.cc
+@@ -33,6 +33,20 @@ namespace perfetto {
+ namespace profiling {
+ namespace {
+ 
++TEST(UnwindingTest, LoongArch64WireRegisters) {
++  uint64_t raw[33] = {};
++  raw[2] = 0x12340000;
++  raw[3] = 0x7fff0000;
++  raw[21] = 0x21212121;
++  raw[31] = 0x31313131;
++  raw[32] = 0x87654321;
++  auto regs = CreateRegsFromRawData(unwindstack::ARCH_LOONGARCH64, raw);
++  ASSERT_NE(nullptr, regs);
++  EXPECT_EQ(raw[32], regs->pc());
++  EXPECT_EQ(raw[3], regs->sp());
++  EXPECT_EQ(0, memcmp(raw, regs->RawData(), 32 * sizeof(uint64_t)));
++}
++
+ TEST(UnwindingTest, StackOverlayMemoryOverlay) {
+   base::ScopedFile proc_mem(base::OpenFile("/proc/self/mem", O_RDONLY));
+   ASSERT_TRUE(proc_mem);
+@@ -80,7 +94,12 @@ void __attribute__((noinline)) AssertFunctionOffset() {
+   // Need to zero-initialize to make MSAN happy. MSAN does not see the writes
+   // from AsmGetRegs (as it is in assembly) and complains otherwise.
+   char reg_data[kMaxRegisterDataSize] = {};
++#if defined(__loongarch__)
++  const uint64_t saved_pc = unwindstack::AsmGetRegs(reg_data);
++  memcpy(reg_data + 32 * sizeof(uint64_t), &saved_pc, sizeof(saved_pc));
++#else
+   unwindstack::AsmGetRegs(reg_data);
++#endif
+   auto regs = CreateRegsFromRawData(unwindstack::Regs::CurrentArch(), reg_data);
+   ASSERT_GT(regs->pc(), reinterpret_cast<uint64_t>(&AssertFunctionOffset));
+   ASSERT_LT(regs->pc() - reinterpret_cast<uint64_t>(&AssertFunctionOffset),
+@@ -117,7 +136,13 @@ RecordMemory __attribute__((noinline)) GetRecord(WireMessage* msg) {
+   // Need to zero-initialize to make MSAN happy. MSAN does not see the writes
+   // from AsmGetRegs (as it is in assembly) and complains otherwise.
+   memset(metadata->register_data, 0, sizeof(metadata->register_data));
++#if defined(__loongarch__)
++  const uint64_t saved_pc = unwindstack::AsmGetRegs(metadata->register_data);
++  memcpy(metadata->register_data + 32 * sizeof(uint64_t), &saved_pc,
++         sizeof(saved_pc));
++#else
+   unwindstack::AsmGetRegs(metadata->register_data);
++#endif
+ 
+   if (stackend < stackptr) {
+     PERFETTO_FATAL("Stacktop >= stackend.");
+diff --git a/src/profiling/perf/frame_pointer_unwinder.cc b/src/profiling/perf/frame_pointer_unwinder.cc
+index a59435a60c..b6ac6650a8 100644
+--- a/src/profiling/perf/frame_pointer_unwinder.cc
++++ b/src/profiling/perf/frame_pointer_unwinder.cc
+@@ -57,6 +57,7 @@ void FramePointerUnwinder::TryUnwind() {
+       fp = reinterpret_cast<uint64_t*>(
+           regs_->RawData())[unwindstack::Riscv64Reg::RISCV64_REG_S0];
+       break;
++    case unwindstack::ARCH_LOONGARCH64:
+     case unwindstack::ARCH_UNKNOWN:
+     case unwindstack::ARCH_ARM:
+     case unwindstack::ARCH_X86:
+@@ -133,6 +134,7 @@ bool FramePointerUnwinder::IsFrameValid(uint64_t fp, uint64_t sp) {
+     case unwindstack::ARCH_RISCV64:
+       align_mask = 0x7;
+       break;
++    case unwindstack::ARCH_LOONGARCH64:
+     case unwindstack::ARCH_UNKNOWN:
+     case unwindstack::ARCH_ARM:
+     case unwindstack::ARCH_X86:
+diff --git a/src/profiling/perf/frame_pointer_unwinder_unittest.cc b/src/profiling/perf/frame_pointer_unwinder_unittest.cc
+index c494fd7e23..06759ddebb 100644
+--- a/src/profiling/perf/frame_pointer_unwinder_unittest.cc
++++ b/src/profiling/perf/frame_pointer_unwinder_unittest.cc
+@@ -57,6 +57,7 @@ class RegsFake : public unwindstack::Regs {
+       case unwindstack::ARCH_RISCV64:
+         fake_data_[unwindstack::Riscv64Reg::RISCV64_REG_S0] = fp;
+         break;
++      case unwindstack::ARCH_LOONGARCH64:
+       case unwindstack::ARCH_UNKNOWN:
+       case unwindstack::ARCH_ARM:
+       case unwindstack::ARCH_X86:
+-- 
+2.43.0
+

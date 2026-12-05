@@ -1,7 +1,7 @@
-From bbbc8bbe5fbc175466ba8f7cc690605f827c030c Mon Sep 17 00:00:00 2001
+From 0741f899ebceea47dd118c4766c99d316c4311e7 Mon Sep 17 00:00:00 2001
 From: noctis <970308389@qq.com>
 Date: Mon, 3 Aug 2026 15:38:13 +0800
-Subject: [PATCH] libunwindstack: capture LoongArch64 registers
+Subject: [PATCH 1/2] libunwindstack: capture LoongArch64 registers
 
 Change-Id: I0e0ae7eb87abda4c9d6803a2f4a9b7a9b5e69475
 ---

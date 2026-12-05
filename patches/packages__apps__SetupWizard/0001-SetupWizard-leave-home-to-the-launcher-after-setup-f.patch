@@ -1,0 +1,87 @@
+From f77f7aca378dfdc23838f5daf42a8cee155736e5 Mon Sep 17 00:00:00 2001
+From: noctis <970308389@qq.com>
+Date: Sat, 5 Dec 2026 14:03:48 +0800
+Subject: [PATCH] SetupWizard: leave home to the launcher after setup finished
+ elsewhere
+
+With Google's setup wizard present this wizard only adds partner pages,
+but its home activity stays enabled until its process starts. When
+Google's wizard skips itself (ro.setupwizard.mode=DISABLED, as the
+Waydroid desktop installer sets for new installs) it provisions the
+device and exits, and this home activity is started next. Its
+application then disabled the status bar, which only
+finishSetupWizard() enables again, and depending on timing it also
+showed its own welcome page: in a Waydroid test VM the first boot ended
+with only a back button, no clock and no notification shade, or with
+"Welcome to LineageOS" in front of the first application.
+
+When the device is provisioned and the user's setup is complete, do not
+touch the status bar, and let the home activity disable itself and
+finish.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Change-Id: I586c865291c7288d2bae1610a5896cd63c8eef58
+---
+ src/org/lineageos/setupwizard/SetupWizardActivity.java   | 7 +++++++
+ src/org/lineageos/setupwizard/SetupWizardApp.java        | 8 +++++++-
+ src/org/lineageos/setupwizard/util/SetupWizardUtils.java | 7 +++++++
+ 3 files changed, 21 insertions(+), 1 deletion(-)
+
+diff --git a/src/org/lineageos/setupwizard/SetupWizardActivity.java b/src/org/lineageos/setupwizard/SetupWizardActivity.java
+index bc902c7..49dcc72 100644
+--- a/src/org/lineageos/setupwizard/SetupWizardActivity.java
++++ b/src/org/lineageos/setupwizard/SetupWizardActivity.java
+@@ -36,6 +36,13 @@ public class SetupWizardActivity extends AppCompatActivity {
+             finish();
+             return;
+         }
++        if (SetupWizardUtils.isSetupComplete(this)) {
++            // Setup finished without this wizard (Google's skipped itself with
++            // ro.setupwizard.mode=DISABLED): leave home to the launcher.
++            SetupWizardUtils.disableHome(this);
++            finish();
++            return;
++        }
+         SetupWizardUtils.enableComponent(this, WizardManager.class);
+         Intent intent = new Intent(ACTION_LOAD);
+         Bundle wizardBundle = new Bundle();
+diff --git a/src/org/lineageos/setupwizard/SetupWizardApp.java b/src/org/lineageos/setupwizard/SetupWizardApp.java
+index 88e7e46..85b9216 100644
+--- a/src/org/lineageos/setupwizard/SetupWizardApp.java
++++ b/src/org/lineageos/setupwizard/SetupWizardApp.java
+@@ -64,7 +64,13 @@ public class SetupWizardApp extends Application {
+         if (LOGV) {
+             Log.v(TAG, "onCreate()");
+         }
+-        sStatusBarManager = SetupWizardUtils.disableStatusBar(this);
++        // The process can start after setup finished without this wizard, for
++        // example as the home activity once a skipped Google setup wizard
++        // (ro.setupwizard.mode=DISABLED) has provisioned the device. Nothing
++        // would enable the status bar again then.
++        if (!SetupWizardUtils.isSetupComplete(this)) {
++            sStatusBarManager = SetupWizardUtils.disableStatusBar(this);
++        }
+         mHandler.postDelayed(mRadioTimeoutRunnable, SetupWizardApp.RADIO_READY_TIMEOUT);
+         if (SetupWizardUtils.hasGMS(this)) {
+             SetupWizardUtils.disableHome(this);
+diff --git a/src/org/lineageos/setupwizard/util/SetupWizardUtils.java b/src/org/lineageos/setupwizard/util/SetupWizardUtils.java
+index 3dd35a5..07e5375 100644
+--- a/src/org/lineageos/setupwizard/util/SetupWizardUtils.java
++++ b/src/org/lineageos/setupwizard/util/SetupWizardUtils.java
+@@ -111,6 +111,13 @@ public class SetupWizardUtils {
+         return context.getSystemService(UserManager.class).isManagedProfile();
+     }
+ 
++    public static boolean isSetupComplete(Context context) {
++        ContentResolver contentResolver = context.getContentResolver();
++        return Settings.Global.getInt(contentResolver, Settings.Global.DEVICE_PROVISIONED, 0) != 0
++                && Settings.Secure.getInt(contentResolver,
++                        Settings.Secure.USER_SETUP_COMPLETE, 0) != 0;
++    }
++
+     public static StatusBarManager disableStatusBar(Context context) {
+         StatusBarManager statusBarManager = context.getSystemService(StatusBarManager.class);
+         if (statusBarManager != null) {
+-- 
+2.43.0
+
