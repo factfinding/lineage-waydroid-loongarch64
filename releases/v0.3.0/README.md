@@ -10,8 +10,8 @@ Waydroid image pair for LoongArch64 (build incremental `1796450647`).
 - `projects.tsv` records each Android source commit, base and tree. Patch-mode
   projects are published as author-preserving patch queues; applying them can
   produce different commit IDs but must reproduce the recorded source tree.
-- `components.tsv` pins the WebView, the host packages, the Helper and
-  waydroid-desktop 0.9.2, the control center that installs this image pair.
+- `components.tsv` pins the WebView, the host packages and waydroid-desktop
+  0.9.2, the control center that installs this image pair.
 - Installed LLVM/Rust binaries remain generated inputs. The Rust artifact row
   records its source checkout before toolchain installation, not the generated
   toolchain contents. Bootstrap sources and recipes are retained under
