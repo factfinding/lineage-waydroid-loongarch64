@@ -18,7 +18,7 @@ Waydroid image pair for LoongArch64 (build incremental `1796450647`).
   toolchains/.
 - The images were built with `scripts/build-images.sh` in a new, empty build
   directory (`OUT_DIR=out-release`) on December 3, then rebuilt incrementally
-  in the same directory for six fixes found by the installer tests. The
+  in the same directory for seven fixes found by the installer tests. The
   pinned manifest differs from the clean build only in these projects:
   - `hardware/waydroid` and `device/waydroid/waydroid`: a health HAL reports a
     host without a battery as a full battery on AC power (the setup wizard had
@@ -49,6 +49,11 @@ Waydroid image pair for LoongArch64 (build incremental `1796450647`).
     first boot, whether it is walked or skipped. waydroid-desktop 0.9.2
     sets the property to the host's zone on new installs and can turn this
     off.
+  - `lineage-sdk`: `waydroid app remove`, which waydroid-desktop uses to
+    uninstall applications, failed for every package, because Android 16
+    rejects a PendingIntent that does not state its mutability. Android
+    cannot uninstall a preinstalled application that has no update; that
+    is now reported at once instead of only in Android's log.
   The toolchain and the standalone WebView were not rebuilt; the WebView
   source is unchanged since v0.2.3.
 - The image sets the 55 production `berberis.*` properties, so the translator
@@ -62,7 +67,8 @@ Waydroid image pair for LoongArch64 (build incremental `1796450647`).
   an empty overlay, the 55 properties and an empty crash buffer, the AOT
   manager reconciled 1539 sources, and an ARM64 application started cold
   through Berberis. See [the record](../../tests/v030-images-20261203/README.md).
-- waydroid-desktop 0.9.2 installed the final pair on a clean Debian virtual
+- waydroid-desktop 0.9.2 installed the pair before the uninstall fix (the
+  final system image adds only the lineage-sdk change) on a clean Debian virtual
   machine (Plasma Wayland). The setup wizard was skipped and Android booted
   in 339 s to the launcher in the session's language. After 300 s paused,
   an application opened in its window, system_server kept running and no
