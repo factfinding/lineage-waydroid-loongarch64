@@ -1,0 +1,79 @@
+3a4,58
+> berberis.aot_function_units=1
+> berberis.aot_profile_units=1
+> berberis.background_gear_up=1
+> berberis.bitwise_fp_skip_fcsr=1
+> berberis.call_return_frequency=1
+> berberis.callee_saved_gprs=1
+> berberis.chained_fp_mode=1
+> berberis.code_cache=1
+> berberis.code_cache_disk_mb=0
+> berberis.code_cache_install_ahead=1
+> berberis.code_cache_memory_mb=64
+> berberis.code_cache_prewarm=1
+> berberis.compact_branches=1
+> berberis.data_recovery=1
+> berberis.dead_parameters=1
+> berberis.deferred_fpsr_flags=1
+> berberis.eager_fp_environment=1
+> berberis.fallback_monitor=0
+> berberis.fp_memory_direct=1
+> berberis.fp_result_insert=1
+> berberis.fp_special_fallback=1
+> berberis.fpcr_flag=1
+> berberis.george_coalescing=1
+> berberis.home_residency=1
+> berberis.home_values=1
+> berberis.host_libm=1
+> berberis.host_mask_cache=1
+> berberis.integer_ir=1
+> berberis.known_zero_upper=1
+> berberis.lazy_flags=1
+> berberis.lazy_fp_upper=1
+> berberis.lazy_fpsr=1
+> berberis.lbt_across_fp=1
+> berberis.leaf_host_calls=1
+> berberis.loop_frequency_allocation=1
+> berberis.mode=lite-translate-or-interpret
+> berberis.narrow_results=1
+> berberis.native_fp=1
+> berberis.native_fp_fixed=1
+> berberis.native_fp_round=1
+> berberis.native_fp_step=1
+> berberis.native_fp_vconvert=1
+> berberis.native_fz=1
+> berberis.native_ties_away=1
+> berberis.native_ucvtf64=1
+> berberis.pc_relative_addresses=1
+> berberis.region_bundles=1
+> berberis.region_optimization=1
+> berberis.region_tails=1
+> berberis.short_dispatch=1
+> berberis.sink_pure_nodes=1
+> berberis.spill_slot_coalescing=1
+> berberis.trivial_parameters=1
+> berberis.unified_native=1
+> berberis.unread_destination=1
+37a93,94
+> persist.berberis.aot_fs_verity=auto
+> persist.berberis.aot_system=1
+59,60c116,117
+< ro.build.date.utc=1790420521
+< ro.build.date=Sat Sep 26 19:02:01 CST 2026
+---
+> ro.build.date.utc=1796298495
+> ro.build.date=Thu Dec  3 19:48:15 CST 2026
+73c130
+< ro.build.version.incremental=1790420521
+---
+> ro.build.version.incremental=1796298495
+123,124c180,181
+< ro.system.build.date.utc=1790420521
+< ro.system.build.date=Sat Sep 26 19:02:01 CST 2026
+---
+> ro.system.build.date.utc=1796298495
+> ro.system.build.date=Thu Dec  3 19:48:15 CST 2026
+129c186
+< ro.system.build.version.incremental=1790420521
+---
+> ro.system.build.version.incremental=1796298495

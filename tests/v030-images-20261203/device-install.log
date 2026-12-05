@@ -1,0 +1,6 @@
+candidate pair verified
+DEPLOY_BACKUP=/var/lib/waydroid/deploy-backups/20261203-222657-v0.3.0-images
+85543c946cbbbb62d612eba383823eb8b697b4eaa93adb144acc49464a418c31  system.img
+215c30a1fef00ad2fa79f4daa17fa9781e7252f28a05491c524902925a534104  vendor.img
+images_path = /etc/waydroid-extra/images
+active

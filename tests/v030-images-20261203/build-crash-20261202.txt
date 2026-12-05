@@ -1,0 +1,14 @@
+2026-12-02 22:22:36: the WSL VM stopped during the clean v0.3.0 build in
+out-release (run 1, started 20:37:43, 61,422 of 140,754 steps; log
+../clean-build-run1.log). The journal ends at 22:22:00 without errors; the user
+rebooted Windows at 23:19 (planned, StartMenu, no bugcheck).
+
+Damage: .ninja_log had 2,635 NUL bytes at its end (last intact entry mtime
+22:22:34.7); 149 zero-size jar/srcjar/so outputs, all from minute 22:22, none
+earlier. .ninja_deps had no NUL runs (ends in a truncated record).
+
+Recovery (crash-cleanup.sh): copies ninja_log.crashed / ninja_deps.crashed
+here, truncated .ninja_log to its last complete line, removed the 10,094 build
+outputs written since 22:20 (removed-files.txt), so Ninja rebuilds them.
+Afterwards no zero-size jar/srcjar/apk/so/o/a/zip/dex remained.
+Run 2 resumed at 23:28:56 with clean-build-resume.sh (81,935 steps left).

@@ -1,0 +1,30 @@
+Clean v0.3.0 build (out-release, finished 2026-12-03 22:07, incremental
+1796298495) against the 18 components in the device overlay (2026-12-03).
+
+Same bytes (10): SystemUI.apk (the device copy was right; the old incremental
+out/ copy was the stale one), framework.jar, services.jar,
+org.lineageos.platform.jar, compatibility_matrix.xml, manifest_waydroid.xml,
+berberis_aot, berberis_aot_worker, berberis_aot.rc, the privapp permissions.
+
+Differ only by the GNU build-id note (4): libberberis_arm64.so (deployed
+83cbb22d), vendor.waydroid.window@1.3.so, @1.4.so,
+vendor.waydroid.task@1.0-service. The build id hashes debug info, which holds
+out-release/ paths.
+
+Differ only by build-id, .gnu_debugdata and .comment (2): hwcomposer.waydroid.so
+(.llvm.N suffixes of ThinLTO-promoted locals in the minidebuginfo),
+vulkan.radeon.so (the device copy, installed 2026-10-26, has a .comment).
+
+surfaceflinger: 25,708 function symbols identical in name and size after
+dropping the path-derived .llvm.N / .__uniq.N suffixes, except
+perfetto::protos::LayerProto::Clear (one branch fewer: same instructions,
+different block order; surfaceflinger is AFDO-built and the profile matches
+names that carry these hashes). .rodata +16 bytes = two embedded generated-AIDL
+paths, out-release/ being 8 characters longer than out/.
+
+BerberisAotManager.apk: classes.dex differs on purpose. The clean APK equals
+the incremental build (d6f78d35); the device copy (3fb46085) was installed
+2026-11-22 21:49, before 3159d085 moved ReconcileJob to protocol 3, which the
+system image was meant to carry ("from the next system image on").
+
+Scripts: elfcmp.sh, symcmp.sh; data under device/, clean/, syms/, norm/.

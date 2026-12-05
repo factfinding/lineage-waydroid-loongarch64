@@ -1,0 +1,36 @@
+com.primatelabs.parkdale/com.primatelabs.geekbench.HomeActivity
+Starting: Intent { cmp=com.primatelabs.parkdale/com.primatelabs.geekbench.HomeActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.primatelabs.parkdale/com.primatelabs.geekbench.HomeActivity
+TotalTime: 4250
+WaitTime: 4265
+Complete
+pid=11750
+maps libberberis: 4, guest arm64 libs: 0
+12-03 22:32:06.353  2129  7867 W ActivityTaskManager: callingPackage for (uid=0, pid=11747) has no WPC
+12-03 22:32:06.378  2129  7867 V WindowManager: DesktopModeLaunchParamsModifier: phase= 0 task=null activity=ActivityRecord{3942247 u0 com.primatelabs.parkdale/com.primatelabs.geekbench.HomeActivity display-area-from-cur
+12-03 22:32:06.379  2129  7867 V WindowManager: TaskLaunchParamsModifier:phase=0 task=null activity=ActivityRecord{3942247 u0 com.primatelabs.parkdale/com.primatelabs.geekbench.HomeActivity t-1} display-area-from-current
+12-03 22:32:06.381  2129  7867 V WindowManager: DesktopModeLaunchParamsModifier: phase= 3 task=null activity=ActivityRecord{3942247 u0 com.primatelabs.parkdale/com.primatelabs.geekbench.HomeActivity t-1} display-area-fro
+12-03 22:32:06.382  2129  7867 V WindowManager: TaskLaunchParamsModifier:phase=3 task=null activity=ActivityRecord{3942247 u0 com.primatelabs.parkdale/com.primatelabs.geekbench.HomeActivity t-1} display-area-from-current
+12-03 22:32:06.391  2129  7867 V WindowManager: DesktopModeLaunchParamsModifier: phase= 3 task=Task{e485914 #21 type=standard A=10155:com.primatelabs.parkdale} activity=ActivityRecord{3942247 u0 com.primatelabs.parkdale/
+12-03 22:32:06.392  2129  7867 V WindowManager: TaskLaunchParamsModifier:phase=3 task=Task{e485914 #21 type=standard A=10155:com.primatelabs.parkdale} activity=ActivityRecord{3942247 u0 com.primatelabs.parkdale/com.prima
+12-03 22:32:06.417  2129  7867 I ActivityTaskManager: START u0 {flg=0x10000000 xflg=0x4 cmp=com.primatelabs.parkdale/com.primatelabs.geekbench.HomeActivity} with LAUNCH_MULTIPLE from uid 0 (com.android.shell) (BAL_ALLOW_
+12-03 22:32:06.419  6900  6984 V WindowManagerShell: Transition requested (#5): android.os.BinderProxy@c400f02 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=21 effectiveUid=10155 displayId=0
+12-03 22:32:06.422  6900  6984 V ShellDesktopMode: DesktopTasksController: handleRequest request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=21 effectiveUid=10155 displayId=0 isRunning=tru
+12-03 22:32:06.442  2129  8122 I AppsFilter: interaction: PackageSetting{3ba44ea org.fcitx.fcitx5.android.debug/10106} -> PackageSetting{59d303 com.primatelabs.parkdale/10155} BLOCKED
+12-03 22:32:06.445  2129  8122 I AppsFilter: interaction: PackageSetting{e2a8742 com.example.dav1dprobe/10138} -> PackageSetting{59d303 com.primatelabs.parkdale/10155} BLOCKED
+12-03 22:32:06.536  2129  7885 D CoreBackPreview: Window{5f38cfe u0 Splash Screen com.primatelabs.parkdale}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@5359
+12-03 22:32:06.564  2129  2225 I ActivityManager: Start proc 11750:com.primatelabs.parkdale/u0a155 for next-top-activity {com.primatelabs.parkdale/com.primatelabs.geekbench.HomeActivity}
+12-03 22:32:06.587 11750 11750 I Zygote  : Process 11750 created for com.primatelabs.parkdale
+12-03 22:32:06.655  2129  2197 V WindowManager: Sent Transition (#5) createdAt=12-03 22:32:06.376 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=21 effectiveUid=10155 displayId=0 
+12-03 22:32:06.658  2129  2197 V WindowManager:     startWCT=WindowContainerTransaction { changes= {RemoteToken{bdbf280 Task{e485914 #21 type=standard A=10155:com.primatelabs.parkdale}}={bounds:Rect(0, 0 - 0, 0),appbound
+12-03 22:32:06.671  2129  2197 V WindowManager:         {WCT{RemoteToken{bdbf280 Task{e485914 #21 type=standard A=10155:com.primatelabs.parkdale}}} m=OPEN f=NONE leash=Surface(name=Task=21#120)/@0x30c5d6b sb=Rect(0, 0 - 
+12-03 22:32:07.048 11750 11750 D nativeloader: Configuring clns-9 for other apk /data/app/~~NM8M_pOwmABpVXpqBhz5Jw==/com.primatelabs.parkdale-dT-jiVbo-UxmoqSScdTOJA==/base.apk:/data/app/~~NM8M_pOwmABpVXpqBhz5Jw==/com.pri
+12-03 22:32:07.056 11750 11750 D berberis: createNamespace: name=clns-9 ld_path=(null) default_path=/data/app/~~NM8M_pOwmABpVXpqBhz5Jw==/com.primatelabs.parkdale-dT-jiVbo-UxmoqSScdTOJA==/lib/arm64:/data/app/~~NM8M_pOwmAB
+12-03 22:32:07.056 11750 11750 D berberis: createNamespace guest: name=clns-9 default_path=/data/app/~~NM8M_pOwmABpVXpqBhz5Jw==/com.primatelabs.parkdale-dT-jiVbo-UxmoqSScdTOJA==/lib/arm64:/data/app/~~NM8M_pOwmABpVXpqBhz5
+12-03 22:32:07.104 11750 11750 V GraphicsEnvironment: com.primatelabs.parkdale is not listed in per-application setting
+12-03 22:32:07.378 11750 11750 D berberis: loadLibraryExt: path=/data/app/~~NM8M_pOwmABpVXpqBhz5Jw==/com.primatelabs.parkdale-dT-jiVbo-UxmoqSScdTOJA==/split_config.arm64_v8a.apk!/lib/arm64-v8a/libgeekbench.so ns=0x7ffd4e
+12-03 22:32:07.380 11750 11750 D berberis: InjectQtPluginPath: patched guest environ (old_count=19, added=2) QT_PLUGIN_PATH=/data/user/0/com.primatelabs.parkdale/cache/berberis_extract
+12-03 22:32:07.386 11750 11750 D berberis: berberis: DlOpen ENTER libpath="/data/user/0/com.primatelabs.parkdale/cache/berberis_extract/libgeekbench.so" flags=0x2
+--- crash

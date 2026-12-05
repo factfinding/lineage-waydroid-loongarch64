@@ -1,0 +1,11 @@
+cmp: EOF on nobid/hwcomposer.waydroid.so.clean after byte 531744
+hwcomposer.waydroid.so                  531840    531832    5664  DIFFER without build-id: 5707 bytes
+libberberis_arm64.so                   3088696   3088696      15  identical without build-id (device 285488d3804e.. clean 4a7ab9c0806b..)
+cmp: EOF on nobid/vulkan.radeon.so.clean after byte 18281232
+vulkan.radeon.so                      18281920  18281312    1177  DIFFER without build-id: 1139 bytes
+cmp: EOF on nobid/surfaceflinger.device after byte 10927944
+surfaceflinger                        10928024  10928048 7639658  DIFFER without build-id: 7639608 bytes
+BerberisAotManager.apk                   20894     20894   11274  ENTRIES DIFFER: > 06d57506 classes.dex < 2f7293e1 META-INF/MANIFEST.MF < 4e8d05aa META-INF/CERT.RSA > 2d0c7a8f META-INF/CERT.SF 
+vendor.waydroid.window@1.3.so            95760     95760      16  identical without build-id (device f8bca68d45f3.. clean 16909bde1a6f..)
+vendor.waydroid.window@1.4.so           163952    163952      16  identical without build-id (device 5c74f4fd8052.. clean 87cbbcedeb22..)
+vendor.waydroid.task@1.0-service         28136     28136      16  identical without build-id (device 908823982c13.. clean 850a4709af92..)

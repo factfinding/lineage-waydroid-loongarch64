@@ -1,0 +1,21 @@
+incremental 1796298495 date Thu Dec  3 19:48:15 CST 2026
+berberis props set: 55
+  unified_native=1  lazy_flags=1  region_optimization=1  native_fp=1  deferred_fpsr_flags=1  host_libm=1  leaf_host_calls=1  aot_function_units=1
+--- container files vs image
+061af3587e586c2e  /system/lib64/libberberis_arm64.so
+50d08ca750b4ec11  /system/framework/framework.jar
+a2c89c7a79115116  /system/framework/services.jar
+f0b22de6c65cfbfc  /system/system_ext/priv-app/SystemUI/SystemUI.apk
+d6f78d35f0ce49b9  /system/priv-app/BerberisAotManager/BerberisAotManager.apk
+7f75c8a1f4da89a6  /system/framework/org.lineageos.platform.jar
+df4ba77622565f2b  /vendor/lib64/hw/hwcomposer.waydroid.so
+10ed6818fa178d40  /system/bin/surfaceflinger
+--- overlay files now: 0
+--- processes
+  zygote64=208  system_server=2129  surfaceflinger=263  com.android.systemui=6900  berberis_aot=202
+zygote64 maps libberberis: 4
+--- crash buffer
+--- AOT manager
+12-03 22:30:11.792  7507  8498 I BerberisAotManager: Reconciled installed sources: 1539
+12-03 22:30:15.877  7507  8498 I BerberisAotManager: Reconciled installed sources: 1539
+12-03 22:30:20.599  7507  8844 I BerberisAotManager: Reconciled installed sources: 1539
