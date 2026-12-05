@@ -7,7 +7,7 @@
 
 本仓库是 LineageOS 23.2 / Android 16 移植到 LoongArch64 Waydroid 的源码入口。
 
-`v0.2.3` 是当前对应源码与镜像的版本快照。`projects.tsv` 记录了该快照使用的各项目精确提交及源码树；兼容性与性能工作会继续在开发分支中推进。
+`v0.3.0` 是当前对应源码与镜像的版本快照。`projects.tsv` 记录了该快照使用的各项目精确提交及源码树；兼容性与性能工作会继续在开发分支中推进。
 
 > [!NOTE]
 > 工具链公开引导流程、独立 Chromium WebView APK 和 LineageOS 镜像的干净构建均已验证，详见[可复现性状态](docs/REPRODUCIBILITY.md)。
@@ -18,7 +18,7 @@
 
 ARM64 应用也可以通过 Berberis 使用旧版 RenderScript 的计算和位图路径。Framework 会按需加载 ARM64 访客侧 `librs_jni.so`；原生 LoongArch64 RenderScript 仍保持禁用，因为其旧版 libbcc 编译器没有 LoongArch64 后端。最小 ARM64 测试应用与单独安装的 YouTube 21.34.243 均已完成运行验证；本仓库不分发 Google 专有 APK。旧版 RenderScript 的图形 Surface、FileA3D 和字体资源 API 尚未桥接。
 
-测试结果、限制、已部署文件哈希和回滚位置详见带日期的[运行与转译状态](docs/RUNTIME_STATUS.md)。已发布的 [v0.2.3 镜像](https://github.com/factfinding/waydroid-loongarch64-builds/releases/tag/v0.2.3-lineage-23.2) 对应其发布快照；此后的本地库部署单独记录，不会自动包含在该镜像中。
+测试结果、限制、已部署文件哈希和回滚位置详见带日期的[运行与转译状态](docs/RUNTIME_STATUS.md)。已发布的 [v0.3.0 镜像](https://github.com/factfinding/waydroid-loongarch64-builds/releases/tag/v0.3.0-lineage-23.2) 对应其发布快照；此后的本地库部署单独记录，不会自动包含在该镜像中。
 
 ## 源码组织
 

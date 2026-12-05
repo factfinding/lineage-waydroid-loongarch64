@@ -9,8 +9,8 @@ The shortest tagged workflow is:
 ```bash
 git clone https://github.com/factfinding/lineage-waydroid-loongarch64.git
 cd lineage-waydroid-loongarch64
-git checkout v0.2.3
-scripts/sync-android.sh /path/to/lineage-waydroid-23.2 v0.2.3
+git checkout v0.3.0
+scripts/sync-android.sh /path/to/lineage-waydroid-23.2 v0.3.0
 ```
 
 The equivalent manual steps are shown below.
@@ -29,14 +29,14 @@ Clone this repository next to, or anywhere outside, the Android source tree:
 ```bash
 git clone https://github.com/factfinding/lineage-waydroid-loongarch64.git
 cd lineage-waydroid-loongarch64
-git checkout v0.2.3
+git checkout v0.3.0
 cd ../lineage-waydroid-23.2
 ```
 
 ### Install manifests and sync
 
 ```bash
-../lineage-waydroid-loongarch64/scripts/install-local-manifests.sh "$PWD" v0.2.3
+../lineage-waydroid-loongarch64/scripts/install-local-manifests.sh "$PWD" v0.3.0
 repo sync -c -j8
 ```
 
@@ -61,7 +61,7 @@ Build and install the pinned LLVM 21 and Rust 1.88 toolchains before the product
 
 ```bash
 ../lineage-waydroid-loongarch64/scripts/sync-toolchains.sh \
-  /path/to/toolchain-workspace v0.2.3
+  /path/to/toolchain-workspace v0.3.0
 ../lineage-waydroid-loongarch64/scripts/build-toolchains.sh \
   /path/to/toolchain-workspace "$PWD"
 ```
@@ -83,8 +83,9 @@ The script checks out the tagged Chromium source, pins depot_tools, synchronizes
 ```
 
 The current WSL2 build environment must not exceed `-j8` because larger parallel builds have exhausted memory in practice.
+To build in a directory other than `out/`, set `OUT_DIR`; the script honors it.
 
-The toolchain, standalone WebView, and image stages were clean-build verified for `v0.2.2`. The `v0.2.3` image pair was incrementally rebuilt and device-validated; a new clean bootstrap was not repeated.
+The toolchain and standalone WebView stages were clean-build verified for `v0.2.2` and have not been rebuilt since; the WebView source is unchanged. The `v0.3.0` image pair was built in a new, empty build directory (`OUT_DIR=out-release`) and then rebuilt incrementally in the same directory for six fixes found by the installer tests; see `releases/v0.3.0/README.md`. A new clean bootstrap of the toolchains was not repeated.
 
 ## Development-branch RenderScript note
 
