@@ -103,6 +103,15 @@ Waydroid image pair for LoongArch64 (system build incremental `1796531551`).
   Android booted in 255 s with no keyguard, and after 300 s paused an
   application opened in its window with system_server still running. See
   [the installer tests](../../tests/installer-vm-20261201/README.md).
+- On the test host (AOSC OS, Plasma Wayland, an AMD Polaris 10 GPU) the user
+  installed waydroid-desktop 0.9.2 and the pair from scratch three times, with
+  the earlier installation moved aside. The runs found the gralloc choice on a
+  GPU host, which the desktop now sets, the uninstall failure and the four
+  changes from the real device; each rebuilt pair then replaced the images
+  over the data of the third install. With the final pair Android booted in
+  92 s with an empty crash buffer, Chrome showed pages, and Genshin Impact, a
+  short-video application and Teamfight Tactics (China) ran. See
+  [the record](../../tests/device-fresh-20261205/README.md).
 - The image contains Google services and Play Store, whose proprietary sources
   are not part of this source publication. Upstream component licenses apply.
 
