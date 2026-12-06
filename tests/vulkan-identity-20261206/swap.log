@@ -1,0 +1,27 @@
+== verify and unpack the new pair
+pair verified
+== stop Android (RUNNING)
+backup: /var/lib/waydroid/deploy-backups/20261206-130414-v0.3.0-identity-images
+a042ca7f8900cdf07edb0a764a826143b40a1acf87af2a24e9b394d474992f57  system.img
+5ba291c7368c488399a34e161307dbc0ce43ce38ffac8d04539ed60882129222  vendor.img
+vendor overlay files left: 0
+5d1ff2fc2a42eb2c4e28300f27d2b31a4cbb25d3e5bea8f50ff24539c8f3747c  system.img
+fb8faa4a9b422f4757453ab7f9f41f84c5ae0a23bb7687c7138bb584748360c6  vendor.img
+== waydroid-desktop deb
+desktop pairs the new system image: 1
+== start Android as noctis
+boot_completed after 68 s
+== checks
+1796531551
+6e462299910a61d17edde7648b645187ba1d8b87cf9bdbd68231aa3852dd38a1  /vendor/lib64/libgallium_dri.so
+aea744277df88093f9e61df7dba0965a22f91100fdebe0d7b2fb78dbd2f82c38  /vendor/lib64/hw/vulkan.radeon.so
+283bd1e5a51cbbb14bea6bc1d4cee8729395b6f52fc73568286efd7be8a09480  /vendor/etc/drirc
+screen_off_timeout: 2147483647
+/vendor/etc/hwdata/amdgpu.ids: No such file or directory
+{"name":"Mali-G710","vendor":"0x13b5","device":"0xa8620004","type":1,"driverVersion":"54.1.0","driverID":9,"driverName":"Mali-G710","driverInfo":"v1.r54p1","apiVersion":4211042,"conformance":"1.4.0.0"
+/vendor/etc/hwdata/amdgpu.ids: No such file or directory
+{"name":"Mali-G710","vendor":"0x13b5","device":"0xa8620004","type":1,"driverVersion":"54.1.0","driverID":9,"driverName":"Mali-G710","driverInfo":"v1.r54p1","apiVersion":4211042,"conformance":"1.4.0.0"
+I/MESA    ( 1502): radv: GPU identity 'mali-g710' for com.test.gpuidentity: Mali-G710, vendor 0x13b5, device 0xa8620004, driver Mali-G710 v1.r54p1
+I/MESA    ( 1511): radv: a barrier follows every buffer copy (drirc radv_copy_buffer_barrier)
+I/MESA    ( 1511): radv: GPU identity 'custom:ARM|Mali-G710' for com.miHoYo.ys.bilibili: Mali-G710, vendor 0x13b5, device 0xa8620004, driver Mali-G710 v1.r54p1
+crash buffer:

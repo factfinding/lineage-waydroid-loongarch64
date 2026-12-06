@@ -77,3 +77,15 @@ by hand (`settings put system screen_off_timeout 2147483647`).
 Rollback of the overlay test: stop the session as noctis, remove
 `lib64/libgallium_dri.so`, `lib64/hw/vulkan.radeon.so` and `etc/drirc` from
 `/var/lib/waydroid/overlay/vendor/`, and start the session.
+
+## The rebuilt pair on the device
+
+The pair was rebuilt incrementally with these commits and device/waydroid/waydroid `3f5bfda`: system.img `5d1ff2fc`
+(system incremental `1796531551`) and vendor.img `fb8faa4a`, whose Mesa files
+are byte-identical to the overlay files above. At 13:04 `device-swap-identity.sh`
+installed the pair on the device (user-approved), moved the overlay files into
+the backup `deploy-backups/20261206-130414-v0.3.0-identity-images/` and
+installed waydroid-desktop `62e243e`. In `swap.log`, Android booted in 68 s
+with the image's Mesa files. The probes report Mali-G710, the barrier is on
+for the Genshin process name, the copy test passes, and the crash buffer is
+empty.
