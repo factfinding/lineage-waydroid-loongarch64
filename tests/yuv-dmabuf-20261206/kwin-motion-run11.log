@@ -1,0 +1,13 @@
+18:50:37.521
+18:50:41.314
+e01caece34679cc20fb23e65a6dc0040  /root/yuv-dmabuf-20261206/run11/kwin-1.png
+ee502a0f15e7dfcc575301a9cfd6d6da  /root/yuv-dmabuf-20261206/run11/kwin-2.png
+copies made: 2
+allocations: 3
+YV12 buffers: 6
+    visible reason= buffer=11020886081562 frame=215 contentDirty
+    visible reason= buffer=11020886081564 frame=1 toDisplayTransform={ scale x=0.5750 y=0.5757  tx=751.0000 ty=963.0000 }
+    visible reason= buffer=11020886081560 frame=1425 toDisplayTransform={ scale x=0.5750 y=0.5757  tx=751.0000 ty=-639.0000 }
+    visible reason= buffer=11020886081562 frame=215 contentDirty
+    visible reason= buffer=11020886081564 frame=1 toDisplayTransform={ scale x=0.5750 y=0.5757  tx=751.0000 ty=963.0000 }
+    visible reason= buffer=11020886081560 frame=1425 toDisplayTransform={ scale x=0.5750 y=0.5757  tx=751.0000 ty=-639.0000 }

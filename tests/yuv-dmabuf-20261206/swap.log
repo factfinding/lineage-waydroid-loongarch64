@@ -1,0 +1,20 @@
+== verify and unpack the new pair
+pair verified
+== stop Android (RUNNING)
+backup: /var/lib/waydroid/deploy-backups/20261206-184149-v0.3.0-yuv-images
+5d1ff2fc2a42eb2c4e28300f27d2b31a4cbb25d3e5bea8f50ff24539c8f3747c  system.img
+fb8faa4a9b422f4757453ab7f9f41f84c5ae0a23bb7687c7138bb584748360c6  vendor.img
+overlay files left: 0
+6cff4095c21d0d350c8d928a1ce4ae0fddaa53f52c6f729dd210fdda537851a4  system.img
+73f95b6e1539e6196cf24018075340cc8a4a0a4dbeb412a8ff563e072b5b4e59  vendor.img
+== waydroid-desktop deb
+desktop pairs the new system image: 1
+== start Android as noctis
+boot_completed after 53 s
+== checks
+incremental: 1796531551
+5683e3c9b6ffd67a5dbb287f8e8c6735073d71a362e77979a55261e437115358  /vendor/lib64/hw/hwcomposer.waydroid.so
+image composer = tested overlay composer: yes
+screen_off_timeout: 2147483647
+composer pid: 212
+crash buffer:

@@ -1,0 +1,39 @@
+t=10 s: top com.phoenix.read/com.dragon.read.pages.splash.SplashActivity
+series t=10 s: top com.phoenix.read/com.dragon.read.pages.splash.SplashActivity
+series t=20 s: top com.phoenix.read/com.dragon.read.pages.splash.SplashActivity
+series t=30 s: top com.phoenix.read/com.dragon.read.pages.splash.SplashActivity
+series t=40 s: top com.phoenix.read/com.dragon.read.pages.splash.SplashActivity
+series t=50 s: top com.phoenix.read/com.dragon.read.pages.splash.SplashActivity
+series t=60 s: top com.phoenix.read/com.dragon.read.pages.splash.SplashActivity
+series t=70 s: top com.phoenix.read/com.dragon.read.pages.splash.SplashActivity
+series t=80 s: top com.phoenix.read/com.dragon.read.pages.splash.SplashActivity
+series t=90 s: top com.phoenix.read/com.dragon.read.pages.splash.SplashActivity
+top: com.phoenix.read/com.dragon.read.pages.splash.SplashActivity
+swipe 0: YV12 buffers 0, picture changing: yes
+swipe 1: YV12 buffers 0, picture changing: yes
+swipe 2: YV12 buffers 0, picture changing: no
+swipe 3: YV12 buffers 1, picture changing: no
+swipe 4: YV12 buffers 1, picture changing: no
+swipe 5: YV12 buffers 1, picture changing: no
+window from 12-06 18:47:36.000: composer CPU 0% of one core
+gralloc allocations in the window: 0
+YV12 buffers now: 1, picture changing: no
+/vendor/etc/hwdata/amdgpu.ids: No such file or directory
+== composer lines
+12-06 18:46:23.264 I/hwcomposer(  212): uninhibiting sleep for com.phoenix.read#13
+12-06 18:46:29.268 I/hwcomposer(  212): inhibiting sleep for com.phoenix.read#13
+== buffer formats
+      3 w/h:1920x1080, usage: 0x1b00, req fmt:1
+      1 w/h:1920x1080, usage: 0xb00, req fmt:1
+      3 w/h:1920x132, usage: 0xb00, req fmt:1
+      1 w/h:1920x1920, usage: 0xb00, req fmt:1
+      3 w/h:1920x32, usage: 0xb00, req fmt:1
+      1 w/h:27x27, usage: 0x8933, req fmt:5
+      3 w/h:385x54, usage: 0xb00, req fmt:1
+      3 w/h:385x855, usage: 0xb00, req fmt:1
+      1 w/h:720x1282, usage: 0x933, req fmt:842094169
+== crash buffer
+--------- beginning of crash
+12-06 18:46:50.484 F/libc    ( 3385): mmap failed: Out of memory
+== KWin errors
+composer pid: 212 (host 272810)

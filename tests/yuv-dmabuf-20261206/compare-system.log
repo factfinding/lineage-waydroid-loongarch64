@@ -1,0 +1,546 @@
+old: 5d1ff2fc2a42eb2c
+new: 6cff4095c21d0d35
+content differences: 0
+metadata differences: 0
+xattr differences: 0
+files: 6437
+== new image, times after 2026-12-06 13:00
+. 2026-12-06 18:29
+./system 2026-12-06 18:29
+./system/addon.d 2026-12-06 18:29
+./system/apex 2026-12-06 18:29
+./system/app 2026-12-06 18:29
+./system/app/BasicDreams 2026-12-06 18:29
+./system/app/BookmarkProvider 2026-12-06 18:29
+./system/app/CameraExtensionsProxy 2026-12-06 18:29
+./system/app/CaptivePortalLogin 2026-12-06 18:29
+./system/app/CertInstaller 2026-12-06 18:29
+./system/app/CompanionDeviceManager 2026-12-06 18:29
+./system/app/EasterEgg 2026-12-06 18:29
+./system/app/ExtShared 2026-12-06 18:29
+./system/app/HTMLViewer 2026-12-06 18:29
+./system/app/KeyChain 2026-12-06 18:29
+./system/app/PacProcessor 2026-12-06 18:29
+./system/app/PrintRecommendationService 2026-12-06 18:29
+./system/app/PrintSpooler 2026-12-06 18:29
+./system/app/PrintSpooler/lib 2026-12-06 18:29
+./system/app/PrintSpooler/lib/loongarch64 2026-12-06 18:29
+./system/app/SecureElement 2026-12-06 18:29
+./system/app/SimAppDialog 2026-12-06 18:29
+./system/app/WallpaperBackup 2026-12-06 18:29
+./system/bin 2026-12-06 18:29
+./system/bin/arm64 2026-12-06 18:29
+./system/bin/bootstrap 2026-12-06 18:29
+./system/bin/hw 2026-12-06 18:29
+./system/etc 2026-12-06 18:29
+./system/etc/NOTICE.xml.gz 2026-12-06 18:29
+./system/etc/aconfig 2026-12-06 18:29
+./system/etc/binfmt_misc 2026-12-06 18:29
+./system/etc/bpf 2026-12-06 18:29
+./system/etc/bpf/cputimeinstate 2026-12-06 18:29
+./system/etc/bpf/memevents 2026-12-06 18:29
+./system/etc/classpaths 2026-12-06 18:29
+./system/etc/compatconfig 2026-12-06 18:29
+./system/etc/displayconfig 2026-12-06 18:29
+./system/etc/hidden_xml 2026-12-06 18:29
+./system/etc/init 2026-12-06 18:29
+./system/etc/init/hw 2026-12-06 18:29
+./system/etc/kernel 2026-12-06 18:29
+./system/etc/linker.config.pb 2026-12-06 18:29
+./system/etc/perfetto 2026-12-06 18:29
+./system/etc/permissions 2026-12-06 18:29
+./system/etc/res 2026-12-06 18:29
+./system/etc/res/images 2026-12-06 18:29
+./system/etc/res/images/charger 2026-12-06 18:29
+./system/etc/seccomp_policy 2026-12-06 18:29
+./system/etc/security 2026-12-06 18:29
+./system/etc/security/cacerts 2026-12-06 18:29
+./system/etc/selinux 2026-12-06 18:29
+./system/etc/selinux/mapping 2026-12-06 18:29
+./system/etc/sysconfig 2026-12-06 18:29
+./system/etc/task_profiles 2026-12-06 18:29
+./system/etc/textclassifier 2026-12-06 18:29
+./system/etc/vintf 2026-12-06 18:29
+./system/etc/vintf/manifest 2026-12-06 18:29
+./system/fonts 2026-12-06 18:29
+./system/framework 2026-12-06 18:29
+./system/lib64 2026-12-06 18:29
+./system/lib64/arm64 2026-12-06 18:29
+./system/lib64/bootstrap 2026-12-06 18:29
+./system/lib64/drm 2026-12-06 18:29
+./system/lib64/hw 2026-12-06 18:29
+./system/priv-app 2026-12-06 18:29
+./system/priv-app/BackupRestoreConfirmation 2026-12-06 18:29
+./system/priv-app/BerberisAotManager 2026-12-06 18:29
+./system/priv-app/BlockedNumberProvider 2026-12-06 18:29
+./system/priv-app/BuiltInPrintService 2026-12-06 18:29
+./system/priv-app/BuiltInPrintService/lib 2026-12-06 18:29
+./system/priv-app/BuiltInPrintService/lib/loongarch64 2026-12-06 18:29
+./system/priv-app/CalendarProvider 2026-12-06 18:29
+./system/priv-app/ContactsProvider 2026-12-06 18:29
+./system/priv-app/CredentialManager 2026-12-06 18:29
+./system/priv-app/DeviceAsWebcam 2026-12-06 18:29
+./system/priv-app/DeviceAsWebcam/lib 2026-12-06 18:29
+./system/priv-app/DeviceAsWebcam/lib/loongarch64 2026-12-06 18:29
+./system/priv-app/DeviceDiagnostics 2026-12-06 18:29
+./system/priv-app/DocumentsUI 2026-12-06 18:29
+./system/priv-app/DownloadProvider 2026-12-06 18:29
+./system/priv-app/DownloadProviderUi 2026-12-06 18:29
+./system/priv-app/DynamicSystemInstallationService 2026-12-06 18:29
+./system/priv-app/E2eeContactKeysProvider 2026-12-06 18:29
+./system/priv-app/ExternalStorageProvider 2026-12-06 18:29
+./system/priv-app/FusedLocation 2026-12-06 18:29
+./system/priv-app/InputDevices 2026-12-06 18:29
+./system/priv-app/IntentResolver 2026-12-06 18:29
+./system/priv-app/LiveWallpapersPicker 2026-12-06 18:29
+./system/priv-app/LocalTransport 2026-12-06 18:29
+./system/priv-app/ManagedProvisioning 2026-12-06 18:29
+./system/priv-app/MediaProviderLegacy 2026-12-06 18:29
+./system/priv-app/MmsService 2026-12-06 18:29
+./system/priv-app/MtpService 2026-12-06 18:29
+./system/priv-app/NetworkStack 2026-12-06 18:29
+./system/priv-app/PackageInstaller 2026-12-06 18:29
+./system/priv-app/PrivateSpace 2026-12-06 18:29
+./system/priv-app/ProxyHandler 2026-12-06 18:29
+./system/priv-app/SettingsProvider 2026-12-06 18:29
+./system/priv-app/SharedStorageBackup 2026-12-06 18:29
+./system/priv-app/Shell 2026-12-06 18:29
+./system/priv-app/SoundPicker 2026-12-06 18:29
+./system/priv-app/TeleService 2026-12-06 18:29
+./system/priv-app/Telecom 2026-12-06 18:29
+./system/priv-app/TelephonyProvider 2026-12-06 18:29
+./system/priv-app/UserDictionaryProvider 2026-12-06 18:29
+./system/priv-app/VpnDialogs 2026-12-06 18:29
+./system/product 2026-12-06 18:29
+./system/product/app 2026-12-06 18:29
+./system/product/app/Aperture 2026-12-06 18:29
+./system/product/app/ApertureLensLauncher 2026-12-06 18:29
+./system/product/app/Backgrounds 2026-12-06 18:29
+./system/product/app/Camelot 2026-12-06 18:29
+./system/product/app/DeskClock 2026-12-06 18:29
+./system/product/app/Etar 2026-12-06 18:29
+./system/product/app/ExactCalculator 2026-12-06 18:29
+./system/product/app/Gallery2 2026-12-06 18:29
+./system/product/app/Gallery2/lib 2026-12-06 18:29
+./system/product/app/Gallery2/lib/loongarch64 2026-12-06 18:29
+./system/product/app/Glimpse 2026-12-06 18:29
+./system/product/app/GoogleCalendarSyncAdapter 2026-12-06 18:29
+./system/product/app/GoogleContactsSyncAdapter 2026-12-06 18:29
+./system/product/app/Jelly 2026-12-06 18:29
+./system/product/app/LatinIME 2026-12-06 18:29
+./system/product/app/LatinIME/lib 2026-12-06 18:29
+./system/product/app/LatinIME/lib/loongarch64 2026-12-06 18:29
+./system/product/app/MarkupGoogle_v2 2026-12-06 18:29
+./system/product/app/ModuleMetadata 2026-12-06 18:29
+./system/product/app/PhotoTable 2026-12-06 18:29
+./system/product/app/PrebuiltExchange3Google 2026-12-06 18:29
+./system/product/app/Recorder 2026-12-06 18:29
+./system/product/app/SpeechServicesByGoogle 2026-12-06 18:29
+./system/product/app/ThemesStub 2026-12-06 18:29
+./system/product/app/Twelve 2026-12-06 18:29
+./system/product/app/talkback 2026-12-06 18:29
+./system/product/app/webview 2026-12-06 18:29
+./system/product/bin 2026-12-06 18:29
+./system/product/etc 2026-12-06 18:29
+./system/product/etc/aconfig 2026-12-06 18:29
+./system/product/etc/default-permissions 2026-12-06 18:29
+./system/product/etc/init 2026-12-06 18:29
+./system/product/etc/permissions 2026-12-06 18:29
+./system/product/etc/res 2026-12-06 18:29
+./system/product/etc/res/images 2026-12-06 18:29
+./system/product/etc/res/images/charger 2026-12-06 18:29
+./system/product/etc/res/values 2026-12-06 18:29
+./system/product/etc/res/values/charger 2026-12-06 18:29
+./system/product/etc/security 2026-12-06 18:29
+./system/product/etc/security/fsverity 2026-12-06 18:29
+./system/product/etc/selinux 2026-12-06 18:29
+./system/product/etc/selinux/mapping 2026-12-06 18:29
+./system/product/etc/ssh 2026-12-06 18:29
+./system/product/etc/sysconfig 2026-12-06 18:29
+./system/product/etc/vintf 2026-12-06 18:29
+./system/product/fonts 2026-12-06 18:29
+./system/product/framework 2026-12-06 18:29
+./system/product/lib64 2026-12-06 18:29
+./system/product/media 2026-12-06 18:29
+./system/product/media/audio 2026-12-06 18:29
+./system/product/media/audio/alarms 2026-12-06 18:29
+./system/product/media/audio/notifications 2026-12-06 18:29
+./system/product/media/audio/ringtones 2026-12-06 18:29
+./system/product/media/audio/ui 2026-12-06 18:29
+./system/product/overlay 2026-12-06 18:29
+./system/product/overlay/DisplayCutoutEmulationCorner 2026-12-06 18:29
+./system/product/overlay/DisplayCutoutEmulationDouble 2026-12-06 18:29
+./system/product/overlay/DisplayCutoutEmulationHole 2026-12-06 18:29
+./system/product/overlay/DisplayCutoutEmulationTall 2026-12-06 18:29
+./system/product/overlay/DisplayCutoutEmulationWaterfall 2026-12-06 18:29
+./system/product/overlay/FontGoogleSansFlex 2026-12-06 18:29
+./system/product/overlay/FontNotoSerifSource 2026-12-06 18:29
+./system/product/overlay/LineageBlackTheme 2026-12-06 18:29
+./system/product/overlay/NavigationBarMode3Button 2026-12-06 18:29
+./system/product/overlay/NavigationBarModeGestural 2026-12-06 18:29
+./system/product/overlay/NotesRoleEnabled 2026-12-06 18:29
+./system/product/overlay/TransparentNavigationBar 2026-12-06 18:29
+./system/product/priv-app 2026-12-06 18:29
+./system/product/priv-app/AndroidAutoStub 2026-12-06 18:29
+./system/product/priv-app/Contacts 2026-12-06 18:29
+./system/product/priv-app/GmsCore 2026-12-06 18:29
+./system/product/priv-app/GooglePartnerSetup 2026-12-06 18:29
+./system/product/priv-app/GoogleRestore 2026-12-06 18:29
+./system/product/priv-app/Phonesky 2026-12-06 18:29
+./system/product/priv-app/SettingsIntelligence 2026-12-06 18:29
+./system/product/priv-app/Velvet 2026-12-06 18:29
+./system/product/priv-app/Wellbeing 2026-12-06 18:29
+./system/product/product_fake_packages 2026-12-06 18:29
+./system/product/usr 2026-12-06 18:29
+./system/product/usr/keylayout 2026-12-06 18:29
+./system/system_dlkm 2026-12-06 18:29
+./system/system_dlkm/etc 2026-12-06 18:29
+./system/system_ext 2026-12-06 18:29
+./system/system_ext/app 2026-12-06 18:29
+./system/system_ext/app/AccessibilityMenu 2026-12-06 18:29
+./system/system_ext/app/LocalContactsBackup 2026-12-06 18:29
+./system/system_ext/app/Profiles 2026-12-06 18:29
+./system/system_ext/app/SimpleSettingsConfig 2026-12-06 18:29
+./system/system_ext/app/WAPPushManager 2026-12-06 18:29
+./system/system_ext/bin 2026-12-06 18:29
+./system/system_ext/bin/hw 2026-12-06 18:29
+./system/system_ext/etc 2026-12-06 18:29
+./system/system_ext/etc/aconfig 2026-12-06 18:29
+./system/system_ext/etc/bash 2026-12-06 18:29
+./system/system_ext/etc/compatconfig 2026-12-06 18:29
+./system/system_ext/etc/default-permissions 2026-12-06 18:29
+./system/system_ext/etc/init 2026-12-06 18:29
+./system/system_ext/etc/nano 2026-12-06 18:29
+./system/system_ext/etc/permissions 2026-12-06 18:29
+./system/system_ext/etc/selinux 2026-12-06 18:29
+./system/system_ext/etc/selinux/mapping 2026-12-06 18:29
+./system/system_ext/etc/sysconfig 2026-12-06 18:29
+./system/system_ext/etc/terminfo 2026-12-06 18:29
+./system/system_ext/etc/terminfo/E 2026-12-06 18:29
+./system/system_ext/etc/terminfo/a 2026-12-06 18:29
+./system/system_ext/etc/terminfo/c 2026-12-06 18:29
+./system/system_ext/etc/terminfo/d 2026-12-06 18:29
+./system/system_ext/etc/terminfo/h 2026-12-06 18:29
+./system/system_ext/etc/terminfo/l 2026-12-06 18:29
+./system/system_ext/etc/terminfo/m 2026-12-06 18:29
+./system/system_ext/etc/terminfo/p 2026-12-06 18:29
+./system/system_ext/etc/terminfo/r 2026-12-06 18:29
+./system/system_ext/etc/terminfo/s 2026-12-06 18:29
+./system/system_ext/etc/terminfo/t 2026-12-06 18:29
+./system/system_ext/etc/terminfo/v 2026-12-06 18:29
+./system/system_ext/etc/terminfo/w 2026-12-06 18:29
+./system/system_ext/etc/terminfo/x 2026-12-06 18:29
+./system/system_ext/etc/vintf 2026-12-06 18:29
+./system/system_ext/etc/vintf/manifest 2026-12-06 18:29
+./system/system_ext/framework 2026-12-06 18:29
+./system/system_ext/lib64 2026-12-06 18:29
+./system/system_ext/lib64/hw 2026-12-06 18:29
+./system/system_ext/priv-app 2026-12-06 18:29
+./system/system_ext/priv-app/AvatarPicker 2026-12-06 18:29
+./system/system_ext/priv-app/EmergencyInfo 2026-12-06 18:29
+./system/system_ext/priv-app/GoogleFeedback 2026-12-06 18:29
+./system/system_ext/priv-app/GoogleServicesFramework 2026-12-06 18:29
+./system/system_ext/priv-app/Launcher3QuickStep 2026-12-06 18:29
+./system/system_ext/priv-app/LineageParts 2026-12-06 18:29
+./system/system_ext/priv-app/LineageSettingsProvider 2026-12-06 18:29
+./system/system_ext/priv-app/LineageSetupWizard 2026-12-06 18:29
+./system/system_ext/priv-app/QuickAccessWallet 2026-12-06 18:29
+./system/system_ext/priv-app/Seedvault 2026-12-06 18:29
+./system/system_ext/priv-app/Settings 2026-12-06 18:29
+./system/system_ext/priv-app/SetupWizard 2026-12-06 18:29
+./system/system_ext/priv-app/SimpleDeviceConfig 2026-12-06 18:29
+./system/system_ext/priv-app/StatementService 2026-12-06 18:29
+./system/system_ext/priv-app/StorageManager 2026-12-06 18:29
+./system/system_ext/priv-app/SystemUI 2026-12-06 18:29
+./system/system_ext/priv-app/ThemePicker 2026-12-06 18:29
+./system/system_ext/priv-app/WaydroidUpdater 2026-12-06 18:29
+./system/system_ext/usr 2026-12-06 18:29
+./system/system_ext/usr/share 2026-12-06 18:29
+./system/system_ext/usr/share/vim 2026-12-06 18:29
+./system/system_ext/usr/share/vim/autoload 2026-12-06 18:29
+./system/system_ext/usr/share/vim/autoload/dist 2026-12-06 18:29
+./system/system_ext/usr/share/vim/colors 2026-12-06 18:29
+./system/system_ext/usr/share/vim/colors/lists 2026-12-06 18:29
+./system/system_ext/usr/share/vim/colors/tools 2026-12-06 18:29
+./system/system_ext/usr/share/vim/doc 2026-12-06 18:29
+./system/system_ext/usr/share/vim/plugin 2026-12-06 18:29
+./system/system_ext/usr/share/vim/syntax 2026-12-06 18:29
+./system/usr 2026-12-06 18:29
+./system/usr/hyphen-data 2026-12-06 18:29
+./system/usr/idc 2026-12-06 18:29
+./system/usr/keychars 2026-12-06 18:29
+./system/usr/keylayout 2026-12-06 18:29
+./system/usr/share 2026-12-06 18:29
+./system/usr/share/bmd 2026-12-06 18:29
+./system/usr/share/zoneinfo 2026-12-06 18:29
+./system/xbin 2026-12-06 18:29
+== old image, the same files
+. 2026-12-06 12:35:42.000000000 +0800
+./system 2026-12-06 12:35:42.000000000 +0800
+./system/addon.d 2026-12-06 12:35:41.000000000 +0800
+./system/apex 2026-12-06 12:35:41.000000000 +0800
+./system/app 2026-12-06 12:35:41.000000000 +0800
+./system/app/BasicDreams 2026-12-06 12:35:41.000000000 +0800
+./system/app/BookmarkProvider 2026-12-06 12:35:41.000000000 +0800
+./system/app/CameraExtensionsProxy 2026-12-06 12:35:41.000000000 +0800
+./system/app/CaptivePortalLogin 2026-12-06 12:35:41.000000000 +0800
+./system/app/CertInstaller 2026-12-06 12:35:41.000000000 +0800
+./system/app/CompanionDeviceManager 2026-12-06 12:35:41.000000000 +0800
+./system/app/EasterEgg 2026-12-06 12:35:41.000000000 +0800
+./system/app/ExtShared 2026-12-06 12:35:41.000000000 +0800
+./system/app/HTMLViewer 2026-12-06 12:35:41.000000000 +0800
+./system/app/KeyChain 2026-12-06 12:35:41.000000000 +0800
+./system/app/PacProcessor 2026-12-06 12:35:41.000000000 +0800
+./system/app/PrintRecommendationService 2026-12-06 12:35:41.000000000 +0800
+./system/app/PrintSpooler 2026-12-06 12:35:41.000000000 +0800
+./system/app/PrintSpooler/lib 2026-12-06 12:35:41.000000000 +0800
+./system/app/PrintSpooler/lib/loongarch64 2026-12-06 12:35:41.000000000 +0800
+./system/app/SecureElement 2026-12-06 12:35:41.000000000 +0800
+./system/app/SimAppDialog 2026-12-06 12:35:41.000000000 +0800
+./system/app/WallpaperBackup 2026-12-06 12:35:41.000000000 +0800
+./system/bin 2026-12-06 12:35:41.000000000 +0800
+./system/bin/arm64 2026-12-06 12:35:41.000000000 +0800
+./system/bin/bootstrap 2026-12-06 12:35:41.000000000 +0800
+./system/bin/hw 2026-12-06 12:35:41.000000000 +0800
+./system/etc 2026-12-06 12:35:42.000000000 +0800
+./system/etc/NOTICE.xml.gz 2026-12-04 20:39:20.000000000 +0800
+./system/etc/aconfig 2026-12-06 12:35:41.000000000 +0800
+./system/etc/binfmt_misc 2026-12-06 12:35:41.000000000 +0800
+./system/etc/bpf 2026-12-06 12:35:41.000000000 +0800
+./system/etc/bpf/cputimeinstate 2026-12-06 12:35:41.000000000 +0800
+./system/etc/bpf/memevents 2026-12-06 12:35:41.000000000 +0800
+./system/etc/classpaths 2026-12-06 12:35:41.000000000 +0800
+./system/etc/compatconfig 2026-12-06 12:35:41.000000000 +0800
+./system/etc/displayconfig 2026-12-06 12:35:41.000000000 +0800
+./system/etc/hidden_xml 2026-12-06 12:35:41.000000000 +0800
+./system/etc/init 2026-12-06 12:35:41.000000000 +0800
+./system/etc/init/hw 2026-12-06 12:35:41.000000000 +0800
+./system/etc/kernel 2026-12-06 12:35:41.000000000 +0800
+./system/etc/linker.config.pb 2026-12-06 12:35:40.000000000 +0800
+./system/etc/perfetto 2026-12-06 12:35:41.000000000 +0800
+./system/etc/permissions 2026-12-06 12:35:41.000000000 +0800
+./system/etc/res 2026-12-06 12:35:41.000000000 +0800
+./system/etc/res/images 2026-12-06 12:35:41.000000000 +0800
+./system/etc/res/images/charger 2026-12-06 12:35:41.000000000 +0800
+./system/etc/seccomp_policy 2026-12-06 12:35:41.000000000 +0800
+./system/etc/security 2026-12-06 12:35:41.000000000 +0800
+./system/etc/security/cacerts 2026-12-06 12:35:41.000000000 +0800
+./system/etc/selinux 2026-12-06 12:35:41.000000000 +0800
+./system/etc/selinux/mapping 2026-12-06 12:35:41.000000000 +0800
+./system/etc/sysconfig 2026-12-06 12:35:41.000000000 +0800
+./system/etc/task_profiles 2026-12-06 12:35:41.000000000 +0800
+./system/etc/textclassifier 2026-12-06 12:35:41.000000000 +0800
+./system/etc/vintf 2026-12-06 12:35:41.000000000 +0800
+./system/etc/vintf/manifest 2026-12-06 12:35:41.000000000 +0800
+./system/fonts 2026-12-06 12:35:41.000000000 +0800
+./system/framework 2026-12-06 12:35:41.000000000 +0800
+./system/lib64 2026-12-06 12:35:42.000000000 +0800
+./system/lib64/arm64 2026-12-06 12:35:41.000000000 +0800
+./system/lib64/bootstrap 2026-12-06 12:35:41.000000000 +0800
+./system/lib64/drm 2026-12-06 12:35:41.000000000 +0800
+./system/lib64/hw 2026-12-06 12:35:41.000000000 +0800
+./system/priv-app 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/BackupRestoreConfirmation 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/BerberisAotManager 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/BlockedNumberProvider 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/BuiltInPrintService 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/BuiltInPrintService/lib 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/BuiltInPrintService/lib/loongarch64 2026-12-06 12:35:42.000000
+./system/priv-app/CalendarProvider 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/ContactsProvider 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/CredentialManager 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/DeviceAsWebcam 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/DeviceAsWebcam/lib 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/DeviceAsWebcam/lib/loongarch64 2026-12-06 12:35:42.000000000 +
+./system/priv-app/DeviceDiagnostics 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/DocumentsUI 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/DownloadProvider 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/DownloadProviderUi 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/DynamicSystemInstallationService 2026-12-06 12:35:42.000000000
+./system/priv-app/E2eeContactKeysProvider 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/ExternalStorageProvider 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/FusedLocation 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/InputDevices 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/IntentResolver 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/LiveWallpapersPicker 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/LocalTransport 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/ManagedProvisioning 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/MediaProviderLegacy 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/MmsService 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/MtpService 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/NetworkStack 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/PackageInstaller 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/PrivateSpace 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/ProxyHandler 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/SettingsProvider 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/SharedStorageBackup 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/Shell 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/SoundPicker 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/TeleService 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/Telecom 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/TelephonyProvider 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/UserDictionaryProvider 2026-12-06 12:35:42.000000000 +0800
+./system/priv-app/VpnDialogs 2026-12-06 12:35:42.000000000 +0800
+./system/product 2026-12-06 12:35:42.000000000 +0800
+./system/product/app 2026-12-06 12:35:42.000000000 +0800
+./system/product/app/Aperture 2026-12-06 12:35:42.000000000 +0800
+./system/product/app/ApertureLensLauncher 2026-12-06 12:35:42.000000000 +0800
+./system/product/app/Backgrounds 2026-12-06 12:35:42.000000000 +0800
+./system/product/app/Camelot 2026-12-06 12:35:42.000000000 +0800
+./system/product/app/DeskClock 2026-12-06 12:35:42.000000000 +0800
+./system/product/app/Etar 2026-12-06 12:35:42.000000000 +0800
+./system/product/app/ExactCalculator 2026-12-06 12:35:42.000000000 +0800
+./system/product/app/Gallery2 2026-12-06 12:35:42.000000000 +0800
+./system/product/app/Gallery2/lib 2026-12-06 12:35:42.000000000 +0800
+./system/product/app/Gallery2/lib/loongarch64 2026-12-06 12:35:42.000000000 +080
+./system/product/app/Glimpse 2026-12-06 12:35:42.000000000 +0800
+./system/product/app/GoogleCalendarSyncAdapter 2026-12-06 12:35:42.000000000 +08
+./system/product/app/GoogleContactsSyncAdapter 2026-12-06 12:35:42.000000000 +08
+./system/product/app/Jelly 2026-12-06 12:35:42.000000000 +0800
+./system/product/app/LatinIME 2026-12-06 12:35:42.000000000 +0800
+./system/product/app/LatinIME/lib 2026-12-06 12:35:42.000000000 +0800
+./system/product/app/LatinIME/lib/loongarch64 2026-12-06 12:35:42.000000000 +080
+./system/product/app/MarkupGoogle_v2 2026-12-06 12:35:42.000000000 +0800
+./system/product/app/ModuleMetadata 2026-12-06 12:35:42.000000000 +0800
+./system/product/app/PhotoTable 2026-12-06 12:35:42.000000000 +0800
+./system/product/app/PrebuiltExchange3Google 2026-12-06 12:35:42.000000000 +0800
+./system/product/app/Recorder 2026-12-06 12:35:42.000000000 +0800
+./system/product/app/SpeechServicesByGoogle 2026-12-06 12:35:42.000000000 +0800
+./system/product/app/ThemesStub 2026-12-06 12:35:42.000000000 +0800
+./system/product/app/Twelve 2026-12-06 12:35:42.000000000 +0800
+./system/product/app/talkback 2026-12-06 12:35:42.000000000 +0800
+./system/product/app/webview 2026-12-06 12:35:42.000000000 +0800
+./system/product/bin 2026-12-06 12:35:42.000000000 +0800
+./system/product/etc 2026-12-06 12:35:42.000000000 +0800
+./system/product/etc/aconfig 2026-12-06 12:35:42.000000000 +0800
+./system/product/etc/default-permissions 2026-12-06 12:35:42.000000000 +0800
+./system/product/etc/init 2026-12-06 12:35:42.000000000 +0800
+./system/product/etc/permissions 2026-12-06 12:35:42.000000000 +0800
+./system/product/etc/res 2026-12-06 12:35:42.000000000 +0800
+./system/product/etc/res/images 2026-12-06 12:35:42.000000000 +0800
+./system/product/etc/res/images/charger 2026-12-06 12:35:42.000000000 +0800
+./system/product/etc/res/values 2026-12-06 12:35:42.000000000 +0800
+./system/product/etc/res/values/charger 2026-12-06 12:35:42.000000000 +0800
+./system/product/etc/security 2026-12-06 12:35:42.000000000 +0800
+./system/product/etc/security/fsverity 2026-12-06 12:35:42.000000000 +0800
+./system/product/etc/selinux 2026-12-06 12:35:42.000000000 +0800
+./system/product/etc/selinux/mapping 2026-12-06 12:35:42.000000000 +0800
+./system/product/etc/ssh 2026-12-06 12:35:42.000000000 +0800
+./system/product/etc/sysconfig 2026-12-06 12:35:42.000000000 +0800
+./system/product/etc/vintf 2026-12-06 12:35:42.000000000 +0800
+./system/product/fonts 2026-12-06 12:35:42.000000000 +0800
+./system/product/framework 2026-12-06 12:35:42.000000000 +0800
+./system/product/lib64 2026-12-06 12:35:42.000000000 +0800
+./system/product/media 2026-12-06 12:35:42.000000000 +0800
+./system/product/media/audio 2026-12-06 12:35:42.000000000 +0800
+./system/product/media/audio/alarms 2026-12-06 12:35:42.000000000 +0800
+./system/product/media/audio/notifications 2026-12-06 12:35:42.000000000 +0800
+./system/product/media/audio/ringtones 2026-12-06 12:35:42.000000000 +0800
+./system/product/media/audio/ui 2026-12-06 12:35:42.000000000 +0800
+./system/product/overlay 2026-12-06 12:35:42.000000000 +0800
+./system/product/overlay/DisplayCutoutEmulationCorner 2026-12-06 12:35:42.000000
+./system/product/overlay/DisplayCutoutEmulationDouble 2026-12-06 12:35:42.000000
+./system/product/overlay/DisplayCutoutEmulationHole 2026-12-06 12:35:42.00000000
+./system/product/overlay/DisplayCutoutEmulationTall 2026-12-06 12:35:42.00000000
+./system/product/overlay/DisplayCutoutEmulationWaterfall 2026-12-06 12:35:42.000
+./system/product/overlay/FontGoogleSansFlex 2026-12-06 12:35:42.000000000 +0800
+./system/product/overlay/FontNotoSerifSource 2026-12-06 12:35:42.000000000 +0800
+./system/product/overlay/LineageBlackTheme 2026-12-06 12:35:42.000000000 +0800
+./system/product/overlay/NavigationBarMode3Button 2026-12-06 12:35:42.000000000 
+./system/product/overlay/NavigationBarModeGestural 2026-12-06 12:35:42.000000000
+./system/product/overlay/NotesRoleEnabled 2026-12-06 12:35:42.000000000 +0800
+./system/product/overlay/TransparentNavigationBar 2026-12-06 12:35:42.000000000 
+./system/product/priv-app 2026-12-06 12:35:42.000000000 +0800
+./system/product/priv-app/AndroidAutoStub 2026-12-06 12:35:42.000000000 +0800
+./system/product/priv-app/Contacts 2026-12-06 12:35:42.000000000 +0800
+./system/product/priv-app/GmsCore 2026-12-06 12:35:42.000000000 +0800
+./system/product/priv-app/GooglePartnerSetup 2026-12-06 12:35:42.000000000 +0800
+./system/product/priv-app/GoogleRestore 2026-12-06 12:35:42.000000000 +0800
+./system/product/priv-app/Phonesky 2026-12-06 12:35:42.000000000 +0800
+./system/product/priv-app/SettingsIntelligence 2026-12-06 12:35:42.000000000 +08
+./system/product/priv-app/Velvet 2026-12-06 12:35:42.000000000 +0800
+./system/product/priv-app/Wellbeing 2026-12-06 12:35:42.000000000 +0800
+./system/product/product_fake_packages 2026-12-06 12:35:42.000000000 +0800
+./system/product/usr 2026-12-06 12:35:42.000000000 +0800
+./system/product/usr/keylayout 2026-12-06 12:35:42.000000000 +0800
+./system/system_dlkm 2026-12-06 12:35:42.000000000 +0800
+./system/system_dlkm/etc 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/app 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/app/AccessibilityMenu 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/app/LocalContactsBackup 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/app/Profiles 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/app/SimpleSettingsConfig 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/app/WAPPushManager 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/bin 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/bin/hw 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/etc 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/etc/aconfig 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/etc/bash 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/etc/compatconfig 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/etc/default-permissions 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/etc/init 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/etc/nano 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/etc/permissions 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/etc/selinux 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/etc/selinux/mapping 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/etc/sysconfig 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/etc/terminfo 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/etc/terminfo/E 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/etc/terminfo/a 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/etc/terminfo/c 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/etc/terminfo/d 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/etc/terminfo/h 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/etc/terminfo/l 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/etc/terminfo/m 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/etc/terminfo/p 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/etc/terminfo/r 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/etc/terminfo/s 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/etc/terminfo/t 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/etc/terminfo/v 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/etc/terminfo/w 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/etc/terminfo/x 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/etc/vintf 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/etc/vintf/manifest 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/framework 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/lib64 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/lib64/hw 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/priv-app 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/priv-app/AvatarPicker 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/priv-app/EmergencyInfo 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/priv-app/GoogleFeedback 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/priv-app/GoogleServicesFramework 2026-12-06 12:35:42.0000000
+./system/system_ext/priv-app/Launcher3QuickStep 2026-12-06 12:35:42.000000000 +0
+./system/system_ext/priv-app/LineageParts 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/priv-app/LineageSettingsProvider 2026-12-06 12:35:42.0000000
+./system/system_ext/priv-app/LineageSetupWizard 2026-12-06 12:35:42.000000000 +0
+./system/system_ext/priv-app/QuickAccessWallet 2026-12-06 12:35:42.000000000 +08
+./system/system_ext/priv-app/Seedvault 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/priv-app/Settings 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/priv-app/SetupWizard 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/priv-app/SimpleDeviceConfig 2026-12-06 12:35:42.000000000 +0
+./system/system_ext/priv-app/StatementService 2026-12-06 12:35:42.000000000 +080
+./system/system_ext/priv-app/StorageManager 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/priv-app/SystemUI 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/priv-app/ThemePicker 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/priv-app/WaydroidUpdater 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/usr 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/usr/share 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/usr/share/vim 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/usr/share/vim/autoload 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/usr/share/vim/autoload/dist 2026-12-06 12:35:42.000000000 +0
+./system/system_ext/usr/share/vim/colors 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/usr/share/vim/colors/lists 2026-12-06 12:35:42.000000000 +08
+./system/system_ext/usr/share/vim/colors/tools 2026-12-06 12:35:42.000000000 +08
+./system/system_ext/usr/share/vim/doc 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/usr/share/vim/plugin 2026-12-06 12:35:42.000000000 +0800
+./system/system_ext/usr/share/vim/syntax 2026-12-06 12:35:42.000000000 +0800
+./system/usr 2026-12-06 12:35:42.000000000 +0800
+./system/usr/hyphen-data 2026-12-06 12:35:42.000000000 +0800
+./system/usr/idc 2026-12-06 12:35:42.000000000 +0800
+./system/usr/keychars 2026-12-06 12:35:42.000000000 +0800
+./system/usr/keylayout 2026-12-06 12:35:42.000000000 +0800
+./system/usr/share 2026-12-06 12:35:42.000000000 +0800
+./system/usr/share/bmd 2026-12-06 12:35:42.000000000 +0800
+./system/usr/share/zoneinfo 2026-12-06 12:35:42.000000000 +0800
+./system/xbin 2026-12-06 12:35:42.000000000 +0800

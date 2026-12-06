@@ -18,7 +18,7 @@ Waydroid image pair for LoongArch64 (system build incremental `1796531551`).
   toolchains/.
 - The images were built with `scripts/build-images.sh` in a new, empty build
   directory (`OUT_DIR=out-release`) on December 3, then rebuilt incrementally
-  in the same directory for seven fixes found by the installer tests and two
+  in the same directory for seven fixes found by the installer tests and three
   changes from the test on the real device. The
   pinned manifest differs from the clean build only in these projects:
   - `hardware/waydroid` and `device/waydroid/waydroid`: a health HAL reports a
@@ -65,6 +65,12 @@ Waydroid image pair for LoongArch64 (system build incremental `1796531551`).
   - `device/waydroid/waydroid`: new Android data never turns the screen off on
     its own. Waydroid freezes Android when its screen turns off, after a
     minute without input by default, which froze games and videos.
+  - `hardware/waydroid`: video that a software decoder writes in a YUV format
+    (YV12, NV12) reaches the host as RGBA copies that Android's GPU driver
+    renders. The composer had submitted only the first plane of such a
+    buffer, which KWin rejected as a fatal error, so Android restarted when
+    a short-video application played such an episode. With every plane,
+    KWin 6.7 draws three-plane YV12 in red.
   The toolchain and the standalone WebView were not rebuilt; the WebView
   source is unchanged since v0.2.3.
 - The image sets the 55 production `berberis.*` properties, so the translator

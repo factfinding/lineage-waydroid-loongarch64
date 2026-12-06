@@ -64,23 +64,59 @@ and is not related (the videos play).
   - the right colors in KWin, and the picture advances;
   - the composer pid unchanged, no KWin errors, an empty crash buffer.
 
-## Device state
+## Overlay deploys
 
-The composer is in the vendor overlay
+The three composers went into the vendor overlay
 (`/var/lib/waydroid/overlay/vendor/lib64/hw/hwcomposer.waydroid.so`). Backups:
 
 - `deploy-backups/20261206-142809-hwc-yuv-planes`: the overlay was empty;
 - `deploy-backups/20261206-144912-hwc-yuv-copy`: `11b350af`;
 - `deploy-backups/20261206-150313-hwc-yuv-cache`: `ff89d44b`.
 
-To return to the image's composer, stop the session as noctis, remove the
-overlay file and start the session. The vendor.img of the December 6 pair
-(`fb8faa4a`) does not contain this fix.
+## Rebuilt image pair (18:41)
+
+The user asked to rebuild the pair and then to install it on the device with
+the overlay removed ("重编镜像对吧", "编完直接在设备上换新镜像对、移除 overlay").
+
+- `logs/release-v0.3.0/rebuild-yuv.sh` rebuilt the pair incrementally in
+  `out-release` (18:28 to 18:30): system.img `6cff4095` (zst `d13e15e7`,
+  993240752 bytes), vendor.img `73f95b6e` (zst `fa2d931a`, 64373612 bytes).
+  The incrementals are unchanged (system 1796531551, vendor 1796298495).
+- vendor.img's composer is the device-tested `5683e3c9`. system.img differs
+  from `5d1ff2fc` only in file times. `device-compare-system.sh`
+  (`compare-system.log`) mounted both images: 6437 files with the same
+  content, modes, owners, sizes, links and xattrs. The 269 entries with new
+  times are directories plus `etc/NOTICE.xml.gz` (same bytes) and
+  `etc/linker.config.pb`, which the build rewrote.
+- waydroid-desktop `691c2cb` pairs the pair. Its 0.9.2 debs are AOSC
+  `8c4cb228` and Debian `b6420fc9`.
+- `device-swap-yuv.sh` (`swap.log`) installed the pair from
+  `~/下载/waydroid-v0.3.0` with the AOSC deb, and moved the overlay composer
+  into `deploy-backups/20261206-184149-v0.3.0-yuv-images`. That backup also
+  holds the December 6 pair and the three config files.
+  - Android booted in 53 s and the overlay is empty.
+  - The container's composer is `5683e3c9`, and `screen_off_timeout` is
+    still 2147483647.
+  - The crash buffer was empty.
+- Hongguo now opens in a small portrait window, so the tap of
+  `device-hongguo-open.sh` (`image-check-run9.log`) missed the series and
+  the swipes reached the series page. `device-step.sh keyevent 4` returned to
+  the player.
+- `device-cache-check.sh run10` (`image-check-run10.log`), YV12 playback:
+  - no gralloc allocations in 20 s;
+  - the composer at 1% of one core;
+  - the right colors in KWin;
+  - the composer pid unchanged, no KWin errors.
+- `device-kwin-motion.sh` (`kwin-motion-run11.log`): two KWin screenshots 4 s
+  apart show different shots of the episode.
+- Rollback: stop the session as noctis and `waydroid-container`, then copy
+  `images/system.img` and `images/vendor.img` from the backup back to
+  `/etc/waydroid-extra/images/`.
 
 ## Not fixed here
 
-- Two processes in the crash buffer at 14:53 and 14:54 aborted with
-  `mmap failed: Out of memory`.
+- Processes in the crash buffer aborted with `mmap failed: Out of memory`
+  (14:53, 14:54, 18:46, 18:49).
 - Hongguo shows the toast "当前版本不安全，请到正规应用市场下载".
 
 The screenshots (`run*/`) and full logcats stay on the dev box: they hold app
