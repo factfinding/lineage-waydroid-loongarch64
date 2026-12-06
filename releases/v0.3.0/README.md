@@ -1,7 +1,7 @@
 # v0.3.0 source and image snapshot
 
-This source tag corresponds to the December 5, 2026 LineageOS 23.2 / Android 16
-Waydroid image pair for LoongArch64 (build incremental `1796450647`).
+This source tag corresponds to the December 6, 2026 LineageOS 23.2 / Android 16
+Waydroid image pair for LoongArch64 (system build incremental `1796531551`).
 
 - All 33 Android forks and Chromium carry the coordinated `v0.3.0` tag.
   `frameworks/waydroid`, `hardware/waydroid`, `lineage-sdk` and
@@ -18,7 +18,8 @@ Waydroid image pair for LoongArch64 (build incremental `1796450647`).
   toolchains/.
 - The images were built with `scripts/build-images.sh` in a new, empty build
   directory (`OUT_DIR=out-release`) on December 3, then rebuilt incrementally
-  in the same directory for seven fixes found by the installer tests. The
+  in the same directory for seven fixes found by the installer tests and two
+  changes from the test on the real device. The
   pinned manifest differs from the clean build only in these projects:
   - `hardware/waydroid` and `device/waydroid/waydroid`: a health HAL reports a
     host without a battery as a full battery on AC power (the setup wizard had
@@ -54,6 +55,16 @@ Waydroid image pair for LoongArch64 (build incremental `1796450647`).
     rejects a PendingIntent that does not state its mutability. Android
     cannot uninstall a preinstalled application that has no update; that
     is now reported at once instead of only in Android's log.
+  - `external/mesa3d`: one GPU identity per application for OpenGL ES and
+    Vulkan. RADV reports `persist.waydroid.gpu_identity.<package>` as the
+    Vulkan device, with the vendor and driver IDs of ARM or Qualcomm, and a
+    Mali-G710 preset is added; the GL identity hardcoded for Genshin Impact
+    (China) is removed. RADV also puts a barrier after buffer copies for both
+    Genshin Impact packages, whose skinning read just-copied bone matrices
+    without one. Both had been Vulkan layers enabled by hand.
+  - `device/waydroid/waydroid`: new Android data never turns the screen off on
+    its own. Waydroid freezes Android when its screen turns off, after a
+    minute without input by default, which froze games and videos.
   The toolchain and the standalone WebView were not rebuilt; the WebView
   source is unchanged since v0.2.3.
 - The image sets the 55 production `berberis.*` properties, so the translator

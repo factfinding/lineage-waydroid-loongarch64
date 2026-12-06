@@ -35,6 +35,10 @@ Android `package:service` processes inherit the package's selection; prefix
 matches and native executable paths are rejected. Missing driver options or
 allocation failure preserve the original pair.
 
+> 2026-12-06: the China Genshin rule below was removed, and RADV reports the
+> same per-app identity to Vulkan, with a new `mali-g710` preset
+> ([record](../tests/vulkan-identity-20261206/README.md)).
+
 The existing [China Genshin rule](GENSHIN_GPU_PROFILE.md) is retained verbatim.
 Default therefore retains ARM/Mali for that process; selecting real GPU
 explicitly clears those two overrides. Other driver compatibility options are

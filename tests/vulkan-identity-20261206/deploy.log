@@ -1,0 +1,11 @@
+backup: /var/lib/waydroid/deploy-backups/20261206-122104-mesa-identity
+6e462299910a61d17edde7648b645187ba1d8b87cf9bdbd68231aa3852dd38a1  /root/vulkan-identity-20261206/libgallium_dri.so
+aea744277df88093f9e61df7dba0965a22f91100fdebe0d7b2fb78dbd2f82c38  /root/vulkan-identity-20261206/vulkan.radeon.so
+283bd1e5a51cbbb14bea6bc1d4cee8729395b6f52fc73568286efd7be8a09480  /root/vulkan-identity-20261206/drirc
+== stop Android (FROZEN)
+container: STOPPED
+== start Android as noctis
+boot_completed after 56 s
+6e462299910a61d17edde7648b645187ba1d8b87cf9bdbd68231aa3852dd38a1  /vendor/lib64/libgallium_dri.so
+aea744277df88093f9e61df7dba0965a22f91100fdebe0d7b2fb78dbd2f82c38  /vendor/lib64/hw/vulkan.radeon.so
+283bd1e5a51cbbb14bea6bc1d4cee8729395b6f52fc73568286efd7be8a09480  /vendor/etc/drirc

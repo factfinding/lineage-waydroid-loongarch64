@@ -1,0 +1,50 @@
+6e462299910a61d17edde7648b645187ba1d8b87cf9bdbd68231aa3852dd38a1  /vendor/lib64/libgallium_dri.so
+aea744277df88093f9e61df7dba0965a22f91100fdebe0d7b2fb78dbd2f82c38  /vendor/lib64/hw/vulkan.radeon.so
+283bd1e5a51cbbb14bea6bc1d4cee8729395b6f52fc73568286efd7be8a09480  /vendor/etc/drirc
+a7021ab17ccd509a3de64ce8e1f2d3d6495f02fff7a75474723ab30284eea2c9  /data/local/tmp/vulkan-identity-20261206/com.test.gpuidentity
+3ecbe10b387de06222da12ef3be0667950118c131cd0a748c748b3b0dbff006e  /data/local/tmp/vulkan-identity-20261206/gl-probe
+== Vulkan (case, value, process, result)
+default		com.test.gpuidentity	/vendor/etc/hwdata/amdgpu.ids: No such file or directory
+{"name":"AMD Radeon Graphics (RADV POLARIS10)","vendor":"0x1002","device":"0x000067df","type":2,"driverVersion":"26.1.6","driverID":3,"driverName":"radv","driverInfo":"Mesa 26.1.6","apiVersion":4211042,"conformance":"1.4.0.0","limitsHash":"c30dcfe5367f7175","featuresHash":"943b54128fd1fab2","memoryHash":"7c083c8404be39dd","queuesHash":"b55f854cd2de36cf","cacheUUIDHash":"d7a925e928259208","deviceUUIDHash":"9861aac070bf64f4","driverUUIDHash":"1ad7c7e2a6132131","queries":"PASS","copy":"PASS"}
+native	native	com.test.gpuidentity	/vendor/etc/hwdata/amdgpu.ids: No such file or directory
+{"name":"AMD Radeon Graphics (RADV POLARIS10)","vendor":"0x1002","device":"0x000067df","type":2,"driverVersion":"26.1.6","driverID":3,"driverName":"radv","driverInfo":"Mesa 26.1.6","apiVersion":4211042,"conformance":"1.4.0.0","limitsHash":"c30dcfe5367f7175","featuresHash":"943b54128fd1fab2","memoryHash":"7c083c8404be39dd","queuesHash":"b55f854cd2de36cf","cacheUUIDHash":"d7a925e928259208","deviceUUIDHash":"9861aac070bf64f4","driverUUIDHash":"1ad7c7e2a6132131","queries":"PASS","copy":"PASS"}
+mali-g710	mali-g710	com.test.gpuidentity	/vendor/etc/hwdata/amdgpu.ids: No such file or directory
+{"name":"Mali-G710","vendor":"0x13b5","device":"0xa8620004","type":1,"driverVersion":"54.1.0","driverID":9,"driverName":"Mali-G710","driverInfo":"v1.r54p1","apiVersion":4211042,"conformance":"1.4.0.0","limitsHash":"c30dcfe5367f7175","featuresHash":"943b54128fd1fab2","memoryHash":"7c083c8404be39dd","queuesHash":"b55f854cd2de36cf","cacheUUIDHash":"d7a925e928259208","deviceUUIDHash":"9861aac070bf64f4","driverUUIDHash":"1ad7c7e2a6132131","queries":"PASS","copy":"PASS"}
+mali-g77	mali-g77	com.test.gpuidentity	/vendor/etc/hwdata/amdgpu.ids: No such file or directory
+{"name":"Mali-G77MC9","vendor":"0x13b5","device":"0x00000000","type":1,"driverVersion":"54.1.0","driverID":9,"driverName":"Mali-G77MC9","driverInfo":"v1.r54p1","apiVersion":4211042,"conformance":"1.4.0.0","limitsHash":"c30dcfe5367f7175","featuresHash":"943b54128fd1fab2","memoryHash":"7c083c8404be39dd","queuesHash":"b55f854cd2de36cf","cacheUUIDHash":"d7a925e928259208","deviceUUIDHash":"9861aac070bf64f4","driverUUIDHash":"1ad7c7e2a6132131","queries":"PASS","copy":"PASS"}
+adreno-750	adreno-750	com.test.gpuidentity	/vendor/etc/hwdata/amdgpu.ids: No such file or directory
+{"name":"Adreno (TM) 750","vendor":"0x5143","device":"0x00000000","type":1,"driverVersion":"0.762.0","driverID":8,"driverName":"Qualcomm Technologies Inc. Adreno Vulkan Driver","driverInfo":"Driver Build: 0762.0","apiVersion":4211042,"conformance":"1.4.0.0","limitsHash":"c30dcfe5367f7175","featuresHash":"943b54128fd1fab2","memoryHash":"7c083c8404be39dd","queuesHash":"b55f854cd2de36cf","cacheUUIDHash":"d7a925e928259208","deviceUUIDHash":"9861aac070bf64f4","driverUUIDHash":"1ad7c7e2a6132131","queries":"PASS","copy":"PASS"}
+custom-arm	custom:ARM|Mali-G710	com.test.gpuidentity	/vendor/etc/hwdata/amdgpu.ids: No such file or directory
+{"name":"Mali-G710","vendor":"0x13b5","device":"0xa8620004","type":1,"driverVersion":"54.1.0","driverID":9,"driverName":"Mali-G710","driverInfo":"v1.r54p1","apiVersion":4211042,"conformance":"1.4.0.0","limitsHash":"c30dcfe5367f7175","featuresHash":"943b54128fd1fab2","memoryHash":"7c083c8404be39dd","queuesHash":"b55f854cd2de36cf","cacheUUIDHash":"d7a925e928259208","deviceUUIDHash":"9861aac070bf64f4","driverUUIDHash":"1ad7c7e2a6132131","queries":"PASS","copy":"PASS"}
+custom-other	custom:Example Vendor|GPU <Example> (TM)	com.test.gpuidentity	/vendor/etc/hwdata/amdgpu.ids: No such file or directory
+{"name":"GPU <Example> (TM)","vendor":"0x1002","device":"0x000067df","type":2,"driverVersion":"26.1.6","driverID":3,"driverName":"radv","driverInfo":"Mesa 26.1.6","apiVersion":4211042,"conformance":"1.4.0.0","limitsHash":"c30dcfe5367f7175","featuresHash":"943b54128fd1fab2","memoryHash":"7c083c8404be39dd","queuesHash":"b55f854cd2de36cf","cacheUUIDHash":"d7a925e928259208","deviceUUIDHash":"9861aac070bf64f4","driverUUIDHash":"1ad7c7e2a6132131","queries":"PASS","copy":"PASS"}
+invalid	custom:ARM|	com.test.gpuidentity	/vendor/etc/hwdata/amdgpu.ids: No such file or directory
+{"name":"AMD Radeon Graphics (RADV POLARIS10)","vendor":"0x1002","device":"0x000067df","type":2,"driverVersion":"26.1.6","driverID":3,"driverName":"radv","driverInfo":"Mesa 26.1.6","apiVersion":4211042,"conformance":"1.4.0.0","limitsHash":"c30dcfe5367f7175","featuresHash":"943b54128fd1fab2","memoryHash":"7c083c8404be39dd","queuesHash":"b55f854cd2de36cf","cacheUUIDHash":"d7a925e928259208","deviceUUIDHash":"9861aac070bf64f4","driverUUIDHash":"1ad7c7e2a6132131","queries":"PASS","copy":"PASS"}
+child	mali-g710	com.test.gpuidentity:worker	/vendor/etc/hwdata/amdgpu.ids: No such file or directory
+{"name":"Mali-G710","vendor":"0x13b5","device":"0xa8620004","type":1,"driverVersion":"54.1.0","driverID":9,"driverName":"Mali-G710","driverInfo":"v1.r54p1","apiVersion":4211042,"conformance":"1.4.0.0","limitsHash":"c30dcfe5367f7175","featuresHash":"943b54128fd1fab2","memoryHash":"7c083c8404be39dd","queuesHash":"b55f854cd2de36cf","cacheUUIDHash":"d7a925e928259208","deviceUUIDHash":"9861aac070bf64f4","driverUUIDHash":"1ad7c7e2a6132131","queries":"PASS","copy":"PASS"}
+different-app	mali-g710	com.test.gpuidentity.other	/vendor/etc/hwdata/amdgpu.ids: No such file or directory
+{"name":"AMD Radeon Graphics (RADV POLARIS10)","vendor":"0x1002","device":"0x000067df","type":2,"driverVersion":"26.1.6","driverID":3,"driverName":"radv","driverInfo":"Mesa 26.1.6","apiVersion":4211042,"conformance":"1.4.0.0","limitsHash":"c30dcfe5367f7175","featuresHash":"943b54128fd1fab2","memoryHash":"7c083c8404be39dd","queuesHash":"b55f854cd2de36cf","cacheUUIDHash":"d7a925e928259208","deviceUUIDHash":"9861aac070bf64f4","driverUUIDHash":"1ad7c7e2a6132131","queries":"PASS","copy":"PASS"}
+== Genshin process names (their own properties, unchanged)
+com.miHoYo.ys.bilibili	custom:ARM|Mali-G710	/vendor/etc/hwdata/amdgpu.ids: No such file or directory
+{"name":"Mali-G710","vendor":"0x13b5","device":"0xa8620004","type":1,"driverVersion":"54.1.0","driverID":9,"driverName":"Mali-G710","driverInfo":"v1.r54p1","apiVersion":4211042,"conformance":"1.4.0.0","limitsHash":"c30dcfe5367f7175","featuresHash":"943b54128fd1fab2","memoryHash":"7c083c8404be39dd","queuesHash":"b55f854cd2de36cf","cacheUUIDHash":"d7a925e928259208","deviceUUIDHash":"9861aac070bf64f4","driverUUIDHash":"1ad7c7e2a6132131","queries":"PASS","copy":"PASS"}
+com.miHoYo.Yuanshen		/vendor/etc/hwdata/amdgpu.ids: No such file or directory
+{"name":"AMD Radeon Graphics (RADV POLARIS10)","vendor":"0x1002","device":"0x000067df","type":2,"driverVersion":"26.1.6","driverID":3,"driverName":"radv","driverInfo":"Mesa 26.1.6","apiVersion":4211042,"conformance":"1.4.0.0","limitsHash":"c30dcfe5367f7175","featuresHash":"943b54128fd1fab2","memoryHash":"7c083c8404be39dd","queuesHash":"b55f854cd2de36cf","cacheUUIDHash":"d7a925e928259208","deviceUUIDHash":"9861aac070bf64f4","driverUUIDHash":"1ad7c7e2a6132131","queries":"PASS","copy":"PASS"}
+== GL
+mali-g710	/vendor/etc/hwdata/amdgpu.ids: No such file or directory
+PROCESS com.test.gpuidentity	VENDOR ARM	RENDERER Mali-G710	
+custom:ARM|Mali-G710	/vendor/etc/hwdata/amdgpu.ids: No such file or directory
+PROCESS com.test.gpuidentity	VENDOR ARM	RENDERER Mali-G710	
+native	/vendor/etc/hwdata/amdgpu.ids: No such file or directory
+PROCESS com.test.gpuidentity	VENDOR AMD	RENDERER AMD Radeon Graphics (radeonsi, polaris10, ACO, DRM 3.64, 7.1.13-aosc-main-4k)	
+restored persist.waydroid.gpu_identity.com.test.gpuidentity=''
+== Mesa log
+      1 I/MESA    ( 2775): radv: GPU identity 'mali-g710' for com.test.gpuidentity: Mali-G710, vendor 0x13b5, device 0xa8620004, driver Mali-G710 v1.r54p1
+      1 I/MESA    ( 2795): radv: GPU identity 'mali-g77' for com.test.gpuidentity: Mali-G77MC9, vendor 0x13b5, device 0x00000000, driver Mali-G77MC9 v1.r54p1
+      1 I/MESA    ( 2807): radv: GPU identity 'adreno-750' for com.test.gpuidentity: Adreno (TM) 750, vendor 0x5143, device 0x00000000, driver Qualcomm Technologies Inc. Adreno Vulkan Driver Driver Build: 0762.0
+      1 I/MESA    ( 2823): radv: GPU identity 'custom:ARM|Mali-G710' for com.test.gpuidentity: Mali-G710, vendor 0x13b5, device 0xa8620004, driver Mali-G710 v1.r54p1
+      1 I/MESA    ( 2831): radv: GPU identity 'custom:Example Vendor|GPU <Example> (TM)' for com.test.gpuidentity: GPU <Example> (TM), vendor 0x1002, device 0x000067df, driver radv Mesa 26.1.6
+      1 I/MESA    ( 2845): radv: GPU identity 'mali-g710' for com.test.gpuidentity:worker: Mali-G710, vendor 0x13b5, device 0xa8620004, driver Mali-G710 v1.r54p1
+      1 I/MESA    ( 2874): radv: GPU identity 'custom:ARM|Mali-G710' for com.miHoYo.ys.bilibili: Mali-G710, vendor 0x13b5, device 0xa8620004, driver Mali-G710 v1.r54p1
+      1 I/MESA    ( 2874): radv: a barrier follows every buffer copy (drirc radv_copy_buffer_barrier)
+      1 I/MESA    ( 2883): radv: a barrier follows every buffer copy (drirc radv_copy_buffer_barrier)
+crash buffer since start:

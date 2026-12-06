@@ -1,0 +1,35 @@
+screen_off_timeout: 2147483647
+pid: '3960'
+== maps
+/system/lib64/arm64/libvulkan.so
+/system/lib64/libberberis_proxy_libvulkan.so
+/system/lib64/libvulkan.so
+/vendor/lib64/egl/libEGL_mesa.so
+/vendor/lib64/hw/vulkan.radeon.so
+/vendor/lib64/libgallium_dri.so
+== log
+12:31:32.802 I/Unity   ( 3960): [2026-12-06 12:31:32.802] set vulkan allow: False
+12:31:37.130 I/Unity   ( 3960): [2026-12-06 12:31:37.130] Vulkan PSO: Map saved, total size: 213904, spend time: 400038 us
+12:31:41.438 I/Unity   ( 3960): [2026-12-06 12:31:41.437] Vulkan PSO: Map saved, total size: 216072, spend time: 8833 us
+12:31:48.542 I/Unity   ( 3960): [2026-12-06 12:31:48.542] Vulkan PSO: Map saved, total size: 216072, spend time: 7150 us
+12:31:54.195 I/Unity   ( 3960): [2026-12-06 12:31:54.195] set vulkan allow: False
+12:31:54.490 W/Unity   ( 3960): [2026-12-06 12:31:54.490] [Vulkan] Implicit layout transition found for attachment 0: 0 -> 2 (expects 2). Write-after-write hazards might happen.
+12:31:54.493 W/Unity   ( 3960): [2026-12-06 12:31:54.493] [Vulkan] Implicit layout transition found for attachment 0: 0 -> 2 (expects 2). Write-after-write hazards might happen.
+12:31:54.493 W/Unity   ( 3960): [2026-12-06 12:31:54.493] [Vulkan] Implicit layout transition found for attachment 1: 0 -> 2 (expects 2). Write-after-write hazards might happen.
+12:31:54.494 W/Unity   ( 3960): [2026-12-06 12:31:54.494] [Vulkan] Implicit layout transition found for attachment 0: 0 -> 2 (expects 2). Write-after-write hazards might happen.
+12:31:54.501 W/TelemetryReportWorker.reportH5LogEvent(L:201)( 3960): TelemetryReporter reportH5LogEvent data:{"bundle_id":"com.miHoYo.ys.bilibili","client_type":"2","device_fp":"38d81e78806c9","device_id":"cdd4b34439ed58
+12:31:55.053 W/H5LogProxy.recordEvent(L:37)( 3960): H5LogProxy filter={combo_account={"open_id":"191109672","combo_token":"141cb59ecef476d0eada88b7305c87b60a7026ef","account_type":14,"data":"{\"age_status\":2}","guest":f
+12:31:55.286 W/Unity   ( 3960): [2026-12-06 12:31:55.286] [Vulkan] Implicit layout transition found for attachment 0: 0 -> 2 (expects 2). Write-after-write hazards might happen.
+12:31:55.286 W/Unity   ( 3960): [2026-12-06 12:31:55.286] [Vulkan] Implicit layout transition found for attachment 1: 0 -> 2 (expects 2). Write-after-write hazards might happen.
+12:31:55.449 W/Unity   ( 3960): [2026-12-06 12:31:55.449] [Vulkan] Implicit layout transition found for attachment 0: 0 -> 2 (expects 2). Write-after-write hazards might happen.
+12:31:55.449 W/Unity   ( 3960): [2026-12-06 12:31:55.449] [Vulkan] Implicit layout transition found for attachment 1: 0 -> 2 (expects 2). Write-after-write hazards might happen.
+12:31:55.451 W/Unity   ( 3960): [2026-12-06 12:31:55.451] [Vulkan] Implicit layout transition found for attachment 0: 0 -> 2 (expects 2). Write-after-write hazards might happen.
+12:31:55.451 W/Unity   ( 3960): [2026-12-06 12:31:55.451] [Vulkan] Implicit layout transition found for attachment 1: 0 -> 3 (expects 3). Write-after-write hazards might happen.
+12:31:55.889 W/Unity   ( 3960): [2026-12-06 12:31:55.889] [Vulkan] Implicit layout transition found for attachment 0: 0 -> 2 (expects 2). Write-after-write hazards might happen.
+12:31:55.889 W/Unity   ( 3960): [2026-12-06 12:31:55.889] [Vulkan] Implicit layout transition found for attachment 1: 0 -> 2 (expects 2). Write-after-write hazards might happen.
+12:31:55.998 W/Unity   ( 3960): [2026-12-06 12:31:55.998] [Vulkan] Implicit layout transition found for attachment 0: 0 -> 2 (expects 2). Write-after-write hazards might happen.
+12:31:55.998 W/Unity   ( 3960): [2026-12-06 12:31:55.998] [Vulkan] Implicit layout transition found for attachment 1: 0 -> 2 (expects 2). Write-after-write hazards might happen.
+12:31:55.998 W/Unity   ( 3960): [2026-12-06 12:31:55.998] [Vulkan] Implicit layout transition found for attachment 2: 0 -> 3 (expects 3). Write-after-write hazards might happen.
+12:31:56.231 W/Unity   ( 3960): [2026-12-06 12:31:56.229] [Vulkan] Implicit layout transition found for attachment 0: 0 -> 2 (expects 2). Write-after-write hazards might happen.
+12:31:56.231 W/Unity   ( 3960): [2026-12-06 12:31:56.231] [Vulkan] Implicit layout transition found for attachment 1: 0 -> 2 (expects 2). Write-after-write hazards might happen.
+crash buffer:

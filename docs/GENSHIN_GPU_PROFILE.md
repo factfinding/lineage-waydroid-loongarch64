@@ -1,5 +1,10 @@
 # Genshin GPU identity profile — 2026-09-13
 
+> 2026-12-06: removed from the image (external/mesa3d `7be85a0`). Both Genshin
+> packages get their GPU identity from the per-app setting of waydroid-desktop,
+> which RADV now also reports to Vulkan. See
+> [the record](../tests/vulkan-identity-20261206/README.md).
+
 The China Genshin package `com.miHoYo.Yuanshen` now has a Mesa drirc profile
 for the `radeonsi` driver. It returns `ARM` for `GL_VENDOR` and
 `Mali-G77MC9` for `GL_RENDERER`. This targets the renderer-dependent
