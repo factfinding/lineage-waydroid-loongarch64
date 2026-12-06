@@ -1,0 +1,33 @@
+== stop Android (RUNNING)
+state: STOPPED
+backup: /var/lib/waydroid/deploy-backups/20261206-144912-hwc-yuv-copy
+11b350af34bc496cdd29cfe5dbb969f54c8f0e663f3245180a48919001a479fa  /var/lib/waydroid/deploy-backups/20261206-144912-hwc-yuv-copy/hwcomposer.waydroid.so
+ff89d44b56d1ef6624c06439222de49593c61643f74366488687728de872c119  /var/lib/waydroid/overlay/vendor/lib64/hw/hwcomposer.waydroid.so
+== start Android as noctis
+boot_completed after 47 s
+ff89d44b56d1ef6624c06439222de49593c61643f74366488687728de872c119  /vendor/lib64/hw/hwcomposer.waydroid.so
+composer pid: 210 (host 189069)
+== Hongguo: home feed, then a series
+t=10 s: composer 210 top com.phoenix.read/com.dragon.read.pages.splash.SplashActivity
+series t=10 s: composer 210 top com.phoenix.read/com.dragon.read.pages.splash.SplashActivity
+series t=20 s: composer 210 top com.phoenix.read/com.dragon.read.pages.splash.SplashActivity
+series t=30 s: composer 210 top com.phoenix.read/com.dragon.read.pages.splash.SplashActivity
+series t=40 s: composer 210 top com.phoenix.read/com.dragon.read.pages.splash.SplashActivity
+series t=50 s: composer 210 top com.phoenix.read/com.dragon.read.pages.splash.SplashActivity
+series t=60 s: composer 210 top com.phoenix.read/com.dragon.read.pages.splash.SplashActivity
+composer CPU over 20 s of playback: 0% of one core
+/vendor/etc/hwdata/amdgpu.ids: No such file or directory
+== composer lines
+copies: 0
+== SurfaceView buffer formats
+      3 w/h:1152x54, usage: 0xb00, req fmt:1
+      3 w/h:1152x864, usage: 0xb00, req fmt:1
+      3 w/h:1920x1080, usage: 0x1b00, req fmt:1
+      6 w/h:1920x1080, usage: 0xb00, req fmt:1
+      3 w/h:1920x132, usage: 0xb00, req fmt:1
+      1 w/h:1920x1920, usage: 0xb00, req fmt:1
+      3 w/h:1920x32, usage: 0xb00, req fmt:1
+      1 w/h:27x27, usage: 0x8933, req fmt:5
+== crash buffer
+== KWin errors
+composer pid now: 210

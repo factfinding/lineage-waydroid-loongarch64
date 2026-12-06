@@ -1,0 +1,32 @@
+== stop Android (RUNNING)
+state: STOPPED
+backup: /var/lib/waydroid/deploy-backups/20261206-142809-hwc-yuv-planes
+11b350af34bc496cdd29cfe5dbb969f54c8f0e663f3245180a48919001a479fa  /var/lib/waydroid/overlay/vendor/lib64/hw/hwcomposer.waydroid.so
+== start Android as noctis
+boot_completed after 52 s
+11b350af34bc496cdd29cfe5dbb969f54c8f0e663f3245180a48919001a479fa  /vendor/lib64/hw/hwcomposer.waydroid.so
+composer pid: 213
+== Hongguo for 90 s
+Failed to write while dumping service activity: Broken pipe
+t=10 s: composer 213 app 1764 top com.phoenix.read/com.dragon.read.pages.splash.SplashActivity
+Failed to write while dumping service activity: Broken pipe
+t=20 s: composer 213 app 1764 top com.phoenix.read/com.dragon.read.pages.splash.SplashActivity
+Failed to write while dumping service activity: Broken pipe
+t=30 s: composer 213 app 1764 top com.phoenix.read/com.dragon.read.pages.splash.SplashActivity
+Failed to write while dumping service activity: Broken pipe
+t=40 s: composer 213 app 1764 top com.phoenix.read/com.dragon.read.pages.splash.SplashActivity
+Failed to write while dumping service activity: Broken pipe
+t=50 s: composer 213 app 1764 top com.phoenix.read/com.dragon.read.pages.splash.SplashActivity
+Failed to write while dumping service activity: Broken pipe
+t=60 s: composer 213 app 1764 top com.phoenix.read/com.dragon.read.pages.splash.SplashActivity
+Failed to write while dumping service activity: Broken pipe
+t=70 s: composer 213 app 1764 top com.phoenix.read/com.dragon.read.pages.splash.SplashActivity
+Failed to write while dumping service activity: Broken pipe
+t=80 s: composer 213 app 1764 top com.phoenix.read/com.dragon.read.pages.splash.SplashActivity
+Failed to write while dumping service activity: Broken pipe
+t=90 s: composer 213 app 1764 top com.phoenix.read/com.dragon.read.pages.splash.SplashActivity
+== composer lines
+== video decoder lines: 8
+== crash buffer
+== KWin errors in the last 100 s
+/vendor/etc/hwdata/amdgpu.ids: No such file or directory

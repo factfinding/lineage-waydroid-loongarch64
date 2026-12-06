@@ -1,0 +1,128 @@
+== /sys/kernel/debug/dri/0000:07:00.0/state
+plane[44]: plane-0 | 	fb=0
+plane[44]: plane-0 | 	crtc-pos=0x0+0+0
+plane[47]: plane-1 | 	fb=0
+plane[47]: plane-1 | 	crtc-pos=0x0+0+0
+plane[50]: plane-2 | 	fb=0
+plane[50]: plane-2 | 	crtc-pos=0x0+0+0
+plane[53]: plane-3 | 	fb=0
+plane[53]: plane-3 | 	crtc-pos=0x0+0+0
+plane[56]: plane-4 | 	fb=0
+plane[56]: plane-4 | 	crtc-pos=0x0+0+0
+plane[59]: plane-5 | 	crtc=crtc-0
+plane[59]: plane-5 | 	fb=119
+plane[59]: plane-5 | 		format=AR30 little-endian (0x30335241)
+plane[59]: plane-5 | 		size=1920x1080
+plane[59]: plane-5 | 				size=9437184
+plane[59]: plane-5 | 	crtc-pos=1920x1080+0+0
+plane[62]: plane-6 | 	crtc=crtc-0
+plane[62]: plane-6 | 	fb=121
+plane[62]: plane-6 | 		format=AR24 little-endian (0x34325241)
+plane[62]: plane-6 | 		size=128x128
+plane[62]: plane-6 | 				size=65536
+plane[62]: plane-6 | 	crtc-pos=128x128+916+574
+plane[65]: plane-7 | 	fb=0
+plane[65]: plane-7 | 	crtc-pos=0x0+0+0
+plane[68]: plane-8 | 	fb=0
+plane[68]: plane-8 | 	crtc-pos=0x0+0+0
+plane[71]: plane-9 | 	fb=0
+plane[71]: plane-9 | 	crtc-pos=0x0+0+0
+plane[74]: plane-10 | 	fb=0
+plane[74]: plane-10 | 	crtc-pos=0x0+0+0
+plane[77]: plane-11 | 	fb=0
+plane[77]: plane-11 | 	crtc-pos=0x0+0+0
+plane[77]: plane-11 | 	crtc=crtc-0
+plane[77]: plane-11 | 	output_format=RGB
+== /sys/kernel/debug/dri/1/state
+plane[44]: plane-0 | 	fb=0
+plane[44]: plane-0 | 	crtc-pos=0x0+0+0
+plane[47]: plane-1 | 	fb=0
+plane[47]: plane-1 | 	crtc-pos=0x0+0+0
+plane[50]: plane-2 | 	fb=0
+plane[50]: plane-2 | 	crtc-pos=0x0+0+0
+plane[53]: plane-3 | 	fb=0
+plane[53]: plane-3 | 	crtc-pos=0x0+0+0
+plane[56]: plane-4 | 	fb=0
+plane[56]: plane-4 | 	crtc-pos=0x0+0+0
+plane[59]: plane-5 | 	crtc=crtc-0
+plane[59]: plane-5 | 	fb=118
+plane[59]: plane-5 | 		format=AR30 little-endian (0x30335241)
+plane[59]: plane-5 | 		size=1920x1080
+plane[59]: plane-5 | 				size=9437184
+plane[59]: plane-5 | 	crtc-pos=1920x1080+0+0
+plane[62]: plane-6 | 	crtc=crtc-0
+plane[62]: plane-6 | 	fb=121
+plane[62]: plane-6 | 		format=AR24 little-endian (0x34325241)
+plane[62]: plane-6 | 		size=128x128
+plane[62]: plane-6 | 				size=65536
+plane[62]: plane-6 | 	crtc-pos=128x128+916+574
+plane[65]: plane-7 | 	fb=0
+plane[65]: plane-7 | 	crtc-pos=0x0+0+0
+plane[68]: plane-8 | 	fb=0
+plane[68]: plane-8 | 	crtc-pos=0x0+0+0
+plane[71]: plane-9 | 	fb=0
+plane[71]: plane-9 | 	crtc-pos=0x0+0+0
+plane[74]: plane-10 | 	fb=0
+plane[74]: plane-10 | 	crtc-pos=0x0+0+0
+plane[77]: plane-11 | 	fb=0
+plane[77]: plane-11 | 	crtc-pos=0x0+0+0
+plane[77]: plane-11 | 	crtc=crtc-0
+plane[77]: plane-11 | 	output_format=RGB
+== /sys/kernel/debug/dri/128/state
+plane[44]: plane-0 | 	fb=0
+plane[44]: plane-0 | 	crtc-pos=0x0+0+0
+plane[47]: plane-1 | 	fb=0
+plane[47]: plane-1 | 	crtc-pos=0x0+0+0
+plane[50]: plane-2 | 	fb=0
+plane[50]: plane-2 | 	crtc-pos=0x0+0+0
+plane[53]: plane-3 | 	fb=0
+plane[53]: plane-3 | 	crtc-pos=0x0+0+0
+plane[56]: plane-4 | 	fb=0
+plane[56]: plane-4 | 	crtc-pos=0x0+0+0
+plane[59]: plane-5 | 	crtc=crtc-0
+plane[59]: plane-5 | 	fb=118
+plane[59]: plane-5 | 		format=AR30 little-endian (0x30335241)
+plane[59]: plane-5 | 		size=1920x1080
+plane[59]: plane-5 | 				size=9437184
+plane[59]: plane-5 | 	crtc-pos=1920x1080+0+0
+plane[62]: plane-6 | 	crtc=crtc-0
+plane[62]: plane-6 | 	fb=121
+plane[62]: plane-6 | 		format=AR24 little-endian (0x34325241)
+plane[62]: plane-6 | 		size=128x128
+plane[62]: plane-6 | 				size=65536
+plane[62]: plane-6 | 	crtc-pos=128x128+916+574
+plane[65]: plane-7 | 	fb=0
+plane[65]: plane-7 | 	crtc-pos=0x0+0+0
+plane[68]: plane-8 | 	fb=0
+plane[68]: plane-8 | 	crtc-pos=0x0+0+0
+plane[71]: plane-9 | 	fb=0
+plane[71]: plane-9 | 	crtc-pos=0x0+0+0
+plane[74]: plane-10 | 	fb=0
+plane[74]: plane-10 | 	crtc-pos=0x0+0+0
+plane[77]: plane-11 | 	fb=0
+plane[77]: plane-11 | 	crtc-pos=0x0+0+0
+plane[77]: plane-11 | 	crtc=crtc-0
+plane[77]: plane-11 | 	output_format=RGB
+== SurfaceFlinger layers with a buffer
+  Layer [313] a37c953 SurfaceView[com.phoenix.read/com.dragon.read.component.shortvideo.impl.ShortSeriesActivity](BLAST)#313
+  Layer [319] b1d0fb1 SurfaceView[com.phoenix.read/com.dragon.read.component.shortvideo.impl.ShortSeriesActivity](BLAST)#319
+  Layer [320] Background for b1d0fb1 SurfaceView[com.phoenix.read/com.dragon.read.component.shortvideo.impl.ShortSeriesActivity]#320
+  Layer [314] Background for a37c953 SurfaceView[com.phoenix.read/com.dragon.read.component.shortvideo.impl.ShortSeriesActivity]#314
+  Layer [313] a37c953 SurfaceView[com.phoenix.read/com.dragon.read.component.shortvideo.impl.ShortSeriesActivity](BLAST)#313
+  Layer [319] b1d0fb1 SurfaceView[com.phoenix.read/com.dragon.read.component.shortvideo.impl.ShortSeriesActivity](BLAST)#319
+  Layer [320] Background for b1d0fb1 SurfaceView[com.phoenix.read/com.dragon.read.component.shortvideo.impl.ShortSeriesActivity]#320
+  Layer [314] Background for a37c953 SurfaceView[com.phoenix.read/com.dragon.read.component.shortvideo.impl.ShortSeriesActivity]#314
+ │  │  │        │        │        ├─ (Relative) Background for a37c953 SurfaceView[c[...]tvideo.impl.ShortSeriesActivity]#314 parent=312 pid=10575 uid=10130
+ │  │  │        │        │        ├─ (Relative) Background for b1d0fb1 SurfaceView[c[...]tvideo.impl.ShortSeriesActivity]#320 parent=318 pid=10575 uid=10130
+ │  │  │        │        │        ├─ (Relative) b1d0fb1 SurfaceView[com.phoenix.read[...]tvideo.impl.ShortSeriesActivity]#318 parent=308 pid=10575 uid=10130
+ │  │  │        │        │        │  └─ b1d0fb1 SurfaceView[com.phoenix.read[...]impl.ShortSeriesActivity](BLAST)#319 pid=10575 uid=10130
+ │  │  │        │        │        ├─ (Relative) a37c953 SurfaceView[com.phoenix.read[...]tvideo.impl.ShortSeriesActivity]#312 parent=308 pid=10575 uid=10130
+ │  │  │        │        │        │  └─ a37c953 SurfaceView[com.phoenix.read[...]impl.ShortSeriesActivity](BLAST)#313 pid=10575 uid=10130
+ a37c953 SurfaceView[com.phoenix.read[...]impl.ShortSeriesActivity](BLAST)#313
+ Background for a37c953 SurfaceView[c[...]tvideo.impl.ShortSeriesActivity]#314
+        default-size=[1920x1080] default-format=1         transform-hint=00 frame-counter=22685
+  - Output Layer 0x7ffecd4cc620(Background for a37c953 SurfaceView[com.phoenix.read/com.dragon.read.component.shortvideo.impl.ShortSeriesActivity]#314)
+  - Output Layer 0x7ffecd4e3510(a37c953 SurfaceView[com.phoenix.read/com.dragon.read.component.shortvideo.impl.ShortSeriesActivity](BLAST)#313)
++ name:a37c953 SurfaceView[com.phoenix.read/com.dragon.read.component.shortvideo.impl.ShortSeriesActivity]#9(BLAST Consumer)9, id:205, size:1934.11KiB, w/h:720x1282, usage: 0x933, req fmt:842094169, f
+== top: com.phoenix.read/com.dragon.read.component.shortvideo.impl.ShortSeriesActivity
+KWin screenshot saved

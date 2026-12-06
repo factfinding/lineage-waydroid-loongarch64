@@ -1,0 +1,5 @@
+top: com.phoenix.read/com.dragon.read.component.shortvideo.impl.ShortSeriesActivity
+t=0  kwin fds 218 dmabufs 33 rss_kB 106956 | composer(213/169421) fds 132 dmabufs 108 rss_kB 59244
+t=20 kwin fds 219 dmabufs 33 rss_kB 109516 | composer fds 132 dmabufs 108 rss_kB 59488
+host screenshot saved
+composer pid now: 213

@@ -1,0 +1,22 @@
+top: com.phoenix.read/com.dragon.read.component.shortvideo.impl.ShortSeriesActivity
+swipe 0: YV12 buffers 1, picture changing: yes
+window from 12-06 15:08:28.000: composer CPU 1% of one core
+gralloc allocations in the window: 2
+YV12 buffers now: 2, picture changing: yes
+/vendor/etc/hwdata/amdgpu.ids: No such file or directory
+== composer lines
+12-06 15:08:46.767 I/hwcomposer(  212): make_yuv_copy: 720x1282 YV12 buffer shown as an RGBA copy (3 copies)
+12-06 15:08:49.233 I/hwcomposer(  212): make_yuv_copy: 720x1282 YV12 buffer shown as an RGBA copy (4 copies)
+12-06 15:08:51.869 I/hwcomposer(  212): make_yuv_copy: 720x1282 YV12 buffer shown as an RGBA copy (5 copies)
+== buffer formats
+      3 w/h:113x32, usage: 0xb00, req fmt:1
+      3 w/h:1920x1080, usage: 0x1b00, req fmt:1
+      3 w/h:1920x132, usage: 0xb00, req fmt:1
+      1 w/h:1920x1920, usage: 0xb00, req fmt:1
+      3 w/h:1920x32, usage: 0xb00, req fmt:1
+      1 w/h:27x27, usage: 0x8933, req fmt:5
+      3 w/h:608x1080, usage: 0xb00, req fmt:1
+      4 w/h:720x1282, usage: 0x933, req fmt:842094169
+== crash buffer
+== KWin errors
+composer pid: 212 (host 203089)

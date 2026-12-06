@@ -1,0 +1,10 @@
+container: RUNNING
+ca849601fd6265d8204d02b35d9cd8952623ee231ea15f6c75232771af1891ff  /root/yuv-dmabuf-20261206/waydroid_dmabuf_import_probe
+{"hal":"YV12","width":720,"height":1280,"gralloc_format":"9997","host_format":"YV12","advertised":true,"planes":3,"modifier":"0xffffffffffffff","offsets":[0,1310720,1638400],"strides":[1024,512,512],"single_plane":"failed","all_planes":"created"}
+{"hal":"YV12","width":1920,"height":1080,"gralloc_format":"9997","host_format":"YV12","advertised":true,"planes":3,"modifier":"0xffffffffffffff","offsets":[0,2211840,2764800],"strides":[2048,1024,1024],"single_plane":"failed","all_planes":"created"}
+{"hal":"YV12","width":854,"height":480,"gralloc_format":"9997","host_format":"YV12","advertised":true,"planes":3,"modifier":"0xffffffffffffff","offsets":[0,491520,614400],"strides":[1024,512,512],"single_plane":"failed","all_planes":"created"}
+{"hal":"YCbCr_420_888","width":720,"height":1280,"gralloc_format":"NV12","host_format":"NV12","advertised":true,"planes":2,"modifier":"0xffffffffffffff","offsets":[0,983040],"strides":[768,768],"single_plane":"failed","all_planes":"created"}
+{"hal":"YCbCr_420_888","width":1920,"height":1080,"gralloc_format":"NV12","host_format":"NV12","advertised":true,"planes":2,"modifier":"0xffffffffffffff","offsets":[0,2211840],"strides":[2048,2048],"single_plane":"failed","all_planes":"created"}
+{"hal":"YCbCr_420_888","width":854,"height":480,"gralloc_format":"NV12","host_format":"NV12","advertised":true,"planes":2,"modifier":"0xffffffffffffff","offsets":[0,491520],"strides":[1024,1024],"single_plane":"failed","all_planes":"created"}
+{"hal":"RGBA_8888","width":720,"height":1280,"gralloc_format":"AB24","host_format":"AB24","advertised":true,"planes":1,"modifier":"0xffffffffffffff","offsets":[0],"strides":[3072],"single_plane":"created","all_planes":"created"}
+probe exit=0

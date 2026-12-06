@@ -1,0 +1,44 @@
+== stop Android (RUNNING)
+state: STOPPED
+backup: /var/lib/waydroid/deploy-backups/20261206-150313-hwc-yuv-cache
+ff89d44b56d1ef6624c06439222de49593c61643f74366488687728de872c119  /var/lib/waydroid/deploy-backups/20261206-150313-hwc-yuv-cache/hwcomposer.waydroid.so
+5683e3c9b6ffd67a5dbb287f8e8c6735073d71a362e77979a55261e437115358  /var/lib/waydroid/overlay/vendor/lib64/hw/hwcomposer.waydroid.so
+== start Android as noctis
+boot_completed after 48 s
+5683e3c9b6ffd67a5dbb287f8e8c6735073d71a362e77979a55261e437115358  /vendor/lib64/hw/hwcomposer.waydroid.so
+composer pid: 212 (host 203089)
+== Hongguo: home feed, then a series
+t=10 s: composer 212 top com.phoenix.read/com.dragon.read.pages.splash.SplashActivity
+series t=10 s: composer 212 top com.phoenix.read/com.dragon.read.pages.splash.SplashActivity
+series t=20 s: composer 212 top com.phoenix.read/com.dragon.read.pages.splash.SplashActivity
+series t=30 s: composer 212 top com.phoenix.read/com.dragon.read.pages.splash.SplashActivity
+series t=40 s: composer 212 top com.phoenix.read/com.dragon.read.pages.splash.SplashActivity
+series t=50 s: composer 212 top com.phoenix.read/com.dragon.read.pages.splash.SplashActivity
+series t=60 s: composer 212 top com.phoenix.read/com.dragon.read.pages.splash.SplashActivity
+swipe 0: YV12 buffers 0
+swipe 1: YV12 buffers 0
+swipe 2: YV12 buffers 0
+swipe 3: YV12 buffers 0
+swipe 4: YV12 buffers 0
+swipe 5: YV12 buffers 0
+== 20 s of playback
+composer CPU over 20 s: 1% of one core
+gralloc allocations over 20 s: 2
+/vendor/etc/hwdata/amdgpu.ids: No such file or directory
+== composer lines
+12-06 15:07:38.076 I/hwcomposer(  212): make_yuv_copy: 720x1282 YV12 buffer shown as an RGBA copy (2 copies)
+copy log lines: 1
+gralloc allocations since launch: 30
+== SurfaceView buffer formats
+      3 w/h:113x32, usage: 0xb00, req fmt:1
+      3 w/h:1920x1080, usage: 0x1b00, req fmt:1
+      3 w/h:1920x132, usage: 0xb00, req fmt:1
+      1 w/h:1920x1920, usage: 0xb00, req fmt:1
+      3 w/h:1920x32, usage: 0xb00, req fmt:1
+      1 w/h:27x27, usage: 0x8933, req fmt:5
+      3 w/h:608x1080, usage: 0xb00, req fmt:1
+      1 w/h:720x1282, usage: 0x933, req fmt:842094169
+== crash buffer
+== KWin errors
+top: com.phoenix.read/com.dragon.read.component.shortvideo.impl.ShortSeriesActivity
+composer pid now: 212 (was 212)
