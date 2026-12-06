@@ -3,4 +3,4 @@ chromium-webview	factfinding/chromium	v0.3.0	5103c22dfa55f8288b723a8653f67852399
 chromium-depot-tools	chromium/tools/depot_tools	pinned	d22ef3bf62a8c3c76d9c7427015bdfec7665587a
 waydroid-host	factfinding/waydroid	loongarch64-1.6.3-rel2	1dd74506aa85ac0a8dab72c985b3e35b83b5efb5
 aosc-lxc	factfinding/aosc-os-abbs	lxc-7.0.0-1-loongarch64	6f5a73733b47aa1a9f8eeae5713d49e3245e8d4b
-waydroid-desktop	factfinding/waydroid-desktop	v0.9.2	691c2cbeeb1d8271094b72269dc1843c91def71b
+waydroid-desktop	factfinding/waydroid-desktop	v0.9.2	161ed99e1fc796c13210d84d9bd4d3c356d45a36

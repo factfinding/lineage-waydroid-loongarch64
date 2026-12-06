@@ -18,7 +18,7 @@ Waydroid image pair for LoongArch64 (system build incremental `1796531551`).
   toolchains/.
 - The images were built with `scripts/build-images.sh` in a new, empty build
   directory (`OUT_DIR=out-release`) on December 3, then rebuilt incrementally
-  in the same directory for seven fixes found by the installer tests and three
+  in the same directory for seven fixes found by the installer tests and four
   changes from the test on the real device. The
   pinned manifest differs from the clean build only in these projects:
   - `hardware/waydroid` and `device/waydroid/waydroid`: a health HAL reports a
@@ -71,14 +71,21 @@ Waydroid image pair for LoongArch64 (system build incremental `1796531551`).
     buffer, which KWin rejected as a fatal error, so Android restarted when
     a short-video application played such an episode. With every plane,
     KWin 6.7 draws three-plane YV12 in red.
+  - `frameworks/libs/binary_translation`: Chrome loads pages again. Its
+    application zygote preloads Chrome's ARM64 library through Berberis and
+    forks every renderer, and each fork aborted: a background gear-up
+    thread failed ART's single-threaded check, and a mapped AOT artifact
+    of a guest system library kept descriptors that the zygote does not
+    allow. A zygote now starts no translator threads and maps no AOT
+    artifacts; its children use both as before.
   The toolchain and the standalone WebView were not rebuilt; the WebView
   source is unchanged since v0.2.3.
 - The image sets the 55 production `berberis.*` properties, so the translator
   runs with the tested switches without a host configuration. The translator
   is the code deployed on the test host as library `83cbb22d` on December 1
-  (the binaries differ only by build ID). Its device suite passed 4508 tests
-  with the production switches; with all switches off, one known test of the
-  disabled call inlining fails.
+  with the zygote change above. Its device suite passed 4508 tests with the
+  production switches, with and without that change; with all switches off,
+  the December 1 code failed one known test of the disabled call inlining.
 - On the test host the December 3 clean pair replaced the September 26 images
   with the data kept and the overlay moved aside. Android booted in 120 s with
   an empty overlay, the 55 properties and an empty crash buffer, the AOT
